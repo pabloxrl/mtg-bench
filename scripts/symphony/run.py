@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Supervise nv-symphony and its local GitHub integration loop together."""
+import argparse
+import os
+from pathlib import Path
+import selectors
+import signal
+import subprocess
+import sys
+import time
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--nv-symphony", type=Path, required=True, help="Path to the nv-symphony checkout")
+    parser.add_argument("--issue", type=int, action="append", required=True)
+    cache = parser.add_mutually_exclusive_group()
+    cache.add_argument("--tool-cache", type=Path, help="Trusted installed extraction/Bazel tool cache")
+    cache.add_argument("--reuse-tool-cache", action="store_true", help="Snapshot each worker's installed tools for integration")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[2]
+    runtime = root / ".runtime"
+    runtime.mkdir(exist_ok=True)
+    env = os.environ.copy()
+    env["NV_SYMPHONY_GITHUB_TOKEN"] = subprocess.check_output(["gh", "auth", "token"], text=True).strip()
+    # A local process setting, never a global Git configuration change.
+    count = int(env.get("GIT_CONFIG_COUNT", "0"))
+    env.update({"GIT_CONFIG_COUNT": str(count + 1), f"GIT_CONFIG_KEY_{count}": "credential.https://github.com.helper",
+                f"GIT_CONFIG_VALUE_{count}": "!gh auth git-credential"})
+    children = []
+    stopping = False
+
+    def stop(signum=None, frame=None):
+        nonlocal stopping
+        stopping = True
+        for process in children:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGTERM)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    try:
+        worker = subprocess.Popen([sys.executable, str(args.nv_symphony.resolve() / "bin/nv-symphony"), "run", str(root)],
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, bufsize=0)
+        children.append(worker)
+        selector = selectors.DefaultSelector()
+        selector.register(worker.stdout, selectors.EVENT_READ)
+        started = time.monotonic()
+        integration = None
+        with (runtime / "supervisor.log").open("ab", buffering=0) as log:
+            while not stopping:
+                for key, _ in selector.select(timeout=1):
+                    line = key.fileobj.readline()
+                    if line:
+                        log.write(line)
+                        sys.stdout.buffer.write(line)
+                        sys.stdout.buffer.flush()
+                    if line.startswith(b"Logs: ") and integration is None:
+                        snapshot = Path(line.decode().strip().removeprefix("Logs: ")).parent
+                        command = [sys.executable, str(root / "scripts/symphony/integrate.py"), "--snapshot", str(snapshot),
+                                   "--state-dir", str(runtime / "integration" / snapshot.name)]
+                        if args.tool_cache:
+                            command += ["--tool-cache", str(args.tool_cache.resolve())]
+                        elif args.reuse_tool_cache:
+                            command += ["--reuse-tool-cache"]
+                        for issue in args.issue:
+                            command += ["--issue", str(issue)]
+                        integration = subprocess.Popen(command, cwd=root, env=env, start_new_session=True)
+                        children.append(integration)
+                if any(process.poll() is not None for process in children):
+                    return next((process.returncode or 1 for process in children if process.poll() is not None), 1)
+                if integration is None and time.monotonic() - started > 60:
+                    raise RuntimeError("Symphony did not provide a snapshot within 60 seconds")
+        return 0
+    finally:
+        stop()
+        for process in children:
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
