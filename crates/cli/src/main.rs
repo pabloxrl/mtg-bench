@@ -265,6 +265,10 @@ fn run() -> Result<(), String> {
                 bot(&o).ok_or("no action in ongoing game")?
             };
             if mode != "bench" {
+                // Piped input is not echoed: end the prompt before the replay record.
+                if mode == "play" && g.actor() == Player::One {
+                    println!();
+                }
                 println!(
                     "CHOICE {}",
                     o.actions.iter().position(|a| *a == action).unwrap() + 1

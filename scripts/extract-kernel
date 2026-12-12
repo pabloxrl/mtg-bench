@@ -12,6 +12,6 @@ extractor="$root/.tools/aeneas"
 [[ "$(git -C "$extractor/charon" rev-parse HEAD)" == "$CHARON_REV" ]]
 mkdir -p proofs/generated
 cd crates/kernel
-"$extractor/charon/charon/target/release/charon" cargo --preset=aeneas --sysroot=default --dest-file "$root/proofs/generated/mtg_kernel.llbc"
+"$extractor/charon/charon/target/release/charon" cargo --preset=aeneas --sysroot=default --targets "$EXTRACTION_TARGET" --dest-file "$root/proofs/generated/mtg_kernel.llbc"
 cd "$root"
 "$extractor/src/_build/default/main.exe" -backend lean -no-progress-bar -dest "$root/proofs/generated" "$root/proofs/generated/mtg_kernel.llbc"

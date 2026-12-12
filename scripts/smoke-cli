@@ -22,10 +22,24 @@ with tempfile.TemporaryDirectory() as d:
     path.write_text(p.stdout)
     replay = run('replay', str(path))
     assert replay.returncode == 0 and 'finished' in replay.stdout, replay.stderr
+    # Feed all player-one demo choices through real stdin, then replay stdout.
+    lines = p.stdout.splitlines()
+    choices = [lines[i-1].removeprefix('CHOICE ') for i, line in enumerate(lines) if line.startswith('One:')]
+    human = run('play', '42', 'green', 'white', input='bad\n' + '\n'.join(choices) + '\n')
+    assert human.returncode == 0 and 'Game over:' in human.stdout, human.stderr
+    path.write_text(human.stdout)
+    human_replay = run('replay', str(path))
+    assert human_replay.returncode == 0 and human_replay.stdout == replay.stdout
+    concede = run('play', '42', 'green', 'white', input='3\n')
+    assert concede.returncode == 0 and 'Concession' in concede.stdout
+    path.write_text(concede.stdout)
+    conceded_replay = run('replay', str(path))
+    assert conceded_replay.returncode == 0
+    assert 'Replayed 1 actions' in conceded_replay.stdout and 'Concession' in conceded_replay.stdout
     path.write_text('REPLAY v1 42 green white\nCHOICE 999\n')
     assert run('replay', str(path)).returncode == 2
 assert run('demo', '18446744073709551615', 'green', 'white').returncode == 0
 assert run('bench', '2', '18446744073709551615', 'green', 'white').returncode == 2
 assert run('demo', 'oops', 'green', 'white').returncode == 2
 assert run('demo', '42', 'blue', 'white').returncode == 2
-print('CLI malformed input, EOF, deterministic demo, replay, and argument checks passed')
+print('CLI malformed input, EOF, deterministic demo, human/demo replay, and argument checks passed')

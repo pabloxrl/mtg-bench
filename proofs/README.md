@@ -14,6 +14,10 @@ are separate. The extraction pins are in `tool-pins.env`:
 - Aeneas `b89ab1eb38812ae8d668fae9974bbb92ca3eb37f`.
 - Its matching Charon `f981ec142c425fd41aa6b1087112af0cb55c9409`.
 - Charon's Rust `nightly-2026-11-25`; the game builds with stable 1.98.1.
+- Extraction target `aarch64-apple-darwin`, including when the host differs.
+  This pins the LLBC target metadata; the kernel has no native dependencies.
+  The upstream toolchain installs this target. Cross-host extraction has not
+  been run locally; native Cargo/Bazel game builds remain host-specific.
 - Lean 4.36.0; the Aeneas backend pins mathlib 4.36.0 and its dependency manifest.
 - Build environment used OCaml 5.3.0 and Dune 3.25.0.
 
@@ -48,7 +52,7 @@ opam install .tools/aeneas/src --deps-only
 source against `extraction.sha256`, builds the standalone specification
 and Aeneas library, then checks the generated module and correspondence proofs.
 `extract-kernel` checks both tool Git revisions before extracting. Charon uses
-`--preset=aeneas --sysroot=default`: the ordinary pinned sysroot suffices for
+`--preset=aeneas --sysroot=default --targets aarch64-apple-darwin`: the ordinary pinned sysroot suffices for
 these primitives, whose standard-library operations have Aeneas models. This
 avoids an unnecessary Miri sysroot build; an initial default attempt warned that
 Miri could not create its sandboxed cache, then successfully used this same
