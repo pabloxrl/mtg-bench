@@ -17,6 +17,15 @@ are separate. The extraction pins are in `tool-pins.env`:
 - Lean 4.36.0; the Aeneas backend pins mathlib 4.36.0 and its dependency manifest.
 - Build environment used OCaml 5.3.0 and Dune 3.25.0.
 
+## Checked coverage (December 12, 2026)
+
+Actual extraction, generated-module compilation, and both `lethal_refines` and
+`lose_life_refines` passed locally. The latter explicitly proves that truncated
+natural subtraction fits the generated 16-bit value. `#print axioms` records
+the theorem dependencies in verification output; no `sorry`, admitted theorem,
+or project-specific axiom is used. This is correspondence for two primitives,
+not full-engine verification.
+
 ## Regenerate and check
 
 The optional extraction toolchain is substantially heavier than the game.

@@ -15,4 +15,9 @@ theorem lose_life_refines (life damage : Aeneas.Std.U16) :
     ∃ result, mtg_kernel.lose_life life damage = Result.ok result ∧
       result.val = MtgSpec.loseLife life.val damage.val := by
   refine ⟨_, rfl, ?_⟩
-  simp [core.num.U16.saturating_sub, UScalar.saturating_sub, MtgSpec.loseLife]
+  simp only [core.num.U16.saturating_sub, UScalar.saturating_sub, MtgSpec.loseLife,
+    UScalar.val, Nat.zero_max, BitVec.toNat_ofNat]
+  exact Nat.mod_eq_of_lt (lt_of_le_of_lt (Nat.sub_le _ _) life.hBounds)
+
+#print axioms lethal_refines
+#print axioms lose_life_refines

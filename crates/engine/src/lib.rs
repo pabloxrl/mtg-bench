@@ -241,7 +241,7 @@ impl Game {
                         .power
         })
     }
-    /// A linear-size menu of partial choices, not a Cartesian product of declarations.
+    /// Menus contain individual choices, never Cartesian products of complete declarations.
     pub fn legal_actions(&self) -> Vec<Action> {
         if self.outcome.is_some() {
             return vec![];
