@@ -86,6 +86,12 @@ pub enum Action {
     Discard(usize),
     Concede,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MulliganDeclaration {
+    Keep,
+    Mulligan,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Observation {
     pub viewer: Player,
@@ -101,6 +107,8 @@ pub struct Observation {
     pub graveyards: [Vec<Card>; 2],
     pub combat: Vec<Combat>,
     pub mulligans: [u8; 2],
+    pub mulligan_declarations: [Option<MulliganDeclaration>; 2],
+    pub kept_hands: [bool; 2],
     pub outcome: Option<Outcome>,
     pub actions: Vec<Action>,
 }
@@ -116,7 +124,7 @@ pub struct Game {
     land_played: bool,
     combat: Vec<Combat>,
     kept: [bool; 2],
-    declarations: [Option<bool>; 2],
+    declarations: [Option<MulliganDeclaration>; 2],
     mulligans: [u8; 2],
     bottom: [u8; 2],
     outcome: Option<Outcome>,
@@ -195,6 +203,8 @@ impl Game {
             graveyards: self.seats.each_ref().map(|s| s.graveyard.clone()),
             combat: self.combat.clone(),
             mulligans: self.mulligans,
+            mulligan_declarations: self.declarations,
+            kept_hands: self.kept,
             outcome: self.outcome,
             actions: if viewer == self.actor {
                 self.legal_actions()
@@ -323,13 +333,17 @@ impl Game {
         let i = self.actor.index();
         match action {
             Action::Keep | Action::Mulligan => {
-                self.declarations[i] = Some(action == Action::Mulligan);
+                self.declarations[i] = Some(if action == Action::Mulligan {
+                    MulliganDeclaration::Mulligan
+                } else {
+                    MulliganDeclaration::Keep
+                });
                 if let Some(j) = (0..2).find(|j| !self.kept[*j] && self.declarations[*j].is_none())
                 {
                     self.actor = if j == 0 { Player::One } else { Player::Two };
                 } else {
                     for j in 0..2 {
-                        if self.declarations[j] == Some(true) {
+                        if self.declarations[j] == Some(MulliganDeclaration::Mulligan) {
                             self.mulligans[j] += 1;
                             let s = &mut self.seats[j];
                             s.library.append(&mut s.hand);

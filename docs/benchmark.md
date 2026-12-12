@@ -14,8 +14,8 @@ target/release/mtg-cli bench 10000 0 white green
 
 | Decks (player 1 / player 2) | Seeds | Games | Actions | Seconds | Games/s | Actions/s | Truncations | Wins (P1 / P2) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| green / white | 0–9999 | 10000 | 1395449 | 0.563811 | 17736.45 | 2475031.21 | 0 | 8136 / 1864 |
-| white / green | 0–9999 | 10000 | 1365572 | 0.538314 | 18576.52 | 2536756.96 | 0 | 2848 / 7152 |
+| green / white | 0–9999 | 10000 | 1395449 | 0.573209 | 17445.64 | 2434450.61 | 0 | 8136 / 1864 |
+| white / green | 0–9999 | 10000 | 1365572 | 0.536716 | 18631.82 | 2544308.63 | 0 | 2848 / 7152 |
 
 Timing uses `std::time::Instant` around the sequential game loop, excluding
 compilation/process startup and including initialization, shuffles, policy,

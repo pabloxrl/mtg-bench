@@ -434,3 +434,34 @@ fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
     assert!(g.permanent(Player::One, a).is_none());
     assert!(g.permanent(Player::Two, b).is_none());
 }
+
+#[test]
+fn mulligan_declarations_are_public_but_hands_remain_private() {
+    let mut keep = Game::new(9, [Deck::Green, Deck::White]);
+    let mut mulligan = keep.clone();
+    keep.apply(Player::One, Action::Keep).unwrap();
+    mulligan.apply(Player::One, Action::Mulligan).unwrap();
+    let k = keep.observe(Player::Two);
+    let m = mulligan.observe(Player::Two);
+    assert_eq!(
+        k.mulligan_declarations,
+        [Some(MulliganDeclaration::Keep), None]
+    );
+    assert_eq!(
+        m.mulligan_declarations,
+        [Some(MulliganDeclaration::Mulligan), None]
+    );
+    assert_ne!(k, m);
+    assert_eq!(k.hand, m.hand);
+    assert_eq!(k.hand_sizes, m.hand_sizes);
+    assert_eq!(k.library_sizes, m.library_sizes);
+    // Opponent hidden-card changes do not affect either public declaration.
+    keep.seats[0].hand.reverse();
+    keep.seats[0].hand[0] = card("Plains");
+    keep.seats[0].library.reverse();
+    assert_eq!(k, keep.observe(Player::Two));
+    keep.apply(Player::Two, Action::Mulligan).unwrap();
+    keep.apply(Player::Two, Action::Bottom(0)).unwrap();
+    assert_eq!(keep.observe(Player::Two).kept_hands, [true, false]);
+    assert_eq!(keep.actor(), Player::Two);
+}

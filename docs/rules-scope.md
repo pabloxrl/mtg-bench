@@ -19,7 +19,8 @@ The Rust catalog has the same facts; `scripts/check-catalog` checks their parity
 ## Implemented transitions
 
 - 20 life and seven-card hands: CR 103.4–103.5. London mulligan declarations
-  happen starting-player first. Only after both declarations do redraws occur.
+  happen starting-player first and are public in observations and the CLI,
+  together with prior kept-hand status. Only after both declarations do redraws occur.
   Each redraw is seven cards followed by player-chosen bottom cards, in any
   order, equal to that player's mulligan count. A subsequent mulligan shuffles
   those bottom cards along with the rest of the library and remaining hand.
@@ -76,8 +77,8 @@ life. The kernel's executable Lean model uses natural truncated subtraction.
 There are exactly 80 card objects and no ways to create, return, steal, or
 reanimate cards. A card enters the battlefield at most once: IDs 0–79 fit in
 `u8`; the next ID may be 80 after the final entry. Combat uses an 80-entry damage
-array; a player can have at most 24 creatures and 16 lands. Total combat damage
-is at most 120, so `u16` safely represents all damage and life calculations.
+array; a player can have at most 24 creatures and 16 lands. Damage assigned by either player is at most 120 (at most 240 combined), so
+`u16` safely represents all damage and life calculations.
 Vectors grow only to deck-derived bounds (hand/library/graveyard ≤40 per player,
 board ≤40 per player, attackers/blockers ≤24 per player). Legal menus are at
 most 24×24 block pairs plus Finish and Concede, not exponential full assignments.

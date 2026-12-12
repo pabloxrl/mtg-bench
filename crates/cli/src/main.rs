@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use mtg_engine::{bot, Action, Deck, Game, Observation, Phase, Player};
+use mtg_engine::{bot, Action, Deck, Game, MulliganDeclaration, Observation, Phase, Player};
 use std::io::{self, Write};
 use std::time::Instant;
 
@@ -43,6 +43,22 @@ fn show(o: &Observation) {
         o.turn, o.phase, o.active, o.actor
     );
     for i in 0..2 {
+        if matches!(o.phase, Phase::Mulligan | Phase::Bottom) {
+            let declaration = if o.kept_hands[i] {
+                "has kept an earlier hand"
+            } else {
+                match o.mulligan_declarations[i] {
+                    Some(MulliganDeclaration::Keep) => "declared keep",
+                    Some(MulliganDeclaration::Mulligan) => "declared mulligan",
+                    None => "has not declared this round",
+                }
+            };
+            println!(
+                "Player {}: {} mulligans taken; {declaration}",
+                i + 1,
+                o.mulligans[i]
+            );
+        }
         println!(
             "Player {}: {} life, {} cards in hand, {} in library",
             i + 1,
@@ -215,15 +231,15 @@ fn run() -> Result<(), String> {
         Deck::parse(&args[3 + offset])?,
     ];
     let start = Instant::now();
-    let mut total = 0;
-    let mut truncated = 0;
-    let mut wins = [0usize; 2];
+    let mut total = 0u128;
+    let mut truncated = 0u64;
+    let mut wins = [0u64; 2];
     for s in seed..=last_seed {
         let mut g = Game::new(s, decks);
         if mode != "bench" {
             println!("REPLAY v1 {s} {} {}", args[2 + offset], args[3 + offset]);
         }
-        let mut steps = 0;
+        let mut steps = 0u64;
         while g.outcome().is_none() && steps < 10000 {
             let o = g.observe(g.actor());
             let action = if mode == "play" && g.actor() == Player::One {
@@ -264,7 +280,7 @@ fn run() -> Result<(), String> {
             g.check_invariants()?;
             steps += 1;
         }
-        total += steps;
+        total += u128::from(steps);
         if let Some(outcome) = g.outcome() {
             wins[outcome.winner.index()] += 1;
             if mode != "bench" {

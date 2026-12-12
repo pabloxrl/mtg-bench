@@ -12,6 +12,7 @@ assert p.returncode == 0, p.stderr
 assert p.stdout.count('Rejected:') == 2
 assert 'EOF: match truncated, not a draw.' in p.stdout
 assert 'Your hand:' in p.stdout and 'Next decision:' in p.stdout
+assert 'mulligans taken; has not declared this round' in p.stdout
 assert 'Opponent hand:' not in p.stdout
 p = run('demo', '42', 'green', 'white')
 assert p.returncode == 0 and 'Game over:' in p.stdout
