@@ -55,3 +55,11 @@ Tests cover failed and stale evidence, malformed or blocking review, changed acc
 Full validation needs the pinned Aeneas/Charon toolchain described in `proofs/README.md`. `--reuse-tool-cache` copies installed tools from each worker into the isolated check clone. Alternatively, pass `--tool-cache /path/to/.tools` to use an operator-provisioned cache. These are trusted installed tools, not downloaded automatically by the integration controller.
 
 The controller copies only Aeneas/Charon and checksum-checked Bazel executables; it excludes Bazel build outputs. On macOS, copy-on-write snapshots avoid duplicating toolchain storage. Copies are independent of later worker edits, and escaping symlinks are rejected. The ordinary verification script still checks pinned extractor revisions, regenerated output hashes and the proofs. A new worker must install the extraction prerequisites before delivery. No cache option skips any verification step.
+
+## Automatic repair
+
+When the base or candidate moves, evidence becomes stale, or isolated local verification fails, the controller returns an eligible open issue to `nv-symphony-ready`. The reason and next steps are saved in the worker’s `.nv-evidence/integration-feedback.json` and the controller state. Workers should read that feedback when resuming, integrate current `main`, fix the failure, and repeat verification and independent review. Requeue uses only the readiness label; it does not add comments or alter acceptance. A worker already queued is left alone.
+
+Repair does not authorize a merge. Policy or acceptance changes, draft or unrelated PRs, and completed integrations are never automatically requeued. Changed acceptance still requires inspection and a fresh authorized state directory as described above. Dry runs never dispatch repair, close an issue, or record a recovered merge; they may only create the documented initial acceptance snapshot and local event log.
+
+Validation subprocesses receive only an allowlist of platform and tool-path environment variables. Controller authentication and unrelated host credentials are not inherited by build commands or their logs. GitHub API calls and pushes keep the controller's authenticated environment.

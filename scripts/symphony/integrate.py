@@ -20,6 +20,10 @@ REPO = "pabloxrl/mtg-bench"
 IDENTITY = "pabloxrl <3399745+pabloxrl@users.noreply.github.com>"
 
 
+class RepairNeeded(ValueError):
+    """Existing acceptance can be completed by refreshing the candidate."""
+
+
 def run(*args, cwd=None):
     return subprocess.check_output(args, cwd=cwd, text=True, stderr=subprocess.STDOUT).strip()
 
@@ -40,6 +44,14 @@ def save(path, value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, indent=2) + "\n")
     temporary.replace(path)
+
+
+def validation_environment():
+    """Build tools receive platform/tool locations, never controller credentials."""
+    allowed = {"HOME", "PATH", "TMPDIR", "TMP", "TEMP", "USER", "LOGNAME", "LANG",
+               "LC_ALL", "LC_CTYPE", "CARGO_HOME", "RUSTUP_HOME", "OPAMROOT", "OPAMSWITCH",
+               "SSL_CERT_FILE", "SSL_CERT_DIR", "SYSTEMROOT"}
+    return {name: value for name, value in os.environ.items() if name in allowed}
 
 
 def gh(endpoint, *args):
@@ -104,11 +116,18 @@ def evidence_for(workspace, head, base, contract):
     if run("git", "status", "--porcelain", cwd=workspace):
         raise ValueError("Worker checkout is dirty")
     if run("git", "rev-parse", "HEAD", cwd=workspace) != head:
-        raise ValueError("Worker checkout does not match the PR")
+        raise RepairNeeded("Worker checkout does not match the PR")
     evidence = workspace / ".nv-evidence"
     expected = {"head": head, "base": base, "contract_sha256": contract,
                 "acceptance_sha256": digest(evidence / "acceptance.md")}
-    validate_evidence(read(evidence / "verification.json"), read(evidence / "review.json"), expected)
+    verification, review = read(evidence / "verification.json"), read(evidence / "review.json")
+    for value in (verification, review):
+        if value.get("contract_sha256") != contract or value.get("acceptance_sha256") != expected["acceptance_sha256"]:
+            raise ValueError("Evidence policy or acceptance changed; operator inspection required")
+    try:
+        validate_evidence(verification, review, expected)
+    except ValueError as error:
+        raise RepairNeeded(str(error)) from error
     return expected
 
 
@@ -180,7 +199,7 @@ def copy_tool_cache(source, checkout):
     return metadata
 
 
-def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=False):
+def _poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=False):
     manifest, contract = snapshot_contract(snapshot)
     workspace = Path(manifest["workspace_root"]) / f"GH-{issue}"
     state_path = state_dir / f"issue-{issue}.json"
@@ -195,12 +214,16 @@ def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=
     if state["snapshot_sha256"] != digest(snapshot / "manifest.json"):
         raise ValueError("Controller state belongs to another Symphony snapshot")
     if state.get("merged"):
+        if dry_run:
+            return "already merged; dry run, no issue update"
         gh(f"issues/{issue}", "--method", "PATCH", "-f", "state=closed")
         return "already merged"
     # Recover a successful push if the process died before recording/closing it.
     if state.get("verified_head") == gh("git/ref/heads/main")["object"]["sha"]:
         if gh(f"git/commits/{state['verified_head']}")["tree"]["sha"] != state["tree"]:
             raise ValueError("Recovery tree does not match local verification")
+        if dry_run:
+            return "verified integration can be recovered; dry run, no state or issue update"
         state["merged"] = True
         save(state_path, state)
         gh(f"issues/{issue}", "--method", "PATCH", "-f", "state=closed")
@@ -231,9 +254,9 @@ def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=
             save(state_dir / f"issue-{issue}-{head}-tools.json", metadata)
         log = state_dir / f"issue-{issue}-{head}.log"
         with log.open("w") as output:
-            result = subprocess.run(["./scripts/verify"], cwd=checkout, stdout=output, stderr=subprocess.STDOUT)
+            result = subprocess.run(["./scripts/verify"], cwd=checkout, stdout=output, stderr=subprocess.STDOUT, env=validation_environment())
         if result.returncode:
-            raise ValueError(f"Local verification failed; see {log}")
+            raise RepairNeeded(f"Local verification failed; see {log}")
         if run("git", "status", "--porcelain", cwd=checkout):
             raise ValueError("Verification changed the candidate checkout")
         # Recheck source, acceptance, review, policy and remote refs after potentially long tests.
@@ -244,7 +267,7 @@ def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=
         latest = gh(f"pulls/{pr['number']}")
         validate_pr(latest, issue)
         if latest["head"]["sha"] != head or gh("git/ref/heads/main")["object"]["sha"] != base:
-            raise ValueError("Remote head or base changed; new verification is required")
+            raise RepairNeeded("Remote head or base changed; new verification is required")
         tree = run("git", "rev-parse", f"{head}^{{tree}}", cwd=checkout)
         # Keep immutable copies after Symphony archives or cleans its workspace.
         retained = state_dir / f"evidence-{issue}-{head}"
@@ -266,6 +289,53 @@ def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=
         # GitHub detects PRs integrated by ancestry; issue close is idempotent.
         gh(f"issues/{issue}", "--method", "PATCH", "-f", "state=closed")
         return f"merged PR #{pr['number']} at {head} after local checks"
+
+
+def queue_repair(issue, snapshot, state_dir, reason, dry_run):
+    manifest, contract = snapshot_contract(snapshot)
+    state_path = state_dir / f"issue-{issue}.json"
+    state = read(state_path)
+    if state.get("merged") or state["issue_revision"] != issue_revision(issue):
+        raise ValueError("Acceptance changed or integration completed; refusing repair dispatch")
+    if state["snapshot_sha256"] != digest(snapshot / "manifest.json"):
+        raise ValueError("Policy changed; refusing repair dispatch")
+    record = gh(f"issues/{issue}")
+    if record["state"] != "open":
+        return "issue closed; no repair dispatched"
+    prs = gh(f"pulls?state=open&head=pabloxrl:agent/gh-{issue}&base=main")
+    if len(prs) != 1:
+        return "PR no longer eligible; no repair dispatched"
+    pr = gh(f"pulls/{prs[0]['number']}")
+    validate_pr(pr, issue)
+    head, base = pr["head"]["sha"], gh("git/ref/heads/main")["object"]["sha"]
+    if head == base:
+        return "candidate already integrated; no repair dispatched"
+    evidence = Path(manifest["workspace_root"]) / f"GH-{issue}" / ".nv-evidence"
+    acceptance = digest(evidence / "acceptance.md")
+    for name in ("verification.json", "review.json"):
+        value = read(evidence / name)
+        if value.get("contract_sha256") != contract or value.get("acceptance_sha256") != acceptance:
+            raise ValueError("Evidence policy or acceptance changed; refusing repair dispatch")
+    label = manifest["project"]["tracker"]["ready_label"]
+    if any(item["name"] == label for item in record["labels"]):
+        return "worker already queued; waiting for fresh evidence"
+    if dry_run:
+        return f"repair needed: {reason}; dry run, no dispatch"
+    fingerprint = hashlib.sha256(json.dumps([head, base, reason]).encode()).hexdigest()
+    feedback = {"fingerprint": fingerprint, "head": head, "base": base, "reason": reason,
+                "next_step": "Fetch and integrate current main, investigate this failure, then commit, verify, independently review, push, and deliver again. Do not weaken checks."}
+    save(evidence / "integration-feedback.json", feedback)
+    gh(f"issues/{issue}/labels", "--method", "POST", "-f", f"labels[]={label}")
+    state["last_repair"] = feedback
+    save(state_path, state)
+    return f"queued worker repair for {head}: {reason}"
+
+
+def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=False):
+    try:
+        return _poll(issue, snapshot, state_dir, dry_run, tool_cache, reuse_tool_cache)
+    except RepairNeeded as error:
+        return queue_repair(issue, snapshot, state_dir, str(error), dry_run)
 
 
 def main():

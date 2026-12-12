@@ -107,6 +107,116 @@ class ScopeTests(unittest.TestCase):
                 integration.read(root / "link")
 
 
+class RecoveryAndRepairTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.snapshot = self.root / "snapshot"
+        self.snapshot.mkdir()
+        (self.snapshot / "manifest.json").write_text("{}")
+        self.state = {"issue_revision": "same", "snapshot_sha256": integration.digest(self.snapshot / "manifest.json")}
+        integration.save(self.root / "issue-1.json", self.state)
+        self.manifest = {"workspace_root": str(self.root), "project": {"tracker": {"ready_label": "nv-symphony-ready"}}}
+        self.pr = {"number": 2, "state": "open", "draft": False,
+                   "base": {"ref": "main", "repo": {"full_name": integration.REPO}},
+                   "head": {"sha": "candidate", "ref": "agent/gh-1", "repo": {"full_name": integration.REPO}}}
+        self.record = {"state": "open", "labels": []}
+        self.comments = []
+        evidence = self.root / "GH-1/.nv-evidence"
+        evidence.mkdir(parents=True)
+        (evidence / "acceptance.md").write_text("Acceptance")
+        for name in ("verification.json", "review.json"):
+            integration.save(evidence / name, {"contract_sha256": "contract", "acceptance_sha256": integration.digest(evidence / "acceptance.md")})
+        self.patches = [patch.object(integration, "snapshot_contract", return_value=(self.manifest, "contract")),
+                        patch.object(integration, "issue_revision", return_value="same"),
+                        patch.object(integration, "gh", side_effect=self.api),
+                        patch.object(integration, "run", side_effect=lambda *a, **k: __import__('json').dumps([self.comments]))]
+        self.mocks = [p.start() for p in self.patches]
+        for p in self.patches:
+            self.addCleanup(p.stop)
+
+    def api(self, endpoint, *args):
+        if endpoint == "issues/1" and not args:
+            return self.record
+        if endpoint.startswith("pulls?"):
+            return [self.pr]
+        if endpoint == "pulls/2":
+            return self.pr
+        if endpoint == "git/ref/heads/main":
+            return {"object": {"sha": "main"}}
+        if endpoint == "git/commits/main":
+            return {"tree": {"sha": "tree"}}
+        return {}
+
+    def mutations(self):
+        return [c for c in self.mocks[2].call_args_list if "--method" in c.args]
+
+    def test_dry_run_never_closes_merged_issue(self):
+        self.state["merged"] = True
+        integration.save(self.root / "issue-1.json", self.state)
+        integration.poll(1, self.snapshot, self.root, True)
+        self.assertEqual(self.mutations(), [])
+
+    def test_dry_run_recovery_does_not_save_or_close(self):
+        self.state.update(verified_head="main", tree="tree")
+        integration.save(self.root / "issue-1.json", self.state)
+        integration.poll(1, self.snapshot, self.root, True)
+        self.assertEqual(integration.read(self.root / "issue-1.json"), self.state)
+        self.assertEqual(self.mutations(), [])
+
+    def test_stale_evidence_requeues_without_comment_spam(self):
+        with patch.object(integration, "_poll", side_effect=integration.RepairNeeded("stale base")):
+            result = integration.poll(1, self.snapshot, self.root, False)
+        self.assertIn("queued worker repair", result)
+        calls = self.mutations()
+        self.assertEqual([c.args[0] for c in calls], ["issues/1/labels"])
+        feedback = integration.read(self.root / "GH-1/.nv-evidence/integration-feedback.json")
+        self.assertEqual(feedback["reason"], "stale base")
+        self.assertEqual(feedback["head"], "candidate")
+
+    def test_dry_run_repair_makes_no_remote_mutations(self):
+        integration.queue_repair(1, self.snapshot, self.root, "local verification failed", True)
+        self.assertEqual(self.mutations(), [])
+        self.assertEqual(integration.read(self.root / "issue-1.json"), self.state)
+
+    def test_running_worker_does_not_get_duplicate_repair(self):
+        self.record["labels"] = [{"name": "nv-symphony-ready"}]
+        integration.queue_repair(1, self.snapshot, self.root, "stale base", False)
+        self.assertEqual(self.mutations(), [])
+
+    def test_changed_acceptance_policy_and_draft_do_not_requeue(self):
+        self.mocks[1].return_value = "changed"
+        with self.assertRaisesRegex(ValueError, "Acceptance changed"):
+            integration.queue_repair(1, self.snapshot, self.root, "stale base", False)
+        self.mocks[1].return_value = "same"
+        evidence = self.root / "GH-1/.nv-evidence/verification.json"
+        original = integration.read(evidence)
+        integration.save(evidence, {**original, "contract_sha256": "changed"})
+        with self.assertRaisesRegex(ValueError, "policy or acceptance changed"):
+            integration.queue_repair(1, self.snapshot, self.root, "stale base", False)
+        integration.save(evidence, original)
+        self.pr["draft"] = True
+        with self.assertRaises(ValueError):
+            integration.queue_repair(1, self.snapshot, self.root, "stale base", False)
+        self.assertEqual(self.mutations(), [])
+
+    def test_local_failure_is_routed_to_repair(self):
+        with patch.object(integration, "_poll", side_effect=integration.RepairNeeded("Local verification failed")):
+            self.assertIn("queued worker repair", integration.poll(1, self.snapshot, self.root, False))
+        self.assertEqual([c.args[0] for c in self.mutations()], ["issues/1/labels"])
+
+
+class ValidationEnvironmentTests(unittest.TestCase):
+    def test_only_tool_and_platform_locations_reach_checks(self):
+        env = {"HOME": "/home/test", "PATH": "/usr/bin", "RUSTUP_HOME": "/rust",
+               "NV_SYMPHONY_GITHUB_TOKEN": "dummy", "EXAMPLE_API_KEY": "dummy",
+               "AWS_SECRET_ACCESS_KEY": "dummy", "UNRELATED_SETTING": "dummy"}
+        with patch.dict(integration.os.environ, env, clear=True):
+            self.assertEqual(integration.validation_environment(),
+                             {"HOME": "/home/test", "PATH": "/usr/bin", "RUSTUP_HOME": "/rust"})
+
+
 class ToolCacheTests(unittest.TestCase):
     def test_bazel_copy_is_independent_and_skips_build_cache(self):
         import hashlib
