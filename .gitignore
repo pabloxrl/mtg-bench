@@ -1,0 +1,7 @@
+/target/
+/bazel-*
+/.tools/
+/.nv-evidence/
+/.runtime/
+**/.lake/
+.DS_Store

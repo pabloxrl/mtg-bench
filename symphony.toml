@@ -1,0 +1,29 @@
+id = "mtg-bench"
+enabled = true
+repository = "https://github.com/pabloxrl/mtg-bench.git"
+base_branch = "main"
+required_tools = ["git", "codex", "cargo", "python3", "gh"]
+setup_commands = ["git config user.name pabloxrl", "git config user.email 3399745+pabloxrl@users.noreply.github.com"]
+verify_commands = ["./scripts/verify"]
+notes = "Read AGENTS.md and docs/first-milestone.md. Local validation is authoritative; do not wait for CI. Use pabloxrl for every commit. Deliver a verified PR with independent review; a separate repo-local integration controller will merge it. Never claim formal refinement without genuine extraction and checked proofs."
+
+[tracker]
+kind = "github"
+project = "pabloxrl/mtg-bench"
+api_url = "https://api.github.com"
+token_env = "NV_SYMPHONY_GITHUB_TOKEN"
+ready_label = "nv-symphony-ready"
+
+[agent]
+model = "gpt-6-astra"
+reasoning = "medium"
+concurrency = 1
+max_turns = 30
+
+[run]
+port = 4347
+max_minutes = 0
+command_timeout_minutes = 0
+
+[integration]
+enabled = false
