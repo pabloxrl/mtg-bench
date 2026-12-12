@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Optional heavyweight tools, separate from the friendly Cargo build.
+set -euo pipefail
+if ! command -v rustup >/dev/null && [[ -x "$HOME/.cargo/bin/rustup" ]]; then
+  export PATH="$HOME/.cargo/bin:$PATH"
+fi
+cd "$(dirname "$0")/.."
+source proofs/tool-pins.env
+mkdir -p .tools
+if [[ ! -d .tools/aeneas/.git ]]; then
+  git clone https://github.com/AeneasVerif/aeneas.git .tools/aeneas
+fi
+git -C .tools/aeneas checkout --detach "$AENEAS_REV"
+if [[ ! -d .tools/aeneas/charon/.git ]]; then
+  git clone --recurse-submodules https://github.com/AeneasVerif/charon.git .tools/aeneas/charon
+fi
+git -C .tools/aeneas/charon checkout --detach "$CHARON_REV"
+git -C .tools/aeneas/charon submodule update --init --recursive
+# Requires rustup on PATH. The pinned upstream toolchain includes rustc-dev.
+(cd .tools/aeneas/charon/charon && cargo build --release --locked --bin charon --bin charon-driver)
+# Activate an OCaml 5 OPAM switch with the upstream dependencies first.
+make_cmd=make
+if command -v gmake >/dev/null; then make_cmd=gmake; fi
+(cd .tools/aeneas/charon && "$make_cmd" charon-ml/src/CharonVersion.ml)
+(cd .tools/aeneas/src && dune build)

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run only actual installed extractors. Never manufactures Lean output.
+set -euo pipefail
+if ! command -v rustup >/dev/null && [[ -x "$HOME/.cargo/bin/rustup" ]]; then
+  export PATH="$HOME/.cargo/bin:$PATH"
+fi
+cd "$(dirname "$0")/.."
+root="$PWD"
+source proofs/tool-pins.env
+extractor="$root/.tools/aeneas"
+[[ "$(git -C "$extractor" rev-parse HEAD)" == "$AENEAS_REV" ]]
+[[ "$(git -C "$extractor/charon" rev-parse HEAD)" == "$CHARON_REV" ]]
+mkdir -p proofs/generated
+cd crates/kernel
+"$extractor/charon/charon/target/release/charon" cargo --preset=aeneas --sysroot=default --dest-file "$root/proofs/generated/mtg_kernel.llbc"
+cd "$root"
+"$extractor/src/_build/default/main.exe" -backend lean -no-progress-bar -dest "$root/proofs/generated" "$root/proofs/generated/mtg_kernel.llbc"

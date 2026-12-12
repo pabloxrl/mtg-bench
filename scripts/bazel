@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=$(cat .bazelversion)
+case "$(uname -s)-$(uname -m)" in
+ Darwin-arm64) platform=darwin-arm64 ;;
+ Darwin-x86_64) platform=darwin-x86_64 ;;
+ Linux-x86_64) platform=linux-x86_64 ;;
+ Linux-aarch64) platform=linux-arm64 ;;
+ *) echo 'Unsupported Bazel bootstrap host' >&2; exit 1 ;;
+esac
+mkdir -p .tools
+binary="$PWD/.tools/bazel-$version-$platform"
+if [[ ! -x "$binary" ]]; then
+  url="https://github.com/bazelbuild/bazel/releases/download/$version/bazel-$version-$platform"
+  curl -fL "$url" -o "$binary.download"
+  curl -fL "$url.sha256" -o "$binary.sha256"
+  expected=$(awk '{print $1}' "$binary.sha256")
+  actual=$(shasum -a 256 "$binary.download" | awk '{print $1}')
+  [[ "$expected" == "$actual" ]]
+  mv "$binary.download" "$binary"
+  chmod +x "$binary"
+fi
+exec "$binary" --output_user_root="$PWD/.tools/bazel-root" "$@"

@@ -1,0 +1,436 @@
+use super::*;
+fn ready() -> Game {
+    let mut g = Game::new(42, [Deck::Green, Deck::White]);
+    g.apply(Player::One, Action::Keep).unwrap();
+    g.apply(Player::Two, Action::Keep).unwrap();
+    g
+}
+fn card(n: &str) -> Card {
+    Card::named(n).unwrap()
+}
+fn put(g: &mut Game, p: Player, n: &str) -> u8 {
+    let id = g.next_id;
+    g.next_id += 1;
+    g.seats[p.index()].board.push(Permanent {
+        id,
+        card: card(n),
+        tapped: false,
+        sick: false,
+        damage: 0,
+    });
+    id
+}
+#[test]
+fn catalog_and_decks() {
+    assert!(Card::named("Black Lotus").is_err());
+    assert!(Deck::parse("blue").is_err());
+    for d in [Deck::Green, Deck::White] {
+        let cs = d.cards();
+        assert_eq!(cs.len(), 40);
+        assert_eq!(cs.iter().filter(|c| c.is_land()).count(), 16);
+        for c in cs.iter().filter(|c| !c.is_land()) {
+            assert_eq!(cs.iter().filter(|x| *x == c).count(), 4);
+        }
+    }
+    assert_eq!(card("Rumbling Baloth").facts().colored, 2);
+    assert_eq!(card("Vastwood Gorger").facts().toughness, 6);
+}
+#[test]
+fn mulligan_rounds_bottom_order_and_zero() {
+    let mut g = Game::new(7, [Deck::Green, Deck::White]);
+    let original = g.seats[0].hand.clone();
+    g.apply(Player::One, Action::Mulligan).unwrap();
+    assert_eq!(g.seats[0].hand, original);
+    g.apply(Player::Two, Action::Keep).unwrap();
+    assert_eq!(g.phase, Phase::Bottom);
+    let c = g.seats[0].hand[2];
+    g.apply(Player::One, Action::Bottom(2)).unwrap();
+    assert_eq!(g.seats[0].library[0], c);
+    assert_eq!(g.seats[0].hand.len(), 6);
+    for count in 2..=7 {
+        g.apply(Player::One, Action::Mulligan).unwrap();
+        assert_eq!(g.seats[0].hand.len(), 7);
+        let chosen = g.seats[0].hand[..count].to_vec();
+        for _ in 0..count {
+            g.apply(Player::One, Action::Bottom(0)).unwrap();
+        }
+        assert_eq!(&g.seats[0].library[..count], chosen.as_slice());
+        assert_eq!(g.seats[0].hand.len(), 7 - count);
+        g.check_invariants().unwrap();
+    }
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Mulligan).is_err());
+    assert_eq!(g, before);
+    g.apply(Player::One, Action::Keep).unwrap();
+    assert_eq!(g.phase, Phase::Main1);
+    assert_eq!(g.seats[0].hand.len(), 0);
+}
+#[test]
+fn both_mulligan_then_keep() {
+    let mut g = Game::new(1, [Deck::White, Deck::Green]);
+    for p in [Player::One, Player::Two] {
+        g.apply(p, Action::Mulligan).unwrap();
+    }
+    for p in [Player::One, Player::Two] {
+        assert_eq!(g.actor(), p);
+        g.apply(p, Action::Bottom(0)).unwrap();
+    }
+    for p in [Player::One, Player::Two] {
+        g.apply(p, Action::Keep).unwrap();
+    }
+    assert_eq!(g.seats.each_ref().map(|s| s.hand.len()), [6, 6]);
+    g.check_invariants().unwrap();
+}
+#[test]
+fn mana_land_sickness_and_untap() {
+    let mut g = ready();
+    g.seats[0].hand = vec![card("Forest"), card("Forest"), card("Rumbling Baloth")];
+    g.apply(Player::One, Action::PlayLand(0)).unwrap();
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::PlayLand(0)).is_err());
+    assert_eq!(before, g);
+    put(&mut g, Player::One, "Plains");
+    put(&mut g, Player::One, "Plains");
+    put(&mut g, Player::One, "Plains");
+    assert!(g.apply(Player::One, Action::Cast(1)).is_err());
+    put(&mut g, Player::One, "Forest");
+    g.apply(Player::One, Action::Cast(1)).unwrap();
+    assert_eq!(g.seats[0].board.iter().filter(|p| p.tapped).count(), 4);
+    let creature = g.seats[0].board.last().unwrap().id;
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert!(!g.legal_actions().contains(&Action::Attack(creature)));
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::FinishAttacks).unwrap();
+    g.apply(Player::Two, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::Discard(0)).unwrap();
+    assert!(g.seats[0].board.iter().all(|p| !p.tapped && !p.sick));
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert!(g.legal_actions().contains(&Action::Attack(creature)));
+}
+fn combat_setup() -> (Game, u8, u8, u8) {
+    let mut g = ready();
+    g.seats[0].board.clear();
+    g.seats[1].board.clear();
+    let a = put(&mut g, Player::One, "Rumbling Baloth");
+    let b = put(&mut g, Player::Two, "Silvercoat Lion");
+    let c = put(&mut g, Player::Two, "Silvercoat Lion");
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::One, Action::Attack(a)).unwrap();
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply(
+        Player::Two,
+        Action::Block {
+            blocker: b,
+            attacker: a,
+        },
+    )
+    .unwrap();
+    g.apply(
+        Player::Two,
+        Action::Block {
+            blocker: c,
+            attacker: a,
+        },
+    )
+    .unwrap();
+    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    (g, a, b, c)
+}
+#[test]
+fn multiple_blockers_simultaneous_deaths() {
+    let (mut g, a, b, c) = combat_setup();
+    for target in [b, c, b, c] {
+        g.apply(
+            Player::One,
+            Action::Assign {
+                attacker: a,
+                blocker: target,
+            },
+        )
+        .unwrap();
+    }
+    assert!(g.seats[0].board.is_empty());
+    assert!(g.seats[1].board.is_empty());
+    assert_eq!(g.seats[0].graveyard.len(), 1);
+    assert_eq!(g.seats[1].graveyard.len(), 2);
+    assert_eq!(g.seats[1].life, 20);
+}
+#[test]
+fn damage_has_no_blocker_order_or_lethal_first_requirement() {
+    let (mut g, a, b, c) = combat_setup();
+    for target in [c, c, c, b] {
+        g.apply(
+            Player::One,
+            Action::Assign {
+                attacker: a,
+                blocker: target,
+            },
+        )
+        .unwrap();
+    }
+    assert!(g.seats[0].board.is_empty());
+    assert_eq!(g.seats[1].board.len(), 1);
+    assert_eq!(g.seats[1].board[0].id, b);
+    assert_eq!(g.seats[1].board[0].damage, 1);
+    assert_eq!(g.seats[1].life, 20);
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert_eq!(g.seats[1].board[0].damage, 0);
+}
+#[test]
+fn blocked_attacker_without_blockers_does_not_hit_player() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Vastwood Gorger");
+    g.combat = vec![Combat {
+        attacker: a,
+        blockers: vec![],
+        blocked: true,
+        assigned: vec![],
+    }];
+    g.phase = Phase::Damage;
+    g.advance_damage();
+    assert_eq!(g.seats[1].life, 20);
+}
+#[test]
+fn unblocked_lethal_and_terminal() {
+    let mut g = ready();
+    g.seats[1].life = 2;
+    let a = put(&mut g, Player::One, "Grizzly Bears");
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::One, Action::Attack(a)).unwrap();
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    assert_eq!(
+        g.outcome(),
+        Some(Outcome {
+            winner: Player::One,
+            reason: Loss::Life
+        })
+    );
+    assert!(g.legal_actions().is_empty());
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Pass).is_err());
+    assert_eq!(g, before);
+}
+#[test]
+fn cleanup_draw_skip_and_deck_out() {
+    let mut g = ready();
+    assert_eq!(g.seats[0].hand.len(), 7);
+    assert_eq!(g.seats[0].library.len(), 33);
+    g.seats[0].hand.extend([card("Forest"); 2]);
+    let id = put(&mut g, Player::One, "Vastwood Gorger");
+    g.seats[0].board[0].damage = 3;
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert_eq!(g.phase, Phase::Cleanup);
+    assert_eq!(g.permanent(Player::One, id).unwrap().damage, 3);
+    for _ in 0..2 {
+        g.apply(Player::One, Action::Discard(0)).unwrap();
+    }
+    assert_eq!(g.seats[0].hand.len(), 7);
+    assert_eq!(g.seats[1].hand.len(), 8);
+    assert_eq!(g.permanent(Player::One, id).unwrap().damage, 0);
+    g.seats[0].library.clear();
+    g.apply(Player::Two, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::FinishAttacks).unwrap();
+    g.apply(Player::Two, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::Discard(0)).unwrap();
+    assert_eq!(
+        g.outcome(),
+        Some(Outcome {
+            winner: Player::Two,
+            reason: Loss::EmptyLibrary
+        })
+    );
+}
+#[test]
+fn observations_hide_opponent_hand_library_and_rng() {
+    let g = ready();
+    let view = g.observe(Player::One);
+    let mut changed = g.clone();
+    changed.seats[1].hand.reverse();
+    changed.seats[1].hand[0] = card("Forest");
+    changed.seats[0].library.reverse();
+    changed.seats[1].library.reverse();
+    changed.rng = 0;
+    assert_eq!(view, changed.observe(Player::One));
+    assert!(g.observe(Player::Two).actions.is_empty());
+}
+#[test]
+fn seeded_games_atomicity_replay_and_bounds() {
+    for seed in 0..512 {
+        let decks = match seed % 4 {
+            0 => [Deck::Green, Deck::White],
+            1 => [Deck::White, Deck::Green],
+            2 => [Deck::Green, Deck::Green],
+            _ => [Deck::White, Deck::White],
+        };
+        let mut g = Game::new(seed, decks);
+        let mut replay = Game::new(seed, decks);
+        let mut policy_rng = seed;
+        let mut actions = 0;
+        while g.outcome().is_none() && actions < 10000 {
+            g.check_invariants().unwrap();
+            let before = g.clone();
+            assert!(g.apply(g.actor(), Action::Cast(usize::MAX)).is_err());
+            assert_eq!(g, before);
+            assert!(g.apply(g.actor().other(), Action::Keep).is_err());
+            assert_eq!(g, before);
+            let o = g.observe(g.actor());
+            let a = if seed % 2 == 0 {
+                bot(&o).unwrap()
+            } else {
+                let legal: Vec<_> = o
+                    .actions
+                    .iter()
+                    .filter(|a| !matches!(a, Action::Concede))
+                    .collect();
+                legal[(random(&mut policy_rng) % legal.len() as u64) as usize].clone()
+            };
+            replay.apply(g.actor(), a.clone()).unwrap();
+            g.apply(g.actor(), a).unwrap();
+            assert_eq!(g, replay);
+            actions += 1;
+        }
+        assert!(g.outcome().is_some(), "seed {seed} truncated");
+        g.check_invariants().unwrap();
+    }
+}
+#[test]
+fn maximum_battlefield_and_multi_block_capacity() {
+    let mut g = ready();
+    for s in &mut g.seats {
+        s.hand.clear();
+        s.library.clear();
+        s.board.clear();
+        s.graveyard.clear();
+    }
+    for p in [Player::One, Player::Two] {
+        for c in Deck::Green.cards() {
+            let id = g.next_id;
+            g.next_id += 1;
+            g.seats[p.index()].board.push(Permanent {
+                id,
+                card: c,
+                tapped: false,
+                sick: false,
+                damage: 0,
+            });
+        }
+    }
+    g.check_invariants().unwrap();
+    g.apply(Player::One, Action::Pass).unwrap();
+    let a = g.seats[0].board[16].id;
+    g.apply(Player::One, Action::Attack(a)).unwrap();
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    let bs: Vec<_> = g.seats[1]
+        .board
+        .iter()
+        .filter(|p| !p.card.is_land())
+        .map(|p| p.id)
+        .collect();
+    for b in &bs {
+        g.apply(
+            Player::Two,
+            Action::Block {
+                blocker: *b,
+                attacker: a,
+            },
+        )
+        .unwrap();
+    }
+    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    for _ in 0..2 {
+        g.apply(
+            Player::One,
+            Action::Assign {
+                attacker: a,
+                blocker: bs[0],
+            },
+        )
+        .unwrap();
+    }
+    g.check_invariants().unwrap();
+    assert_eq!(g.next_id, 80);
+}
+
+#[test]
+fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Grizzly Bears");
+    let b = put(&mut g, Player::Two, "Silvercoat Lion");
+    let tapped = put(&mut g, Player::Two, "Siege Mastodon");
+    g.seats[1].board[0].sick = true;
+    g.seats[1].board[1].tapped = true;
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::One, Action::Attack(a)).unwrap();
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Attack(a)).is_err());
+    assert_eq!(g, before);
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    let before = g.clone();
+    assert!(g
+        .apply(
+            Player::Two,
+            Action::Block {
+                blocker: tapped,
+                attacker: a
+            }
+        )
+        .is_err());
+    assert_eq!(g, before);
+    // Summoning sickness does not prevent blocking.
+    g.apply(
+        Player::Two,
+        Action::Block {
+            blocker: b,
+            attacker: a,
+        },
+    )
+    .unwrap();
+    let before = g.clone();
+    assert!(g
+        .apply(
+            Player::Two,
+            Action::Block {
+                blocker: b,
+                attacker: a
+            }
+        )
+        .is_err());
+    assert_eq!(g, before);
+    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    let before = g.clone();
+    assert!(g
+        .apply(
+            Player::One,
+            Action::Assign {
+                attacker: a,
+                blocker: tapped
+            }
+        )
+        .is_err());
+    assert_eq!(g, before);
+    g.apply(
+        Player::One,
+        Action::Assign {
+            attacker: a,
+            blocker: b,
+        },
+    )
+    .unwrap();
+    assert_eq!(g.seats[0].board[0].damage, 0);
+    assert_eq!(g.seats[1].board[0].damage, 0);
+    g.apply(
+        Player::One,
+        Action::Assign {
+            attacker: a,
+            blocker: b,
+        },
+    )
+    .unwrap();
+    assert!(g.permanent(Player::One, a).is_none());
+    assert!(g.permanent(Player::Two, b).is_none());
+}

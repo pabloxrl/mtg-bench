@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Exercise the actual CLI, including EOF, malformed input, and replay."""
+import subprocess
+import tempfile
+from pathlib import Path
+root = Path(__file__).resolve().parent.parent
+exe = root / 'target/debug/mtg-cli'
+def run(*args, input=''):
+    return subprocess.run([str(exe), *args], input=input, text=True, capture_output=True)
+p = run('play', '42', 'white', 'green', input='bad\n0\n')
+assert p.returncode == 0, p.stderr
+assert p.stdout.count('Rejected:') == 2
+assert 'EOF: match truncated, not a draw.' in p.stdout
+assert 'Your hand:' in p.stdout and 'Next decision:' in p.stdout
+assert 'Opponent hand:' not in p.stdout
+p = run('demo', '42', 'green', 'white')
+assert p.returncode == 0 and 'Game over:' in p.stdout
+assert p.stdout == run('demo', '42', 'green', 'white').stdout
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / 'match.txt'
+    path.write_text(p.stdout)
+    replay = run('replay', str(path))
+    assert replay.returncode == 0 and 'finished' in replay.stdout, replay.stderr
+    path.write_text('REPLAY v1 42 green white\nCHOICE 999\n')
+    assert run('replay', str(path)).returncode == 2
+assert run('demo', '18446744073709551615', 'green', 'white').returncode == 0
+assert run('bench', '2', '18446744073709551615', 'green', 'white').returncode == 2
+assert run('demo', 'oops', 'green', 'white').returncode == 2
+assert run('demo', '42', 'blue', 'white').returncode == 2
+print('CLI malformed input, EOF, deterministic demo, replay, and argument checks passed')

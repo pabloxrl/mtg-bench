@@ -1,0 +1,31 @@
+# Local measurement — December 12, 2026
+
+Measured on Apple M3, 24 GiB RAM, Darwin arm64. Compiler:
+`rustc 1.98.1 (48a229cea 2026-09-01) (Homebrew)`, LLVM 22.1.8,
+`aarch64-apple-darwin`. Cargo default release profile, no custom CPU flags.
+
+Commands:
+
+```sh
+cargo build --release -p mtg-cli --locked
+target/release/mtg-cli bench 10000 0 green white
+target/release/mtg-cli bench 10000 0 white green
+```
+
+| Decks (player 1 / player 2) | Seeds | Games | Actions | Seconds | Games/s | Actions/s | Truncations | Wins (P1 / P2) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| green / white | 0–9999 | 10000 | 1395449 | 0.563811 | 17736.45 | 2475031.21 | 0 | 8136 / 1864 |
+| white / green | 0–9999 | 10000 | 1365572 | 0.538314 | 18576.52 | 2536756.96 | 0 | 2848 / 7152 |
+
+Timing uses `std::time::Instant` around the sequential game loop, excluding
+compilation/process startup and including initialization, shuffles, policy,
+observation/menu allocation, action validation/mutation, and invariant checks
+on every step. Output is suppressed inside the loop. Each run was one sample,
+with other development processes running on the host; these are observations,
+not stable performance guarantees. Action counts include incremental attack,
+block and one-point allocation decisions. Limit: 10000 decisions per game.
+
+The bot keeps every opening hand, plays lands, casts the first affordable
+creature, attacks with everything, and assigns blockers greedily. It is a
+reproducible workload, not a competent opponent or a balance experiment. Wins
+from this policy do not establish deck balance. No timing threshold gates tests.

@@ -1,0 +1,24 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "mtg_kernel",
+    srcs = ["crates/kernel/src/lib.rs"],
+    crate_root = "crates/kernel/src/lib.rs",
+    edition = "2021",
+)
+rust_test(name = "kernel_test", crate = ":mtg_kernel")
+rust_library(
+    name = "mtg_engine",
+    srcs = glob(["crates/engine/src/*.rs"]),
+    crate_root = "crates/engine/src/lib.rs",
+    edition = "2021",
+    deps = [":mtg_kernel"],
+)
+rust_test(name = "engine_test", crate = ":mtg_engine")
+rust_binary(
+    name = "mtg_cli",
+    srcs = ["crates/cli/src/main.rs"],
+    edition = "2021",
+    deps = [":mtg_engine"],
+)
+rust_test(name = "cli_test", crate = ":mtg_cli")

@@ -1,15 +1,103 @@
 # mtg-bench
 
-**Small decks. Real decisions. A playground for learning to play Magic.**
+**Small decks. Real decisions. A tiny table for learning Magic.**
 
-mtg-bench is starting with a fast Rust game engine for two deliberately simple decks: green creatures versus white creatures. Play a match, watch two policies duel, and inspect why every move is legal.
+Play green's **Bigger on the Inside** or white's **First to the Field** against a
+simple bot. These are 40-card teaching decks: 16 basic lands and four copies of
+six vanilla creatures. Both decks also work for either bot, including mirrors.
 
-The long-term goal is a reliable environment for training policies and letting language models play against one another. The first goal is more concrete: make one small slice of Magic correct, reproducible, and fun to use.
+With Rust 1.98.1 installed (a `rustup` installation reads the pinned toolchain):
 
-## Under construction
+```sh
+cargo build --workspace --locked
+cargo run -p mtg-cli -- play 42 green white
+```
 
-This initial commit contains the development contract. The first playable engine is being built through nv-symphony. Runnable commands and measured performance will be added only once they work.
+You are player 1 and go first. Read your hand and both boards, then enter a
+number from the legal-action list. Each decision explains what happens next.
+Malformed input is rejected without changing the state. EOF exits cleanly as a
+truncation. Swap `green white` to `white green` to try the other deck.
 
-Read [the first milestone](docs/first-milestone.md) for deck lists, rules scope, architecture, and verification goals. We use Rust, a Cargo workspace, and a Bazel monorepo build. Lean describes selected rules; Aeneas is the intended bridge from Rust implementation to proofs. We do not yet claim a verified engine.
+Watch a reproducible bot match and replay its recording:
 
-This is an independent fan and research project, not affiliated with or endorsed by Wizards of the Coast. Magic: The Gathering and card names belong to their respective owners. No card art is included.
+```sh
+cargo run -p mtg-cli -- demo 42 green white > match.txt
+cargo run -p mtg-cli -- replay match.txt
+```
+
+Seed 42, ordered deck names, and the recorded menu choices reproduce the match.
+Replay v1 is tied to this engine version; recordings are debugging artifacts
+that contain information sufficient to reconstruct hidden state. Do not feed
+recordings or seeds to competitive policies. The policy interface receives
+only a player-specific observation. Human play prints only your hand.
+
+## What the game supports
+
+London mulligans with chosen bottom cards; colored/generic mana payment; one
+land per turn; two main phases; summoning sickness and untapping; optional
+attacks and blocks; multiple blockers; attacker-chosen damage allocation under
+current rules; simultaneous deaths; cleanup discards/damage removal; deck-out;
+and terminal-state enforcement. Combat choices are built incrementally, avoiding
+an exponential menu of complete assignments. Each API rejection is atomic.
+
+The [precise rules scope](docs/rules-scope.md) cites the November 6, 2026 rules,
+explains collapsed priority and mana choices, and documents capacities. The
+[source-backed card catalog](data/cards.json) contains facts and URLs, no art.
+There are no instants, keywords, tokens, or arbitrary cards. This is **not a
+general Magic rules engine**, and these decks are not tournament Constructed decks.
+
+## Build and check
+
+The workspace has three crates: `mtg-kernel` (small pure combat primitives),
+`mtg-engine` (rules, observations, deterministic randomness), and `mtg-cli`
+(terminal interaction and benchmark timing). No third-party Rust dependencies.
+The example bot is a separate observation-only function, not a rules transition.
+
+For full validation, install Python 3, Lean via elan, the pinned Rust toolchain,
+and the [extraction prerequisites](proofs/README.md#regenerate-and-check), then run:
+
+```sh
+./scripts/verify
+```
+
+This runs formatting, Clippy, Cargo tests, source-catalog parity, actual CLI
+smoke tests, **real Bazel Rust targets**, and the Lean specification and regenerated kernel correspondence proofs.
+Bazel 8.4.2 is downloaded on first use and checked against the release checksum;
+`rules_rust` 0.70.0 compiles the same Rust files with Rust 1.98.1:
+
+```sh
+./scripts/bazel test //...
+./scripts/bazel run //:mtg_cli -- demo 42 white green
+(cd proofs && lake build)
+```
+
+Bazel downloads require network access initially; macOS needs Xcode Command Line
+Tools, Linux needs a C linker/toolchain. Download and build caches live under
+`.tools/`, `target/`, and `proofs/.lake/`. They are not source files.
+
+Tests cover rule edges, rejected-action atomicity, observation privacy,
+512 seeded games with invariant checks and exact state replay, and the maximum
+80-card battlefield capacity. CLI tests cover bad input, EOF, arguments, demo
+reproducibility, and recording replay. A decision limit is a truncation, never
+a game-rule draw.
+
+## Measurement and proofs
+
+```sh
+cargo run --release -p mtg-cli -- bench 1000 0 green white
+```
+
+The benchmark reports elapsed monotonic time, action/game counts, throughput,
+wins, and truncations. It includes policy decisions, observation construction,
+validation, and invariants. See [measurement conditions](docs/benchmark.md).
+There is no speed gate or claim of deck balance.
+
+[Formal status and reproduction](proofs/README.md) distinguish checked,
+hand-written Lean specification theorems from extraction of the actual Rust
+kernel. **The Rust engine is tested, not formally verified.** Full-engine
+refinement remains future work, alongside richer decks, policy APIs, batch
+simulation, and training adapters.
+
+This is an independent fan and research project, not affiliated with or endorsed
+by Wizards of the Coast. Magic: The Gathering and card names belong to their
+respective owners. No card art is included.

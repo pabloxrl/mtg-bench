@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+./scripts/extract-kernel
+shasum -a 256 -c proofs/extraction.sha256
+(cd proofs && lake build)
+cd .tools/aeneas/backends/lean
+lake build
+lake env bash -c '
+  set -euo pipefail
+  root="$1"
+  export LEAN_PATH="$root/proofs:$root/proofs/.lake/build/lib/lean:$LEAN_PATH"
+  lean --root="$root/proofs" -o "$root/proofs/generated/MtgKernel.olean" "$root/proofs/generated/MtgKernel.lean"
+  lean --root="$root/proofs" "$root/proofs/Refinement.lean"
+' bash "$root"

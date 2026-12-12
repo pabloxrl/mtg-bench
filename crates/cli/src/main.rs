@@ -1,0 +1,306 @@
+#![forbid(unsafe_code)]
+use mtg_engine::{bot, Action, Deck, Game, Observation, Phase, Player};
+use std::io::{self, Write};
+use std::time::Instant;
+
+fn describe(a: &Action, o: &Observation) -> String {
+    let hand = |i: usize| o.hand[i].facts().name;
+    let permanent = |id: u8| {
+        o.boards
+            .iter()
+            .flatten()
+            .find(|p| p.id == id)
+            .map(|p| p.card.facts().name)
+            .unwrap_or("unknown")
+    };
+    match a {
+        Action::Keep => "Keep this hand".into(),
+        Action::Mulligan => "Mulligan: shuffle, draw seven, then choose bottom cards".into(),
+        Action::Bottom(i) => format!("Put {} on bottom (first choice goes deepest)", hand(*i)),
+        Action::PlayLand(i) => format!("Play {}", hand(*i)),
+        Action::Cast(i) => format!("Cast {} (automatically pay with untapped lands)", hand(*i)),
+        Action::Pass => "Finish this main phase".into(),
+        Action::Attack(id) => format!("Attack with {} #{id}", permanent(*id)),
+        Action::FinishAttacks => "Finish attackers (attacking with none is legal)".into(),
+        Action::Block { blocker, attacker } => format!(
+            "Block {} #{attacker} with {} #{blocker}",
+            permanent(*attacker),
+            permanent(*blocker)
+        ),
+        Action::FinishBlocks => "Finish blockers (blocking with none is legal)".into(),
+        Action::Assign { attacker, blocker } => format!(
+            "Assign 1 damage from {} #{attacker} to {} #{blocker}",
+            permanent(*attacker),
+            permanent(*blocker)
+        ),
+        Action::Discard(i) => format!("Discard {}", hand(*i)),
+        Action::Concede => "Concede".into(),
+    }
+}
+fn show(o: &Observation) {
+    println!(
+        "\nTurn {} · {:?} · active {:?} · decision {:?}",
+        o.turn, o.phase, o.active, o.actor
+    );
+    for i in 0..2 {
+        println!(
+            "Player {}: {} life, {} cards in hand, {} in library",
+            i + 1,
+            o.life[i],
+            o.hand_sizes[i],
+            o.library_sizes[i]
+        );
+        for p in &o.boards[i] {
+            let f = p.card.facts();
+            if p.card.is_land() {
+                println!(
+                    "  #{} {} · {}",
+                    p.id,
+                    f.name,
+                    if p.tapped { "tapped" } else { "untapped" }
+                );
+                continue;
+            }
+            println!(
+                "  #{} {} {}/{} · {}{} · {} damage",
+                p.id,
+                f.name,
+                f.power,
+                f.toughness,
+                if p.tapped { "tapped" } else { "untapped" },
+                if p.sick { ", summoning sick" } else { "" },
+                p.damage
+            );
+        }
+        if !o.graveyards[i].is_empty() {
+            println!(
+                "  Graveyard: {}",
+                o.graveyards[i]
+                    .iter()
+                    .map(|c| c.facts().name)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
+        }
+    }
+    println!(
+        "Your hand: {}",
+        o.hand
+            .iter()
+            .map(|c| {
+                let f = c.facts();
+                if c.is_land() {
+                    return format!("{} (basic land)", f.name);
+                }
+                let symbol = if f.color == mtg_engine::Color::Green {
+                    "G"
+                } else {
+                    "W"
+                };
+                format!(
+                    "{} [cost {}{}, {}/{}]",
+                    f.name,
+                    if f.generic == 0 {
+                        String::new()
+                    } else {
+                        f.generic.to_string()
+                    },
+                    symbol.repeat(f.colored as usize),
+                    f.power,
+                    f.toughness
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    for c in &o.combat {
+        println!(
+            "Attacker #{}: blockers {:?}, damage assigned {:?}",
+            c.attacker, c.blockers, c.assigned
+        );
+    }
+    let explanation=match o.phase {
+        Phase::Mulligan => "Choose whether to keep. Each mulligan reduces your next hand by one.",
+        Phase::Bottom => "Choose bottom cards one at a time; the first selected will be deepest.",
+        Phase::Main1|Phase::Main2 => "Play at most one land this turn, cast creatures you can pay for, or finish the phase.",
+        Phase::Attack => "Choose attackers one at a time, then finish. Tapped or summoning-sick creatures cannot attack.",
+        Phase::Block => "Assign untapped creatures to attackers, then finish. Several creatures may block one attacker.",
+        Phase::Damage => "Allocate every point of this attacker's power among its blockers. No damage order or lethal-first restriction applies.",
+        Phase::Cleanup => "Discard to seven before damage is removed and the next turn begins.",
+    };
+    println!("Next decision: {explanation}");
+    for (i, a) in o.actions.iter().enumerate() {
+        println!("  {}. {}", i + 1, describe(a, o));
+    }
+}
+fn number(line: &str, count: usize) -> Result<usize, &'static str> {
+    let n: usize = line
+        .trim()
+        .parse()
+        .map_err(|_| "Enter a numbered legal action.")?;
+    if n == 0 || n > count {
+        Err("That number is not on the legal-action list.")
+    } else {
+        Ok(n - 1)
+    }
+}
+fn run() -> Result<(), String> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.is_empty() || args[0] == "--help" {
+        println!("Tiny table — 40-card teaching decks\n\ncargo run -p mtg-cli -- play 42 green white\ncargo run -p mtg-cli -- demo 42 green white\ncargo run --release -p mtg-cli -- bench 1000 0 green white\ncargo run -p mtg-cli -- replay MATCH.txt\n\nPlayer 1 starts; in play mode you are player 1. Decks: green or white.\nplay/demo print a replay header and numbered choices; save those lines to replay.\nEOF exits as a truncation. Limits are not game-rule draws.");
+        return Ok(());
+    }
+    if args[0] == "replay" {
+        if args.len() != 2 {
+            return Err("usage: replay MATCH.txt".into());
+        }
+        let text = std::fs::read_to_string(&args[1]).map_err(|e| e.to_string())?;
+        let mut game = None;
+        let mut count = 0;
+        for line in text.lines() {
+            if let Some(header) = line.strip_prefix("REPLAY v1 ") {
+                if game.is_some() {
+                    return Err("duplicate replay header".into());
+                }
+                let parts: Vec<_> = header.split_whitespace().collect();
+                if parts.len() != 3 {
+                    return Err("invalid replay header".into());
+                }
+                game = Some(Game::new(
+                    parts[0].parse().map_err(|_| "invalid seed")?,
+                    [Deck::parse(parts[1])?, Deck::parse(parts[2])?],
+                ));
+            } else if let Some(choice) = line.strip_prefix("CHOICE ") {
+                let g = game.as_mut().ok_or("choice before replay header")?;
+                let actions = g.legal_actions();
+                let n = number(choice, actions.len())?;
+                g.apply(g.actor(), actions[n].clone())?;
+                g.check_invariants()?;
+                count += 1;
+            }
+        }
+        let g = game.ok_or("missing REPLAY v1 header")?;
+        println!(
+            "Replayed {count} actions; outcome {:?}; {}",
+            g.outcome(),
+            if g.outcome().is_some() {
+                "finished"
+            } else {
+                "truncated recording"
+            }
+        );
+        return Ok(());
+    }
+    let mode = args[0].as_str();
+    if !["play", "demo", "bench"].contains(&mode) {
+        return Err("unknown mode; use --help".into());
+    }
+    let expected = if mode == "bench" { 5 } else { 4 };
+    if args.len() != expected {
+        return Err("usage: play|demo SEED DECK DECK, or bench GAMES FIRST_SEED DECK DECK".into());
+    }
+    let offset = if mode == "bench" { 1 } else { 0 };
+    let games: u64 = if mode == "bench" {
+        args[1].parse().map_err(|_| "invalid game count")?
+    } else {
+        1
+    };
+    if games == 0 {
+        return Err("game count must be positive".into());
+    }
+    let seed: u64 = args[1 + offset].parse().map_err(|_| "invalid seed")?;
+    let last_seed = seed.checked_add(games - 1).ok_or("seed range overflow")?;
+    let decks = [
+        Deck::parse(&args[2 + offset])?,
+        Deck::parse(&args[3 + offset])?,
+    ];
+    let start = Instant::now();
+    let mut total = 0;
+    let mut truncated = 0;
+    let mut wins = [0usize; 2];
+    for s in seed..=last_seed {
+        let mut g = Game::new(s, decks);
+        if mode != "bench" {
+            println!("REPLAY v1 {s} {} {}", args[2 + offset], args[3 + offset]);
+        }
+        let mut steps = 0;
+        while g.outcome().is_none() && steps < 10000 {
+            let o = g.observe(g.actor());
+            let action = if mode == "play" && g.actor() == Player::One {
+                show(&o);
+                loop {
+                    print!("> ");
+                    io::stdout().flush().map_err(|e| e.to_string())?;
+                    let mut line = String::new();
+                    if io::stdin()
+                        .read_line(&mut line)
+                        .map_err(|e| e.to_string())?
+                        == 0
+                    {
+                        println!("\nEOF: match truncated, not a draw.");
+                        return Ok(());
+                    }
+                    match number(&line, o.actions.len()) {
+                        Ok(n) => break o.actions[n].clone(),
+                        Err(e) => println!("Rejected: {e} State unchanged."),
+                    }
+                }
+            } else {
+                bot(&o).ok_or("no action in ongoing game")?
+            };
+            if mode != "bench" {
+                println!(
+                    "CHOICE {}",
+                    o.actions.iter().position(|a| *a == action).unwrap() + 1
+                );
+                // Opponent hand choices are not described in human play.
+                if mode == "demo" || g.actor() == Player::One {
+                    println!("{:?}: {}", g.actor(), describe(&action, &o));
+                } else {
+                    println!("Opponent completed a {:?} decision.", o.phase);
+                }
+            }
+            g.apply(g.actor(), action)?;
+            g.check_invariants()?;
+            steps += 1;
+        }
+        total += steps;
+        if let Some(outcome) = g.outcome() {
+            wins[outcome.winner.index()] += 1;
+            if mode != "bench" {
+                println!(
+                    "Game over: {:?} wins ({:?})",
+                    outcome.winner, outcome.reason
+                );
+            }
+        } else {
+            truncated += 1;
+            if mode != "bench" {
+                println!("Decision limit: truncated, not a draw.");
+            }
+        }
+    }
+    if mode == "bench" {
+        let elapsed = start.elapsed().as_secs_f64();
+        println!("games={games} seeds={seed}..={} actions={total} wins={wins:?} truncations={truncated} seconds={elapsed:.6} games_per_second={:.2} actions_per_second={:.2}",last_seed,games as f64/elapsed,total as f64/elapsed);
+    }
+    Ok(())
+}
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("Error: {e}");
+        std::process::exit(2);
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn input_validation() {
+        for s in ["", "-1", "0", "cat", "999999999999999999999999"] {
+            assert!(number(s, 3).is_err());
+        }
+        assert_eq!(number(" 2\n", 3), Ok(1));
+        assert!(number("4", 3).is_err());
+    }
+}

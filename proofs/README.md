@@ -1,0 +1,59 @@
+# Formal evidence and its boundary
+
+`MtgSpec.lean` is a hand-written executable specification. Lean 4.36.0 checks
+universal theorems for nonincreasing remaining life, zero-life exactly when damage
+is sufficient, sequential damage composition, lethal damage, and nonlethal
+survivors after filtering. Run `(cd proofs && lake build)`.
+
+`generated/MtgKernel.lean` and `generated/mtg_kernel.llbc` are output from **the
+actual Rust kernel**, not a manually translated model. The checked-in source is
+`crates/kernel/src/lib.rs`. `Refinement.lean` relates the extracted life-loss and
+lethal-damage functions to `MtgSpec`; generated files and hand-written proofs
+are separate. The extraction pins are in `tool-pins.env`:
+
+- Aeneas `b89ab1eb38812ae8d668fae9974bbb92ca3eb37f`.
+- Its matching Charon `f981ec142c425fd41aa6b1087112af0cb55c9409`.
+- Charon's Rust `nightly-2026-11-25`; the game builds with stable 1.98.1.
+- Lean 4.36.0; the Aeneas backend pins mathlib 4.36.0 and its dependency manifest.
+- Build environment used OCaml 5.3.0 and Dune 3.25.0.
+
+## Regenerate and check
+
+The optional extraction toolchain is substantially heavier than the game.
+Install rustup (on PATH), OPAM with an OCaml 5.3.0 switch, and GNU make (macOS:
+`gmake`). Clone the pinned sources and install Aeneas's declared OCaml build
+dependencies, then build:
+
+```sh
+# First run clones the pinned sources and builds Charon; if dune/dependencies
+# are missing, install them as below and rerun.
+./scripts/bootstrap-extraction
+opam install .tools/aeneas/src --deps-only
+# Activate your switch: eval "$(opam env)"
+./scripts/bootstrap-extraction
+(cd .tools/aeneas/backends/lean && lake exe cache get)
+./scripts/check-refinement
+```
+
+`check-refinement` regenerates LLBC and Lean, checks their hashes and the Rust
+source against `extraction.sha256`, builds the standalone specification
+and Aeneas library, then checks the generated module and correspondence proofs.
+`extract-kernel` checks both tool Git revisions before extracting. Charon uses
+`--preset=aeneas --sysroot=default`: the ordinary pinned sysroot suffices for
+these primitives, whose standard-library operations have Aeneas models. This
+avoids an unnecessary Miri sysroot build; an initial default attempt warned that
+Miri could not create its sandboxed cache, then successfully used this same
+ordinary sysroot. No Rust source or generated declaration was substituted.
+
+After an intentional kernel edit, run `scripts/extract-kernel`, review the
+generated diff, refresh `extraction.sha256` with `shasum -a 256` over the same
+three files, and rerun full verification/review. Never hand-edit generated files.
+
+## What this does not prove
+
+Even correspondence for both tiny primitives does **not** verify the engine's
+mulligans, mana, combat collection/mutation, observations, shuffle, CLI, or bot.
+Those have Rust regression/invariant tests. The proof relies on the Lean kernel,
+Charon/Aeneas translation and standard-library models, and the compiler/toolchain
+boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
+future work. The Rust engine must not be described as formally verified.

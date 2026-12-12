@@ -5,3 +5,6 @@
 /.runtime/
 **/.lake/
 .DS_Store
+
+/proofs/generated/*.olean
+/proofs/generated/*.ilean
