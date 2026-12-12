@@ -11,3 +11,5 @@ Build a small, understandable Magic: The Gathering research engine. Read docs/fi
 - Use nv-symphony issue branches and its verification and independent review helpers. Workers may push and create PRs. Local checks, not CI, gate integration. The repository integration controller may merge a reviewed exact candidate after rerunning local checks; workers do not bypass the controller.
 - Run ./scripts/verify. Record actual commands/results, performance measurement conditions, and remaining proof coverage. Preserve existing work. Do not weaken tests to get a pass.
 - Do not copy personal vault content, local account information, secrets, or internal infrastructure into this public repo.
+
+On resume, read `.nv-evidence/integration-feedback.json` if present. A stale delivery is automatically returned to readiness: integrate the current main, fix the reported failure, and rerun verification and independent review before delivering again.

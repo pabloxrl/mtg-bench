@@ -2,6 +2,8 @@
 
 **Small decks. Real decisions. A tiny table for learning Magic.**
 
+A Rust engine with two rules primitives formally verified through Aeneas and Lean.
+
 Play green's **Bigger on the Inside** or white's **First to the Field** against a
 simple bot. These are 40-card teaching decks: 16 basic lands and four copies of
 six vanilla creatures. Both decks also work for either bot, including mirrors.
@@ -97,6 +99,22 @@ hand-written Lean specification theorems from extraction of the actual Rust
 kernel. **The Rust engine is tested, not formally verified.** Full-engine
 refinement remains future work, alongside richer decks, policy APIs, batch
 simulation, and training adapters.
+
+## Develop with agents
+
+We use nv-symphony to implement scoped issues, run local checks, and obtain a fresh
+independent review. The GitHub integration loop then validates the exact revision
+in a separate checkout and merges automatically. CI is not the gate. Stale
+candidates return to the worker for repair.
+
+```sh
+./scripts/symphony/run.sh --nv-symphony ../nv-symphony --issue 1 --reuse-tool-cache
+```
+
+Replace `1` with an open, authorized issue carrying the `nv-symphony-ready` label.
+Repeat `--issue` for additional work. The launcher keeps development and integration
+together. See [local integration](docs/local-integration.md) for tool setup,
+monitoring, acceptance changes, and retained evidence. Commits use `pabloxrl`.
 
 This is an independent fan and research project, not affiliated with or endorsed
 by Wizards of the Coast. Magic: The Gathering and card names belong to their

@@ -10,3 +10,6 @@
 /proofs/generated/*.ilean
 
 /proofs/generated/*.ir*
+
+__pycache__/
+*.py[cod]
