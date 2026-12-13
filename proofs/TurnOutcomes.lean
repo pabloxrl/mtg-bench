@@ -76,7 +76,7 @@ theorem concede_preserves {decks g} (h : Inv decks g) (ho : g.outcome = none) :
 /-- Signed rules life and saturated remaining life select the same lethal
     outcome; while positive the numerical totals also agree. -/
 theorem signed_life (life damage : U16) :
-    ∃ r, mtg_kernel.lose_life life damage = .ok r ∧
+    ∃ r, mtg_engine.mtg_kernel.lose_life life damage = .ok r ∧
       (r.val = 0 ↔ (life.val : Int) - (damage.val : Int) ≤ 0) ∧
       (0 < r.val → (r.val : Int) = (life.val : Int) - (damage.val : Int)) := by
   obtain ⟨r,hr,hval⟩ := Foundation.engine_life_refines life damage
