@@ -1,0 +1,699 @@
+{
+  "cache_rerun": {
+    "artifact_id": "cc93fc1b494fc037a34430feea00888817e605fd55386e3895a5eb50c44c2380",
+    "elapsed_seconds": 10.598,
+    "generated": 0,
+    "reused": 5460
+  },
+  "catalog": {
+    "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+    "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+    "observed_at": "2026-12-13T16:18:01.824858+00:00",
+    "quarantined_records": 0,
+    "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+    "status": "complete"
+  },
+  "comparison": {
+    "artifact_ids": {
+      "lexical": "4b7081d2cab7db422f78932d3f297989f4f8bc73e319e7b243ad2e25e15954ae",
+      "structured": "d12630df0e0f168bbed32b25ee30bbd1afc2fe5431c8c1ecb740ffbe19ca2780",
+      "text": "cc93fc1b494fc037a34430feea00888817e605fd55386e3895a5eb50c44c2380"
+    },
+    "combination": "equal mean of three cosine scores; fixed before evaluation",
+    "limitations": "No relevance ground truth, tuning, synergy, strength or optimal-play claim; first sorted test revisions only; functional equivalents may cross identities",
+    "metric": "top-1 held-out query vs train identity broad card-type overlap; type is present in inputs, descriptive sanity diagnostic only",
+    "results": {
+      "combined": {
+        "queries": 128,
+        "top1_type_overlap": 0.9765625
+      },
+      "lexical": {
+        "queries": 128,
+        "top1_type_overlap": 0.8203125
+      },
+      "structured": {
+        "queries": 128,
+        "top1_type_overlap": 0.984375
+      },
+      "text": {
+        "queries": 128,
+        "top1_type_overlap": 0.859375
+      }
+    },
+    "split_manifest_hash": "1b81f91f83315732f94f5642f7273f1babd5d2d82527ebf2129ca806effb76de",
+    "test_limit": 128,
+    "test_revisions": 128,
+    "train_revisions": 4379
+  },
+  "conditions": {
+    "batch_size": 16,
+    "cohort": "all archived paper Standard legal observed revisions",
+    "host": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "names": "excluded",
+    "python": "3.14.3",
+    "threads": 2,
+    "timing": "single local CPU run; warm OS/model file caches possible; no throughput guarantee"
+  },
+  "elapsed_seconds": 102.528,
+  "examples": {
+    "lexical": {
+      "artifact_id": "4b7081d2cab7db422f78932d3f297989f4f8bc73e319e7b243ad2e25e15954ae",
+      "observed_at": "2026-12-13T16:18:01.824858+00:00",
+      "query": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+      "rows": [
+        {
+          "card_version": "479438eab513eec2b2b46b99b46093ddb1130c45a9130b9e591904093c3a7ad1",
+          "cosine": 0.9495377041751514,
+          "mana_cost": "{1}{G}",
+          "name": "Druid of the Cowl",
+          "oracle_id": "b1793c3b-25d6-4fae-a99d-cfdd2210ca67",
+          "oracle_text": "{T}: Add {G}.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Druid of the Cowl",
+            "oracle_text": "{T}: Add {G}.",
+            "power": "1",
+            "produced_mana": [
+              "G"
+            ],
+            "toughness": "3",
+            "type_line": "Creature \u2014 Elf Druid"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "3",
+          "type_line": "Creature \u2014 Elf Druid"
+        },
+        {
+          "card_version": "48ee540b4983e8e67387b051737f8aea592e6f43e4b4a97d8d00fc02378e5ffe",
+          "cosine": 0.9203211594675027,
+          "mana_cost": "{1}{G}",
+          "name": "Goobbue Gardener",
+          "oracle_id": "b5c64331-2ba5-43ad-b77c-979875cc39e3",
+          "oracle_text": "{T}: Add {G}.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Goobbue Gardener",
+            "oracle_text": "{T}: Add {G}.",
+            "power": "1",
+            "produced_mana": [
+              "G"
+            ],
+            "toughness": "3",
+            "type_line": "Creature \u2014 Plant Beast"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "3",
+          "type_line": "Creature \u2014 Plant Beast"
+        },
+        {
+          "card_version": "1d86cc6ee6562a0b4ddbf94360860233fb7e41e6eccdca348decaa4ce99feba9",
+          "cosine": 0.9181528484734329,
+          "mana_cost": "{G}",
+          "name": "Ankle Biter",
+          "oracle_id": "ee8f16ba-cbf0-4286-b26c-d78dd35bee17",
+          "oracle_text": "Deathtouch",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 1.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [
+              "Deathtouch"
+            ],
+            "layout": "normal",
+            "mana_cost": "{G}",
+            "name": "Ankle Biter",
+            "oracle_text": "Deathtouch",
+            "power": "1",
+            "toughness": "1",
+            "type_line": "Creature \u2014 Snake"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "1",
+          "type_line": "Creature \u2014 Snake"
+        },
+        {
+          "card_version": "c321adf848b104d4e2b06c21fd41746a18e9df03e32b7ce7aaf281429ab2cac3",
+          "cosine": 0.8868853051106793,
+          "mana_cost": "{1}{G}{G}",
+          "name": "Regal Imperiosaur",
+          "oracle_id": "83a76601-ef59-4888-af70-5088dd1f504c",
+          "oracle_text": "Other Dinosaurs you control get +1/+1.",
+          "playable": false,
+          "power": "5",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 3.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}{G}",
+            "name": "Regal Imperiosaur",
+            "oracle_text": "Other Dinosaurs you control get +1/+1.",
+            "power": "5",
+            "toughness": "4",
+            "type_line": "Creature \u2014 Dinosaur"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "4",
+          "type_line": "Creature \u2014 Dinosaur"
+        },
+        {
+          "card_version": "0b2b660bdf4e96d6c2888ea4bffc1b5cd65318ba509f6c75a1b9e231b9edaf7e",
+          "cosine": 0.8794547314430693,
+          "mana_cost": "{1}{G}",
+          "name": "Noxious Newt",
+          "oracle_id": "1232c461-643c-40a3-901e-09b665f817da",
+          "oracle_text": "Deathtouch\n{T}: Add {G}.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [
+              "Deathtouch"
+            ],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Noxious Newt",
+            "oracle_text": "Deathtouch\n{T}: Add {G}.",
+            "power": "1",
+            "produced_mana": [
+              "G"
+            ],
+            "toughness": "2",
+            "type_line": "Creature \u2014 Salamander"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "2",
+          "type_line": "Creature \u2014 Salamander"
+        }
+      ]
+    },
+    "structured": {
+      "artifact_id": "d12630df0e0f168bbed32b25ee30bbd1afc2fe5431c8c1ecb740ffbe19ca2780",
+      "observed_at": "2026-12-13T16:18:01.824858+00:00",
+      "query": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+      "rows": [
+        {
+          "card_version": "8fbe53a9a78a28c8b36623aaf1d475286dda472c192ed88d40639715d698c3bc",
+          "cosine": 0.8970851972674927,
+          "mana_cost": "{G}",
+          "name": "Ixalli's Lorekeeper",
+          "oracle_id": "a3ce0fa9-8742-4e2c-a8a0-00fc009f998a",
+          "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a Dinosaur spell or activate an ability of a Dinosaur source.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 1.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{G}",
+            "name": "Ixalli's Lorekeeper",
+            "oracle_text": "{T}: Add one mana of any color. Spend this mana only to cast a Dinosaur spell or activate an ability of a Dinosaur source.",
+            "power": "1",
+            "produced_mana": [
+              "B",
+              "G",
+              "R",
+              "U",
+              "W"
+            ],
+            "toughness": "1",
+            "type_line": "Creature \u2014 Human Druid"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "1",
+          "type_line": "Creature \u2014 Human Druid"
+        },
+        {
+          "card_version": "9dae9a91113134cbde06af369db99e28bf6848673345eacf3e11f59f24ccff8f",
+          "cosine": 0.8714212232522969,
+          "mana_cost": "{G}",
+          "name": "Virulent Emissary",
+          "oracle_id": "3d4bec90-7bbc-4385-a2b8-303c7a8d0a0f",
+          "oracle_text": "Deathtouch\nWhenever another creature you control enters, you gain 1 life.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 1.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [
+              "Deathtouch"
+            ],
+            "layout": "normal",
+            "mana_cost": "{G}",
+            "name": "Virulent Emissary",
+            "oracle_text": "Deathtouch\nWhenever another creature you control enters, you gain 1 life.",
+            "power": "1",
+            "toughness": "1",
+            "type_line": "Creature \u2014 Elf Assassin"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "1",
+          "type_line": "Creature \u2014 Elf Assassin"
+        },
+        {
+          "card_version": "3a3f1c21ef724045ad254d413c2ffad8d9f9619dae3aabb4bec3f64cbf0a416a",
+          "cosine": 0.8625819204495122,
+          "mana_cost": "{G}",
+          "name": "Molt Tender",
+          "oracle_id": "9a39ca64-e1a9-42ef-8efd-6aa3edde3d93",
+          "oracle_text": "{T}: Mill a card. (Put the top card of your library into your graveyard.)\n{T}, Exile a card from your graveyard: Add one mana of any color.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 1.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [
+              "Mill"
+            ],
+            "layout": "normal",
+            "mana_cost": "{G}",
+            "name": "Molt Tender",
+            "oracle_text": "{T}: Mill a card. (Put the top card of your library into your graveyard.)\n{T}, Exile a card from your graveyard: Add one mana of any color.",
+            "power": "1",
+            "produced_mana": [
+              "B",
+              "G",
+              "R",
+              "U",
+              "W"
+            ],
+            "toughness": "1",
+            "type_line": "Creature \u2014 Insect Druid"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "1",
+          "type_line": "Creature \u2014 Insect Druid"
+        },
+        {
+          "card_version": "e8293b214e1561190ddcef13a1d8212d33583152d29d35f6a6073ec6cb8b7bcd",
+          "cosine": 0.8593378316312403,
+          "mana_cost": "{G}",
+          "name": "Hemosymbic Mite",
+          "oracle_id": "103e0b63-fbde-4054-91f7-dd04b40b59ef",
+          "oracle_text": "Whenever this creature becomes tapped, another target creature you control gets +X/+X until end of turn, where X is this creature's power.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 1.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{G}",
+            "name": "Hemosymbic Mite",
+            "oracle_text": "Whenever this creature becomes tapped, another target creature you control gets +X/+X until end of turn, where X is this creature's power.",
+            "power": "1",
+            "toughness": "1",
+            "type_line": "Creature \u2014 Mite"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "1",
+          "type_line": "Creature \u2014 Mite"
+        },
+        {
+          "card_version": "9d746e75562231deb83765db64f16f1e9aad24cd5a3fe359f1625e0ba49a2596",
+          "cosine": 0.8593378316312403,
+          "mana_cost": "{G}",
+          "name": "Mild-Mannered Librarian",
+          "oracle_id": "fb7070ab-c234-4d54-8cdc-caf106bf24a6",
+          "oracle_text": "{3}{G}: This creature becomes a Werewolf. Put two +1/+1 counters on it and you draw a card. Activate only once.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 1.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{G}",
+            "name": "Mild-Mannered Librarian",
+            "oracle_text": "{3}{G}: This creature becomes a Werewolf. Put two +1/+1 counters on it and you draw a card. Activate only once.",
+            "power": "1",
+            "toughness": "1",
+            "type_line": "Creature \u2014 Human"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "1",
+          "type_line": "Creature \u2014 Human"
+        }
+      ]
+    },
+    "text": {
+      "artifact_id": "cc93fc1b494fc037a34430feea00888817e605fd55386e3895a5eb50c44c2380",
+      "observed_at": "2026-12-13T16:18:01.824858+00:00",
+      "query": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+      "rows": [
+        {
+          "card_version": "479438eab513eec2b2b46b99b46093ddb1130c45a9130b9e591904093c3a7ad1",
+          "cosine": 0.9972909735870727,
+          "mana_cost": "{1}{G}",
+          "name": "Druid of the Cowl",
+          "oracle_id": "b1793c3b-25d6-4fae-a99d-cfdd2210ca67",
+          "oracle_text": "{T}: Add {G}.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Druid of the Cowl",
+            "oracle_text": "{T}: Add {G}.",
+            "power": "1",
+            "produced_mana": [
+              "G"
+            ],
+            "toughness": "3",
+            "type_line": "Creature \u2014 Elf Druid"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "3",
+          "type_line": "Creature \u2014 Elf Druid"
+        },
+        {
+          "card_version": "4656e7459039f9a3bcdf846b86edd1141a95de8dda8e1cb66ec96e6b058df17a",
+          "cosine": 0.9553311443831934,
+          "mana_cost": "{1}{G}",
+          "name": "Jibbirik Omnivore",
+          "oracle_id": "9cda6cb8-c254-413a-babd-0e24e7b89cc4",
+          "oracle_text": "",
+          "playable": false,
+          "power": "3",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Jibbirik Omnivore",
+            "oracle_text": "",
+            "power": "3",
+            "toughness": "2",
+            "type_line": "Creature \u2014 Beast"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "2",
+          "type_line": "Creature \u2014 Beast"
+        },
+        {
+          "card_version": "48ee540b4983e8e67387b051737f8aea592e6f43e4b4a97d8d00fc02378e5ffe",
+          "cosine": 0.9515934482762176,
+          "mana_cost": "{1}{G}",
+          "name": "Goobbue Gardener",
+          "oracle_id": "b5c64331-2ba5-43ad-b77c-979875cc39e3",
+          "oracle_text": "{T}: Add {G}.",
+          "playable": false,
+          "power": "1",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Goobbue Gardener",
+            "oracle_text": "{T}: Add {G}.",
+            "power": "1",
+            "produced_mana": [
+              "G"
+            ],
+            "toughness": "3",
+            "type_line": "Creature \u2014 Plant Beast"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "3",
+          "type_line": "Creature \u2014 Plant Beast"
+        },
+        {
+          "card_version": "8ee528432acd053b752a7a000bbbe64b16322f8a92503edf7f3e22da15c5338d",
+          "cosine": 0.9510693818569486,
+          "mana_cost": "{1}{G}",
+          "name": "Bear Cub",
+          "oracle_id": "ed206651-3d9b-4546-8d45-0682817192fd",
+          "oracle_text": "",
+          "playable": false,
+          "power": "2",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 2.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{1}{G}",
+            "name": "Bear Cub",
+            "oracle_text": "",
+            "power": "2",
+            "toughness": "2",
+            "type_line": "Creature \u2014 Bear"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "2",
+          "type_line": "Creature \u2014 Bear"
+        },
+        {
+          "card_version": "25b82d312507ab04c14bc7cfa9cd6314dd4b96a3ca923bfda951c181dd846811",
+          "cosine": 0.9491264729072018,
+          "mana_cost": "{3}{G}",
+          "name": "Ordinary Bear",
+          "oracle_id": "89a2fab8-b074-42aa-a871-d9c5de2d0895",
+          "oracle_text": "",
+          "playable": false,
+          "power": "4",
+          "runtime_support": "unverified_catalog_mapping",
+          "source_fields": {
+            "cmc": 4.0,
+            "color_identity": [
+              "G"
+            ],
+            "colors": [
+              "G"
+            ],
+            "keywords": [],
+            "layout": "normal",
+            "mana_cost": "{3}{G}",
+            "name": "Ordinary Bear",
+            "oracle_text": "",
+            "power": "4",
+            "toughness": "5",
+            "type_line": "Creature \u2014 Bear"
+          },
+          "support_note": "No checked catalog-to-runtime bridge yet; research similarity grants no support",
+          "toughness": "5",
+          "type_line": "Creature \u2014 Bear"
+        }
+      ]
+    }
+  },
+  "executed_at": "2026-12-13T18:42:06.100161+00:00",
+  "fixture": false,
+  "kind": "actual-local-text-model-cohort-run",
+  "limitations": "Type overlap is an input-visible descriptive diagnostic, not relevance ground truth, synergy or play strength. No model fitting. Catalog-runtime mapping remains unverified pending GH-14. Artifacts/weights ignored; receipt pins hashes. Ordered long inputs chunked, not sentence-transformers truncation defaults.",
+  "model": {
+    "dimension": 384,
+    "dtype": "float32-le",
+    "files": {
+      "onnx/model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+    },
+    "long_input": "all WordPiece tokens, consecutive 254-token chunks plus CLS/SEP; no truncation",
+    "normalization": "L2 after pooling",
+    "pooling": "attention-mask mean per 256-token chunk; token-count weighted chunk mean",
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "peak_process_rss_bytes": 1621819392,
+  "runs": {
+    "lexical": {
+      "artifact_id": "4b7081d2cab7db422f78932d3f297989f4f8bc73e319e7b243ad2e25e15954ae",
+      "elapsed_seconds": 12.61,
+      "generated": 0,
+      "reused": 5460
+    },
+    "structured": {
+      "artifact_id": "d12630df0e0f168bbed32b25ee30bbd1afc2fe5431c8c1ecb740ffbe19ca2780",
+      "elapsed_seconds": 10.729,
+      "generated": 0,
+      "reused": 5460
+    },
+    "text": {
+      "artifact_id": "cc93fc1b494fc037a34430feea00888817e605fd55386e3895a5eb50c44c2380",
+      "elapsed_seconds": 13.098,
+      "generated": 0,
+      "reused": 5460
+    }
+  },
+  "runtime": {
+    "numpy": "2.4.2",
+    "onnxruntime": "1.24.4",
+    "tokenizers": "0.22.2"
+  },
+  "initial_generation": {
+    "lexical": {
+      "artifact_id": "4b7081d2cab7db422f78932d3f297989f4f8bc73e319e7b243ad2e25e15954ae",
+      "generated": 5419,
+      "reused": 41,
+      "elapsed_seconds": 8.432
+    },
+    "structured": {
+      "artifact_id": "d12630df0e0f168bbed32b25ee30bbd1afc2fe5431c8c1ecb740ffbe19ca2780",
+      "generated": 5419,
+      "reused": 41,
+      "elapsed_seconds": 8.177
+    },
+    "text": {
+      "artifact_id": "cc93fc1b494fc037a34430feea00888817e605fd55386e3895a5eb50c44c2380",
+      "generated": 5419,
+      "reused": 41,
+      "elapsed_seconds": 218.968
+    }
+  },
+  "initial_generation_conditions": {
+    "method": "generate(catalog, output, kind, model_cache, batch_size=16, threads=2, standard=True, exclude_name=True) for lexical, structured, text; actual local model, no mocks",
+    "concurrent_work": "Offline/Bazel checks and supplemental two-input local model check overlapped; not an isolated throughput benchmark",
+    "completion": "All vector artifacts published. Superseded slow diagnostic processes were terminated after generation; the final checked-in smoke runner completed against these exact cached artifacts."
+  },
+  "commands": [
+    "PYTHONPATH=research .artifacts/data-venv/bin/python -m mtg_data model-download --model-cache .artifacts/model-download-smoke",
+    "PYTHONPATH=research .artifacts/data-venv/bin/python research/smoke_embeddings.py \"$CAT\" --output .artifacts/embedding-live --model-cache .artifacts/models --receipt docs/evidence/card-embeddings-live.json --card 68954295-54e3-4303-a6bc-fc4547a4e3a3"
+  ],
+  "source_receipt": "docs/evidence/scryfall-live-catalog.json",
+  "optional_environment_lock_sha256": "812572353a4d30f0909100d38468a0f75ee970ecd1c590893a8544b9dfda8cd3",
+  "explicit_download_smoke": {
+    "fresh_cache": true,
+    "model": {
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "files": {
+        "onnx/model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+        "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+      },
+      "dimension": 384,
+      "pooling": "attention-mask mean per 256-token chunk; token-count weighted chunk mean",
+      "normalization": "L2 after pooling",
+      "dtype": "float32-le",
+      "long_input": "all WordPiece tokens, consecutive 254-token chunks plus CLS/SEP; no truncation"
+    },
+    "status": "verified-local-cache"
+  },
+  "long_input_model_smoke": {
+    "actual_local_model": true,
+    "tokens": [
+      611,
+      612
+    ],
+    "dimension": 384,
+    "cosine_after_late_face_change": 0.9952053110262058,
+    "vectors_differ": true,
+    "input_description": "Synthetic 611/612-token ordered two-face text; only late-face text changed, from flying haste to destroy all creatures. Supplemental real model check, separate from archived cohort."
+  },
+  "bazel_model_smoke": {
+    "artifact_id": "099788e50866d608b86b9cd49a628e8a1ec50f287f620662516849e8f16b5212",
+    "generated": 6,
+    "reused": 0,
+    "command": "./scripts/bazel run //research:model_cli -- embed \"$FIXTURE_CATALOG\" --kind text --model-cache .artifacts/models --batch-size 2 --output .artifacts/bazel-model-vectors",
+    "actual_model": true,
+    "source": "six-row offline catalog fixture; supplemental monorepo runtime check"
+  },
+  "comparison_repeat": {
+    "matched_final_results": true,
+    "elapsed_seconds": 28.865,
+    "method": "embeddings.compare(catalog, three_artifacts, split, limit=128); final bounded transfer and fixed training table implementation",
+    "concurrent_work": "Other local diagnostic work overlapped"
+  }
+}

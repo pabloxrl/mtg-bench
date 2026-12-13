@@ -140,3 +140,6 @@ No functional-equivalence or temporal split is implemented, and no release date
 is treated as evidence of historical text. Evaluations should select their
 cohort explicitly and retain its pinned catalog; this command partitions the
 entire accepted catalog, so filtered views inherit the same assignments.
+
+Continue with [local card embeddings and exact similarity](card-embeddings.md)
+for explicit CPU model download, offline baselines and identity-split diagnostics.

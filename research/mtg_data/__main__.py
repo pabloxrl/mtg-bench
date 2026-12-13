@@ -50,9 +50,43 @@ def main(argv=None):
     fixture = sub.add_parser("fixture", help="Build an offline catalog from a local JSONL fixture; never connects to network")
     fixture.add_argument("input", type=Path)
     fixture.add_argument("--output", type=Path, required=True)
+    from . import embeddings as emb
+    download = sub.add_parser("model-download", help="Explicitly download and hash-check pinned local text weights/tokenizer")
+    download.add_argument("--model-cache", type=Path, default=Path(".artifacts/models"))
+    embed = sub.add_parser("embed", help="Offline vectors with exact-input resumable cache")
+    embed.add_argument("directory", type=Path)
+    embed.add_argument("--output", type=Path, default=Path(".artifacts/vectors"))
+    embed.add_argument("--kind", choices=["lexical", "structured", "text"], default="lexical")
+    embed.add_argument("--model-cache", type=Path, default=Path(".artifacts/models"))
+    embed.add_argument("--batch-size", type=int, default=16)
+    embed.add_argument("--threads", type=int, default=2)
+    embed.add_argument("--standard", action="store_true", help="Archived paper Standard legal cohort")
+    embed.add_argument("--observed-date", help="Exact archived observation YYYY-MM-DD")
+    embed.add_argument("--exclude-name", action="store_true")
+    similar = sub.add_parser("similar", help="Exact cosine neighbors with source text and runtime status")
+    similar.add_argument("directory", type=Path)
+    similar.add_argument("artifact", type=Path)
+    similar.add_argument("--card", required=True)
+    similar.add_argument("--count", type=int, default=10)
+    similar.add_argument("--standard", action="store_true")
+    similar.add_argument("--observed-date")
+    compare = sub.add_parser("embedding-compare", help="Held-out identity-split baseline retrieval diagnostic")
+    compare.add_argument("directory", type=Path)
+    compare.add_argument("artifacts", nargs=3, type=Path)
+    compare.add_argument("--split", type=Path, required=True)
+    compare.add_argument("--limit", type=int, default=128)
     args = parser.parse_args(argv)
     try:
-        if args.command == "query":
+        if args.command == "model-download":
+            result = emb.download(args.model_cache)
+        elif args.command == "embed":
+            result = emb.generate(args.directory, args.output, args.kind, args.model_cache,
+                                  args.batch_size, args.threads, args.standard, args.observed_date, args.exclude_name)
+        elif args.command == "similar":
+            result = emb.neighbors(args.directory, args.artifact, args.card, args.count, args.standard, args.observed_date)
+        elif args.command == "embedding-compare":
+            result = emb.compare(args.directory, args.artifacts, args.split, args.limit)
+        elif args.command == "query":
             result = e.query(args.directory, args.kind, args.card, args.platform, args.other)
         elif args.command == "features":
             result = e.features(args.directory, args.exclude_name)

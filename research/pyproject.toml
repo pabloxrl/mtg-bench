@@ -4,3 +4,7 @@ version = "0.1.0"
 description = "Offline text-only Magic research source snapshots"
 requires-python = "==3.14.3"
 dependencies = ["duckdb==1.4.3"]
+
+# Install model-requirements.txt for the fully pinned, hashed optional environment.
+[project.optional-dependencies]
+model = ["numpy==2.4.2", "onnxruntime==1.24.4", "tokenizers==0.22.2"]

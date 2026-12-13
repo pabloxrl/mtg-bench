@@ -34,3 +34,28 @@ py_test(
     data = glob(["tests/fixtures/*"]),
     deps = [":mtg_data"],
 )
+
+py_test(
+    name = "embeddings_test",
+    srcs = ["tests/test_embeddings.py"],
+    main = "tests/test_embeddings.py",
+    data = glob(["tests/fixtures/*"]),
+    deps = [":mtg_data"],
+)
+
+# The same locked environment serves explicit model binaries; no target fetches weights.
+exports_files(["model-requirements.txt", "smoke_embeddings.py"])
+
+py_binary(
+    name = "model_cli",
+    srcs = ["cli.py"],
+    main = "cli.py",
+    deps = [":mtg_data", "@model_pip//numpy", "@model_pip//onnxruntime", "@model_pip//tokenizers"],
+)
+
+py_binary(
+    name = "model_smoke",
+    srcs = ["smoke_embeddings.py"],
+    main = "smoke_embeddings.py",
+    deps = [":mtg_data", "@model_pip//numpy", "@model_pip//onnxruntime", "@model_pip//tokenizers"],
+)

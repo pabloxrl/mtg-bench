@@ -13,3 +13,7 @@ use_repo(python, "python_3_14_3")
 pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
 pip.parse(hub_name = "research_pip", python_version = "3.14.3", requirements_lock = "//research:requirements.txt")
 use_repo(pip, "research_pip")
+
+# Optional local CPU inference targets use the same fully pinned Python environment.
+pip.parse(hub_name = "model_pip", python_version = "3.14.3", requirements_lock = "//research:model-requirements.txt")
+use_repo(pip, "model_pip")

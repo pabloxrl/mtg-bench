@@ -127,13 +127,13 @@ Exact revision evidence is retained in the
 [GH-9 workpad](https://github.com/pabloxrl/mtg-bench/issues/9#issuecomment-7667621967)
 and its delivery PR. Repository integration remains a separate local gate.
 
-## Next: explore the card catalog
+## Explore the card catalog
 
 After the rules-verification milestone, the [card-data plan](docs/card-data-plan.md)
 adds versioned public card snapshots, a Parquet/DuckDB research catalog,
-structured features and local text-embedding experiments—no images or artwork. You will be able to query
-a dated Standard pool and compare cards while keeping engine support and proof
-coverage explicit. This is queued work; it does not yet make Standard playable.
+structured features and local text-embedding experiments using text only. Query
+a dated Standard pool and compare cards with the [local similarity guide](docs/card-embeddings.md).
+The checked runtime bridge remains subsequent work; Standard is not playable.
 
 ## Develop with agents
 
@@ -161,8 +161,8 @@ respective owners. No card art is included.
 Capture immutable, text-only Scryfall Oracle/Default source snapshots with the
 [research CLI](docs/source-snapshots.md). This data package is separate from the
 verified two-deck engine; importing cards does not make them playable or proved.
-Parquet normalization and dated Standard observations are implemented; feature
-experiments and embeddings remain subsequent work.
+Parquet normalization, dated Standard observations, feature experiments and local
+text embeddings are implemented as research tooling.
 
 The [research catalog guide](docs/research-catalog.md) normalizes immutable source
 snapshots into text-only Parquet cards, ordered faces, printings and dated legality
@@ -171,3 +171,6 @@ observations. Imported cards remain outside runtime support and proof coverage.
 The [executable experiment walkthrough](docs/card-experiments.md) explores cards,
 pinned Standard cohorts and revisions with DuckDB, then produces versioned
 text/structured features and seeded identity-grouped evaluation manifests.
+
+The [local similarity guide](docs/card-embeddings.md) adds explicit pinned CPU-model
+download, resumable vectors, offline baselines and exact held-out diagnostics.
