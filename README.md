@@ -100,6 +100,15 @@ kernel. **The Rust engine is tested, not formally verified.** Full-engine
 refinement remains future work, alongside richer decks, policy APIs, batch
 simulation, and training adapters.
 
+## What we are proving next
+
+The [active verification plan](docs/formal-verification-plan.md) covers every
+rule necessary for these two decks, including mirrors: opening hands and
+mulligans, mana and deployment, combat, turns and outcomes, and the player
+information boundary. Seven dependent stages finish with a whole-game
+refinement proof. This is work in progress, not additional verified coverage.
+The [milestone](https://github.com/pabloxrl/mtg-bench/milestone/1) tracks the work.
+
 ## Develop with agents
 
 We use nv-symphony to implement scoped issues, run local checks, and obtain a fresh
@@ -108,12 +117,13 @@ in a separate checkout and merges automatically. CI is not the gate. Stale
 candidates return to the worker for repair.
 
 ```sh
-./scripts/symphony/run.sh --nv-symphony ../nv-symphony --issue 1 --reuse-tool-cache
+./scripts/symphony/run.sh --nv-symphony ../nv-symphony --queue symphony-queue.json --reuse-tool-cache
 ```
 
-Replace `1` with an open, authorized issue carrying the `nv-symphony-ready` label.
-Repeat `--issue` for additional work. The launcher keeps development and integration
-together. See [local integration](docs/local-integration.md) for tool setup,
+The queue releases each stage after its predecessors have locally verified
+integrated evidence. For an independent task, use `--issue <number>` instead
+and label that authorized issue `nv-symphony-ready`. The launcher keeps
+development and integration together. See [local integration](docs/local-integration.md) for tool setup,
 monitoring, acceptance changes, and retained evidence. Commits use `pabloxrl`.
 
 This is an independent fan and research project, not affiliated with or endorsed

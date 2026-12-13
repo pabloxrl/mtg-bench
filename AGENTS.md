@@ -1,6 +1,6 @@
 # Working on mtg-bench
 
-Build a small, understandable Magic: The Gathering research engine. Read docs/first-milestone.md before coding.
+Build a small, understandable Magic: The Gathering research engine. Read docs/first-milestone.md and docs/formal-verification-plan.md before coding.
 
 - Use Rust for the engine. Keep the deterministic rules core independent of terminal I/O, policies, clocks, networking, and logging. Use safe Rust; measure performance rather than promising it.
 - Cargo is the friendly local entry point; Bazel is the monorepo build graph. Both must build and test the same sources. Pin tools and dependencies. Keep future simulation/training adapters outside the rules core.
@@ -13,3 +13,5 @@ Build a small, understandable Magic: The Gathering research engine. Read docs/fi
 - Do not copy personal vault content, local account information, secrets, or internal infrastructure into this public repo.
 
 On resume, read `.nv-evidence/integration-feedback.json` if present. A stale delivery is automatically returned to readiness: integrate the current main, fix the reported failure, and rerun verification and independent review before delivering again.
+
+The active milestone is formal verification of all rules necessary for the two existing teaching decks (including mirrors). Do not add new cards/mechanics or training/UI features during this milestone. Each stage must connect actual runtime Rust to a Lean specification through genuine extraction, preserve existing proofs and update the rule-to-theorem coverage registry. Preconditions must be initialized and preserved; unproved reachable branches, game-rule axioms, sorry/admit or a proof-only shadow engine cannot satisfy acceptance. Read the assigned stage in docs/tasks and its predecessor evidence. The sequential queue is controller-owned; workers must not edit it or its acceptance gates.

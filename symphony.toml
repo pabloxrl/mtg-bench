@@ -3,9 +3,9 @@ enabled = true
 repository = "https://github.com/pabloxrl/mtg-bench.git"
 base_branch = "main"
 required_tools = ["git", "codex", "cargo", "python3", "gh"]
-setup_commands = ["git config user.name pabloxrl", "git config user.email 3399745+pabloxrl@users.noreply.github.com"]
+setup_commands = ["git config user.name pabloxrl", "git config user.email 3399745+pabloxrl@users.noreply.github.com", "python3 scripts/symphony/provision.py"]
 verify_commands = ["./scripts/verify"]
-notes = "Read AGENTS.md and docs/first-milestone.md. Local validation is authoritative; do not wait for CI. Use pabloxrl for every commit. Deliver a verified PR with independent review; a separate repo-local integration controller will merge it. Never claim formal refinement without genuine extraction and checked proofs."
+notes = "Read AGENTS.md and docs/formal-verification-plan.md. The active scope is every necessary rule for the two existing decks, including mirrors. Do not expand the card pool. Local validation is authoritative; do not wait for CI. Use pabloxrl for every commit. Deliver a verified PR with independent review; a separate repo-local integration controller will merge it. Never claim formal refinement without genuine extraction and checked proofs."
 
 [tracker]
 kind = "github"

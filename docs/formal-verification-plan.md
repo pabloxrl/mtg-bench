@@ -1,0 +1,84 @@
+# Prove the game we actually play
+
+## Goal and boundary
+
+Formally verify every rules behavior necessary to play the two existing 40-card teaching decks, for all four ordered deck pairings (including mirrors). The proof must cover the actual Rust implementation used by the CLI and future policies, not a separate unconnected model. The November 6, 2026 Comprehensive Rules and `docs/rules-scope.md` define the interpretation to review.
+
+This is a finite card pool: Forest, Plains, and the twelve existing vanilla creatures. No new cards, keywords, instants, triggers, tokens, multiplayer, sideboards or general stack engine. Prove the equivalence of the existing collapsed priority/mana choices for this pool, or repair the simplification if it loses a meaningful decision. The first-player convention and decision-maker-only concession remain explicit API restrictions. CLI formatting, operating systems, compilers, policy strength and graphical interfaces are outside the rules proof.
+
+The current Rust correspondence covers only `lose_life` and `lethal`. Every other item below starts **unverified**. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
+
+## What counts as complete
+
+For states reachable from either supported deck, the shipped initialization, legal choices, action transition and observation code must refine an independently specified Lean rules model. The public action API must reject invalid actions without changing state; accepted actions must implement exactly the specified rule and preserve validity. Every complete legal choice must remain expressible through the incremental menus. Outcomes, public information, and hidden information must agree with the model.
+
+The final proof connects initialization and each transition by induction over legal histories. Preconditions must be proved at initialization and preserved, not assumed anew at every move. Cover bounded integer safety, index safety, no Rust panic on valid API inputs, and termination of the computations used by the rules. A theorem conditional on an unproved invariant or successful execution is partial coverage, not completion.
+
+Lean's kernel, pinned Charon/Aeneas translation and reviewed upstream standard-library models form the declared trust boundary. Do not hide game functions behind external/opaque models, manually replace generated implementations, introduce `sorry`/`admit`/project axioms, assume the desired conclusion, or exclude a reachable rule branch. Audit transitive theorem axioms, not just text. Generated outputs must come from the same Rust sources that Cargo and Bazel build.
+
+## Delivery sequence
+
+| Stage | Concrete result | Depends on |
+| --- | --- | --- |
+| 1. Extraction and state foundation | Extract the real rules call graph; define specification/state relation and exhaustive rule-to-code-to-theorem coverage registry; prove initial nontrivial catalog/player properties | Existing two primitives |
+| 2. Start a game and mulligan | Deck construction, deterministic shuffle/permutation, opening hands, public declaration rounds, redraws and chosen bottom order refine the rules model | 1 |
+| 3. Pay and deploy | Complete mana-payment decisions, one land per turn, casting, card-zone movement, IDs and entry flags | 2 |
+| 4. Fight | Attack/block legality and expressiveness, allocation, simultaneous damage/deaths and resulting zones/life | 3 |
+| 5. Advance and finish | Turn/phase order, first draw skip, untap/sickness reset, cleanup, deck-out, life loss, concession and terminal states | 4 |
+| 6. Safe player interface | Legal-menu soundness/completeness, invalid-action atomicity, observation noninterference, replay determinism, independent state copies | 5 |
+| 7. Compose and audit | Initialization plus every transition preserve invariants and refine the two-deck rules; no uncovered branches or hidden assumptions; release claim reviewed | 6 |
+
+Tasks in `docs/tasks/verification-*.md` define acceptance. GitHub issue numbers and dependencies live in `symphony-queue.json`. Only the first unfinished stage whose predecessors have verified integrated receipts is released. Serial delivery keeps overlapping state/specification changes coherent. Later stages may add lemmas needed by their predecessors but must preserve proved results. Workers should report exact tool limitations with reproductions rather than quietly reducing scope.
+
+## Rules and implementation coverage
+
+The foundation task must turn this inventory into a machine-readable registry linking each obligation to actual Rust symbols, generated declarations, Lean theorem names, preconditions and status. Statuses distinguish planned, extracted, specification-only, and proved refinement. A whole-game claim requires every required row and the composition theorem to pass.
+
+| Required behavior | Current Rust surface | Proof obligation |
+| --- | --- | --- |
+| Catalog and decks | `Card::facts`, `Card::is_land`, `Deck::cards` | Exact checked-in card facts, 40-card multiset, 16 lands/24 creatures, supported constructors only |
+| Players and representation | `Player`, `Seat`, `Permanent`, `Game` | Two players, other/index laws, conserved card multisets, unique IDs, phase/actor consistency, deck-derived bounds |
+| Random initialization | `random`, `shuffle`, `Game::new` | Specified wrapping arithmetic, deterministic behavior, permutation conservation, 20 life/seven cards/33 library, no panic, explicit termination |
+| London mulligans | `Keep`, `Mulligan`, `Bottom`, `advance_mulligan` | Correct public ordering, kept players leave rounds, redraw multiset, bottom counts/order, seven-mulligan bound |
+| Mana and deployment | `payment`, `PlayLand`, `Cast` | Payment succeeds iff affordable, distinct untapped lands, correct colors/total, no overpayment; one land; exact zone/flag/ID changes |
+| Declare combat | `Attack`, `FinishAttacks`, `Block`, `FinishBlocks` | Optional attack sets, eligible untapped nonsick attackers, untapped blockers regardless of sickness, one attack per blocker, multiple blocks, completeness of incremental choices |
+| Allocate and resolve | `pending_damage`, `Assign`, `advance_damage` | Every point allocated legally, overassignment allowed, no removed lethal-first restriction, blocked status retained; snapshot simultaneous damage and deaths |
+| Phases and cleanup | `Pass`, `Discard`, `cleanup` | Main phases and combat sequence, discard to seven before cleanup, damage removal, untap, sickness/land reset, correct next actor/draw |
+| Outcomes | life/deck-out/concession branches, `outcome` | Correct winner/reason, absorbing terminal state, no post-terminal actions; nonnegative-life abstraction preserves outcomes |
+| Public API | `legal_actions`, `apply`, `observe` | Sound/complete available actions, rejection atomicity including RNG, public-only observations and legal menus, no hidden hand/library/RNG leakage |
+| Histories and search copies | `Game::clone`, action sequences | Same seed/decks/actions same state, deterministic branch replay; applying to a cloned state cannot alter the original or siblings |
+| Whole game | `new` + `apply` + observers | All required invariants initialized/preserved; extracted implementation refines modeled traces and observations; bounds sufficient for all reachable games |
+
+Card identity is conserved as a multiset even when identical copies are represented by one card enum; permanent IDs must remain unique. Validity must include combat references, assignment lengths, phase-specific action preconditions, mulligan bookkeeping and outcome consistency, not only the current runtime `check_invariants` checks.
+
+Shuffle claims need care: prove the deterministic implementation and permutation property. A finite 64-bit seed does not generate every possible 40-card permutation uniformly. Do not claim cryptographic secrecy, ideal randomness or probabilistic fairness from those theorems. Any probabilistic idealization must be stated separately. Rejection sampling must not leave an unacknowledged termination assumption in a total-correctness claim.
+
+Observation noninterference is observational equivalence: when two states agree on a viewer's authorized information, their current observations and menus agree. It does not assert that future draws cannot reveal previously hidden cards. Seeds/replay recordings remain omniscient debugging artifacts, excluded from policy input.
+
+## Preserve a good game
+
+Refactor unsupported Rust constructs only when needed for extraction; keep runtime use of the verified code explicit and preserve the CLI/API where practical. Typed errors, simple loops and owned data are reasonable choices. Do not implement a second proof-only engine. If a formal specification exposes a bug in the existing rules, fix the Rust behavior and add a focused regression before proving the corrected rule.
+
+Run `./scripts/verify` for every candidate, keeping both Cargo and Bazel on the same sources and all previously established proofs in the gate. Retain extraction pins/hashes, theorem/axiom evidence, independent review and the verified commit. Measure representative release benchmarks after meaningful core refactors; report changes without weakening proof goals or inventing a speed threshold.
+
+## Relationship to learning and human play
+
+Policies can learn through self-play without search. Optional search can branch using the current cloned state; rollback/undo is an optimization, not a prerequisite. Any future search must respect hidden information rather than expose the real opponent hand or deck order. This milestone proves state-copy isolation and observation boundaries to support that later work; it does not implement MCTS, PPO, training infrastructure, model APIs or an undo UI.
+
+Human play is currently a terminal match against a simple observation-only bot, with card names, boards, life totals, explanatory prompts and numbered legal actions. Preserve that experience through proof-driven refactors. A graphical tabletop or human analysis mode is future work.
+
+## Sources and evidence
+
+- Rules interpretation: `docs/rules-scope.md`, backed by https://magic.wizards.com/en/rules and its pinned November 6, 2026 text.
+- Extraction workflow: https://github.com/AeneasVerif/aeneas/blob/main/documentation/getting-started.md ; use the pinned local tool revisions in `proofs/tool-pins.env`, not an unreviewed upgrade.
+- Existing proof boundary: `proofs/README.md`.
+
+## Tracked work
+
+- [3: Extract the actual engine and establish the two-deck proof foundation](https://github.com/pabloxrl/mtg-bench/issues/3) — [verification-1-foundation.md](tasks/verification-1-foundation.md)
+- [4: Prove game initialization, shuffle preservation and London mulligans](https://github.com/pabloxrl/mtg-bench/issues/4) — [verification-2-opening.md](tasks/verification-2-opening.md)
+- [5: Prove mana payment, land play and creature deployment](https://github.com/pabloxrl/mtg-bench/issues/5) — [verification-3-mana.md](tasks/verification-3-mana.md)
+- [6: Prove attack, block, allocation and simultaneous combat resolution](https://github.com/pabloxrl/mtg-bench/issues/6) — [verification-4-combat.md](tasks/verification-4-combat.md)
+- [7: Prove turn progression, cleanup and game outcomes](https://github.com/pabloxrl/mtg-bench/issues/7) — [verification-5-turns.md](tasks/verification-5-turns.md)
+- [8: Prove legal actions, rejection atomicity and player information boundaries](https://github.com/pabloxrl/mtg-bench/issues/8) — [verification-6-interface.md](tasks/verification-6-interface.md)
+- [9: Compose and audit full formal verification of the two-deck ruleset](https://github.com/pabloxrl/mtg-bench/issues/9) — [verification-7-composition.md](tasks/verification-7-composition.md)
