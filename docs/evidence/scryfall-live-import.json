@@ -1,0 +1,74 @@
+{
+  "kind": "live-source-integration",
+  "offline_verification": false,
+  "provider_guidance_checked_at": "2026-12-13",
+  "python": "3.14.3",
+  "commands": [
+    "PYTHONPATH=research python3 -m mtg_data list --output .artifacts/live-selection.json",
+    "PYTHONPATH=research python3 -m mtg_data import --selection-file .artifacts/live-selection.json --selection-id <each recorded selection_id>",
+    "PYTHONPATH=research python3 -m mtg_data inspect <each recorded snapshot_id>"
+  ],
+  "scope": "Full selected text-only bulk archives; no image requests or model integration. Payloads excluded from Git.",
+  "imports": [
+    {
+      "schema_version": 1,
+      "parser_version": "scryfall-jsonl-gzip-v1",
+      "snapshot_id": "b0773aee78c82679e20c0cb0acabf2596ac23053edc146ae6878ff6662562ee3",
+      "selection_id": "cd5360d4a6e63dd9741875258f1762cbf64c1139137f2282a883498453cfe4d0",
+      "source": {
+        "object": "bulk_data",
+        "id": "e2ef41e3-5778-4bc2-af3f-78eca4dd9c23",
+        "type": "default_cards",
+        "updated_at": "2026-12-13T10:06:57.482+00:00",
+        "uri": "https://api.scryfall.com/bulk-data/e2ef41e3-5778-4bc2-af3f-78eca4dd9c23",
+        "name": "Default Cards",
+        "description": "A JSON file containing every card object on Scryfall in English or the printed language if the card is only available in one language.",
+        "jsonl_download_uri": "https://data.scryfall.io/default-cards/default-cards-20261213100657.jsonl.gz",
+        "compressed_size": 81368806
+      },
+      "discovery_endpoint": "https://api.scryfall.com/bulk-data",
+      "fetch_started_at": "2026-12-13T16:18:01.906275+00:00",
+      "fetched_at": "2026-12-13T16:18:12.451884+00:00",
+      "sha256": "ddc8897cbb2b8244f8a68c528d85edde8eab5910014e84d2f8ffe7c3fc2b394c",
+      "bytes": 81368806,
+      "record_count": 120287,
+      "transport": {
+        "bytes": 81368806,
+        "attempts": 1,
+        "etag": "\"1fd34482e2b98286b2ad024030e6ad1f\"",
+        "last_modified": "Sun, 13 Dec 2026 10:06:59 GMT"
+      },
+      "forced_refresh": false
+    },
+    {
+      "schema_version": 1,
+      "parser_version": "scryfall-jsonl-gzip-v1",
+      "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+      "selection_id": "4d817f67592ef5745ad3b7b5e03b982d2b36fb7057d9c6a05a2bebfa20657d35",
+      "source": {
+        "object": "bulk_data",
+        "id": "27bf3214-1271-490b-bdfe-c0be6c23d02e",
+        "type": "oracle_cards",
+        "updated_at": "2026-12-13T10:02:09.527+00:00",
+        "uri": "https://api.scryfall.com/bulk-data/27bf3214-1271-490b-bdfe-c0be6c23d02e",
+        "name": "Oracle Cards",
+        "description": "A JSON file containing one Scryfall card object for each Oracle ID on Scryfall. The chosen sets for the cards are an attempt to return the most up-to-date recognizable version of the card.",
+        "jsonl_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261213100209.jsonl.gz",
+        "compressed_size": 25587542
+      },
+      "discovery_endpoint": "https://api.scryfall.com/bulk-data",
+      "fetch_started_at": "2026-12-13T16:17:57.891779+00:00",
+      "fetched_at": "2026-12-13T16:18:01.824858+00:00",
+      "sha256": "e859b6af5e03d46539f0635d718cfdc6716ce03c8cef7f7d32454de8f36c680d",
+      "bytes": 25587542,
+      "record_count": 39412,
+      "transport": {
+        "bytes": 25587542,
+        "attempts": 1,
+        "etag": "\"a85f93c38e3e4017d7777b6628691900\"",
+        "last_modified": "Sun, 13 Dec 2026 10:02:10 GMT"
+      },
+      "forced_refresh": false
+    }
+  ]
+}

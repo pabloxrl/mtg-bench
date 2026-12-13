@@ -155,3 +155,10 @@ monitoring, acceptance changes, and retained evidence. Commits use `pabloxrl`.
 This is an independent fan and research project, not affiliated with or endorsed
 by Wizards of the Coast. Magic: The Gathering and card names belong to their
 respective owners. No card art is included.
+
+## Offline card research
+
+Capture immutable, text-only Scryfall Oracle/Default source snapshots with the
+[research CLI](docs/source-snapshots.md). This data package is separate from the
+verified two-deck engine; importing cards does not make them playable or proved.
+Catalog queries and embeddings are planned subsequent work.

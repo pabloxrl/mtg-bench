@@ -16,3 +16,5 @@ __pycache__/
 /proofs/*.olean*
 /proofs/*.ilean
 /proofs/*.ir*
+
+/.artifacts/

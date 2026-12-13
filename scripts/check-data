@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 -c 'import sys; assert sys.version_info[:3] == (3, 14, 3), "Install Python 3.14.3 (research/.python-version)"'
+PYTHONPATH=research python3 -B -m unittest discover -s research/tests -p 'test_*.py'

@@ -1,0 +1,19 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library", "py_test")
+
+py_library(
+    name = "mtg_data",
+    srcs = glob(["mtg_data/*.py"]),
+    imports = ["."],
+)
+py_binary(
+    name = "cli",
+    srcs = ["cli.py"],
+    deps = [":mtg_data"],
+)
+py_test(
+    name = "snapshots_test",
+    srcs = ["tests/test_snapshots.py"],
+    main = "tests/test_snapshots.py",
+    data = glob(["tests/fixtures/*"]),
+    deps = [":mtg_data"],
+)
