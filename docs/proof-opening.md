@@ -27,6 +27,15 @@ This finite check enumerates small outputs, not a sampled set of seeds. Lean's
 kernel checks algebraic XOR/shift identities and closed finite arithmetic; no
 native decision procedure is trusted.
 
+`ShuffleExact.run` is an independent structurally recursive Fisher–Yates model
+on ordered lists. `ShuffleExact.shuffle_exact` proves equality of both the
+complete ordered result and final RNG state with that model, as well as total
+termination and permutation. `OpeningExact.initial_complete` carries this exact
+result through both constructor calls, threading the first seat's final RNG
+into the second. `OpeningExact.declaration_complete` carries exact order and RNG
+through exported Keep/Mulligan: no redraw before declarations finish, then
+`RoundExact` sequences the two eligible redraws with one shared RNG.
+
 `shuffle_body_spec` checks a descending Fisher–Yates iteration with the actual
 wrapping rejection threshold, remainder index and swap. `shuffle_spec` proves
 total termination and permutation preservation for any pile of at most 40

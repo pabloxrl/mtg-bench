@@ -27,6 +27,8 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/OpeningTransition.olean" "$root/proofs/OpeningTransition.lean"
   lean --root="$root/proofs" -o "$root/proofs/OpeningInvariant.olean" "$root/proofs/OpeningInvariant.lean"
   lean --root="$root/proofs" -o "$root/proofs/OpeningAPI.olean" "$root/proofs/OpeningAPI.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ShuffleExact.olean" "$root/proofs/ShuffleExact.lean"
+  lean --root="$root/proofs" -o "$root/proofs/OpeningExact.olean" "$root/proofs/OpeningExact.lean"
   lean --root="$root/proofs" "$root/.nv-evidence/ProofAudit.lean" > "$root/.nv-evidence/proof-axioms.log" 2>&1
 ' bash "$root"
 cd "$root"

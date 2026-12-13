@@ -86,7 +86,9 @@ a game-rule draw.
 
 The [proof foundation](docs/proof-foundation.md) extracts the actual rules call
 graph and proves concrete catalog/deck/player properties plus the two kernel
-primitives. Whole-game refinement remains unverified.
+primitives. [Opening correspondence](docs/proof-opening.md) covers initialization,
+bounded deterministic shuffle and London opening actions for every seed and
+both decks, including mirrors. Whole-game refinement remains unverified.
 
 ## Measurement and proofs
 

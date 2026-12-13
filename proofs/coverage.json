@@ -624,12 +624,17 @@
       "status": "extracted",
       "specs": [
         "Opening.sample",
-        "List.Perm"
+        "List.Perm",
+        "ShuffleExact.run",
+        "ShuffleExact.shuffle"
       ],
       "theorems": [
         "Opening.rejection_refines",
         "Opening.shuffle_body_spec",
-        "Opening.shuffle_spec"
+        "Opening.shuffle_spec",
+        "ShuffleExact.body_exact",
+        "ShuffleExact.loop_exact",
+        "ShuffleExact.shuffle_exact"
       ],
       "assumptions": []
     },
@@ -640,10 +645,12 @@
       ],
       "status": "proved-refinement",
       "specs": [
-        "Opening.SeatOpening"
+        "Opening.SeatOpening",
+        "OpeningExact.deal"
       ],
       "theorems": [
-        "Opening.seat_new_spec"
+        "Opening.seat_new_spec",
+        "OpeningExact.seat_exact"
       ],
       "assumptions": []
     },
@@ -655,11 +662,13 @@
       "status": "proved-refinement",
       "specs": [
         "TwoDeck.Valid",
-        "OpeningInvariant.Inv"
+        "OpeningInvariant.Inv",
+        "OpeningExact.InitialExact"
       ],
       "theorems": [
         "Opening.game_new_spec",
-        "OpeningInvariant.initialized"
+        "OpeningInvariant.initialized",
+        "OpeningExact.initial_complete"
       ],
       "assumptions": []
     },
@@ -900,7 +909,9 @@
         "OpeningTransition.BottomEffect",
         "TwoDeck.Rel",
         "OpeningAPI.menu",
-        "TwoDeck.Valid"
+        "TwoDeck.Valid",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -913,7 +924,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": []
     },
@@ -1034,7 +1047,9 @@
         "Foundation.other",
         "TwoDeck.player",
         "Opening.SeatOpening",
-        "OpeningInvariant.Inv"
+        "OpeningInvariant.Inv",
+        "OpeningExact.deal",
+        "OpeningExact.InitialExact"
       ],
       "theorems": [
         "Foundation.player_other_refines",
@@ -1042,7 +1057,9 @@
         "Foundation.player_index_refines",
         "Opening.seat_new_spec",
         "Opening.game_new_spec",
-        "OpeningInvariant.initialized"
+        "OpeningInvariant.initialized",
+        "OpeningExact.seat_exact",
+        "OpeningExact.initial_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1080,7 +1097,11 @@
         "List.Perm",
         "List.reverse",
         "Opening.SeatOpening",
-        "OpeningInvariant.Inv"
+        "OpeningInvariant.Inv",
+        "ShuffleExact.run",
+        "ShuffleExact.shuffle",
+        "OpeningExact.deal",
+        "OpeningExact.InitialExact"
       ],
       "theorems": [
         "Opening.random_refines",
@@ -1091,7 +1112,12 @@
         "Opening.draw_seven_spec",
         "Opening.seat_new_spec",
         "Opening.game_new_spec",
-        "OpeningInvariant.initialized"
+        "OpeningInvariant.initialized",
+        "ShuffleExact.body_exact",
+        "ShuffleExact.loop_exact",
+        "ShuffleExact.shuffle_exact",
+        "OpeningExact.seat_exact",
+        "OpeningExact.initial_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1161,7 +1187,11 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "ShuffleExact.run",
+        "ShuffleExact.shuffle",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Opening.rejection_refines",
@@ -1184,7 +1214,12 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "ShuffleExact.body_exact",
+        "ShuffleExact.loop_exact",
+        "ShuffleExact.shuffle_exact",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1232,7 +1267,9 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "CardMoves.remove_spec",
@@ -1246,7 +1283,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1305,7 +1344,9 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1319,7 +1360,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1372,7 +1415,9 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1385,7 +1430,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1431,7 +1478,9 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Opening.pop_spec",
@@ -1445,7 +1494,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1494,7 +1545,9 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Foundation.engine_lethal_refines",
@@ -1509,7 +1562,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1562,7 +1617,9 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1576,7 +1633,9 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1637,7 +1696,10 @@
         "OpeningRound.Resolved",
         "OpeningTransition.DeclarationEffect",
         "OpeningTransition.BottomEffect",
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "OpeningExact.InitialExact",
+        "OpeningExact.RoundExact",
+        "OpeningExact.DeclarationRandomExact"
       ],
       "theorems": [
         "Opening.game_new_spec",
@@ -1652,7 +1714,10 @@
         "OpeningAPI.concede_spec",
         "OpeningAPI.concede_preserves",
         "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid"
+        "OpeningAPI.bottom_valid",
+        "OpeningExact.initial_complete",
+        "OpeningExact.round_exact",
+        "OpeningExact.declaration_complete"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -2181,6 +2246,100 @@
       ],
       "status": "proved-refinement",
       "scope": "Exported Bottom removes selected hand index, inserts in selection order, decrements pending count and advances; preserves initialized invariant; foundation validity through the state abstraction"
+    },
+    {
+      "theorem": "ShuffleExact.body_exact",
+      "rust_declarations": [
+        "mtg_engine.shuffle_loop0.body"
+      ],
+      "specs": [
+        "ShuffleExact.run"
+      ],
+      "assumptions": [
+        "1 < index \u2264 pile length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact swap indices, ordered pile and RNG for one iteration"
+    },
+    {
+      "theorem": "ShuffleExact.loop_exact",
+      "rust_declarations": [
+        "mtg_engine.shuffle_loop0"
+      ],
+      "specs": [
+        "ShuffleExact.run"
+      ],
+      "assumptions": [
+        "Index \u2264 pile length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total descending shuffle loop equals independent ordered-pile/RNG model"
+    },
+    {
+      "theorem": "ShuffleExact.shuffle_exact",
+      "rust_declarations": [
+        "mtg_engine.shuffle"
+      ],
+      "specs": [
+        "ShuffleExact.shuffle"
+      ],
+      "assumptions": [
+        "Pile length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total shuffle equals independent deterministic model in both ordered pile and RNG; also permutation"
+    },
+    {
+      "theorem": "OpeningExact.seat_exact",
+      "rust_declarations": [
+        "mtg_engine.Seat.new"
+      ],
+      "specs": [
+        "OpeningExact.deal"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact constructor library order, hand order and RNG after deterministic shuffle and seven draws; all seeds and both decks"
+    },
+    {
+      "theorem": "OpeningExact.initial_complete",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "OpeningExact.InitialExact"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exported constructor establishes inductive invariant and exact ordered cards/RNG, threading first seat RNG to second for every seed and deck pairing"
+    },
+    {
+      "theorem": "OpeningExact.round_exact",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop0"
+      ],
+      "specs": [
+        "OpeningExact.RoundExact"
+      ],
+      "assumptions": [
+        "Every seat has 40 cards in hand/library; each declared mulligan count < 7"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact ordered redraws and sequential RNG consumption; non-mulligan seats and RNG remain unchanged"
+    },
+    {
+      "theorem": "OpeningExact.declaration_complete",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "OpeningExact.DeclarationRandomExact"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Mulligan phase; chosen Mulligan count < 7"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Keep/Mulligan combine exact ordered cards/RNG, London effects and preserved foundation/opening validity"
     }
   ],
   "upstream_identifiers": [

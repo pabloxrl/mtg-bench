@@ -80,8 +80,9 @@ All twelve whole-rule rows remain unverified (status `extracted`).
 
 ## Opening correspondence (GH-4)
 
-`ShuffleBits.lean` through `OpeningAPI.lean` prove total bounded shuffle,
-initialization, London declarations/redraws/bottom order, opening legal menus,
+`ShuffleBits.lean` through `OpeningExact.lean` prove total bounded shuffle,
+exact ordered shuffle/constructor/redraw results and RNG state, London
+declarations/redraws/bottom order, opening legal menus,
 and invariant preservation for all seeds and all four deck pairings. Actual
 exported `Game.new`, `Game.apply`, `Game.legal_actions` and
 `Game.advance_mulligan` are connected to these results. Rejection sampling takes

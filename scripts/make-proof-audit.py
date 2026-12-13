@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 registry = json.loads(Path('proofs/coverage.json').read_text())
-lines = ['import Foundation', 'import Refinement', 'import OpeningAPI', 'open Lean']
+lines = ['import Foundation', 'import Refinement', 'import OpeningExact', 'open Lean']
 for proof in registry['proofs']:
     name = proof['theorem']
     lines += [f'#check {name}', f'#print axioms {name}', 'run_meta do',

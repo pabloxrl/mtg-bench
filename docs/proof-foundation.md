@@ -71,9 +71,10 @@ chosen deck, supported card identities, unique live IDs below `nextId`, life,
 zone/counter bounds, active-player parity, phase/actor rules, mulligan counts,
 kept/declaration/bottom bookkeeping, combat references and distinct attackers/
 blockers, allocation lengths and power bounds, no lethal survivors, and outcome
-conditions. **Initialization and preservation of this predicate are unproved.**
-Future stages must refine/strengthen this reviewed foundation as necessary and
-prove those obligations; merely assuming validity at every action is insufficient.
+conditions. GH-4 establishes initialization and preservation throughout opening
+play; see [opening correspondence](proof-opening.md). Preservation during later
+gameplay remains unproved. Future stages must establish their reachable-state
+preconditions; merely assuming validity at every action is insufficient.
 
 `Foundation.lean` proves exact extracted deck lists and their natural-number
 composition, 40 cards/16 lands/24 creatures, all 14 catalog numeric facts,
