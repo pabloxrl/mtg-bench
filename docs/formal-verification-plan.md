@@ -94,3 +94,12 @@ The initialized invariant implies the foundation validity predicate and is
 preserved through first main. All seeds and four deck pairings are quantified;
 rejection termination is proved without a randomness assumption. Whole-game
 coverage and the later-stage obligations above remain open.
+
+## GH-5 mana and deployment evidence
+
+[The mana proof map](proof-mana.md) describes the checked payment, both main-phase
+menus, exported PlayLand/Cast correspondence and rejection, and initialized /
+preserved validity and ID-capacity bound. Payment-choice equivalence is scoped
+to monocolored resources derived from the conserved deck. Later stages must
+preserve this invariant through combat, turns and cleanup before whole-game
+history composition; no whole-engine verification claim is made here.

@@ -90,10 +90,20 @@ at most two draws for the thresholds in scope; no randomness or termination
 assumption is needed. See [the opening proof map](../docs/proof-opening.md) for
 the exact theorem boundaries and inductive preconditions.
 
+## Mana and deployment correspondence (GH-5)
+
+`Mana.lean`, `Deployment.lean`, `DeploymentMenus.lean`, `DeploymentAPI.lean`,
+`DeploymentState.lean`, `ManaChoices.lean` and `DeploymentInvariant.lean` check
+total payment affordability/selection, exact tapping, both main-phase menus,
+exported PlayLand/Cast effects and rejection, initialized and preserved validity,
+conservation and ID capacity, and monocolored payment-choice resource equivalence.
+See [the mana proof map](../docs/proof-mana.md) for precise statements and remaining
+history-composition obligations. Production Rust and generated outputs are unchanged.
+
 ## What this does not prove
 
-The opening results do **not** verify mana, combat collection/mutation,
-observations, later phases, CLI, or bot. These retain Rust regression/invariant
+The combined opening/deployment results do **not** verify combat collection/mutation,
+observations, later phase transitions, CLI, or bot. These retain Rust regression/invariant
 tests but lack complete refinement. The proof relies on the Lean kernel,
 Charon/Aeneas translation and standard-library models, and the compiler/toolchain
 boundary; it is not an end-to-end machine-code proof. Full-engine refinement is

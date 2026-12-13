@@ -534,8 +534,12 @@
         "mtg_engine.Seat.tap_payment"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "Deployment.tapSeat"
+      ],
+      "theorems": [
+        "Deployment.tap_payment_refines"
+      ],
       "assumptions": []
     },
     {
@@ -663,12 +667,15 @@
       "specs": [
         "TwoDeck.Valid",
         "OpeningInvariant.Inv",
-        "OpeningExact.InitialExact"
+        "OpeningExact.InitialExact",
+        "DeploymentInvariant.Inv",
+        "DeploymentState.Budget"
       ],
       "theorems": [
         "Opening.game_new_spec",
         "OpeningInvariant.initialized",
-        "OpeningExact.initial_complete"
+        "OpeningExact.initial_complete",
+        "DeploymentInvariant.initialized"
       ],
       "assumptions": []
     },
@@ -740,8 +747,22 @@
         "mtg_engine.Game.payment"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "Mana.scanned",
+        "Mana.remainingAt",
+        "Mana.Payable",
+        "Mana.paymentSpec",
+        "ManaChoices.Monocolor",
+        "ManaChoices.ChoiceEquivalence",
+        "DeploymentInvariant.Inv"
+      ],
+      "theorems": [
+        "Mana.colored_selection",
+        "Mana.generic_selection",
+        "Mana.payment_checked",
+        "ManaChoices.payment_choice_refines",
+        "DeploymentInvariant.choices_valid"
+      ],
       "assumptions": []
     },
     {
@@ -767,10 +788,12 @@
       ],
       "status": "extracted",
       "specs": [
-        "OpeningAPI.menu"
+        "OpeningAPI.menu",
+        "DeploymentMenus.menu"
       ],
       "theorems": [
-        "OpeningAPI.menu_spec"
+        "OpeningAPI.menu_spec",
+        "DeploymentMenus.main_menu"
       ],
       "assumptions": []
     },
@@ -911,7 +934,12 @@
         "OpeningAPI.menu",
         "TwoDeck.Valid",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "DeploymentMenus.menu",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -926,7 +954,16 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": []
     },
@@ -1049,7 +1086,10 @@
         "Opening.SeatOpening",
         "OpeningInvariant.Inv",
         "OpeningExact.deal",
-        "OpeningExact.InitialExact"
+        "OpeningExact.InitialExact",
+        "Deployment.tapSeat",
+        "DeploymentInvariant.Inv",
+        "DeploymentState.Budget"
       ],
       "theorems": [
         "Foundation.player_other_refines",
@@ -1059,7 +1099,9 @@
         "Opening.game_new_spec",
         "OpeningInvariant.initialized",
         "OpeningExact.seat_exact",
-        "OpeningExact.initial_complete"
+        "OpeningExact.initial_complete",
+        "Deployment.tap_payment_refines",
+        "DeploymentInvariant.initialized"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1101,7 +1143,9 @@
         "ShuffleExact.run",
         "ShuffleExact.shuffle",
         "OpeningExact.deal",
-        "OpeningExact.InitialExact"
+        "OpeningExact.InitialExact",
+        "DeploymentInvariant.Inv",
+        "DeploymentState.Budget"
       ],
       "theorems": [
         "Opening.random_refines",
@@ -1117,7 +1161,8 @@
         "ShuffleExact.loop_exact",
         "ShuffleExact.shuffle_exact",
         "OpeningExact.seat_exact",
-        "OpeningExact.initial_complete"
+        "OpeningExact.initial_complete",
+        "DeploymentInvariant.initialized"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1191,7 +1236,12 @@
         "ShuffleExact.run",
         "ShuffleExact.shuffle",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "DeploymentMenus.menu",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Opening.rejection_refines",
@@ -1219,7 +1269,16 @@
         "ShuffleExact.loop_exact",
         "ShuffleExact.shuffle_exact",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1269,7 +1328,17 @@
         "OpeningTransition.BottomEffect",
         "OpeningAPI.menu",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "Mana.scanned",
+        "Mana.remainingAt",
+        "Mana.Payable",
+        "Mana.paymentSpec",
+        "Deployment.tapSeat",
+        "DeploymentAPI.Effect",
+        "DeploymentMenus.menu",
+        "DeploymentInvariant.Inv",
+        "ManaChoices.Monocolor",
+        "ManaChoices.ChoiceEquivalence"
       ],
       "theorems": [
         "CardMoves.remove_spec",
@@ -1285,11 +1354,26 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "Mana.colored_selection",
+        "Mana.generic_selection",
+        "Mana.payment_checked",
+        "Deployment.tap_payment_refines",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid",
+        "ManaChoices.payment_choice_refines",
+        "DeploymentInvariant.choices_valid"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "GH-5: total payment and main-phase PlayLand/Cast correspondence, rejection and preservation checked. Inv is initialized by Game.new and follows from every GH-4 opening invariant. Later-stage turn/combat transitions must preserve the same consumed-ID budget before whole-game trace composition; other Game.apply branches are not claimed here. Whole-row status stays extracted because its generated inventory includes those branches."
     },
     {
       "rule": "Declare combat",
@@ -1346,7 +1430,12 @@
         "OpeningTransition.BottomEffect",
         "OpeningAPI.menu",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentMenus.menu",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1362,7 +1451,17 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentMenus.main_menu",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1417,7 +1516,12 @@
         "OpeningTransition.BottomEffect",
         "OpeningAPI.menu",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "DeploymentMenus.menu",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1432,7 +1536,16 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1480,7 +1593,12 @@
         "OpeningTransition.BottomEffect",
         "OpeningAPI.menu",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "DeploymentMenus.menu",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Opening.pop_spec",
@@ -1496,7 +1614,16 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1547,7 +1674,12 @@
         "OpeningTransition.BottomEffect",
         "OpeningAPI.menu",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "DeploymentMenus.menu",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Foundation.engine_lethal_refines",
@@ -1564,7 +1696,16 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1619,7 +1760,12 @@
         "OpeningTransition.BottomEffect",
         "OpeningAPI.menu",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentMenus.menu",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1635,7 +1781,17 @@
         "OpeningAPI.declaration_valid",
         "OpeningAPI.bottom_valid",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentMenus.main_menu",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1699,7 +1855,13 @@
         "OpeningAPI.menu",
         "OpeningExact.InitialExact",
         "OpeningExact.RoundExact",
-        "OpeningExact.DeclarationRandomExact"
+        "OpeningExact.DeclarationRandomExact",
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec",
+        "DeploymentMenus.menu",
+        "Mana.Payable",
+        "DeploymentInvariant.Inv",
+        "DeploymentState.Budget"
       ],
       "theorems": [
         "Opening.game_new_spec",
@@ -1717,7 +1879,17 @@
         "OpeningAPI.bottom_valid",
         "OpeningExact.initial_complete",
         "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete"
+        "OpeningExact.declaration_complete",
+        "DeploymentAPI.play_land",
+        "DeploymentAPI.cast_creature",
+        "DeploymentAPI.illegal_unchanged",
+        "DeploymentAPI.play_rejected",
+        "DeploymentAPI.cast_rejected",
+        "DeploymentAPI.invalid_index",
+        "DeploymentAPI.insufficient_mana",
+        "DeploymentInvariant.initialized",
+        "DeploymentInvariant.play_valid",
+        "DeploymentInvariant.cast_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -2340,6 +2512,250 @@
       ],
       "status": "proved-refinement",
       "scope": "Exported Keep/Mulligan combine exact ordered cards/RNG, London effects and preserved foundation/opening validity"
+    },
+    {
+      "theorem": "Mana.colored_selection",
+      "rust_declarations": [
+        "mtg_engine.Game.payment_loop0"
+      ],
+      "specs": [
+        "Mana.scanned"
+      ],
+      "assumptions": [
+        "Board length \u226440; board card IDs <14"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total terminating colored scan returns exactly the first requested matching untapped basic-land positions, or all such positions when insufficient."
+    },
+    {
+      "theorem": "Mana.generic_selection",
+      "rust_declarations": [
+        "mtg_engine.Game.payment_loop1"
+      ],
+      "specs": [
+        "Mana.scanned",
+        "Mana.remainingAt"
+      ],
+      "assumptions": [
+        "Board length \u226440; supported board cards; total cost \u22646; prior length \u2264total"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total terminating generic scan takes the outstanding count of untapped basic lands excluding the prior selected positions."
+    },
+    {
+      "theorem": "Mana.payment_checked",
+      "rust_declarations": [
+        "mtg_engine.Game.payment"
+      ],
+      "specs": [
+        "Mana.Payable",
+        "Mana.paymentSpec"
+      ],
+      "assumptions": [
+        "Supported card; board length \u226440; supported board cards"
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual payment succeeds iff both matching-color and total available-land counts suffice; exact ordered result, distinct eligible indices, exact total and colored requirement. Includes both insufficient-color and insufficient-total rejection."
+    },
+    {
+      "theorem": "Deployment.tap_payment_refines",
+      "rust_declarations": [
+        "mtg_engine.Seat.tap_payment"
+      ],
+      "specs": [
+        "Deployment.tapSeat"
+      ],
+      "assumptions": [
+        "Payment length \u22646; every payment index in board bounds"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact full-seat result: only selected board positions become tapped; all cards, IDs, damage, sickness and other zones/life are unchanged. No index failure; total termination."
+    },
+    {
+      "theorem": "DeploymentMenus.main_menu",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "DeploymentMenus.menu"
+      ],
+      "assumptions": [
+        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length \u226440"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact main-phase menu in original hand order; PlayLand iff land and land allowance remains; Cast iff creature and payable; Pass and Concede appended."
+    },
+    {
+      "theorem": "DeploymentAPI.play_land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentAPI.Effect"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; next ID <80; in-range land in actor hand; land not yet played"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact hand removal and append of one fresh untapped, sick, undamaged permanent; increments ID and sets land-played; other player and all remaining Game fields unchanged."
+    },
+    {
+      "theorem": "DeploymentAPI.cast_creature",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentAPI.Effect",
+        "Mana.paymentSpec"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; next ID <80; in-range payable creature in actor hand"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact hand removal, selected payment tapping, append and ID increment; full frame and entry flags. Handles either main phase."
+    },
+    {
+      "theorem": "DeploymentAPI.illegal_unchanged",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentMenus.menu"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; action absent from exact menu"
+      ],
+      "status": "proved-refinement",
+      "scope": "Illegal action rejection preserves the whole Game including RNG; no spare-ID assumption."
+    },
+    {
+      "theorem": "DeploymentAPI.play_rejected",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentMenus.menu"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; land legality condition fails"
+      ],
+      "status": "proved-refinement",
+      "scope": "Rejection iff the hand-index/type/one-land-per-turn conjunction fails, including empty hand and exhausted ID capacity."
+    },
+    {
+      "theorem": "DeploymentAPI.cast_rejected",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "Mana.Payable"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; creature legality condition fails"
+      ],
+      "status": "proved-refinement",
+      "scope": "Rejection for invalid index, land passed as Cast or unaffordable creature; no spare-ID assumption."
+    },
+    {
+      "theorem": "DeploymentAPI.invalid_index",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentMenus.menu"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; index \u2265hand length"
+      ],
+      "status": "proved-refinement",
+      "scope": "Both PlayLand and Cast reject every out-of-range usize index without mutation."
+    },
+    {
+      "theorem": "DeploymentAPI.insufficient_mana",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "Mana.Payable"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; selected hand card; insufficient colored or total available mana"
+      ],
+      "status": "proved-refinement",
+      "scope": "Explicit correspondence/rejection for either insufficient matching color or insufficient total, with complete state preservation."
+    },
+    {
+      "theorem": "DeploymentInvariant.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "DeploymentState.Budget"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every seed and ordered supported deck pair initializes foundation validity plus the consumed-ID budget; no sampled seeds or deck exclusions."
+    },
+    {
+      "theorem": "DeploymentInvariant.play_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "DeploymentAPI.Effect"
+      ],
+      "assumptions": [
+        "Initialized DeploymentInvariant.Inv; either main phase; no outcome; legal in-range land; allowance remains"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total extracted PlayLand preserves full TwoDeck.Valid and ID budget, conservation and unique IDs. Required arithmetic capacity is derived from remaining hand cards, not assumed anew."
+    },
+    {
+      "theorem": "DeploymentInvariant.cast_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "DeploymentAPI.Effect"
+      ],
+      "assumptions": [
+        "Initialized DeploymentInvariant.Inv; either main phase; no outcome; legal in-range payable creature"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total extracted Cast preserves full TwoDeck.Valid and ID budget, conservation and unique IDs; all payment/index/arithmetic safety established."
+    },
+    {
+      "theorem": "ManaChoices.payment_choice_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.payment"
+      ],
+      "specs": [
+        "ManaChoices.Monocolor",
+        "Mana.Payable"
+      ],
+      "assumptions": [
+        "Supported card and board; board length \u226440; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
+      ],
+      "status": "proved-refinement",
+      "scope": "Every successful production selection has the same remaining affordability for every future same-color card as any explicit distinct eligible payment of the exact total. Non-payment permanent fields are framed by tap_payment_refines; unused mana wasting remains outside meaningful choices."
+    },
+    {
+      "theorem": "DeploymentInvariant.choices_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.payment"
+      ],
+      "specs": [
+        "ManaChoices.ChoiceEquivalence",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Initialized DeploymentInvariant.Inv; either main phase; no outcome; selected card in actor hand"
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual payment-choice equivalence with supported-card, board-bound and monocolor conditions derived from initialized/preserved validity and deck conservation, for both decks and mirrors."
     }
   ],
   "upstream_identifiers": [

@@ -29,6 +29,13 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/OpeningAPI.olean" "$root/proofs/OpeningAPI.lean"
   lean --root="$root/proofs" -o "$root/proofs/ShuffleExact.olean" "$root/proofs/ShuffleExact.lean"
   lean --root="$root/proofs" -o "$root/proofs/OpeningExact.olean" "$root/proofs/OpeningExact.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Mana.olean" "$root/proofs/Mana.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Deployment.olean" "$root/proofs/Deployment.lean"
+  lean --root="$root/proofs" -o "$root/proofs/DeploymentMenus.olean" "$root/proofs/DeploymentMenus.lean"
+  lean --root="$root/proofs" -o "$root/proofs/DeploymentAPI.olean" "$root/proofs/DeploymentAPI.lean"
+  lean --root="$root/proofs" -o "$root/proofs/DeploymentState.olean" "$root/proofs/DeploymentState.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaChoices.olean" "$root/proofs/ManaChoices.lean"
+  lean --root="$root/proofs" -o "$root/proofs/DeploymentInvariant.olean" "$root/proofs/DeploymentInvariant.lean"
   lean --root="$root/proofs" "$root/.nv-evidence/ProofAudit.lean" > "$root/.nv-evidence/proof-axioms.log" 2>&1
 ' bash "$root"
 cd "$root"
