@@ -119,3 +119,13 @@ terminal absorption and signed-life outcome equivalence. The initialized
 library/turn potential is preserved through opening, deployment, combat and
 cleanup, discharging turn-capacity preconditions. Interface and final whole-game
 history/observation composition remain the following stages.
+
+## GH-8 player interface evidence
+
+[The interface proof map](proof-interface.md) records total menu/API behavior,
+phase/actor soundness and completeness, whole-state rejection atomicity, current
+observation noninterference, total seeded replay and owned clone isolation. The
+combined invariant is initialized and preserved, including opening bookkeeping.
+Existing constructive complete combat-decision histories remain part of the
+interface completeness evidence. Final whole-rules trace/refinement composition
+and release audit remain GH-9; no whole-engine verification claim is made.

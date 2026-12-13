@@ -466,9 +466,14 @@
       "generated": [
         "mtg_engine.Game.Insts.CoreCloneClone.clone"
       ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "status": "proved-refinement",
+      "specs": [
+        "InterfaceReplay.replay",
+        "InterfaceSafety.Domain"
+      ],
+      "theorems": [
+        "InterfaceClone.game"
+      ],
       "assumptions": []
     },
     {
@@ -682,14 +687,18 @@
         "DeploymentInvariant.Inv",
         "DeploymentState.Budget",
         "TurnPreserve.Inv",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceSafety.Domain",
+        "InterfaceReplay.replay"
       ],
       "theorems": [
         "Opening.game_new_spec",
         "OpeningInvariant.initialized",
         "OpeningExact.initial_complete",
         "DeploymentInvariant.initialized",
-        "TurnPreserve.initialized"
+        "TurnPreserve.initialized",
+        "InterfaceSafety.initialized",
+        "InterfaceReplay.seeded_total"
       ],
       "assumptions": []
     },
@@ -810,14 +819,21 @@
         "DeploymentMenus.menu",
         "TurnMenus.discards",
         "TwoDeck.Valid",
-        "TurnPreserve.Inv"
+        "TurnPreserve.Inv",
+        "InterfaceMenu.Menu",
+        "DeploymentInvariant.Inv",
+        "InterfaceAPI.Legal",
+        "InterfaceInformation.Same"
       ],
       "theorems": [
         "OpeningAPI.menu_spec",
         "DeploymentMenus.main_menu",
         "TurnMenus.discard_menu_spec",
         "TurnAPI.terminal_absorbing",
-        "TurnBounds.mandatory_discard"
+        "TurnBounds.mandatory_discard",
+        "InterfaceMenu.total",
+        "InterfaceAPI.menu_iff",
+        "InterfaceObserve.menus_equal"
       ],
       "assumptions": []
     },
@@ -827,8 +843,16 @@
         "mtg_engine.Game.observe"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "InterfaceObserve.view",
+        "InterfaceInformation.Same",
+        "DeploymentInvariant.Inv"
+      ],
+      "theorems": [
+        "InterfaceObserve.exact_view",
+        "InterfaceObserve.noninterference",
+        "InterfaceObserve.total"
+      ],
       "assumptions": []
     },
     {
@@ -972,7 +996,11 @@
         "TurnPreserve.Inv",
         "TurnCleanup.Effect",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1013,7 +1041,12 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected"
       ],
       "assumptions": []
     },
@@ -1143,7 +1176,9 @@
         "TurnSeats.cleared",
         "TurnSeats.ready",
         "TurnPreserve.Inv",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceSafety.Domain",
+        "InterfaceReplay.replay"
       ],
       "theorems": [
         "Foundation.player_other_refines",
@@ -1160,7 +1195,10 @@
         "TurnSeats.clear",
         "TurnSeats.untap_loop",
         "TurnSeats.untap",
-        "TurnPreserve.initialized"
+        "TurnPreserve.initialized",
+        "InterfaceSafety.initialized",
+        "InterfaceReplay.seeded",
+        "InterfaceReplay.seeded_total"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1206,7 +1244,9 @@
         "DeploymentInvariant.Inv",
         "DeploymentState.Budget",
         "TurnPreserve.Inv",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceSafety.Domain",
+        "InterfaceReplay.replay"
       ],
       "theorems": [
         "Opening.random_refines",
@@ -1224,7 +1264,10 @@
         "OpeningExact.seat_exact",
         "OpeningExact.initial_complete",
         "DeploymentInvariant.initialized",
-        "TurnPreserve.initialized"
+        "TurnPreserve.initialized",
+        "InterfaceSafety.initialized",
+        "InterfaceReplay.seeded",
+        "InterfaceReplay.seeded_total"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1308,7 +1351,11 @@
         "TurnPreserve.Inv",
         "TurnCleanup.Effect",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded"
       ],
       "theorems": [
         "Opening.rejection_refines",
@@ -1363,7 +1410,12 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1428,7 +1480,11 @@
         "TurnPreserve.Inv",
         "TurnCleanup.Effect",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded"
       ],
       "theorems": [
         "CardMoves.remove_spec",
@@ -1476,7 +1532,12 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1579,7 +1640,12 @@
         "TurnPreserve.Inv",
         "TurnCleanup.Effect",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded",
+        "InterfaceInformation.Same"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1658,7 +1724,15 @@
         "TurnCombat.assign",
         "TurnBounds.mandatory_discard",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.total",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.menu_iff",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected",
+        "InterfaceObserve.menus_equal"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1752,7 +1826,11 @@
         "TurnPreserve.Inv",
         "TurnCleanup.Effect",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1823,7 +1901,12 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1883,7 +1966,11 @@
         "OpeningInvariant.Inv",
         "TurnPreserve.Inv",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded"
       ],
       "theorems": [
         "Opening.pop_spec",
@@ -1930,7 +2017,12 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1992,7 +2084,11 @@
         "OpeningInvariant.Inv",
         "TurnPreserve.Inv",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded"
       ],
       "theorems": [
         "Foundation.engine_lethal_refines",
@@ -2038,7 +2134,12 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -2104,7 +2205,13 @@
         "TurnPreserve.Inv",
         "TurnCleanup.Effect",
         "TurnDiscardState.discard",
-        "TurnState.DrawBudget"
+        "TurnState.DrawBudget",
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded",
+        "InterfaceObserve.view",
+        "InterfaceInformation.Same"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -2149,11 +2256,25 @@
         "TurnCombat.assign",
         "TurnBounds.mandatory_discard",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceMenu.total",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.menu_iff",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected",
+        "InterfaceObserve.exact_view",
+        "InterfaceObserve.menus_equal",
+        "InterfaceObserve.noninterference",
+        "InterfaceObserve.total",
+        "CombatAttackComplete.complete",
+        "CombatBlockComplete.complete_finish",
+        "CombatAllocationPlan.finish_complete"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "GH-8 interface obligations checked under initialized/preserved two-deck invariants. Shared whole-declaration row remains extracted under the unconditional-promotion policy; final whole-rules trace correspondence and release audit remain GH-9."
     },
     {
       "rule": "Histories and search copies",
@@ -2165,12 +2286,17 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "InterfaceReplay.replay",
+        "InterfaceSafety.Domain"
       ],
-      "theorems": [],
+      "theorems": [
+        "InterfaceClone.game",
+        "InterfaceReplay.isolated_total"
+      ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "Exact extracted clone and total deterministic finite API replay with branch isolation checked. Full rules-trace refinement remains GH-9; no policy/search/UI feature is introduced."
     },
     {
       "rule": "Whole game",
@@ -2223,7 +2349,14 @@
         "TurnPreserve.Inv",
         "TurnState.DrawBudget",
         "TurnCleanup.Effect",
-        "TurnDiscardState.discard"
+        "TurnDiscardState.discard",
+        "InterfaceSafety.Domain",
+        "InterfaceMenu.Menu",
+        "InterfaceAPI.Legal",
+        "InterfaceIndices.Bounded",
+        "InterfaceObserve.view",
+        "InterfaceInformation.Same",
+        "InterfaceReplay.replay"
       ],
       "theorems": [
         "Opening.game_new_spec",
@@ -2269,7 +2402,18 @@
         "TurnCombat.finish_blocks",
         "TurnCombat.assign",
         "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded"
+        "TurnBounds.discard_bounded",
+        "InterfaceSafety.initialized",
+        "InterfaceMenu.rejected",
+        "InterfacePreserve.accepted",
+        "InterfaceAPI.apply_exact",
+        "InterfaceAPI.preserves",
+        "InterfaceIndices.rejected",
+        "InterfaceObserve.exact_view",
+        "InterfaceObserve.noninterference",
+        "InterfaceObserve.total",
+        "InterfaceReplay.seeded",
+        "InterfaceReplay.seeded_total"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -4066,6 +4210,228 @@
       ],
       "status": "proved-refinement",
       "scope": "Turn capacity follows from the preserved library potential: at most 82 including terminal states and at most 81 while live. Earlier life loss/concession can terminate sooner."
+    },
+    {
+      "theorem": "InterfaceClone.game",
+      "rust_declarations": [
+        "mtg_engine.Game.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Derived Clone returns the identical complete owned Rust value, unconditionally, including all vectors and RNG."
+    },
+    {
+      "theorem": "InterfaceSafety.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All seeds and four deck pairings initialize the combined opening/public/draw-budget interface invariant."
+    },
+    {
+      "theorem": "InterfaceMenu.total",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "InterfaceMenu.Menu",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Established public validity and ID budget."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total ordered menus equal the independent phase menu relations, including empty terminal menus."
+    },
+    {
+      "theorem": "InterfaceMenu.rejected",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InterfaceMenu.Menu"
+      ],
+      "assumptions": [
+        "Established public invariant; live game; action excluded by the phase menu relation."
+      ],
+      "status": "proved-refinement",
+      "scope": "Illegal actions return IllegalAction and preserve every state field including RNG."
+    },
+    {
+      "theorem": "InterfacePreserve.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain",
+        "InterfaceMenu.Menu"
+      ],
+      "assumptions": [
+        "Initialized combined invariant; live game; membership in the phase rules menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every listed action terminates, succeeds and preserves the complete combined invariant including conditional opening bookkeeping."
+    },
+    {
+      "theorem": "InterfaceAPI.apply_exact",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InterfaceAPI.Legal",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Initialized and preserved combined interface invariant."
+      ],
+      "status": "proved-refinement",
+      "scope": "All typed calls terminate; success iff the phase/actor rules allow the action; every typed rejection preserves the whole state."
+    },
+    {
+      "theorem": "InterfaceAPI.menu_iff",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "InterfaceAPI.Legal",
+        "InterfaceMenu.Menu"
+      ],
+      "assumptions": [
+        "Initialized and preserved combined interface invariant."
+      ],
+      "status": "proved-refinement",
+      "scope": "Ordered menu membership is sound and complete for a live deciding player. Whole decisions use the registered constructive combat histories."
+    },
+    {
+      "theorem": "InterfaceAPI.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Initialized combined interface invariant."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every typed action and either caller preserve the invariant, including rejection and terminal attempts."
+    },
+    {
+      "theorem": "InterfaceIndices.rejected",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InterfaceIndices.Bounded",
+        "InterfaceMenu.Menu"
+      ],
+      "assumptions": [
+        "Established public invariant; live state; hand index is out of range for Bottom, PlayLand, Cast or Discard."
+      ],
+      "status": "proved-refinement",
+      "scope": "All four hand-index constructors reject out-of-range indices in every phase with exact full-state preservation."
+    },
+    {
+      "theorem": "InterfaceObserve.exact_view",
+      "rust_declarations": [
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "InterfaceObserve.view"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact extracted observation construction: public fields and own hand; only the actor receives the legal menu."
+    },
+    {
+      "theorem": "InterfaceObserve.menus_equal",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "InterfaceInformation.Same"
+      ],
+      "assumptions": [
+        "Both states satisfy established public invariants and agree on viewer-authorized information; viewer is the actor."
+      ],
+      "status": "proved-refinement",
+      "scope": "Current ordered action menus are equal regardless of opponent hand identities, either library order, RNG, next ID or bottom counters."
+    },
+    {
+      "theorem": "InterfaceObserve.noninterference",
+      "rust_declarations": [
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "InterfaceInformation.Same",
+        "InterfaceObserve.view"
+      ],
+      "assumptions": [
+        "Both states satisfy established public invariants and agree on viewer-authorized information."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact observation equality including public declarations, own hand, zones/counts, actor-dependent menus and terminal behavior. No future-draw secrecy claim."
+    },
+    {
+      "theorem": "InterfaceObserve.total",
+      "rust_declarations": [
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Established public validity and ID budget."
+      ],
+      "status": "proved-refinement",
+      "scope": "Observation returns for either viewer without failure or divergence."
+    },
+    {
+      "theorem": "InterfaceReplay.seeded",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "InterfaceReplay.replay"
+      ],
+      "assumptions": [
+        "Equal seeds, ordered decks and finite typed caller/action histories."
+      ],
+      "status": "proved-refinement",
+      "scope": "The extracted constructor and API fold produce identical computations; seeded_total establishes successful termination."
+    },
+    {
+      "theorem": "InterfaceReplay.seeded_total",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "InterfaceReplay.replay",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All seeds, deck pairings and finite typed histories return a complete valid state, including histories containing rejections."
+    },
+    {
+      "theorem": "InterfaceReplay.isolated_total",
+      "rust_declarations": [
+        "mtg_engine.Game.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [
+        "InterfaceReplay.replay",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Initialized and preserved combined interface invariant; arbitrary finite typed history."
+      ],
+      "status": "proved-refinement",
+      "scope": "Composition of three extracted clones and API replay returns unchanged original and sibling values plus the changed branch, without a successful-execution assumption."
     }
   ],
   "upstream_identifiers": [

@@ -518,3 +518,67 @@ fn typed_rejections_preserve_state_and_human_messages() {
     );
     assert_eq!(game, terminal);
 }
+
+#[test]
+fn reachable_information_boundaries_and_clone_isolation() {
+    let mut phases = [false; 8];
+    for first in [Deck::Green, Deck::White] {
+        for second in [Deck::Green, Deck::White] {
+            for seed in 0..16 {
+                let mut game = Game::new(seed, [first, second]);
+                let mut policy_rng = seed + 100;
+                for _ in 0..2000 {
+                    phases[game.phase as usize] = true;
+                    for viewer in [Player::One, Player::Two] {
+                        let expected = game.observe(viewer);
+                        let mut hidden = game.clone();
+                        hidden.rng ^= u64::MAX;
+                        for seat in &mut hidden.seats {
+                            seat.library.reverse();
+                        }
+                        let opponent = &mut hidden.seats[viewer.other().index()];
+                        opponent.hand.reverse();
+                        if let (Some(hand), Some(library)) =
+                            (opponent.hand.first_mut(), opponent.library.first_mut())
+                        {
+                            std::mem::swap(hand, library);
+                        }
+                        assert_eq!(expected, hidden.observe(viewer));
+                    }
+                    if game.outcome().is_some() {
+                        break;
+                    }
+                    let actions: Vec<_> = game
+                        .legal_actions()
+                        .into_iter()
+                        .filter(|action| !matches!(action, Action::Concede))
+                        .collect();
+                    let action = if game.phase == Phase::Mulligan && seed % 2 == 0 {
+                        if game.mulligans[game.actor.index()] == 0 {
+                            Action::Mulligan
+                        } else {
+                            Action::Keep
+                        }
+                    } else if random(&mut policy_rng) % 4 == 0 {
+                        actions[(random(&mut policy_rng) % actions.len() as u64) as usize].clone()
+                    } else {
+                        bot(&game.observe(game.actor())).unwrap()
+                    };
+                    let original = game.clone();
+                    let sibling = game.clone();
+                    let mut branch = game.clone();
+                    branch.apply(game.actor(), action.clone()).unwrap();
+                    assert_eq!(game, original);
+                    assert_eq!(sibling, original);
+                    game.apply(game.actor(), action).unwrap();
+                    assert_eq!(branch, game);
+                }
+                assert!(game.outcome().is_some());
+            }
+        }
+    }
+    assert!(
+        phases.into_iter().all(|seen| seen),
+        "phase coverage: {phases:?}"
+    );
+}

@@ -102,8 +102,9 @@ history-composition obligations. Production Rust and generated outputs are uncha
 
 ## What this does not prove
 
-The combined proof set does **not** verify observations, CLI, bot, or whole-game composition. These retain Rust regression/invariant tests
-but lack complete refinement. The proof relies on the Lean kernel,
+The combined proof set does **not** verify CLI, bot, or final whole-rules trace
+composition. Observation noninterference and interface safety are covered by
+GH-8 below; the remaining surfaces retain tests but lack complete refinement. The proof relies on the Lean kernel,
 Charon/Aeneas translation and standard-library models, and the compiler/toolchain
 boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
 future work. The Rust engine must not be described as formally verified.
@@ -129,3 +130,15 @@ The initialized invariant now carries a library/turn potential preserved by
 opening, deployment, all combat branches and cleanup. Public Pass/Discard derive
 their integer capacity from that potential. See [the turn proof map](../docs/proof-turns.md)
 for exact statements and the remaining interface/whole-history boundary.
+
+## Player interface (GH-8)
+
+`InterfaceClone` through `InterfaceIndices` check total ordered menus, exact
+phase/actor acceptance, full-state rejection atomicity including RNG, explicit
+invalid hand-index rejection, and current observation/menu noninterference.
+The combined initialized invariant is preserved through every typed call;
+finite seeded replay is total, and applying a cloned branch preserves original
+and sibling values. The actual extracted Clone symbol is proved unconditionally.
+See [the interface proof map](../docs/proof-interface.md) for precise authorized
+information, whole-decision completeness, ownership assumptions and the remaining
+GH-9 whole-rules trace/refinement boundary. No policy/search/UI feature is added.
