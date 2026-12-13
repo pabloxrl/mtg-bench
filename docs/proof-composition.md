@@ -174,10 +174,17 @@ reachable-state domain.
 
 ## Candidate validation
 
-The strict registry currently accounts for 72 Rust symbols, 12 required rows and
-198 claims, with 31 initialized proof-dependency roots. The local axiom/type audit
-covers 342 declarations. These counts describe the candidate proof inventory;
-release requires `./scripts/verify` and nv-symphony's fresh independent review on
-a clean committed revision. Exact helper results, negative-check evidence and
-candidate SHA are recorded in the issue workpad and delivered PR. No completion,
-review or integration gate is waived by the registry status.
+The strict registry accounts for 72 Rust symbols, 12 required rows and 198 claims,
+with 31 initialized proof-dependency roots. The axiom/type audit covers 342
+declarations. Proof candidate `a240e38937ef50708a802a4f3d69a5a06bd62e6e` passed
+`./scripts/verify` through the required helper, including fresh extraction and
+all proofs. Fresh independent review passed with no blocking findings; its stale
+documentation advisory is addressed in this revision. Both disposable semantic
+mutation and removed-theorem checks failed as intended on that proof candidate.
+
+Every subsequent revision, including this documentation update, requires full
+verification and fresh review again before delivery. Exact helper results,
+negative-check evidence and the final candidate SHA are recorded in the
+[issue workpad](https://github.com/pabloxrl/mtg-bench/issues/9#issuecomment-7667621967)
+and delivered PR. Integration remains a separate controller check; no gate is
+waived by registry status or by earlier evidence.

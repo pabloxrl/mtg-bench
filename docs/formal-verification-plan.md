@@ -87,41 +87,46 @@ Human play is currently a terminal match against a simple observation-only bot, 
 - [8: Prove legal actions, rejection atomicity and player information boundaries](https://github.com/pabloxrl/mtg-bench/issues/8) — [verification-6-interface.md](tasks/verification-6-interface.md)
 - [9: Compose and audit full formal verification of the two-deck ruleset](https://github.com/pabloxrl/mtg-bench/issues/9) — [verification-7-composition.md](tasks/verification-7-composition.md)
 
-## GH-4 opening evidence
+## Stage evidence
+
+The following stage summaries record what each predecessor established at the
+time. Their later-stage obligations are now composed by GH-9 below; they do not
+indicate missing current registry coverage.
+
+### GH-4 opening evidence
 
 [Opening correspondence](proof-opening.md) maps the checked exported-root proofs
 for initialization, bounded deterministic shuffle and London opening actions.
 The initialized invariant implies the foundation validity predicate and is
 preserved through first main. All seeds and four deck pairings are quantified;
 rejection termination is proved without a randomness assumption. Whole-game
-coverage and the later-stage obligations above remain open.
+coverage and the later-stage obligations above were still open at GH-4.
 
-## GH-5 mana and deployment evidence
+### GH-5 mana and deployment evidence
 
 [The mana proof map](proof-mana.md) describes the checked payment, both main-phase
 menus, exported PlayLand/Cast correspondence and rejection, and initialized /
 preserved validity and ID-capacity bound. Payment-choice equivalence is scoped
-to monocolored resources derived from the conserved deck. Combat preservation is covered below; later stages must preserve the invariant
-through turns and cleanup before whole-game history composition. No whole-engine
-verification claim is made here.
+to monocolored resources derived from the conserved deck. Later stages then preserved the invariant through combat, turns and cleanup
+before whole-game history composition. GH-5 alone made no whole-engine claim.
 
 The GH-6 combat proof map is [docs/proof-combat.md](proof-combat.md). It records
 constructive declaration/allocation histories over production `Game.apply`,
 complete snapshot resolution and full public invariant preservation. This closes
 the combat preservation component; turn/cleanup preservation and whole-game
-composition remain in their assigned later stages. Exact candidate verification
+composition were assigned to later stages. Exact candidate verification
 and independent-review evidence belong in the issue workpad and PR.
 
-## GH-7 turn and outcome evidence
+### GH-7 turn and outcome evidence
 
 [The turn proof map](proof-turns.md) records exact Pass/Discard/cleanup effects,
 first-draw skip, mandatory discards, actor consistency, all concession phases,
 terminal absorption and signed-life outcome equivalence. The initialized
 library/turn potential is preserved through opening, deployment, combat and
 cleanup, discharging turn-capacity preconditions. Interface and final whole-game
-history/observation composition remain the following stages.
+history/observation composition followed in GH-8 and GH-9.
 
-## GH-8 player interface evidence
+### GH-8 player interface evidence
 
 [The interface proof map](proof-interface.md) records total menu/API behavior,
 phase/actor soundness and completeness, whole-state rejection atomicity, current
@@ -129,13 +134,19 @@ observation noninterference, total seeded replay and owned clone isolation. The
 combined invariant is initialized and preserved, including opening bookkeeping.
 Existing constructive complete combat-decision histories remain part of the
 interface completeness evidence. Final whole-rules trace/refinement composition
-and release audit remain GH-9; no whole-engine verification claim is made.
+and release audit were assigned to GH-9; GH-8 alone made no whole-engine claim.
 
-## GH-9 composition audit — milestone incomplete
+## GH-9 composition and release audit
 
-[The composition audit](proof-composition.md) records initialization-plus-history
-and observation correspondence to the composed stage specifications, together
-with strengthened theorem-retention and opaque-project-function checks. Forward initialized resource histories and quiet priority-window equivalence
-are checked; full expanded-game and observable-substep equivalence remain unproved. The strict all-required-rules gate now fails on the broad unproved
-rule rows, which must be closed before declaring
-the supported ruleset formally verified. No release claim is made by this work.
+[The composition audit](proof-composition.md) records initialized all-history
+refinement, exact authorized observations, explicit resource/priority and complete
+decision abstractions, and signed terminal-life correspondence. All twelve
+required rows pass the strict completion gate. Preconditions originate in the
+actual constructor and are preserved through every typed call.
+
+The proof candidate passed full source regeneration, every registered Lean proof,
+axiom/type/dependency audits and fresh independent review. The review's stale
+documentation advisory is addressed here. Any subsequent revision must repeat
+both exact-candidate gates before delivery; the current receipts and SHA belong
+in the issue workpad and PR. Integration is performed separately by the local
+controller, never inferred from a registry status or this document.

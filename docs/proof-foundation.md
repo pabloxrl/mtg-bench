@@ -1,5 +1,9 @@
 # Two-deck extraction and proof foundation
 
+> This is the historical stage proof map. References to later obligations or
+> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
+> now supplies the initialized whole-rules proofs and current release boundary.
+
 This stage extracts the production rules used by the CLI. It does **not** prove
 that all game transitions are correct. Both teaching decks and all four ordered
 pairings remain the complete scope.

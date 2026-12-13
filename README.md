@@ -2,7 +2,16 @@
 
 **Small decks. Real decisions. A tiny table for learning Magic.**
 
-A Rust engine with two rules primitives formally verified through Aeneas and Lean.
+The Rust rules core is **formally verified for the supported two-deck ruleset**,
+including mirrors, through actual source extraction and Lean refinement proofs.
+This covers finite typed API histories from initialization. Player One starts;
+only the deciding player may concede. Mana/priority and incremental decisions
+use the explicit [abstraction boundaries](docs/proof-composition.md).
+
+The trust boundary includes Lean's kernel, pinned Charon/Aeneas translation and
+reviewed upstream arithmetic/container models. This is not a proof of all Magic,
+perfect randomness, the compiler, machine code, CLI, bot or graphical interfaces.
+See [reproduction and restrictions](proofs/README.md).
 
 Play green's **Bigger on the Inside** or white's **First to the Field** against a
 simple bot. These are 40-card teaching decks: 16 basic lands and four copies of
@@ -63,8 +72,9 @@ and the [extraction prerequisites](proofs/README.md#regenerate-and-check), then 
 ```
 
 This runs formatting, Clippy, Cargo tests, source-catalog parity, actual CLI
-smoke tests, **real Bazel Rust targets**, and regenerated kernel/engine Lean compilation, foundation correspondence proofs,
-coverage/freshness checks and transitive axiom audits.
+smoke tests, **real Bazel Rust targets**, regenerated kernel/engine extraction,
+all registered refinement proofs, strict required-rule coverage/freshness checks
+and transitive axiom/dependency audits.
 Bazel 8.4.2 is downloaded on first use and checked against the release checksum;
 `rules_rust` 0.70.0 compiles the same Rust files with Rust 1.98.1:
 
@@ -88,7 +98,9 @@ The [proof foundation](docs/proof-foundation.md) extracts the actual rules call
 graph and proves concrete catalog/deck/player properties plus the two kernel
 primitives. [Opening correspondence](docs/proof-opening.md) covers initialization,
 bounded deterministic shuffle and London opening actions for every seed and
-both decks, including mirrors. Whole-game refinement remains unverified.
+both decks, including mirrors. [Whole-game composition](docs/proof-composition.md)
+connects initialization, every typed action history, observations and the scoped
+choice abstractions without assuming an invariant at each move.
 
 ## Measurement and proofs
 
@@ -101,21 +113,19 @@ wins, and truncations. It includes policy decisions, observation construction,
 validation, and invariants. See [measurement conditions](docs/benchmark.md).
 There is no speed gate or claim of deck balance.
 
-[Formal status and reproduction](proofs/README.md) distinguish checked,
-hand-written Lean specification theorems from extraction of the actual Rust
-kernel and engine call graph. Concrete foundation properties are proved;
-**the full Rust engine is not formally verified.** Full-engine
-refinement remains future work, alongside richer decks, policy APIs, batch
-simulation, and training adapters.
+[Formal status and reproduction](proofs/README.md) separate independent Lean
+specifications from genuinely extracted Rust. The composed theorem covers
+initialization, accepted effects, atomic rejection, observations, preserved
+bounds and computation termination for the supported typed API.
 
-## What we are proving next
-
-The [active verification plan](docs/formal-verification-plan.md) covers every
-rule necessary for these two decks, including mirrors: opening hands and
-mulligans, mana and deployment, combat, turns and outcomes, and the player
-information boundary. Seven dependent stages finish with a whole-game
-refinement proof. This is work in progress, not additional verified coverage.
-The [milestone](https://github.com/pabloxrl/mtg-bench/milestone/1) tracks the work.
+The [verification plan](docs/formal-verification-plan.md) maps all seven stages:
+opening hands and mulligans, mana and deployment, combat, turns and outcomes,
+the player information boundary, and final composition. Every required registry
+row must pass; removing an obligation or retaining an unproved rule fails the
+release gate. Fresh independent review supplements the executable checks.
+Exact revision evidence is retained in the
+[GH-9 workpad](https://github.com/pabloxrl/mtg-bench/issues/9#issuecomment-7667621967)
+and its delivery PR. Repository integration remains a separate local gate.
 
 ## Next: explore the card catalog
 

@@ -21,14 +21,15 @@ are separate. The extraction pins are in `tool-pins.env`:
 - Lean 4.36.0; the Aeneas backend pins mathlib 4.36.0 and its dependency manifest.
 - Build environment used OCaml 5.3.0 and Dune 3.25.0.
 
-## Checked coverage (December 12, 2026)
+## Kernel milestone evidence (December 12, 2026)
 
 Actual extraction, generated-module compilation, and both `lethal_refines` and
 `lose_life_refines` passed locally. The latter explicitly proves that truncated
 natural subtraction fits the generated 16-bit value. `#print axioms` records
 the theorem dependencies in verification output; no `sorry`, admitted theorem,
-or project-specific axiom is used. This is correspondence for two primitives,
-not full-engine verification.
+or project-specific axiom is used. These were the first two primitive proofs.
+The later GH-9 composition below extends coverage to the complete supported
+rules core.
 
 ## Regenerate and check
 
@@ -103,12 +104,20 @@ history-composition obligations. Production Rust and generated outputs are uncha
 
 ## What this does not prove
 
-The combined proof set does **not** verify CLI, bot, or final whole-rules trace
-composition. Observation noninterference and interface safety are covered by
-GH-8 below; the remaining surfaces retain tests but lack complete refinement. The proof relies on the Lean kernel,
-Charon/Aeneas translation and standard-library models, and the compiler/toolchain
-boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
-future work. The Rust engine must not be described as formally verified.
+The combined proof set does **not** verify CLI presentation/I/O, bot quality,
+graphical interfaces, compiler or machine-code execution, allocation/resource
+availability, perfect randomness, or cards outside the two existing decks.
+Declared trust is Lean's kernel, pinned Charon/Aeneas translation and reviewed
+upstream arithmetic and owned-container models. Only `propext`,
+`Classical.choice` and `Quot.sound` occur in the audited transitive logical axioms.
+
+Whole-rules trace and observation composition are covered by GH-9 below. The
+reachable-state domain starts at the typed constructor, not arbitrary fabricated
+internal states. Player One starts and only the deciding player can concede.
+Equal-cost land identities preserve projected menus; wasted mana compares
+successful gameplay languages, not identical raw rejected calls or physical
+budgets. Substeps retain visible intermediate observations. See the
+[exact projection contract](../docs/proof-composition.md).
 
 ## Combat (GH-6)
 
@@ -119,8 +128,9 @@ full damage distribution; and whole snapshot resolution with ordered zones,
 conservation and life/outcome. Histories invoke the extracted `Game.apply` at
 every step. See [the combat proof map](../docs/proof-combat.md) for precise
 premises, safety bounds, performance evidence and remaining project gaps.
-Both broad combat registry rows remain `extracted` under the unchanged
-whole-declaration policy because they include shared functions spanning stages.
+At GH-6 the broad combat rows stayed `extracted` because they include shared
+functions spanning stages. GH-9 now closes them with initialized proof roots;
+the conditional stage lemmas remain retained and checked.
 
 ## Turns, cleanup and outcomes (GH-7)
 

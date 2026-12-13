@@ -1,5 +1,9 @@
 # Player interface correspondence (GH-8)
 
+> This is the historical stage proof map. References to later obligations or
+> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
+> now supplies the initialized whole-rules proofs and current release boundary.
+
 The `Interface*.lean` modules check the production Rust extracted by pinned
 Charon/Aeneas. Scope remains the two forty-card teaching decks in all four
 ordered pairings, including mirrors. Runtime rules, cards, dependencies and

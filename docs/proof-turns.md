@@ -1,5 +1,9 @@
 # Turn, cleanup and outcome correspondence (GH-7)
 
+> This is the historical stage proof map. References to later obligations or
+> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
+> now supplies the initialized whole-rules proofs and current release boundary.
+
 The `Turn*.lean` modules check the existing production Rust through the pinned
 Charon/Aeneas extraction. No runtime source, card, tool pin or generated
 implementation changed. The scope is the green and white forty-card teaching

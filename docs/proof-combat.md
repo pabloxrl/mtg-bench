@@ -1,5 +1,9 @@
 # Combat proof development (GH-6)
 
+> This is the historical stage proof map. References to later obligations or
+> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
+> now supplies the initialized whole-rules proofs and current release boundary.
+
 These modules establish correspondence
 for production combat declarations, allocation steps and snapshot resolution, using the existing
 pinned Charon/Aeneas extraction. Rust and generated implementations are unchanged.

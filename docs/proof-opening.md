@@ -1,5 +1,9 @@
 # Opening correspondence (GH-4)
 
+> This is the historical stage proof map. References to later obligations or
+> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
+> now supplies the initialized whole-rules proofs and current release boundary.
+
 The production Rust is unchanged. The pinned Charon/Aeneas pipeline extracts
 `crates/engine/src/lib.rs`; the following hand-written Lean proofs check that
 extraction. They quantify over every `U64` seed and both deck choices for each

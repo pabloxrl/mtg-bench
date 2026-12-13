@@ -1,5 +1,9 @@
 # Mana and deployment correspondence (GH-5)
 
+> This is the historical stage proof map. References to later obligations or
+> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
+> now supplies the initialized whole-rules proofs and current release boundary.
+
 These proofs check the existing production Rust through the pinned Charon/Aeneas
 extraction. No Rust or generated implementation changed. The scope remains the
 two 40-card teaching decks, all four ordered pairings, including mirrors.
