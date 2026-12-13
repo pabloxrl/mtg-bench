@@ -16,6 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zlib
 
 API = "https://api.scryfall.com/bulk-data"
 USER_AGENT = "mtg-bench/0.1 (research snapshots; https://github.com/pabloxrl/mtg-bench)"
@@ -149,11 +150,11 @@ def count_records(path):
             while line := stream.readline(MAX_RECORD + 1):
                 if len(line) > MAX_RECORD:
                     raise SnapshotError("Card record exceeds 4 MiB limit.")
-                card = strict_json(line)
+                card = strict_json(line.decode("utf-8"))
                 if not isinstance(card, dict) or card.get("object") != "card" or not isinstance(card.get("id"), str):
                     raise SnapshotError(f"Record {count + 1} is not a Scryfall card object.")
                 count += 1
-    except (OSError, EOFError, UnicodeError, json.JSONDecodeError) as error:
+    except (OSError, EOFError, UnicodeError, json.JSONDecodeError, zlib.error, RecursionError) as error:
         raise SnapshotError(f"Malformed/truncated gzip JSONL near record {count + 1}: {error}") from error
     if count == 0:
         raise SnapshotError("Empty card export.")

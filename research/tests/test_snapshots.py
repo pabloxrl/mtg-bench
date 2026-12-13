@@ -110,6 +110,13 @@ class Snapshots(unittest.TestCase):
                 self.assertEqual(list((self.root / "snapshots").iterdir()), [])
                 self.assertEqual(list(self.root.glob('.pending-*')), [])
 
+    def test_invalid_deflate_reports_helpful_error(self):
+        data = bytearray(self.data)
+        data[10] = 255  # Reserved DEFLATE block type inside an otherwise valid gzip header.
+        with self.assertRaisesRegex(s.SnapshotError, "Malformed/truncated"):
+            s.import_source(self.root, self.source, self.client(bytes(data)))
+        self.assertEqual(list((self.root / "snapshots").iterdir()), [])
+
     def test_size_mismatch(self):
         self.source["compressed_size"] += 1
         with self.assertRaisesRegex(s.SnapshotError, "compressed_size"):
