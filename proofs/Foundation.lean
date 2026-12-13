@@ -1,0 +1,111 @@
+import generated.MtgEngine
+import StateSpec
+import Refinement
+
+open Aeneas Aeneas.Std
+open mtg_engine
+
+namespace Foundation
+
+def other : Player → Player
+  | .One => .Two
+  | .Two => .One
+
+theorem player_other_refines (p : Player) : Player.other p = .ok (other p) := by
+  cases p <;> simp [Player.other, Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant, other]
+
+theorem player_other_involution (p : Player) :
+    (do let q ← Player.other p; Player.other q) = .ok p := by
+  cases p <;> simp [Player.other, Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
+
+def deckList (d : cards.Deck) : List cards.Card :=
+  match d with
+  | .Green => List.replicate 16 0#usize ++
+      ([1#usize,2#usize,3#usize,4#usize,5#usize,6#usize].flatMap (List.replicate 4))
+  | .White => List.replicate 16 7#usize ++
+      ([8#usize,9#usize,10#usize,11#usize,12#usize,13#usize].flatMap (List.replicate 4))
+
+/-- Finite closed catalog, independently specified as natural-number facts. -/
+def numericFacts : List (Nat × Nat × Nat × Nat) :=
+  [(0,0,0,0), (1,1,2,2), (1,1,2,2), (2,1,3,3), (2,1,3,3), (2,2,4,4), (5,1,5,6),
+   (0,0,0,0), (0,1,2,1), (0,1,2,1), (1,1,2,2), (1,1,2,2), (3,1,2,4), (4,1,3,5)]
+
+theorem catalog_refines (id : Fin 14) :
+    ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
+      (f.generic.val, f.colored.val, f.power.val, f.toughness.val) = numericFacts[id.val]! := by
+  fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, numericFacts]
+
+def cardNames : List String :=
+  ["Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser", "Nessian Courser",
+   "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions", "Elite Vanguard",
+   "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon"]
+
+theorem catalog_identity_refines (id : Fin 14) :
+    ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
+      f.name = toStr cardNames[id.val]! (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
+      f.color = (if id.val < 7 then .Green else .White) := by
+  fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, cardNames]
+
+/-- The primitives reached through the actual engine extraction retain the
+    existing standalone-kernel correspondence, without external kernel stubs. -/
+theorem engine_lethal_refines (toughness marked : U16) :
+    mtg_engine.mtg_kernel.lethal toughness marked =
+      .ok (MtgSpec.lethal toughness.val marked.val) := by
+  exact lethal_refines toughness marked
+
+theorem engine_life_refines (life damage : U16) :
+    ∃ result, mtg_engine.mtg_kernel.lose_life life damage = .ok result ∧
+      result.val = MtgSpec.loseLife life.val damage.val := by
+  exact lose_life_refines life damage
+
+private theorem add_eval (x y : Usize) :
+    (x + y : Result Usize) = UScalar.tryMk .Usize (x.val + y.val) := rfl
+
+set_option maxRecDepth 4096 in
+theorem deck_refines (d : cards.Deck) :
+    ∃ v, cards.Deck.cards d = .ok v ∧ v.val = deckList d := by
+  cases d <;> rcases System.Platform.numBits_eq with hbits | hbits <;>
+    simp [cards.Deck.cards, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
+      cards.Deck.read_discriminant, alloc.vec.FromVecArray.from, deckList,
+      add_eval, UScalar.tryMk, UScalar.tryMkOpt, UScalar.check_bounds,
+      Result.ofOption, hbits]
+
+theorem player_index_refines (p : Player) :
+    Player.index p = .ok (match p with | .One => 0#usize | .Two => 1#usize) := by
+  cases p <;> simp [Player.index, Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
+
+theorem land_refines (id : Fin 14) :
+    cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) =
+      .ok (id.val = 0 || id.val = 7) := by
+  fin_cases id <;> simp [cards.Card.is_land, cards.Card.facts, cards.CATALOG, Array.index_usize]
+
+theorem deck_size_and_lands (d : cards.Deck) :
+    ∃ v, cards.Deck.cards d = .ok v ∧ v.val.length = 40 ∧
+      (v.val.filter (fun c => c.val = 0 || c.val = 7)).length = 16 ∧
+      (v.val.filter (fun c => !(c.val = 0 || c.val = 7))).length = 24 := by
+  obtain ⟨v, hv, hl⟩ := deck_refines d
+  refine ⟨v, hv, ?_⟩
+  rw [hl]
+  cases d <;> decide +kernel
+
+theorem deck_composition (d : cards.Deck) :
+    ∃ v, cards.Deck.cards d = .ok v ∧
+      v.val.map (·.val) = TwoDeck.deck (match d with | .Green => false | .White => true) := by
+  obtain ⟨v, hv, hl⟩ := deck_refines d
+  refine ⟨v, hv, ?_⟩
+  rw [hl]
+  cases d <;> simp [deckList, TwoDeck.deck, List.range_succ]
+
+#print axioms catalog_identity_refines
+#print axioms engine_lethal_refines
+#print axioms engine_life_refines
+#print axioms player_index_refines
+#print axioms land_refines
+#print axioms deck_size_and_lands
+#print axioms deck_composition
+
+#print axioms deck_refines
+#print axioms catalog_refines
+#print axioms player_other_refines
+#print axioms player_other_involution
+end Foundation

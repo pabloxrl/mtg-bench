@@ -2,6 +2,8 @@
 #![forbid(unsafe_code)]
 pub mod cards;
 pub use cards::{Card, Color, Deck};
+mod errors;
+pub use errors::{ActionError, InvariantError};
 use mtg_kernel::{lethal, lose_life};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -129,6 +131,122 @@ pub struct Game {
     bottom: [u8; 2],
     outcome: Option<Outcome>,
 }
+fn is_mulligan(declaration: Option<MulliganDeclaration>) -> bool {
+    match declaration {
+        Some(value) => value == MulliganDeclaration::Mulligan,
+        None => false,
+    }
+}
+// These bounded vector operations use upstream extraction models for index/resize.
+// Keep order: library top is last; removing a hand card shifts the remaining pile.
+fn remove_card(pile: &mut Vec<Card>, index: usize) -> Card {
+    let card = pile[index];
+    let mut i = index;
+    while i + 1 < pile.len() {
+        pile[i] = pile[i + 1];
+        i += 1;
+    }
+    pile.resize(pile.len() - 1, card);
+    card
+}
+fn pop_card(pile: &mut Vec<Card>) -> Option<Card> {
+    if pile.is_empty() {
+        None
+    } else {
+        let last = pile.len() - 1;
+        Some(remove_card(pile, last))
+    }
+}
+fn draw_seven(library: &mut Vec<Card>) -> Vec<Card> {
+    let mut hand = Vec::new();
+    let mut i = 0;
+    while i < 7 {
+        hand.push(pop_card(library).unwrap());
+        i += 1;
+    }
+    hand
+}
+impl Seat {
+    fn tap_payment(&mut self, payment: &[usize]) {
+        let mut i = 0;
+        while i < payment.len() {
+            self.board[payment[i]].tapped = true;
+            i += 1;
+        }
+    }
+
+    fn mark_damage(&mut self, damage: &[u16; 80]) {
+        let mut i = 0;
+        while i < self.board.len() {
+            let id = self.board[i].id;
+            self.board[i].damage += damage[id as usize];
+            i += 1;
+        }
+    }
+    fn remove_lethal(&mut self) {
+        let mut survivors = Vec::new();
+        let mut i = 0;
+        while i < self.board.len() {
+            let p = self.board[i].clone();
+            if !p.card.is_land() && lethal(p.card.facts().toughness, p.damage) {
+                self.graveyard.push(p.card);
+            } else {
+                survivors.push(p);
+            }
+            i += 1;
+        }
+        self.board = survivors;
+    }
+    fn clear_damage(&mut self) {
+        let mut i = 0;
+        while i < self.board.len() {
+            self.board[i].damage = 0;
+            i += 1;
+        }
+    }
+    fn untap(&mut self) {
+        let mut i = 0;
+        while i < self.board.len() {
+            self.board[i].tapped = false;
+            self.board[i].sick = false;
+            i += 1;
+        }
+    }
+    fn check_invariants(&self, ids: &mut Vec<u8>) -> Result<(), InvariantError> {
+        if self.hand.len() + self.library.len() + self.board.len() + self.graveyard.len() != 40 {
+            return Err(InvariantError::CardConservation);
+        }
+        if self.life > 20 {
+            return Err(InvariantError::LifeBound);
+        }
+        let mut i = 0;
+        while i < self.board.len() {
+            let p = self.board[i].clone();
+            if p.id >= 80 || ids.contains(&p.id) {
+                return Err(InvariantError::PermanentIds);
+            }
+            ids.push(p.id);
+            if !p.card.is_land() && lethal(p.card.facts().toughness, p.damage) {
+                return Err(InvariantError::LethalSurvivor);
+            }
+            i += 1;
+        }
+        Ok(())
+    }
+
+    fn new(deck: Deck, rng: &mut u64) -> Self {
+        let mut library = deck.cards();
+        shuffle(&mut library, rng);
+        let hand = draw_seven(&mut library);
+        Self {
+            life: 20,
+            hand,
+            library,
+            graveyard: Vec::new(),
+            board: Vec::new(),
+        }
+    }
+}
 /// SplitMix64 and rejection-sampled Fisher-Yates: fully specified across platforms.
 fn random(state: &mut u64) -> u64 {
     *state = state.wrapping_add(0x9e3779b97f4a7c15);
@@ -137,34 +255,25 @@ fn random(state: &mut u64) -> u64 {
     z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
     z ^ (z >> 31)
 }
-fn shuffle(cards: &mut [Card], rng: &mut u64) {
-    for i in (1..cards.len()).rev() {
+fn shuffle(pile: &mut [Card], rng: &mut u64) {
+    let mut i = pile.len();
+    while i > 1 {
+        i -= 1;
         let n = (i + 1) as u64;
-        let threshold = n.wrapping_neg() % n;
+        let threshold = 0u64.wrapping_sub(n) % n;
         let r = loop {
             let r = random(rng);
             if r >= threshold {
                 break r;
             }
         };
-        cards.swap(i, (r % n) as usize);
+        pile.swap(i, (r % n) as usize);
     }
 }
 impl Game {
     pub fn new(seed: u64, decks: [Deck; 2]) -> Self {
         let mut rng = seed;
-        let seats = decks.map(|deck| {
-            let mut library = deck.cards();
-            shuffle(&mut library, &mut rng);
-            let hand = (0..7).map(|_| library.pop().unwrap()).collect();
-            Seat {
-                life: 20,
-                hand,
-                library,
-                graveyard: vec![],
-                board: vec![],
-            }
-        });
+        let seats = [Seat::new(decks[0], &mut rng), Seat::new(decks[1], &mut rng)];
         Self {
             seats,
             active: Player::One,
@@ -195,12 +304,15 @@ impl Game {
             active: self.active,
             turn: self.turn,
             phase: self.phase,
-            life: self.seats.each_ref().map(|s| s.life),
+            life: [self.seats[0].life, self.seats[1].life],
             hand: self.seats[viewer.index()].hand.clone(),
-            hand_sizes: self.seats.each_ref().map(|s| s.hand.len()),
-            library_sizes: self.seats.each_ref().map(|s| s.library.len()),
-            boards: self.seats.each_ref().map(|s| s.board.clone()),
-            graveyards: self.seats.each_ref().map(|s| s.graveyard.clone()),
+            hand_sizes: [self.seats[0].hand.len(), self.seats[1].hand.len()],
+            library_sizes: [self.seats[0].library.len(), self.seats[1].library.len()],
+            boards: [self.seats[0].board.clone(), self.seats[1].board.clone()],
+            graveyards: [
+                self.seats[0].graveyard.clone(),
+                self.seats[1].graveyard.clone(),
+            ],
             combat: self.combat.clone(),
             mulligans: self.mulligans,
             mulligan_declarations: self.declarations,
@@ -213,43 +325,92 @@ impl Game {
             },
         }
     }
-    fn permanent(&self, player: Player, id: u8) -> Option<&Permanent> {
-        self.seats[player.index()].board.iter().find(|p| p.id == id)
+    fn permanent(&self, player: Player, id: u8) -> Option<Permanent> {
+        let board = &self.seats[player.index()].board;
+        let mut i = 0;
+        while i < board.len() {
+            if board[i].id == id {
+                return Some(board[i].clone());
+            }
+            i += 1;
+        }
+        None
     }
     fn payment(&self, card: Card) -> Option<Vec<usize>> {
-        let f = card.facts();
+        let colored = card.facts().colored;
+        let generic = card.facts().generic;
+        let color = card.facts().color;
         let board = &self.seats[self.active.index()].board;
-        let mut result: Vec<usize> = board
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| p.card.is_land() && !p.tapped && p.card.facts().color == f.color)
-            .take(f.colored as usize)
-            .map(|(i, _)| i)
-            .collect();
-        if result.len() != f.colored as usize {
+        let mut result = Vec::new();
+        let mut i = 0;
+        while i < board.len() && result.len() < colored as usize {
+            let p = board[i].clone();
+            if p.card.is_land() && !p.tapped && p.card.facts().color == color {
+                result.push(i);
+            }
+            i += 1;
+        }
+        if result.len() != colored as usize {
             return None;
         }
-        for (i, p) in board.iter().enumerate() {
-            if result.len() == (f.colored + f.generic) as usize {
-                break;
-            }
+        i = 0;
+        while i < board.len() && result.len() < (colored + generic) as usize {
+            let p = board[i].clone();
             if p.card.is_land() && !p.tapped && !result.contains(&i) {
                 result.push(i);
             }
+            i += 1;
         }
-        (result.len() == (f.colored + f.generic) as usize).then_some(result)
+        if result.len() == (colored + generic) as usize {
+            Some(result)
+        } else {
+            None
+        }
     }
-    fn pending_damage(&self) -> Option<&Combat> {
-        self.combat.iter().find(|c| {
-            !c.blockers.is_empty()
-                && c.assigned.iter().sum::<u16>()
+    fn pending_damage(&self) -> Option<usize> {
+        let mut i = 0;
+        while i < self.combat.len() {
+            let c = self.combat[i].clone();
+            let mut assigned = 0;
+            let mut j = 0;
+            while j < c.assigned.len() {
+                assigned += c.assigned[j];
+                j += 1;
+            }
+            if !c.blockers.is_empty()
+                && assigned
                     < self
                         .permanent(self.active, c.attacker)
                         .unwrap()
                         .card
                         .facts()
                         .power
-        })
+            {
+                return Some(i);
+            }
+            i += 1;
+        }
+        None
+    }
+    fn blocker_used(&self, id: u8) -> bool {
+        let mut i = 0;
+        while i < self.combat.len() {
+            if self.combat[i].blockers.contains(&id) {
+                return true;
+            }
+            i += 1;
+        }
+        false
+    }
+    fn combat_index(&self, attacker: u8) -> usize {
+        let mut i = 0;
+        while i < self.combat.len() {
+            if self.combat[i].attacker == attacker {
+                return i;
+            }
+            i += 1;
+        }
+        panic!("validated attacker must exist")
     }
     /// Menus contain individual choices, never Cartesian products of complete declarations.
     pub fn legal_actions(&self) -> Vec<Action> {
@@ -265,9 +426,17 @@ impl Game {
                     actions.push(Action::Mulligan);
                 }
             }
-            Phase::Bottom => actions.extend((0..seat.hand.len()).map(Action::Bottom)),
+            Phase::Bottom => {
+                let mut i = 0;
+                while i < seat.hand.len() {
+                    actions.push(Action::Bottom(i));
+                    i += 1;
+                }
+            }
             Phase::Main1 | Phase::Main2 => {
-                for (i, c) in seat.hand.iter().enumerate() {
+                let mut i = 0;
+                while i < seat.hand.len() {
+                    let c = &seat.hand[i];
                     if c.is_land() {
                         if !self.land_played {
                             actions.push(Action::PlayLand(i));
@@ -275,60 +444,80 @@ impl Game {
                     } else if self.payment(*c).is_some() {
                         actions.push(Action::Cast(i));
                     }
+                    i += 1;
                 }
                 actions.push(Action::Pass);
             }
             Phase::Attack => {
-                actions.extend(
-                    seat.board
-                        .iter()
-                        .filter(|p| !p.card.is_land() && !p.tapped && !p.sick)
-                        .map(|p| Action::Attack(p.id)),
-                );
+                let mut i = 0;
+                while i < seat.board.len() {
+                    let p = &seat.board[i];
+                    if !p.card.is_land() && !p.tapped && !p.sick {
+                        actions.push(Action::Attack(p.id));
+                    }
+                    i += 1;
+                }
                 actions.push(Action::FinishAttacks);
             }
             Phase::Block => {
-                for p in &seat.board {
-                    if !p.card.is_land()
-                        && !p.tapped
-                        && !self.combat.iter().any(|c| c.blockers.contains(&p.id))
-                    {
-                        for c in &self.combat {
+                let mut p_index = 0;
+                while p_index < seat.board.len() {
+                    let p = &seat.board[p_index];
+                    if !p.card.is_land() && !p.tapped && !self.blocker_used(p.id) {
+                        let mut c_index = 0;
+                        while c_index < self.combat.len() {
+                            let c = self.combat[c_index].clone();
                             actions.push(Action::Block {
                                 blocker: p.id,
                                 attacker: c.attacker,
                             });
+                            c_index += 1;
                         }
                     }
+                    p_index += 1;
                 }
                 actions.push(Action::FinishBlocks);
             }
             Phase::Damage => {
-                if let Some(c) = self.pending_damage() {
-                    actions.extend(c.blockers.iter().map(|b| Action::Assign {
-                        attacker: c.attacker,
-                        blocker: *b,
-                    }));
+                if let Some(index) = self.pending_damage() {
+                    let c = &self.combat[index];
+                    let mut j = 0;
+                    while j < c.blockers.len() {
+                        actions.push(Action::Assign {
+                            attacker: c.attacker,
+                            blocker: c.blockers[j],
+                        });
+                        j += 1;
+                    }
                 }
             }
-            Phase::Cleanup => actions.extend((0..seat.hand.len()).map(Action::Discard)),
+            Phase::Cleanup => {
+                let mut i = 0;
+                while i < seat.hand.len() {
+                    actions.push(Action::Discard(i));
+                    i += 1;
+                }
+            }
         }
         actions.push(Action::Concede);
         actions
     }
     /// Validation precedes all mutation, including RNG updates. Err is atomic.
-    pub fn apply(&mut self, player: Player, action: Action) -> Result<(), String> {
+    pub fn apply(&mut self, player: Player, action: Action) -> Result<(), ActionError> {
         if self.outcome.is_some() {
-            return Err("game is over; no further actions are legal".into());
+            return Err(ActionError::GameOver);
         }
         if player != self.actor {
-            return Err(format!("waiting for {:?}, not {player:?}", self.actor));
+            return Err(ActionError::WrongPlayer {
+                expected: self.actor,
+                actual: player,
+            });
         }
         if !self.legal_actions().contains(&action) {
-            return Err(format!(
-                "{action:?} is not legal during {:?}; choose a listed action",
-                self.phase
-            ));
+            return Err(ActionError::IllegalAction {
+                action,
+                phase: self.phase,
+            });
         }
         let i = self.actor.index();
         match action {
@@ -338,28 +527,34 @@ impl Game {
                 } else {
                     MulliganDeclaration::Keep
                 });
-                if let Some(j) = (0..2).find(|j| !self.kept[*j] && self.declarations[*j].is_none())
-                {
+                if let Some(j) = self.next_declaration() {
                     self.actor = if j == 0 { Player::One } else { Player::Two };
                 } else {
-                    for j in 0..2 {
-                        if self.declarations[j] == Some(MulliganDeclaration::Mulligan) {
+                    let mut j = 0;
+                    while j < 2 {
+                        if is_mulligan(self.declarations[j]) {
                             self.mulligans[j] += 1;
                             let s = &mut self.seats[j];
-                            s.library.append(&mut s.hand);
+                            let mut k = 0;
+                            while k < s.hand.len() {
+                                s.library.push(s.hand[k]);
+                                k += 1;
+                            }
+                            s.hand = Vec::new();
                             shuffle(&mut s.library, &mut self.rng);
-                            s.hand = (0..7).map(|_| s.library.pop().unwrap()).collect();
+                            s.hand = draw_seven(&mut s.library);
                             self.bottom[j] = self.mulligans[j];
                         } else {
                             self.kept[j] = true;
                         }
+                        j += 1;
                     }
                     self.declarations = [None; 2];
                     self.advance_mulligan();
                 }
             }
             Action::Bottom(index) => {
-                let c = self.seats[i].hand.remove(index);
+                let c = remove_card(&mut self.seats[i].hand, index);
                 // Library top is the end. First selected card is deepest on bottom.
                 let offset = (self.mulligans[i] - self.bottom[i]) as usize;
                 self.seats[i].library.insert(offset, c);
@@ -371,11 +566,10 @@ impl Game {
                 if c.is_land() {
                     self.land_played = true;
                 } else {
-                    for n in self.payment(c).unwrap() {
-                        self.seats[i].board[n].tapped = true;
-                    }
+                    let payment = self.payment(c).unwrap();
+                    self.seats[i].tap_payment(&payment);
                 }
-                self.seats[i].hand.remove(index);
+                remove_card(&mut self.seats[i].hand, index);
                 self.seats[i].board.push(Permanent {
                     id: self.next_id,
                     card: c,
@@ -394,12 +588,11 @@ impl Game {
                 }
             }
             Action::Attack(id) => {
-                self.seats[i]
-                    .board
-                    .iter_mut()
-                    .find(|p| p.id == id)
-                    .unwrap()
-                    .tapped = true;
+                let mut n = 0;
+                while self.seats[i].board[n].id != id {
+                    n += 1;
+                }
+                self.seats[i].board[n].tapped = true;
                 self.combat.push(Combat {
                     attacker: id,
                     blockers: vec![],
@@ -416,11 +609,8 @@ impl Game {
                 }
             }
             Action::Block { blocker, attacker } => {
-                let c = self
-                    .combat
-                    .iter_mut()
-                    .find(|c| c.attacker == attacker)
-                    .unwrap();
+                let index = self.combat_index(attacker);
+                let c = &mut self.combat[index];
                 c.blockers.push(blocker);
                 c.assigned.push(0);
                 c.blocked = true;
@@ -431,17 +621,17 @@ impl Game {
                 self.advance_damage();
             }
             Action::Assign { attacker, blocker } => {
-                let c = self
-                    .combat
-                    .iter_mut()
-                    .find(|c| c.attacker == attacker)
-                    .unwrap();
-                let n = c.blockers.iter().position(|b| *b == blocker).unwrap();
+                let index = self.combat_index(attacker);
+                let c = &mut self.combat[index];
+                let mut n = 0;
+                while c.blockers[n] != blocker {
+                    n += 1;
+                }
                 c.assigned[n] += 1;
                 self.advance_damage();
             }
             Action::Discard(index) => {
-                let c = self.seats[i].hand.remove(index);
+                let c = remove_card(&mut self.seats[i].hand, index);
                 self.seats[i].graveyard.push(c);
                 self.cleanup();
             }
@@ -454,11 +644,41 @@ impl Game {
         }
         Ok(())
     }
+    fn next_declaration(&self) -> Option<usize> {
+        let mut i = 0;
+        while i < 2 {
+            if !self.kept[i] && self.declarations[i].is_none() {
+                return Some(i);
+            }
+            i += 1;
+        }
+        None
+    }
+    fn next_bottom(&self) -> Option<usize> {
+        let mut i = 0;
+        while i < 2 {
+            if self.bottom[i] > 0 {
+                return Some(i);
+            }
+            i += 1;
+        }
+        None
+    }
+    fn next_unkept(&self) -> Option<usize> {
+        let mut i = 0;
+        while i < 2 {
+            if !self.kept[i] {
+                return Some(i);
+            }
+            i += 1;
+        }
+        None
+    }
     fn advance_mulligan(&mut self) {
-        if let Some(i) = (0..2).find(|i| self.bottom[*i] > 0) {
+        if let Some(i) = self.next_bottom() {
             self.phase = Phase::Bottom;
             self.actor = if i == 0 { Player::One } else { Player::Two };
-        } else if let Some(i) = (0..2).find(|i| !self.kept[*i]) {
+        } else if let Some(i) = self.next_unkept() {
             self.phase = Phase::Mulligan;
             self.actor = if i == 0 { Player::One } else { Player::Two };
         } else {
@@ -472,7 +692,9 @@ impl Game {
         }
         let mut damage = [0u16; 80];
         let mut face = 0;
-        for c in &self.combat {
+        let mut c_index = 0;
+        while c_index < self.combat.len() {
+            let c = self.combat[c_index].clone();
             let power = self
                 .permanent(self.active, c.attacker)
                 .unwrap()
@@ -482,7 +704,9 @@ impl Game {
             if !c.blocked {
                 face += power;
             }
-            for (j, b) in c.blockers.iter().enumerate() {
+            let mut j = 0;
+            while j < c.blockers.len() {
+                let b = &c.blockers[j];
                 damage[*b as usize] += c.assigned[j];
                 damage[c.attacker as usize] += self
                     .permanent(self.active.other(), *b)
@@ -490,55 +714,39 @@ impl Game {
                     .card
                     .facts()
                     .power;
+                j += 1;
             }
+            c_index += 1;
         }
         let defender = self.active.other().index();
         self.seats[defender].life = lose_life(self.seats[defender].life, face);
-        // Mark every creature before removing any: all combat damage is simultaneous.
-        for seat in &mut self.seats {
-            for p in &mut seat.board {
-                p.damage += damage[p.id as usize];
-            }
-        }
-        for seat in &mut self.seats {
-            let mut survivors = Vec::new();
-            for p in seat.board.drain(..) {
-                if !p.card.is_land() && lethal(p.card.facts().toughness, p.damage) {
-                    seat.graveyard.push(p.card);
-                } else {
-                    survivors.push(p);
-                }
-            }
-            seat.board = survivors;
-        }
+        // Compute all damage before any death; no death triggers in this pool.
+        self.seats[0].mark_damage(&damage);
+        self.seats[1].mark_damage(&damage);
+        self.seats[0].remove_lethal();
+        self.seats[1].remove_lethal();
         if self.seats[defender].life == 0 {
             self.outcome = Some(Outcome {
                 winner: self.active,
                 reason: Loss::Life,
             });
         }
-        self.combat.clear();
+        self.combat = Vec::new();
         self.phase = Phase::Main2;
     }
     fn cleanup(&mut self) {
         if self.seats[self.active.index()].hand.len() > 7 {
             return;
         }
-        for s in &mut self.seats {
-            for p in &mut s.board {
-                p.damage = 0;
-            }
-        }
+        self.seats[0].clear_damage();
+        self.seats[1].clear_damage();
         self.active = self.active.other();
         self.actor = self.active;
         self.turn += 1;
         self.land_played = false;
         let seat = &mut self.seats[self.active.index()];
-        for p in &mut seat.board {
-            p.tapped = false;
-            p.sick = false;
-        }
-        if let Some(c) = seat.library.pop() {
+        seat.untap();
+        if let Some(c) = pop_card(&mut seat.library) {
             seat.hand.push(c);
         } else {
             self.outcome = Some(Outcome {
@@ -549,27 +757,12 @@ impl Game {
         self.phase = Phase::Main1;
     }
     /// Useful for simulation checks; does not expose hidden card identities.
-    pub fn check_invariants(&self) -> Result<(), String> {
+    pub fn check_invariants(&self) -> Result<(), InvariantError> {
         let mut ids = vec![];
-        for s in &self.seats {
-            if s.hand.len() + s.library.len() + s.board.len() + s.graveyard.len() != 40 {
-                return Err("card conservation".into());
-            }
-            if s.life > 20 {
-                return Err("life bound".into());
-            }
-            for p in &s.board {
-                if p.id >= 80 || ids.contains(&p.id) {
-                    return Err("permanent ID uniqueness".into());
-                }
-                ids.push(p.id);
-                if !p.card.is_land() && lethal(p.card.facts().toughness, p.damage) {
-                    return Err("lethal survivor".into());
-                }
-            }
-        }
+        self.seats[0].check_invariants(&mut ids)?;
+        self.seats[1].check_invariants(&mut ids)?;
         if self.next_id > 80 || self.turn > 83 {
-            return Err("deck capacity bound".into());
+            return Err(InvariantError::Capacity);
         }
         Ok(())
     }

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$PATH"
+cd "$(dirname "$0")/.."
+root="$PWD"
+source proofs/tool-pins.env
+extractor="$root/.tools/aeneas"
+[[ "$(git -C "$extractor" rev-parse HEAD)" == "$AENEAS_REV" ]]
+[[ "$(git -C "$extractor/charon" rev-parse HEAD)" == "$CHARON_REV" ]]
+mkdir -p proofs/generated
+cd crates/engine
+"$extractor/charon/charon/target/release/charon" cargo --preset=aeneas --sysroot=default --targets "$EXTRACTION_TARGET" --start-from 'mtg_engine::Game::new' --start-from 'mtg_engine::Game::apply' --start-from 'mtg_engine::Game::observe' --start-from 'mtg_engine::Game::legal_actions' --start-from 'mtg_engine::Game::actor' --start-from 'mtg_engine::Game::outcome' --start-from 'mtg_engine::Game::check_invariants' --start-from '{core::clone::Clone for mtg_engine::Game}::clone' --include 'mtg_kernel' --include 'core::option::{core::clone::Clone for core::option::Option<_>}::clone' --dest-file "$root/proofs/generated/mtg_engine.llbc"
+cd "$root"
+"$extractor/src/_build/default/main.exe" -backend lean -no-progress-bar -dest "$root/proofs/generated" "$root/proofs/generated/mtg_engine.llbc"

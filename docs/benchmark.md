@@ -29,3 +29,23 @@ The bot keeps every opening hand, plays lands, casts the first affordable
 creature, attacks with everything, and assigns blockers greedily. It is a
 reproducible workload, not a competent opponent or a balance experiment. Wins
 from this policy do not establish deck balance. No timing threshold gates tests.
+
+## Foundation extraction refactor — December 13, 2026
+
+Same host/compiler/profile and timing method as above. One sample per ordered
+pairing, seeds 0–9999, 10,000-decision limit, with Lean checking and Bazel setup concurrently.
+Commands: `cargo build --release -p mtg-cli --locked`, then
+`target/release/mtg-cli bench 10000 0 DECK1 DECK2` for each pairing.
+
+| Decks | Actions | Seconds | Games/s | Truncations | Wins |
+| --- | ---: | ---: | ---: | ---: | --- |
+| green / white | 1395449 | 0.639079 | 15647.51 | 0 | 8136 / 1864 |
+| white / green | 1365572 | 0.659722 | 15157.90 | 0 | 2848 / 7152 |
+| green / green | 1539432 | 0.736047 | 13586.09 | 0 | 4813 / 5187 |
+| white / white | 1572052 | 0.698149 | 14323.59 | 0 | 5137 / 4863 |
+
+Mixed-deck action counts and wins match the prior sample exactly. The new
+samples are slower; concurrent proof checking and single samples preclude
+attributing the difference entirely to the refactor. No speed claim or threshold.
+Twenty complete `demo` outputs (seeds 0, 1, 42, 99, and u64::MAX for all four
+pairings) were byte-identical to executables built from base `a1fcb82`.

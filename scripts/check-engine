@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Freshness is checked both before regeneration and after, without repairing hashes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+./scripts/check-refinement
+shasum -a 256 -c proofs/engine-extraction.sha256
+./scripts/extract-engine
+shasum -a 256 -c proofs/engine-extraction.sha256
+./scripts/check-coverage
+python3 scripts/make-proof-audit.py
+cd .tools/aeneas/backends/lean
+lake env bash -c '
+  set -euo pipefail
+  root="$1"
+  export LEAN_PATH="$root/proofs:$root/proofs/.lake/build/lib/lean:$LEAN_PATH"
+  lean --root="$root/proofs" -o "$root/proofs/generated/MtgEngine.olean" "$root/proofs/generated/MtgEngine.lean"
+  lean --root="$root/proofs" -o "$root/proofs/StateSpec.olean" "$root/proofs/StateSpec.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Refinement.olean" "$root/proofs/Refinement.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Foundation.olean" "$root/proofs/Foundation.lean"
+  lean --root="$root/proofs" "$root/.nv-evidence/ProofAudit.lean" > "$root/.nv-evidence/proof-axioms.log" 2>&1
+' bash "$root"
+cd "$root"
+python3 scripts/check-proof-axioms.py

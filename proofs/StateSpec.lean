@@ -1,0 +1,135 @@
+import generated.MtgEngine
+
+open Aeneas Aeneas.Std
+
+/- Independent mathematical state vocabulary for the two-deck model. Naturals
+    describe counters without importing Rust overflow or memory behavior. -/
+namespace TwoDeck
+inductive Player where | one | two deriving DecidableEq
+inductive Phase where
+  | mulligan | bottom | main1 | attack | block | damage | main2 | cleanup
+  deriving DecidableEq
+inductive Loss where | life | emptyLibrary | concession deriving DecidableEq
+structure Permanent where
+  id : Nat
+  card : Nat
+  tapped : Bool
+  sick : Bool
+  damage : Nat
+structure Seat where
+  life : Nat
+  hand : List Nat
+  library : List Nat
+  graveyard : List Nat
+  board : List Permanent
+structure Combat where
+  attacker : Nat
+  blockers : List Nat
+  blocked : Bool
+  assigned : List Nat
+structure State where
+  seats : Player → Seat
+  active : Player
+  actor : Player
+  turn : Nat
+  phase : Phase
+  rng : Nat
+  nextId : Nat
+  landPlayed : Bool
+  combat : List Combat
+  kept : Player → Bool
+  declarations : Player → Option Bool -- true means mulligan
+  mulligans : Player → Nat
+  bottom : Player → Nat
+  outcome : Option (Player × Loss)
+
+def other : Player → Player | .one => .two | .two => .one
+def deck (white : Bool) : List Nat :=
+  let base := if white then 7 else 0
+  List.replicate 16 base ++ (List.range 6).flatMap (fun n => List.replicate 4 (base + n + 1))
+def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
+def land (c : Nat) : Prop := c = 0 ∨ c = 7
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5] : List Nat)[c]!
+def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
+
+def seatValid (white : Bool) (s : Seat) : Prop :=
+  (allCards s).Perm (deck white) ∧ s.life ≤ 20 ∧
+  s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
+  ∀ p ∈ s.board, p.card < 14 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
+
+/-- Phase constraints describe observable API substeps, not extra priority windows.
+    Initialization and preservation of this predicate are obligations for stages 2–7. -/
+def Valid (decks : Player → Bool) (s : State) : Prop :=
+  (∀ p, seatValid (decks p) (s.seats p)) ∧
+  (boardIds s).Nodup ∧ (∀ id ∈ boardIds s, id < s.nextId) ∧ s.nextId ≤ 80 ∧
+  1 ≤ s.turn ∧ s.turn ≤ 83 ∧ s.rng < 2^64 ∧
+  s.active = (if s.turn % 2 = 1 then .one else .two) ∧
+  ((s.phase = .mulligan ∨ s.phase = .bottom) →
+    s.nextId = 0 ∧ s.landPlayed = false ∧
+    ∀ p, (s.seats p).life = 20 ∧ (s.seats p).board = [] ∧
+      (s.seats p).graveyard = [] ∧
+      (s.seats p).hand.length + s.mulligans p = 7 + s.bottom p) ∧
+  (∀ p, s.bottom p ≤ s.mulligans p ∧ s.mulligans p ≤ 7) ∧
+  (∀ p, s.kept p = true → s.bottom p = 0 ∧ s.declarations p = none) ∧
+  (s.phase = .mulligan → s.kept s.actor = false ∧ s.declarations s.actor = none ∧
+    (∀ p, s.bottom p = 0) ∧ s.turn = 1 ∧ s.combat = []) ∧
+  (s.phase = .bottom → 0 < s.bottom s.actor ∧ (∀ p, s.declarations p = none) ∧
+    s.turn = 1 ∧ s.combat = []) ∧
+  (s.phase ≠ .mulligan → s.phase ≠ .bottom →
+    (∀ p, s.kept p = true ∧ s.bottom p = 0 ∧ s.declarations p = none) ∧
+    s.actor = (if s.phase = .block then other s.active else s.active)) ∧
+  (s.phase = .cleanup → 7 < (s.seats s.active).hand.length) ∧
+  ((s.phase = .main1 ∨ s.phase = .main2 ∨ s.phase = .cleanup) → s.combat = []) ∧
+  (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
+  (∀ c ∈ s.combat,
+    (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
+      a.tapped = true ∧ a.sick = false ∧ c.assigned.sum ≤ power a.card) ∧
+    c.assigned.length = c.blockers.length ∧
+    (c.blockers ≠ [] → c.blocked = true) ∧
+    (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,
+      b.id = id ∧ ¬land b.card ∧ b.tapped = false) ∧
+    (s.phase = .attack → c.blockers = [] ∧ c.blocked = false) ∧
+    (s.phase = .block → c.assigned.sum = 0)) ∧
+  (s.phase = .damage → ∃ c ∈ s.combat, c.blockers ≠ [] ∧
+    ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ c.assigned.sum < power a.card) ∧
+  (match s.outcome with
+    | none => ∀ p, 0 < (s.seats p).life
+    | some (winner, .life) => winner = s.active ∧ s.phase = .main2 ∧
+        (s.seats (other winner)).life = 0 ∧ 0 < (s.seats winner).life
+    | some (winner, .emptyLibrary) => other winner = s.active ∧ s.phase = .main1 ∧
+        (s.seats (other winner)).library = [] ∧ ∀ p, 0 < (s.seats p).life
+    | some (winner, .concession) => winner = other s.actor ∧ ∀ p, 0 < (s.seats p).life)
+
+def player : mtg_engine.Player → Player | .One => .one | .Two => .two
+def rustPlayer : Player → mtg_engine.Player | .one => .One | .two => .Two
+def phase : mtg_engine.Phase → Phase
+  | .Mulligan => .mulligan | .Bottom => .bottom | .Main1 => .main1 | .Attack => .attack
+  | .Block => .block | .Damage => .damage | .Main2 => .main2 | .Cleanup => .cleanup
+def loss : mtg_engine.Loss → Loss
+  | .Life => .life | .EmptyLibrary => .emptyLibrary | .Concession => .concession
+def permanent (p : mtg_engine.Permanent) : Permanent :=
+  ⟨p.id.val, p.card.val, p.tapped, p.sick, p.damage.val⟩
+def seat (s : mtg_engine.Seat) : Seat :=
+  ⟨s.life.val, s.hand.val.map (·.val), s.library.val.map (·.val),
+    s.graveyard.val.map (·.val), s.board.val.map permanent⟩
+def combat (c : mtg_engine.Combat) : Combat :=
+  ⟨c.attacker.val, c.blockers.val.map (·.val), c.blocked, c.assigned.val.map (·.val)⟩
+def atPlayer {α} (a : Array α 2#usize) (p : Player) : α :=
+  match p with | .one => a[0] | .two => a[1]
+def abstract (g : mtg_engine.Game) : State := {
+  seats := fun p => seat (atPlayer g.seats p)
+  active := player g.active, actor := player g.actor, turn := g.turn.val
+  phase := phase g.phase, rng := g.rng.val, nextId := g.next_id.val
+  landPlayed := g.land_played, combat := g.combat.val.map combat
+  kept := atPlayer g.kept
+  declarations := fun p => (atPlayer g.declarations p).map (fun d =>
+    match d with | .Keep => false | .Mulligan => true)
+  mulligans := fun p => (atPlayer g.mulligans p).val
+  bottom := fun p => (atPlayer g.bottom p).val
+  outcome := g.outcome.map (fun o => (player o.winner, loss o.reason)) }
+
+/-- All runtime fields are related; seed/RNG is retained here but must be absent
+    from the player observation relation in stage 6. Validity is a separate goal. -/
+def Rel (g : mtg_engine.Game) (s : State) : Prop := abstract g = s
+end TwoDeck

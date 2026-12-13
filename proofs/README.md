@@ -62,11 +62,27 @@ After an intentional kernel edit, run `scripts/extract-kernel`, review the
 generated diff, refresh `extraction.sha256` with `shasum -a 256` over the same
 three files, and rerun full verification/review. Never hand-edit generated files.
 
+## Engine foundation (GH-3)
+
+`generated/MtgEngine.lean` and `generated/mtg_engine.llbc` now extract the actual
+production Game roots and all rules helpers, including the kernel bodies.
+`Foundation.lean` checks concrete deck/catalog/player properties and retains
+life/lethal correspondence. `StateSpec.lean` defines the state relation and
+validity predicate; their initialization/preservation remains unproved.
+
+Run `./scripts/check-engine` for both kernel and engine extraction, compilation,
+proofs, coverage and transitive axiom audits, or `./scripts/verify` for the whole
+gate. Engine source/output hashes are in `engine-extraction.sha256`; the
+machine-readable inventory is `coverage.json`. See
+[the foundation architecture](../docs/proof-foundation.md) for precise roots,
+exclusions, input domains, changed API return types, and next-stage obligations.
+All twelve whole-rule rows remain unverified (status `extracted`).
+
 ## What this does not prove
 
 Even correspondence for both tiny primitives does **not** verify the engine's
 mulligans, mana, combat collection/mutation, observations, shuffle, CLI, or bot.
-Those have Rust regression/invariant tests. The proof relies on the Lean kernel,
+Those have extracted implementations and Rust regression/invariant tests, but no complete refinement yet. The proof relies on the Lean kernel,
 Charon/Aeneas translation and standard-library models, and the compiler/toolchain
 boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
 future work. The Rust engine must not be described as formally verified.

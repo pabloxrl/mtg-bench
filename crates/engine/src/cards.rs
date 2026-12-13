@@ -19,11 +19,50 @@ impl Deck {
     }
     pub fn cards(self) -> Vec<Card> {
         let base = if self == Self::Green { 0 } else { 7 };
-        let mut cards = vec![Card(base); 16];
-        for id in base + 1..base + 7 {
-            cards.extend([Card(id); 4]);
-        }
-        cards
+        // A fixed teaching deck: sixteen basics and four of each creature.
+        // The literal is the production deck, also checked by the extracted proof.
+        Vec::from([
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base),
+            Card(base + 1),
+            Card(base + 1),
+            Card(base + 1),
+            Card(base + 1),
+            Card(base + 2),
+            Card(base + 2),
+            Card(base + 2),
+            Card(base + 2),
+            Card(base + 3),
+            Card(base + 3),
+            Card(base + 3),
+            Card(base + 3),
+            Card(base + 4),
+            Card(base + 4),
+            Card(base + 4),
+            Card(base + 4),
+            Card(base + 5),
+            Card(base + 5),
+            Card(base + 5),
+            Card(base + 5),
+            Card(base + 6),
+            Card(base + 6),
+            Card(base + 6),
+            Card(base + 6),
+        ])
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,8 +84,8 @@ impl Card {
             .map(Self)
             .ok_or_else(|| format!("unsupported card: {name}"))
     }
-    pub fn facts(self) -> &'static Facts {
-        &CATALOG[self.0]
+    pub fn facts(self) -> Facts {
+        CATALOG[self.0]
     }
     pub fn is_land(self) -> bool {
         self.facts().toughness == 0

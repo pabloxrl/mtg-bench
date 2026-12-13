@@ -63,7 +63,8 @@ and the [extraction prerequisites](proofs/README.md#regenerate-and-check), then 
 ```
 
 This runs formatting, Clippy, Cargo tests, source-catalog parity, actual CLI
-smoke tests, **real Bazel Rust targets**, and the Lean specification and regenerated kernel correspondence proofs.
+smoke tests, **real Bazel Rust targets**, and regenerated kernel/engine Lean compilation, foundation correspondence proofs,
+coverage/freshness checks and transitive axiom audits.
 Bazel 8.4.2 is downloaded on first use and checked against the release checksum;
 `rules_rust` 0.70.0 compiles the same Rust files with Rust 1.98.1:
 
@@ -83,6 +84,10 @@ Tests cover rule edges, rejected-action atomicity, observation privacy,
 reproducibility, and recording replay. A decision limit is a truncation, never
 a game-rule draw.
 
+The [proof foundation](docs/proof-foundation.md) extracts the actual rules call
+graph and proves concrete catalog/deck/player properties plus the two kernel
+primitives. Whole-game refinement remains unverified.
+
 ## Measurement and proofs
 
 ```sh
@@ -96,7 +101,8 @@ There is no speed gate or claim of deck balance.
 
 [Formal status and reproduction](proofs/README.md) distinguish checked,
 hand-written Lean specification theorems from extraction of the actual Rust
-kernel. **The Rust engine is tested, not formally verified.** Full-engine
+kernel and engine call graph. Concrete foundation properties are proved;
+**the full Rust engine is not formally verified.** Full-engine
 refinement remains future work, alongside richer decks, policy APIs, batch
 simulation, and training adapters.
 

@@ -6,7 +6,10 @@ Formally verify every rules behavior necessary to play the two existing 40-card 
 
 This is a finite card pool: Forest, Plains, and the twelve existing vanilla creatures. No new cards, keywords, instants, triggers, tokens, multiplayer, sideboards or general stack engine. Prove the equivalence of the existing collapsed priority/mana choices for this pool, or repair the simplification if it loses a meaningful decision. The first-player convention and decision-maker-only concession remain explicit API restrictions. CLI formatting, operating systems, compilers, policy strength and graphical interfaces are outside the rules proof.
 
-The current Rust correspondence covers only `lose_life` and `lethal`. Every other item below starts **unverified**. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
+The foundation now adds concrete extracted catalog/deck/player properties to
+`lose_life` and `lethal`; see `proof-foundation.md` and `proofs/coverage.json` for
+exact statements and domains. Every whole-rule row below remains **unverified**
+(status `extracted`), including rows with partial foundation theorems. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
 
 ## What counts as complete
 

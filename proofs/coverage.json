@@ -1,0 +1,1624 @@
+{
+  "schema_version": 1,
+  "scope": "two teaching decks, all four ordered pairings",
+  "trust": [
+    "Lean kernel",
+    "pinned Charon/Aeneas translation",
+    "pinned upstream Aeneas standard-library models",
+    "Rust compiler and platform; not a machine-code proof"
+  ],
+  "excluded": [
+    {
+      "rust": "mtg_engine::bot",
+      "reason": "observation-only policy, not rules"
+    },
+    {
+      "rust": "Deck::parse; Card::named",
+      "reason": "string ingestion outside typed game roots; supported enum catalog remains extracted; parsers tested, unverified"
+    },
+    {
+      "rust": "Debug/Display/Error formatting; CLI; tests",
+      "reason": "presentation, terminal I/O and empirical harnesses"
+    },
+    {
+      "rust": "allocator, compiler, operating system",
+      "reason": "toolchain/resource boundary"
+    }
+  ],
+  "symbols": [
+    {
+      "rust": "core::option::{impl core::clone::Clone for core::option::Option<T>}::clone",
+      "generated": [
+        "mtg_engine.core.option.Option.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_kernel::lose_life",
+      "generated": [
+        "mtg_engine.mtg_kernel.lose_life"
+      ],
+      "status": "extracted",
+      "specs": [
+        "MtgSpec.loseLife"
+      ],
+      "theorems": [
+        "Foundation.engine_life_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_kernel::lethal",
+      "generated": [
+        "mtg_engine.mtg_kernel.lethal"
+      ],
+      "status": "extracted",
+      "specs": [
+        "MtgSpec.lethal"
+      ],
+      "theorems": [
+        "Foundation.engine_lethal_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::Color",
+      "generated": [
+        "mtg_engine.cards.Color"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Color> for mtg_engine::cards::Color}::eq",
+      "generated": [
+        "mtg_engine.cards.Color.Insts.CoreCmpPartialEqColor.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::Deck",
+      "generated": [
+        "mtg_engine.cards.Deck"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Deck> for mtg_engine::cards::Deck}::eq",
+      "generated": [
+        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::Card",
+      "generated": [
+        "mtg_engine.cards.Card"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Deck}::cards",
+      "generated": [
+        "mtg_engine.cards.Deck.cards"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList",
+        "TwoDeck.deck"
+      ],
+      "theorems": [
+        "Foundation.deck_refines",
+        "Foundation.deck_size_and_lands",
+        "Foundation.deck_composition"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{impl core::clone::Clone for mtg_engine::cards::Card}::clone",
+      "generated": [
+        "mtg_engine.cards.Card.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::Facts",
+      "generated": [
+        "mtg_engine.cards.Facts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::CATALOG",
+      "generated": [
+        "mtg_engine.cards.CATALOG"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::facts",
+      "generated": [
+        "mtg_engine.cards.Card.facts"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.cardNames"
+      ],
+      "theorems": [
+        "Foundation.catalog_refines",
+        "Foundation.catalog_identity_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::is_land",
+      "generated": [
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "status": "extracted",
+      "specs": [
+        "TwoDeck.land"
+      ],
+      "theorems": [
+        "Foundation.land_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Action",
+      "generated": [
+        "mtg_engine.Action"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Phase",
+      "generated": [
+        "mtg_engine.Phase"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Player",
+      "generated": [
+        "mtg_engine.Player"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::errors::ActionError",
+      "generated": [
+        "mtg_engine.errors.ActionError"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::errors::InvariantError",
+      "generated": [
+        "mtg_engine.errors.InvariantError"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Player}::clone",
+      "generated": [
+        "mtg_engine.Player.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Player> for mtg_engine::Player}::eq",
+      "generated": [
+        "mtg_engine.Player.Insts.CoreCmpPartialEqPlayer.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Player}::index",
+      "generated": [
+        "mtg_engine.Player.index"
+      ],
+      "status": "extracted",
+      "specs": [
+        "TwoDeck.player"
+      ],
+      "theorems": [
+        "Foundation.player_index_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Player}::other",
+      "generated": [
+        "mtg_engine.Player.other"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.other"
+      ],
+      "theorems": [
+        "Foundation.player_other_refines",
+        "Foundation.player_other_involution"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Phase}::clone",
+      "generated": [
+        "mtg_engine.Phase.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Phase> for mtg_engine::Phase}::eq",
+      "generated": [
+        "mtg_engine.Phase.Insts.CoreCmpPartialEqPhase.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Loss",
+      "generated": [
+        "mtg_engine.Loss"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Outcome",
+      "generated": [
+        "mtg_engine.Outcome"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Outcome}::clone",
+      "generated": [
+        "mtg_engine.Outcome.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Permanent",
+      "generated": [
+        "mtg_engine.Permanent"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Permanent}::clone",
+      "generated": [
+        "mtg_engine.Permanent.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Seat",
+      "generated": [
+        "mtg_engine.Seat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Seat}::clone",
+      "generated": [
+        "mtg_engine.Seat.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Combat",
+      "generated": [
+        "mtg_engine.Combat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Combat}::clone",
+      "generated": [
+        "mtg_engine.Combat.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Action> for mtg_engine::Action}::eq",
+      "generated": [
+        "mtg_engine.Action.Insts.CoreCmpPartialEqAction.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::MulliganDeclaration",
+      "generated": [
+        "mtg_engine.MulliganDeclaration"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::MulliganDeclaration}::clone",
+      "generated": [
+        "mtg_engine.MulliganDeclaration.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::MulliganDeclaration> for mtg_engine::MulliganDeclaration}::eq",
+      "generated": [
+        "mtg_engine.MulliganDeclaration.Insts.CoreCmpPartialEqMulliganDeclaration.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Observation",
+      "generated": [
+        "mtg_engine.Observation"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Game",
+      "generated": [
+        "mtg_engine.Game"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Game}::clone",
+      "generated": [
+        "mtg_engine.Game.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::is_mulligan",
+      "generated": [
+        "mtg_engine.is_mulligan"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::remove_card",
+      "generated": [
+        "mtg_engine.remove_card_loop.body",
+        "mtg_engine.remove_card_loop",
+        "mtg_engine.remove_card"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::pop_card",
+      "generated": [
+        "mtg_engine.pop_card"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::draw_seven",
+      "generated": [
+        "mtg_engine.draw_seven_loop.body",
+        "mtg_engine.draw_seven_loop",
+        "mtg_engine.draw_seven"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::tap_payment",
+      "generated": [
+        "mtg_engine.Seat.tap_payment_loop.body",
+        "mtg_engine.Seat.tap_payment_loop",
+        "mtg_engine.Seat.tap_payment"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::mark_damage",
+      "generated": [
+        "mtg_engine.Seat.mark_damage_loop.body",
+        "mtg_engine.Seat.mark_damage_loop",
+        "mtg_engine.Seat.mark_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::remove_lethal",
+      "generated": [
+        "mtg_engine.Seat.remove_lethal_loop.body",
+        "mtg_engine.Seat.remove_lethal_loop",
+        "mtg_engine.Seat.remove_lethal"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::clear_damage",
+      "generated": [
+        "mtg_engine.Seat.clear_damage_loop.body",
+        "mtg_engine.Seat.clear_damage_loop",
+        "mtg_engine.Seat.clear_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::untap",
+      "generated": [
+        "mtg_engine.Seat.untap_loop.body",
+        "mtg_engine.Seat.untap_loop",
+        "mtg_engine.Seat.untap"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::check_invariants",
+      "generated": [
+        "mtg_engine.Seat.check_invariants_loop.body",
+        "mtg_engine.Seat.check_invariants_loop",
+        "mtg_engine.Seat.check_invariants"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::random",
+      "generated": [
+        "mtg_engine.random"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::shuffle",
+      "generated": [
+        "mtg_engine.shuffle_loop0_loop0.body",
+        "mtg_engine.shuffle_loop0_loop0",
+        "mtg_engine.shuffle_loop0.body",
+        "mtg_engine.shuffle_loop0",
+        "mtg_engine.shuffle"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Seat}::new",
+      "generated": [
+        "mtg_engine.Seat.new"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::new",
+      "generated": [
+        "mtg_engine.Game.new"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::actor",
+      "generated": [
+        "mtg_engine.Game.impl.actor"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::outcome",
+      "generated": [
+        "mtg_engine.Game.impl.outcome"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::blocker_used",
+      "generated": [
+        "mtg_engine.Game.blocker_used_loop.body",
+        "mtg_engine.Game.blocker_used_loop",
+        "mtg_engine.Game.blocker_used"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::permanent",
+      "generated": [
+        "mtg_engine.Game.permanent_loop.body",
+        "mtg_engine.Game.permanent_loop",
+        "mtg_engine.Game.permanent"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::pending_damage",
+      "generated": [
+        "mtg_engine.Game.pending_damage_loop0_loop0.body",
+        "mtg_engine.Game.pending_damage_loop0_loop0",
+        "mtg_engine.Game.pending_damage_loop0.body",
+        "mtg_engine.Game.pending_damage_loop0",
+        "mtg_engine.Game.pending_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::payment",
+      "generated": [
+        "mtg_engine.Game.payment_loop0.body",
+        "mtg_engine.Game.payment_loop0",
+        "mtg_engine.Game.payment_loop1.body",
+        "mtg_engine.Game.payment_loop1",
+        "mtg_engine.Game.payment"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::legal_actions",
+      "generated": [
+        "mtg_engine.Game.legal_actions_loop0.body",
+        "mtg_engine.Game.legal_actions_loop0",
+        "mtg_engine.Game.legal_actions_loop1.body",
+        "mtg_engine.Game.legal_actions_loop1",
+        "mtg_engine.Game.legal_actions_loop2.body",
+        "mtg_engine.Game.legal_actions_loop2",
+        "mtg_engine.Game.legal_actions_loop3_loop0.body",
+        "mtg_engine.Game.legal_actions_loop3_loop0",
+        "mtg_engine.Game.legal_actions_loop3.body",
+        "mtg_engine.Game.legal_actions_loop3",
+        "mtg_engine.Game.legal_actions_loop4.body",
+        "mtg_engine.Game.legal_actions_loop4",
+        "mtg_engine.Game.legal_actions_loop5.body",
+        "mtg_engine.Game.legal_actions_loop5",
+        "mtg_engine.Game.legal_actions_loop6.body",
+        "mtg_engine.Game.legal_actions_loop6",
+        "mtg_engine.Game.legal_actions"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::observe",
+      "generated": [
+        "mtg_engine.Game.observe"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::combat_index",
+      "generated": [
+        "mtg_engine.Game.combat_index_loop.body",
+        "mtg_engine.Game.combat_index_loop",
+        "mtg_engine.Game.combat_index"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::cleanup",
+      "generated": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::advance_damage",
+      "generated": [
+        "mtg_engine.Game.advance_damage_loop0_loop0.body",
+        "mtg_engine.Game.advance_damage_loop0_loop0",
+        "mtg_engine.Game.advance_damage_loop0.body",
+        "mtg_engine.Game.advance_damage_loop0",
+        "mtg_engine.Game.advance_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::next_unkept",
+      "generated": [
+        "mtg_engine.Game.next_unkept_loop.body",
+        "mtg_engine.Game.next_unkept_loop",
+        "mtg_engine.Game.next_unkept"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::next_bottom",
+      "generated": [
+        "mtg_engine.Game.next_bottom_loop.body",
+        "mtg_engine.Game.next_bottom_loop",
+        "mtg_engine.Game.next_bottom"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::advance_mulligan",
+      "generated": [
+        "mtg_engine.Game.advance_mulligan"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::next_declaration",
+      "generated": [
+        "mtg_engine.Game.next_declaration_loop.body",
+        "mtg_engine.Game.next_declaration_loop",
+        "mtg_engine.Game.next_declaration"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::apply",
+      "generated": [
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::check_invariants",
+      "generated": [
+        "mtg_engine.Game.check_invariants"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    }
+  ],
+  "rules": [
+    {
+      "rule": "Catalog and decks",
+      "rust": [
+        "mtg_engine::cards::Color",
+        "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Color> for mtg_engine::cards::Color}::eq",
+        "mtg_engine::cards::Deck",
+        "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Deck> for mtg_engine::cards::Deck}::eq",
+        "mtg_engine::cards::Card",
+        "mtg_engine::cards::{mtg_engine::cards::Deck}::cards",
+        "mtg_engine::cards::{impl core::clone::Clone for mtg_engine::cards::Card}::clone",
+        "mtg_engine::cards::Facts",
+        "mtg_engine::cards::CATALOG",
+        "mtg_engine::cards::{mtg_engine::cards::Card}::facts",
+        "mtg_engine::cards::{mtg_engine::cards::Card}::is_land"
+      ],
+      "generated": [
+        "mtg_engine.cards.Color",
+        "mtg_engine.cards.Color.Insts.CoreCmpPartialEqColor.eq",
+        "mtg_engine.cards.Deck",
+        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq",
+        "mtg_engine.cards.Card",
+        "mtg_engine.cards.Deck.cards",
+        "mtg_engine.cards.Card.Insts.CoreCloneClone.clone",
+        "mtg_engine.cards.Facts",
+        "mtg_engine.cards.CATALOG",
+        "mtg_engine.cards.Card.facts",
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel",
+        "Foundation.numericFacts",
+        "Foundation.cardNames",
+        "TwoDeck.land",
+        "Foundation.deckList",
+        "TwoDeck.deck"
+      ],
+      "theorems": [
+        "Foundation.catalog_refines",
+        "Foundation.catalog_identity_refines",
+        "Foundation.land_refines",
+        "Foundation.deck_refines",
+        "Foundation.deck_size_and_lands",
+        "Foundation.deck_composition"
+      ],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Players and representation",
+      "rust": [
+        "mtg_engine::{impl core::clone::Clone for mtg_engine::Player}::clone",
+        "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Player> for mtg_engine::Player}::eq",
+        "mtg_engine::{mtg_engine::Player}::index",
+        "mtg_engine::{mtg_engine::Player}::other",
+        "mtg_engine::Permanent",
+        "mtg_engine::{impl core::clone::Clone for mtg_engine::Permanent}::clone",
+        "mtg_engine::Seat",
+        "mtg_engine::{impl core::clone::Clone for mtg_engine::Seat}::clone",
+        "mtg_engine::{mtg_engine::Seat}::tap_payment",
+        "mtg_engine::{mtg_engine::Seat}::mark_damage",
+        "mtg_engine::{mtg_engine::Seat}::remove_lethal",
+        "mtg_engine::{mtg_engine::Seat}::clear_damage",
+        "mtg_engine::{mtg_engine::Seat}::untap",
+        "mtg_engine::{mtg_engine::Seat}::check_invariants",
+        "mtg_engine::{mtg_engine::Seat}::new",
+        "mtg_engine::{mtg_engine::Game}::new"
+      ],
+      "generated": [
+        "mtg_engine.Player.Insts.CoreCloneClone.clone",
+        "mtg_engine.Player.Insts.CoreCmpPartialEqPlayer.eq",
+        "mtg_engine.Player.index",
+        "mtg_engine.Player.other",
+        "mtg_engine.Permanent",
+        "mtg_engine.Permanent.Insts.CoreCloneClone.clone",
+        "mtg_engine.Seat",
+        "mtg_engine.Seat.Insts.CoreCloneClone.clone",
+        "mtg_engine.Seat.tap_payment_loop.body",
+        "mtg_engine.Seat.tap_payment_loop",
+        "mtg_engine.Seat.tap_payment",
+        "mtg_engine.Seat.mark_damage_loop.body",
+        "mtg_engine.Seat.mark_damage_loop",
+        "mtg_engine.Seat.mark_damage",
+        "mtg_engine.Seat.remove_lethal_loop.body",
+        "mtg_engine.Seat.remove_lethal_loop",
+        "mtg_engine.Seat.remove_lethal",
+        "mtg_engine.Seat.clear_damage_loop.body",
+        "mtg_engine.Seat.clear_damage_loop",
+        "mtg_engine.Seat.clear_damage",
+        "mtg_engine.Seat.untap_loop.body",
+        "mtg_engine.Seat.untap_loop",
+        "mtg_engine.Seat.untap",
+        "mtg_engine.Seat.check_invariants_loop.body",
+        "mtg_engine.Seat.check_invariants_loop",
+        "mtg_engine.Seat.check_invariants",
+        "mtg_engine.Seat.new",
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel",
+        "Foundation.other",
+        "TwoDeck.player"
+      ],
+      "theorems": [
+        "Foundation.player_other_refines",
+        "Foundation.player_other_involution",
+        "Foundation.player_index_refines"
+      ],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Random initialization",
+      "rust": [
+        "mtg_engine::pop_card",
+        "mtg_engine::draw_seven",
+        "mtg_engine::random",
+        "mtg_engine::shuffle",
+        "mtg_engine::{mtg_engine::Seat}::new",
+        "mtg_engine::{mtg_engine::Game}::new"
+      ],
+      "generated": [
+        "mtg_engine.pop_card",
+        "mtg_engine.draw_seven_loop.body",
+        "mtg_engine.draw_seven_loop",
+        "mtg_engine.draw_seven",
+        "mtg_engine.random",
+        "mtg_engine.shuffle_loop0_loop0.body",
+        "mtg_engine.shuffle_loop0_loop0",
+        "mtg_engine.shuffle_loop0.body",
+        "mtg_engine.shuffle_loop0",
+        "mtg_engine.shuffle",
+        "mtg_engine.Seat.new",
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "London mulligans",
+      "rust": [
+        "mtg_engine::is_mulligan",
+        "mtg_engine::remove_card",
+        "mtg_engine::draw_seven",
+        "mtg_engine::shuffle",
+        "mtg_engine::{mtg_engine::Game}::next_unkept",
+        "mtg_engine::{mtg_engine::Game}::next_bottom",
+        "mtg_engine::{mtg_engine::Game}::advance_mulligan",
+        "mtg_engine::{mtg_engine::Game}::next_declaration",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.is_mulligan",
+        "mtg_engine.remove_card_loop.body",
+        "mtg_engine.remove_card_loop",
+        "mtg_engine.remove_card",
+        "mtg_engine.draw_seven_loop.body",
+        "mtg_engine.draw_seven_loop",
+        "mtg_engine.draw_seven",
+        "mtg_engine.shuffle_loop0_loop0.body",
+        "mtg_engine.shuffle_loop0_loop0",
+        "mtg_engine.shuffle_loop0.body",
+        "mtg_engine.shuffle_loop0",
+        "mtg_engine.shuffle",
+        "mtg_engine.Game.next_unkept_loop.body",
+        "mtg_engine.Game.next_unkept_loop",
+        "mtg_engine.Game.next_unkept",
+        "mtg_engine.Game.next_bottom_loop.body",
+        "mtg_engine.Game.next_bottom_loop",
+        "mtg_engine.Game.next_bottom",
+        "mtg_engine.Game.advance_mulligan",
+        "mtg_engine.Game.next_declaration_loop.body",
+        "mtg_engine.Game.next_declaration_loop",
+        "mtg_engine.Game.next_declaration",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Mana and deployment",
+      "rust": [
+        "mtg_engine::remove_card",
+        "mtg_engine::{mtg_engine::Seat}::tap_payment",
+        "mtg_engine::{mtg_engine::Game}::payment",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.remove_card_loop.body",
+        "mtg_engine.remove_card_loop",
+        "mtg_engine.remove_card",
+        "mtg_engine.Seat.tap_payment_loop.body",
+        "mtg_engine.Seat.tap_payment_loop",
+        "mtg_engine.Seat.tap_payment",
+        "mtg_engine.Game.payment_loop0.body",
+        "mtg_engine.Game.payment_loop0",
+        "mtg_engine.Game.payment_loop1.body",
+        "mtg_engine.Game.payment_loop1",
+        "mtg_engine.Game.payment",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Declare combat",
+      "rust": [
+        "mtg_engine::{mtg_engine::Game}::blocker_used",
+        "mtg_engine::{mtg_engine::Game}::legal_actions",
+        "mtg_engine::{mtg_engine::Game}::combat_index",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.Game.blocker_used_loop.body",
+        "mtg_engine.Game.blocker_used_loop",
+        "mtg_engine.Game.blocker_used",
+        "mtg_engine.Game.legal_actions_loop0.body",
+        "mtg_engine.Game.legal_actions_loop0",
+        "mtg_engine.Game.legal_actions_loop1.body",
+        "mtg_engine.Game.legal_actions_loop1",
+        "mtg_engine.Game.legal_actions_loop2.body",
+        "mtg_engine.Game.legal_actions_loop2",
+        "mtg_engine.Game.legal_actions_loop3_loop0.body",
+        "mtg_engine.Game.legal_actions_loop3_loop0",
+        "mtg_engine.Game.legal_actions_loop3.body",
+        "mtg_engine.Game.legal_actions_loop3",
+        "mtg_engine.Game.legal_actions_loop4.body",
+        "mtg_engine.Game.legal_actions_loop4",
+        "mtg_engine.Game.legal_actions_loop5.body",
+        "mtg_engine.Game.legal_actions_loop5",
+        "mtg_engine.Game.legal_actions_loop6.body",
+        "mtg_engine.Game.legal_actions_loop6",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.combat_index_loop.body",
+        "mtg_engine.Game.combat_index_loop",
+        "mtg_engine.Game.combat_index",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Allocate and resolve",
+      "rust": [
+        "mtg_engine::{mtg_engine::Seat}::mark_damage",
+        "mtg_engine::{mtg_engine::Seat}::remove_lethal",
+        "mtg_engine::{mtg_engine::Game}::pending_damage",
+        "mtg_engine::{mtg_engine::Game}::advance_damage",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.Seat.mark_damage_loop.body",
+        "mtg_engine.Seat.mark_damage_loop",
+        "mtg_engine.Seat.mark_damage",
+        "mtg_engine.Seat.remove_lethal_loop.body",
+        "mtg_engine.Seat.remove_lethal_loop",
+        "mtg_engine.Seat.remove_lethal",
+        "mtg_engine.Game.pending_damage_loop0_loop0.body",
+        "mtg_engine.Game.pending_damage_loop0_loop0",
+        "mtg_engine.Game.pending_damage_loop0.body",
+        "mtg_engine.Game.pending_damage_loop0",
+        "mtg_engine.Game.pending_damage",
+        "mtg_engine.Game.advance_damage_loop0_loop0.body",
+        "mtg_engine.Game.advance_damage_loop0_loop0",
+        "mtg_engine.Game.advance_damage_loop0.body",
+        "mtg_engine.Game.advance_damage_loop0",
+        "mtg_engine.Game.advance_damage",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Phases and cleanup",
+      "rust": [
+        "mtg_engine::pop_card",
+        "mtg_engine::{mtg_engine::Seat}::clear_damage",
+        "mtg_engine::{mtg_engine::Seat}::untap",
+        "mtg_engine::{mtg_engine::Game}::cleanup",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.pop_card",
+        "mtg_engine.Seat.clear_damage_loop.body",
+        "mtg_engine.Seat.clear_damage_loop",
+        "mtg_engine.Seat.clear_damage",
+        "mtg_engine.Seat.untap_loop.body",
+        "mtg_engine.Seat.untap_loop",
+        "mtg_engine.Seat.untap",
+        "mtg_engine.Game.cleanup",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Outcomes",
+      "rust": [
+        "mtg_kernel::lose_life",
+        "mtg_kernel::lethal",
+        "mtg_engine::{mtg_engine::Game}::outcome",
+        "mtg_engine::{mtg_engine::Game}::cleanup",
+        "mtg_engine::{mtg_engine::Game}::advance_damage",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.mtg_kernel.lose_life",
+        "mtg_engine.mtg_kernel.lethal",
+        "mtg_engine.Game.impl.outcome",
+        "mtg_engine.Game.cleanup",
+        "mtg_engine.Game.advance_damage_loop0_loop0.body",
+        "mtg_engine.Game.advance_damage_loop0_loop0",
+        "mtg_engine.Game.advance_damage_loop0.body",
+        "mtg_engine.Game.advance_damage_loop0",
+        "mtg_engine.Game.advance_damage",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel",
+        "MtgSpec.lethal",
+        "MtgSpec.loseLife"
+      ],
+      "theorems": [
+        "Foundation.engine_lethal_refines",
+        "Foundation.engine_life_refines"
+      ],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Public API",
+      "rust": [
+        "mtg_engine::{mtg_engine::Game}::legal_actions",
+        "mtg_engine::{mtg_engine::Game}::observe",
+        "mtg_engine::{mtg_engine::Game}::apply"
+      ],
+      "generated": [
+        "mtg_engine.Game.legal_actions_loop0.body",
+        "mtg_engine.Game.legal_actions_loop0",
+        "mtg_engine.Game.legal_actions_loop1.body",
+        "mtg_engine.Game.legal_actions_loop1",
+        "mtg_engine.Game.legal_actions_loop2.body",
+        "mtg_engine.Game.legal_actions_loop2",
+        "mtg_engine.Game.legal_actions_loop3_loop0.body",
+        "mtg_engine.Game.legal_actions_loop3_loop0",
+        "mtg_engine.Game.legal_actions_loop3.body",
+        "mtg_engine.Game.legal_actions_loop3",
+        "mtg_engine.Game.legal_actions_loop4.body",
+        "mtg_engine.Game.legal_actions_loop4",
+        "mtg_engine.Game.legal_actions_loop5.body",
+        "mtg_engine.Game.legal_actions_loop5",
+        "mtg_engine.Game.legal_actions_loop6.body",
+        "mtg_engine.Game.legal_actions_loop6",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.observe",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Histories and search copies",
+      "rust": [
+        "mtg_engine::{impl core::clone::Clone for mtg_engine::Game}::clone"
+      ],
+      "generated": [
+        "mtg_engine.Game.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    },
+    {
+      "rule": "Whole game",
+      "rust": [
+        "mtg_engine::{mtg_engine::Seat}::check_invariants",
+        "mtg_engine::{mtg_engine::Game}::new",
+        "mtg_engine::{mtg_engine::Game}::observe",
+        "mtg_engine::{mtg_engine::Game}::apply",
+        "mtg_engine::{mtg_engine::Game}::check_invariants"
+      ],
+      "generated": [
+        "mtg_engine.Seat.check_invariants_loop.body",
+        "mtg_engine.Seat.check_invariants_loop",
+        "mtg_engine.Seat.check_invariants",
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.observe",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.check_invariants"
+      ],
+      "specs": [
+        "TwoDeck.Valid",
+        "TwoDeck.Rel"
+      ],
+      "theorems": [],
+      "assumptions": [],
+      "status": "extracted",
+      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+    }
+  ],
+  "proofs": [
+    {
+      "theorem": "Foundation.player_other_refines",
+      "rust_declarations": [
+        "mtg_engine.Player.other"
+      ],
+      "specs": [
+        "Foundation.other"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.player_other_involution",
+      "rust_declarations": [
+        "mtg_engine.Player.other"
+      ],
+      "specs": [
+        "Foundation.other"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.player_index_refines",
+      "rust_declarations": [
+        "mtg_engine.Player.index"
+      ],
+      "specs": [
+        "TwoDeck.player"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.catalog_refines",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.facts"
+      ],
+      "specs": [
+        "Foundation.numericFacts"
+      ],
+      "assumptions": [
+        "Card index < 14, represented by the quantified Fin 14 argument"
+      ],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.catalog_identity_refines",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.facts"
+      ],
+      "specs": [
+        "Foundation.cardNames"
+      ],
+      "assumptions": [
+        "Card index < 14, represented by the quantified Fin 14 argument"
+      ],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.land_refines",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "specs": [
+        "TwoDeck.land"
+      ],
+      "assumptions": [
+        "Card index < 14, represented by the quantified Fin 14 argument"
+      ],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.deck_refines",
+      "rust_declarations": [
+        "mtg_engine.cards.Deck.cards"
+      ],
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.deck_size_and_lands",
+      "rust_declarations": [
+        "mtg_engine.cards.Deck.cards"
+      ],
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.deck_composition",
+      "rust_declarations": [
+        "mtg_engine.cards.Deck.cards"
+      ],
+      "specs": [
+        "TwoDeck.deck"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.engine_lethal_refines",
+      "rust_declarations": [
+        "mtg_engine.mtg_kernel.lethal"
+      ],
+      "specs": [
+        "MtgSpec.lethal"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "Foundation.engine_life_refines",
+      "rust_declarations": [
+        "mtg_engine.mtg_kernel.lose_life"
+      ],
+      "specs": [
+        "MtgSpec.loseLife"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
+    },
+    {
+      "theorem": "lethal_refines",
+      "rust_declarations": [
+        "mtg_kernel.lethal"
+      ],
+      "specs": [
+        "MtgSpec.lethal"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Preserved standalone actual-kernel extraction"
+    },
+    {
+      "theorem": "lose_life_refines",
+      "rust_declarations": [
+        "mtg_kernel.lose_life"
+      ],
+      "specs": [
+        "MtgSpec.loseLife"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Preserved standalone actual-kernel extraction"
+    }
+  ],
+  "upstream_identifiers": [
+    "Aeneas.Std.Array.index_mut_usize",
+    "Aeneas.Std.Array.index_usize",
+    "Aeneas.Std.Array.make",
+    "Aeneas.Std.Array.repeat",
+    "Aeneas.Std.Array.update",
+    "Aeneas.Std.Slice.index_usize",
+    "Aeneas.Std.Slice.len",
+    "Aeneas.Std.alloc.vec.CloneVec.clone",
+    "Aeneas.Std.alloc.vec.FromVecArray.from",
+    "Aeneas.Std.alloc.vec.Vec",
+    "Aeneas.Std.alloc.vec.Vec.deref",
+    "Aeneas.Std.alloc.vec.Vec.deref_mut",
+    "Aeneas.Std.alloc.vec.Vec.index",
+    "Aeneas.Std.alloc.vec.Vec.index_mut",
+    "Aeneas.Std.alloc.vec.Vec.insert",
+    "Aeneas.Std.alloc.vec.Vec.is_empty",
+    "Aeneas.Std.alloc.vec.Vec.len",
+    "Aeneas.Std.alloc.vec.Vec.new",
+    "Aeneas.Std.alloc.vec.Vec.push",
+    "Aeneas.Std.alloc.vec.Vec.resize",
+    "Aeneas.Std.core.array.CloneArray.clone",
+    "Aeneas.Std.core.clone.Clone",
+    "Aeneas.Std.core.clone.CloneBool",
+    "Aeneas.Std.core.clone.CloneU16",
+    "Aeneas.Std.core.clone.CloneU8",
+    "Aeneas.Std.core.clone.impls.CloneBool.clone",
+    "Aeneas.Std.core.clone.impls.CloneU16.clone",
+    "Aeneas.Std.core.clone.impls.CloneU64.clone",
+    "Aeneas.Std.core.clone.impls.CloneU8.clone",
+    "Aeneas.Std.core.cmp.PartialEq",
+    "Aeneas.Std.core.cmp.PartialEq.ne.trait_default",
+    "Aeneas.Std.core.cmp.PartialEqU8",
+    "Aeneas.Std.core.cmp.PartialEqUsize",
+    "Aeneas.Std.core.cmp.impls.PartialEqU8.eq",
+    "Aeneas.Std.core.cmp.impls.PartialEqUsize.eq",
+    "Aeneas.Std.core.convert.FromSame",
+    "Aeneas.Std.core.num.U16.saturating_sub",
+    "Aeneas.Std.core.num.U64.wrapping_add",
+    "Aeneas.Std.core.num.U64.wrapping_mul",
+    "Aeneas.Std.core.num.U64.wrapping_sub",
+    "Aeneas.Std.core.ops.control_flow.ControlFlow.Break",
+    "Aeneas.Std.core.ops.control_flow.ControlFlow.Continue",
+    "Aeneas.Std.core.option.Option.is_none",
+    "Aeneas.Std.core.option.Option.is_some",
+    "Aeneas.Std.core.option.Option.unwrap",
+    "Aeneas.Std.core.result.Result",
+    "Aeneas.Std.core.result.Result.Err",
+    "Aeneas.Std.core.result.Result.Insts.CoreOpsTry.branch",
+    "Aeneas.Std.core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual",
+    "Aeneas.Std.core.result.Result.Ok",
+    "Aeneas.Std.core.slice.Slice.contains",
+    "Aeneas.Std.core.slice.Slice.swap",
+    "Aeneas.Std.core.slice.index.SliceIndexUsizeSlice"
+  ]
+}

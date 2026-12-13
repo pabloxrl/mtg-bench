@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Fail closed on missing rules/symbols, unsupported claims, or proof holes.
+Lean compilation and transitive axiom/type audits are run by check-engine.
+"""
+import json
+import re
+from pathlib import Path
+from coverage_lib import inventory, rule_names, upstream_identifiers
+
+registry = json.loads(Path('proofs/coverage.json').read_text())
+assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
+assert registry['scope'] == 'two teaching decks, all four ordered pairings'
+assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
+assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
+actual = {x['rust']: x['generated'] for x in inventory()}
+assert {x['rust']: x['generated'] for x in registry['symbols']} == actual, 'stale symbol inventory'
+assert len(registry['symbols']) == len(actual), 'duplicate Rust symbols'
+all_generated = {n for names in actual.values() for n in names}
+proofs = {p['theorem']: p for p in registry['proofs']}
+assert len(proofs) == len(registry['proofs']), 'duplicate proofs'
+for entry in registry['symbols'] + registry['rules']:
+    assert entry['status'] in {'planned', 'extracted', 'specification-only', 'proved-refinement'}
+    for name in entry['theorems']:
+        assert name in proofs, f'unknown theorem: {name}'
+    if entry['status'] == 'proved-refinement':
+        assert entry['theorems'], 'proved entry without a theorem'
+        assert entry['assumptions'] == [], 'conditional entry cannot be marked fully proved'
+        claims = [proofs[t] for t in entry['theorems']]
+        assert all(not c['assumptions'] for c in claims), 'conditional theorem cannot verify an entire symbol/rule'
+        covered = {d for c in claims for d in c['rust_declarations']}
+        assert set(entry['generated']) <= covered, 'partial theorems do not verify an entire symbol/rule'
+    for name in entry['generated']:
+        assert name in all_generated, f'unknown generated declaration: {name}'
+for p in proofs.values():
+    assert p['rust_declarations'], 'standalone specification theorem is not refinement'
+    assert set(p['rust_declarations']) <= all_generated | {'mtg_kernel.lethal', 'mtg_kernel.lose_life'}
+    assert isinstance(p['assumptions'], list) and p['scope'], 'missing proof boundary'
+    assert p['status'] == 'proved-refinement'
+for path in [*Path('proofs').glob('*.lean'), *Path('proofs/generated').glob('*.lean')]:
+    code = re.sub(r'/\-[\s\S]*?\-/', '', path.read_text())
+    code = re.sub(r'--[^\n]*', '', code)
+    assert not re.search(r'\b(sorry|admit|axiom|opaque|native_decide)\b', code), f'proof hole/trust extension: {path}'
+x = json.loads(Path('proofs/generated/mtg_engine.llbc').read_text())
+assert not x['has_errors'], 'Charon reported errors'
+print(f'coverage: {len(actual)} Rust symbols, {len(registry["rules"])} rules, {len(proofs)} refinement claims')
+# Every handwritten runtime function must be extracted or explicitly excluded.
+# Span membership also catches new private helpers accidentally left outside roots.
+lean = Path('proofs/generated/MtgEngine.lean').read_text()
+spans = {(p, int(line)) for p, line in re.findall(r"Source: '(crates/[^']+)', lines (\d+):", lean)}
+excluded = {('crates/engine/src/lib.rs', 'bot'),
+            ('crates/engine/src/cards.rs', 'parse'), ('crates/engine/src/cards.rs', 'named')}
+for path in ['crates/engine/src/lib.rs', 'crates/engine/src/cards.rs', 'crates/kernel/src/lib.rs']:
+    for number, line in enumerate(Path(path).read_text().splitlines(), 1):
+        match = re.match(r'\s*(?:pub(?:\([^)]*\))?\s+)?fn\s+(\w+)', line)
+        if match and match[1] != 'exhaustive_small_domain':
+            assert (path, number) in spans or (path, match[1]) in excluded, f'uninventoried function: {path}:{number}'

@@ -465,3 +465,56 @@ fn mulligan_declarations_are_public_but_hands_remain_private() {
     assert_eq!(keep.observe(Player::Two).kept_hands, [true, false]);
     assert_eq!(keep.actor(), Player::Two);
 }
+
+#[test]
+fn extraction_vector_helpers_preserve_order_and_empty_behavior() {
+    for deck in [Deck::Green, Deck::White] {
+        let original = deck.cards();
+        for index in 0..original.len() {
+            let mut expected = original.clone();
+            let card = expected.remove(index);
+            let mut actual = original.clone();
+            assert_eq!(remove_card(&mut actual, index), card);
+            assert_eq!(actual, expected);
+        }
+        let mut expected = original.clone();
+        let mut actual = original;
+        for _ in 0..41 {
+            assert_eq!(pop_card(&mut actual), expected.pop());
+            assert_eq!(actual, expected);
+        }
+    }
+}
+
+#[test]
+fn typed_rejections_preserve_state_and_human_messages() {
+    let mut game = Game::new(42, [Deck::Green, Deck::White]);
+    let before = game.clone();
+    assert_eq!(
+        game.apply(Player::Two, Action::Keep),
+        Err(ActionError::WrongPlayer {
+            expected: Player::One,
+            actual: Player::Two,
+        })
+    );
+    let error = game.apply(Player::One, Action::Pass).unwrap_err();
+    assert_eq!(
+        error,
+        ActionError::IllegalAction {
+            action: Action::Pass,
+            phase: Phase::Mulligan
+        }
+    );
+    assert_eq!(
+        error.to_string(),
+        "Pass is not legal during Mulligan; choose a listed action"
+    );
+    assert_eq!(game, before);
+    game.apply(Player::One, Action::Concede).unwrap();
+    let terminal = game.clone();
+    assert_eq!(
+        game.apply(Player::One, Action::Keep),
+        Err(ActionError::GameOver)
+    );
+    assert_eq!(game, terminal);
+}

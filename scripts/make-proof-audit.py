@@ -1,0 +1,17 @@
+"""Generate audit commands, not theorem statements or extracted implementations."""
+import json
+from pathlib import Path
+registry = json.loads(Path('proofs/coverage.json').read_text())
+lines = ['import Foundation', 'import Refinement', 'open Lean']
+for proof in registry['proofs']:
+    name = proof['theorem']
+    lines += [f'#check {name}', f'#print axioms {name}', 'run_meta do',
+              f'  let info ← getConstInfo `{name}']
+    for rust in proof['rust_declarations']:
+        lines += [f'  unless info.type.getUsedConstants.contains `{rust} do',
+                  f'    throwError "{name}: statement does not mention {rust}"']
+# Audit the generated implementation too: a checked but axiomatic helper is a hole.
+for name in sorted({n for s in registry['symbols'] for n in s['generated']}):
+    lines.append(f'#print axioms {name}')
+Path('.nv-evidence').mkdir(exist_ok=True)
+Path('.nv-evidence/ProofAudit.lean').write_text('\n'.join(lines) + '\n')

@@ -13,3 +13,6 @@
 
 __pycache__/
 *.py[cod]
+/proofs/*.olean*
+/proofs/*.ilean
+/proofs/*.ir*
