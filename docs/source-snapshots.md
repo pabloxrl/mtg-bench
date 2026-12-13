@@ -10,11 +10,11 @@ standard library and has zero third-party runtime dependencies. Bazel pins
 
 ```sh
 mkdir -p .artifacts
-PYTHONPATH=research python3 -m mtg_data list --output .artifacts/sources.json
+PYTHONPATH=research python3.14 -m mtg_data list --output .artifacts/sources.json
 # Copy the selection_id next to oracle_cards in the output (or default_cards).
-PYTHONPATH=research python3 -m mtg_data import \
+PYTHONPATH=research python3.14 -m mtg_data import \
   --selection-file .artifacts/sources.json --selection-id <selection_id>
-PYTHONPATH=research python3 -m mtg_data inspect <snapshot_id>
+PYTHONPATH=research python3.14 -m mtg_data inspect <snapshot_id>
 ```
 
 Bazel exposes the same CLI as `./scripts/bazel run //research:cli -- --help`
@@ -23,7 +23,9 @@ Bazel runs commands in its runfiles working directory: pass absolute paths for
 `--store`, `--output` and `--selection-file` when invoking imports through Bazel.
 `./scripts/check-data` runs those tests locally; `./scripts/verify` includes both
 entry points alongside every preceding Rust, extraction, Lean and audit check.
-Default verification makes no Scryfall requests or model downloads.
+The local check selects `python3.14` (or `MTG_DATA_PYTHON`) and checks the exact
+patch version, avoiding a different system `python3`. Default verification makes
+no Scryfall requests or model downloads.
 
 `list` discovers current URLs from `https://api.scryfall.com/bulk-data`. Its output
 file is exclusive-create: use a new filename to discover again. A selection ID is
