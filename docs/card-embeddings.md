@@ -28,8 +28,9 @@ Select an Oracle ID when names are ambiguous. A selection with multiple observed
 revisions is rejected instead of guessing. Queries return the exact card version,
 name, rules/stats, ordered textual faces, cosine score and runtime-support status.
 `unverified_catalog_mapping` and `playable: false` mean this research entry has no
-checked runtime bridge; they do not assert that the engine lacks a similarly named
-card. GH-14 supplies that bridge. Nothing inferred here grants proof coverage.
+checked runtime mapping in this similarity result; they do not assert that the
+engine lacks a similarly named card. Use `bridge --card` as described in the
+[complete walkthrough](research-walkthrough.md). Nothing inferred here grants proof coverage.
 
 `--standard` selects provider-reported paper Standard legal revisions in this
 archive. `--observed-date YYYY-MM-DD` must match the archive's observation date.
@@ -169,3 +170,7 @@ the same sources and hashed model dependency lock. For example,
 `./scripts/bazel run //research:model_cli -- model-download` explicitly fetches
 weights; building/testing the targets never does. The lightweight
 `//research:cli` and all offline tests still need only DuckDB. Full Rust, Bazel and genuine extraction/Lean checks remain in verification.
+
+The [complete walkthrough](research-walkthrough.md) now provides an explicit
+checked catalog-to-runtime bridge. Similarity results themselves do not run that
+validation; use `bridge --card` for separate implementation and proof statuses.

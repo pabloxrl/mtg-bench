@@ -3,7 +3,7 @@
 The catalog is research data. Importing a card grants no engine support or proof
 coverage. The Rust runtime and all two-deck refinement checks remain unchanged.
 The [experiment walkthrough](card-experiments.md) adds DuckDB queries, features and
-identity-grouped splits. Embeddings and an engine bridge are later milestones.
+identity-grouped splits. The [complete walkthrough](research-walkthrough.md) adds real local embeddings and the checked two-deck bridge.
 
 Use Python 3.14.3 and DuckDB **1.4.3**, the only added dependency (Parquet read/write,
 SQL validation and an in-process query engine; no database server). Wheels/source

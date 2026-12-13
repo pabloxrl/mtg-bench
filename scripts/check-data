@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 data_python="${MTG_DATA_PYTHON:-$PWD/.artifacts/data-venv/bin/python}"
 if [[ ! -x "$data_python" ]]; then
   if [[ -z "${MTG_DATA_PYTHON:-}" ]]; then
-    exec ./scripts/bazel test //research:snapshots_test //research:catalog_test //research:experiments_test //research:embeddings_test
+    exec ./scripts/bazel test //research:snapshots_test //research:catalog_test //research:experiments_test //research:embeddings_test //research:bridge_test
   fi
   echo "MTG_DATA_PYTHON must name an executable Python 3.14.3 with research/requirements.txt installed" >&2
   exit 1

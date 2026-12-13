@@ -59,3 +59,18 @@ py_binary(
     main = "smoke_embeddings.py",
     deps = [":mtg_data", "@model_pip//numpy", "@model_pip//onnxruntime", "@model_pip//tokenizers"],
 )
+
+py_test(
+    name = "bridge_test",
+    srcs = ["tests/test_bridge.py"],
+    main = "tests/test_bridge.py",
+    data = glob(["tests/fixtures/*"]) + ["//:bridge_inputs"],
+    deps = [":mtg_data"],
+)
+
+py_binary(
+    name = "walkthrough",
+    srcs = ["walkthrough.py"],
+    main = "walkthrough.py",
+    deps = [":mtg_data", "@model_pip//numpy", "@model_pip//onnxruntime", "@model_pip//tokenizers"],
+)

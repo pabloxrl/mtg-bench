@@ -133,7 +133,8 @@ After the rules-verification milestone, the [card-data plan](docs/card-data-plan
 adds versioned public card snapshots, a Parquet/DuckDB research catalog,
 structured features and local text-embedding experiments using text only. Query
 a dated Standard pool and compare cards with the [local similarity guide](docs/card-embeddings.md).
-The checked runtime bridge remains subsequent work; Standard is not playable.
+The [complete walkthrough](docs/research-walkthrough.md) adds a checked bridge to
+the 14 supported engine cards. Full Standard gameplay remains unimplemented.
 
 ## Develop with agents
 

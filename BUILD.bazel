@@ -22,3 +22,15 @@ rust_binary(
     deps = [":mtg_engine"],
 )
 rust_test(name = "cli_test", crate = ":mtg_cli")
+
+# Read-only inputs binding the research bridge to the actual runtime and proof registry.
+filegroup(
+    name = "bridge_inputs",
+    srcs = glob([
+        "crates/engine/src/*.rs", "crates/kernel/src/*.rs", "crates/*/Cargo.toml",
+        "proofs/*.lean", "proofs/*.json", "proofs/*.sha256", "proofs/generated/*.lean",
+        "proofs/generated/*.llbc", "proofs/tool-pins.env", "proofs/lean-toolchain",
+        "proofs/lakefile.toml", "scripts/*",
+    ]) + ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "data/cards.json", "data/engine-bridge.json"],
+    visibility = ["//research:__pkg__"],
+)

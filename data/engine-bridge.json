@@ -1,0 +1,478 @@
+{
+  "version": "two-deck-bridge-v1",
+  "baseline_commit": "d1b3a4fa7c53a1d61893b6e4afe781027c81a8be",
+  "source": {
+    "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+    "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+    "observed_at": "2026-12-13T16:18:01.824858+00:00",
+    "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+    "status": "complete",
+    "quarantined_records": 0
+  },
+  "revision_files": {
+    "Cargo.lock": "0121607f212234a3afc1ead938ad5984306a28436722130ccfe0f4630a96ebb9",
+    "Cargo.toml": "b1a5a864b15d1b004497cdb771b15b9c27783745113281074fdbe33c031d2634",
+    "crates/cli/Cargo.toml": "573521be1a9df8213135508c2baa51240919691e4b1f4d569cc653d4bddb6cb7",
+    "crates/engine/Cargo.toml": "3af8a4136354660bbc40c2decc62988ee4b6feec7eb7a3718947952d0dfb9881",
+    "crates/engine/src/cards.rs": "a3fa2c8d3517099d0e2258e104fdb828b17f449cb582b6931d769552942953c6",
+    "crates/engine/src/errors.rs": "5c059634a4584910e9399c3d0a58012fde428ebfb16720a7b50fbf6b13f311b2",
+    "crates/engine/src/lib.rs": "971985c4a8f1d2ccaff06516b478a0f0cbcd8f40d77fd837dc942bf8e13258b0",
+    "crates/engine/src/tests.rs": "61bada2582eac94d13098629183f0fb0bd100a341a76107a6394bb4c243568ff",
+    "crates/kernel/Cargo.toml": "fd4910da812e8531635a32876904ecc2eae001a841b1d03846ab52b107c93ebd",
+    "crates/kernel/src/lib.rs": "6b1390cabd8ef95a0bc4edc23bdb274cc4cd8f3d276bb3baa161957c0678c93d",
+    "data/cards.json": "5d8afd234b42c999cc3f0edb6b86845144c05713ef8f0897144dcea1afd13860",
+    "proofs/AllocationBatch.lean": "9556c3fc58bd6244d3d349d86ebd6a757d2ecdeb641539fed4e54003a40e1ee5",
+    "proofs/AllocationMatrix.lean": "3f5367390581bc9e2e8fb3219b5fc8d050ef742bc7535b08b02d9ebc0ef8357b",
+    "proofs/AttackBatch.lean": "d4c1eff474b97495cbad2ef4607e5e58496d4b50be5db84db4cf4fb0f43bcf04",
+    "proofs/BlockBatch.lean": "66e3996d2151a3cf5b634b3ae28090a01a77cc63cdb5a0744d47b18c19ed53aa",
+    "proofs/CardMoves.lean": "7e15f3f71dadda1e0c3221d4500f3166b82318b5a13b3f818ca3f7b9d62dd078",
+    "proofs/Catalog.lean": "abe853ae7d85b89a8f847a22153dd37c5e2c49f5486a624d0907f04d70ca9675",
+    "proofs/CombatAPI.lean": "6121131e8936df12bdf1386afad3f254195e26fd078c84e5fecdbc1e09e8fc09",
+    "proofs/CombatAccumulate.lean": "9b832f8d7764022a2e5efdc51ca8e2dc927257ac3dbda45f94d04db57fbd1c5a",
+    "proofs/CombatAfterState.lean": "1d1f13ac43dde2060956f40dd3e9b7a652fca46158c3ae89dd981c86d6bf47cb",
+    "proofs/CombatAllocation.lean": "775a961a7806ad799e2b5b9c170d9e36f3ed5ecfeb49329cd3c186b53367b5ba",
+    "proofs/CombatAllocationComplete.lean": "7838f50b20b241cf807279b6d6de9bc65acd37bf27f36c3cb5e5120240c16a9e",
+    "proofs/CombatAllocationPlan.lean": "c7d2df69df2ee1882033a8d226e60968294de5bd84d6c77805c0b02cd574d584",
+    "proofs/CombatAllocationProgress.lean": "57c029560bc0633c081004a0eec267693165080dae0d51658428886f29f631d4",
+    "proofs/CombatAssign.lean": "f6b0e35be006e04d45a68a56006ec9717b8f07289531ae8f25d42fd7a1f59712",
+    "proofs/CombatAssignInvariant.lean": "41d875deecd16283a6884530340f07f0fd8faa703770aed2e01384bf3a3fdafa",
+    "proofs/CombatAssignMenu.lean": "3c8f141352c03bc1b9c32e0aff85369b3f8bcb79604c68239caa1b1624161d61",
+    "proofs/CombatAssignState.lean": "30a15b809c5b7f4755f04fcd55d6c030d96daa0e5ce15ad41a154eaaa63b6884",
+    "proofs/CombatAttackComplete.lean": "cc11db965bb414f52186647f4cd236cf36e8b5544aeb4e0e320144efd8857bb8",
+    "proofs/CombatBlockComplete.lean": "5b847f0655d95610fc343bc497ec503fb559444092821f978177acbd12e1564a",
+    "proofs/CombatBlockInvariant.lean": "7fa77010f87ea93485c0305e42c06198500d7841f616a343e6ba175101d9ec4e",
+    "proofs/CombatBlocks.lean": "ecea6f45b283f00f572debdd5ed69a664100a29e381700ae0a031754fb61102d",
+    "proofs/CombatConservation.lean": "2c9961fe3ffc83bbc5fdcca43d5bfbe430518d1abded19d25873d7a2a0b826d7",
+    "proofs/CombatDeaths.lean": "09c215fe1d296f42c14efc6915434dc56fbae0481c8c3fd4acbdd6e4d2d51cdb",
+    "proofs/CombatEntry.lean": "c4f0b655b80c6ae6c92237851ba0dfff06ec9d91b05a0d1885fc49101d97ce38",
+    "proofs/CombatFinish.lean": "0f11f3430edc7fb0ae8f5d97ce73df72c96b2e015bfea310f0d7a4b1885482d1",
+    "proofs/CombatFinishInvariant.lean": "27befc9524cd211b192dbdfce9271f103ea170ebfe46c5ce6066410513764ef9",
+    "proofs/CombatIncrement.lean": "296c1aa33a3b5514276d16e5490e39d6cdd6c90c707d472c6c25ec28cbbd646f",
+    "proofs/CombatInvariant.lean": "d47366f280dc387a38b30ad4b791bea2a5f850fb5fedad1a6332768ec7adab0c",
+    "proofs/CombatLandDamage.lean": "0725561e781af9d01512db1ad88d55e946c522b735d7ae03b00c9219b86b95b3",
+    "proofs/CombatLedger.lean": "db6f8fee0145427e6a5774ea6f73b4a59c19de5bacd310b42efedb04923ade54",
+    "proofs/CombatLookup.lean": "626100f821f3f6ac69a3be5995cbcb36c59ce7895adbcb928b3a4e95a07f68e7",
+    "proofs/CombatMark.lean": "9e88b55e95e3ddacb7d31a70d8da2a650aa6dd095159151a991e8eb5cd39e391",
+    "proofs/CombatMenus.lean": "dac8e047dc7136cbcd676120a12e45b5a4af7e051b64cf79870ecb16257d3c96",
+    "proofs/CombatPending.lean": "fa98a98e1f462ee48982f981999210711c9b89ca2336c5236dc2e7da4e7fc941",
+    "proofs/CombatPost.lean": "2e6233e339d91e11a1169c15969ac61bddf399ea66e75db07af9b7f06943c761",
+    "proofs/CombatPostSeat.lean": "caa0de380d3e5f78b7fd3403232599efb7899174ba83451d847649d31149854e",
+    "proofs/CombatReach.lean": "aa03fd2244930792a535c47f7cb0e3e1aea7b28860273178765f579054b3819f",
+    "proofs/CombatReadyState.lean": "cd3bfd146dd4039cf104338819375e19d150a24c4acad2db935896fbd0c7ce53",
+    "proofs/CombatResolution.lean": "f712d089bae5d405f7320e10e0fb0721f31e1a23c40857761d6245ea34a1912f",
+    "proofs/CombatResolutionInvariant.lean": "b9306f57e3cbdcc561deb8420ddb8163e0a2b7b5862adf0305f23e177762dc59",
+    "proofs/CombatSnapshot.lean": "7295477b85fba7bce9e017fc0e91ec47584daed24e50abb0aaadb3a5afd429f7",
+    "proofs/CombatState.lean": "6d2369994dfdfe2d919cee4c546eaadafceac0e430050d2a6a386db514d7a23b",
+    "proofs/Composition.lean": "1b9a9de96d3cb873724cf9208d7a3a36696b47a3d292d1876eae9dcaa5d38e96",
+    "proofs/DecisionTrace.lean": "4515320484285f359400ec3686c8b3d629b763b2ccd6d73807c6d8039a41e690",
+    "proofs/Deployment.lean": "cd29c0b4e4e01550ba9424c4ec4a414e4540c493ed1280324dda92a1e26c6a10",
+    "proofs/DeploymentAPI.lean": "f14320a2c9ee16036a094249bc04a28e826a9288f6c19a0495f07ccf5386a91d",
+    "proofs/DeploymentInvariant.lean": "4bb2303733c572b297ba81a7b08627d1417c4f05bc0240c6a7638a8ce34dadc2",
+    "proofs/DeploymentMenus.lean": "ac88461d34b9782fe65c7b6b85610bd5deaf8f5ced92161cea4a0bfe9e87e15a",
+    "proofs/DeploymentState.lean": "14584fbf45852b603764c82d0df2392012f3863e6fc825228656698e670f4a8c",
+    "proofs/Diagnostics.lean": "ffb3783190430fb604e6e62011b53863b424bcc9df233e0aa088f7f0aac654ba",
+    "proofs/Foundation.lean": "54607c53559a87c6b49a0f5a9dbfd1612fd255c88b28070f0d85ce0a7b9e84bb",
+    "proofs/InterfaceAPI.lean": "5e84eef5a339a9e293fa60784b053b582063368f74925e25e096b365ff3d128e",
+    "proofs/InterfaceClone.lean": "3d28aa54eb5afce0aecdca1abad70448c9daa254f882f8826841ad2998cae267",
+    "proofs/InterfaceClosed.lean": "713449d6465bd01cae7cbdebd755bc64a10b5719e9d3a4bd093a514fe8319825",
+    "proofs/InterfaceIndices.lean": "5d41015d3198e7dc82e4c1a218f56bd8c883adc3dae2a30226db9b09cf123f11",
+    "proofs/InterfaceInformation.lean": "e79ddf2f9aa01685b0d84ef356f075899cb2801363b4bea419e3c354819b7967",
+    "proofs/InterfaceMenu.lean": "a771c0d5d24e7b3c66b3a2bb2c9a4a0db4e7971ddee076281465b6f56420b43d",
+    "proofs/InterfaceObserve.lean": "ed4ec6faa49dfcff510cd5f1bb58ca56319fda323513901af4bd8cd89b882058",
+    "proofs/InterfacePreserve.lean": "f291a6b7b8e94d6c021d2b441f0c04315306ec49be6e22e8e6790464b1c25b61",
+    "proofs/InterfaceReplay.lean": "e2fe774463e1f5bed39c7810f3380a290e35ec73e7f29cbb974424904df75d06",
+    "proofs/InterfaceSafety.lean": "2671bbceb79aca98887ca7322f23063bd9e1384a99ee8a48550414c6854d6d43",
+    "proofs/Mana.lean": "787fe36b39905c415deb63cb481abfc30e6b724b4ca9a6e7d0089fa6192980c3",
+    "proofs/ManaBisim.lean": "e9e0fff328dd9ab140ba998d6bf9a278a4ea97c11531f67c65814814417afe4b",
+    "proofs/ManaBoundary.lean": "88904c9a2217335c6e603f82a540de1a3d6cd99419acf1c89c34a380ff98da91",
+    "proofs/ManaChoices.lean": "65320a6cce82e50b75d587189ea3f5728608e5900ceb0abcdc9dad4774b90480",
+    "proofs/ManaCleanup.lean": "71e0a5ad1ff1c0f959fdec92b60aca0d0316dbfc32e3ebb3460c27548c45a052",
+    "proofs/ManaCompact.lean": "3783d572519642b12e6ec4b6e7b9bfda29aa7ffbde9d78c4d210f3d56eaf2b78",
+    "proofs/ManaDecisions.lean": "7926c329e7ce9884f32d89a1be7f8870a3c56b0a730cdf9ef95bea2713b4ac3c",
+    "proofs/ManaDeployment.lean": "04032a87044c9c3f841012cde1033f8fe08c258f75748e90bff0d36459ff4f3e",
+    "proofs/ManaExpanded.lean": "3c023e93c99694cdbf6e9a16ca669542153b1a100e3b196059f515115ae33197",
+    "proofs/ManaGame.lean": "17c1d7c52b5ffd910c2a8e5a7a341a1011d303a08d5d4a719fd7712d1c92cb33",
+    "proofs/ManaHistory.lean": "bf51268a576b1838dcf144f32b887089a5bfd73fc4a980056ca136cc28d96a17",
+    "proofs/ManaObservation.lean": "97abda6f7c4b24f41df91ecd819a46de5b90f49c12869fcfb0ef33cdf0c843f0",
+    "proofs/ManaOrder.lean": "be3169daaa16286c848e96f0683aea745968dd419003a32adf9cdd0a62cf886d",
+    "proofs/ManaOrderBoundary.lean": "45a679e4b2099714da2a94de71cd6fe744f0fe6e17afc11e16aaa72abef4b139",
+    "proofs/ManaOrderCleanup.lean": "a9eafea20d358729d34062b279b447060bbb6cdd597319cdbb913c540313755c",
+    "proofs/ManaOrderDecisions.lean": "f36176befcf69cbaacaa4037b992a7d9c93f12aa99cdfcb4d48ae6f9af088d06",
+    "proofs/ManaOrderResolution.lean": "1e8138597dbb52115aeb3cb522c27b702b2b2adc623132de6ef40b982102cb1d",
+    "proofs/ManaOrderTrace.lean": "475b86f0b58ea9e23a6ab931cdabc46ed34994fbba4e5ca86d62c4dcbf9bdb09",
+    "proofs/ManaOrderTransport.lean": "17c4d0ecc3b668d8342315c9c6416720cae922712c032a4a1c323c1a4c022882",
+    "proofs/ManaResolution.lean": "81f127a5a3cf493f516d1938b4d8596a30a1cf3a860426fcb655887156504a5e",
+    "proofs/ManaTrace.lean": "95200ee049d0d9092ae69368dbc65f18c3c7d2b6c0c519b70263ec98c8158eb4",
+    "proofs/ManaTransport.lean": "d7c476cab6c62336e616b032f36b740615a2465071ffadc5b7d7b149ea5a2843",
+    "proofs/ManaView.lean": "548c19cc4b8615a4b62895438f0bf756106b03a77fd48a73a6f3e80ac06eee28",
+    "proofs/ManaWaste.lean": "4e512cc0f505158a1eafbc35cb6f6fa01b5efa2b03577602d47bd691a86033d3",
+    "proofs/MtgSpec.lean": "5a3f977ffc2cc0679edd410166c4df341f22d9b8ae687648431a32c620a85c49",
+    "proofs/Mulligan.lean": "8680c57c4c8449d803feb69bf59314e021735ffb670df03bdb067842338ec9ed",
+    "proofs/Opening.lean": "755275c755c7d718c652f260fa654f10766728c2f79e0f308e2c0045573a883d",
+    "proofs/OpeningAPI.lean": "fb21baebce03ede6421d4bca96aec8eb9eb2997eb73f03180b762d4911880fc3",
+    "proofs/OpeningActions.lean": "52380fc0134312041724226556f3797088f829b76f4be66f32271c2de449b75f",
+    "proofs/OpeningExact.lean": "23db338cbb2b33ec0cc5a29e5ab4e91d3138ce1ac8b2fdd6ee3d9f57cfd7428b",
+    "proofs/OpeningInvariant.lean": "53b6185748337ea9b1c53a4654af8e9301cd2f00b1ae9eb09852b7f1b218a251",
+    "proofs/OpeningRound.lean": "25b23bb0778e6a5e62b61070f1dd062219f33eac1445896e0ef7d4470405646f",
+    "proofs/OpeningTransition.lean": "b5796008c83174b531e5ea92ce61c301f45252bc6a47f76e528bbe2fa80ce4e8",
+    "proofs/Priority.lean": "e5deba46e2fb21f4175277eeb53dff007dae0f50354e5d322654ca6f2e483ff3",
+    "proofs/PrioritySpell.lean": "2cd4d5845065444303b6fa8991660aadd5d8c5c9f25495f44537d38aa251d54e",
+    "proofs/ReachableDecisions.lean": "79c0897197919446433e238e1d0f9dd94be1a724140c2472301f82edd6ab8b43",
+    "proofs/Refinement.lean": "869b8f26eaebd293b01ddc67ffb05094439827b30e8a95b5a0159c31feda1712",
+    "proofs/Representation.lean": "6529b2ebc1d385759e8d774d07f3edff8ac2327beb409b9355ae6295803b40b3",
+    "proofs/Ruleset.lean": "d561656363189c9f183cccb85aa669410dce3c84e0b7320ac6d97a59ee34914f",
+    "proofs/ShuffleBits.lean": "0be29dd2f9f70f97bfa0713c1ed2aaf6973728fc518ab3e0748caeffb83d9885",
+    "proofs/ShuffleExact.lean": "5e91e1441885fbe3c336e402543b9619c17a541902c023bf7c2e4509bd046548",
+    "proofs/StateSpec.lean": "5eee55179cd0e06c9d3ca23089a89b750a2ea5cb036e7c49b28248e812625bbb",
+    "proofs/Substeps.lean": "101c2d2795ec6d0b747b0d4d07a69c0a08c9c3206091f0424baa3b0b2bf2422e",
+    "proofs/TerminalLife.lean": "8a57b23b97b1fb691914aefd926386bba2e50a4626ff4778542c0492d4695fc5",
+    "proofs/TurnAPI.lean": "a32ea3454bd485322a7475ac6c0ca3b3280c13f00ea6966bc14e0a5c7f3fbb85",
+    "proofs/TurnBounds.lean": "e23e729d9b10c9c43ecc6e7c9c2a299abab0d1292e10f0afe27f9c6487240b73",
+    "proofs/TurnBudget.lean": "ceb9ecf5fab0f3248c03ff971a45f43be612c786bb8485ab84df970826bb0492",
+    "proofs/TurnCleanup.lean": "4046fdacef0c763d629254822406c7a22bcf8b015ecbba9f41c46a570e24cd4c",
+    "proofs/TurnCombat.lean": "88f7ecad095db0d87111870b3e7faae6e6067f0cd7933e8371dd852dbc2a8cd1",
+    "proofs/TurnDiscard.lean": "3d37280dfa7f007396ebc3ebde7024d09ef4cf73d968d28359ffdc722dd87003",
+    "proofs/TurnDiscardState.lean": "e66afea49db759a65066c88798a2322952285abb5655a705de20aa202f055668",
+    "proofs/TurnFrames.lean": "f5f7cfdd0cdbdaf92e85828310188a941a4c99f07a2f3e344590b4532c18068e",
+    "proofs/TurnMenus.lean": "e7e1bb41b160cd86eeb0db19d7d9cc12bfcc201bf26b603de21bc1a2775ab3dd",
+    "proofs/TurnOpening.lean": "f507c6576c55d3f3e58b81afe4125b83c87f68bfbd43a5eacd942b5a4acbae90",
+    "proofs/TurnOutcomes.lean": "83c57d3254653816a67ac8da04fef9c24c3dd00b578fed637b3e5bcaf1d6ef3f",
+    "proofs/TurnPass.lean": "9013b02e973f7e4cf9c9bb327b8f9414dc67db76ff73e2917e7f98e28f5d6669",
+    "proofs/TurnPreserve.lean": "d0c1664bae416fab4e15e1584e737fdde834097558e603184ae5708c5e1cfe7a",
+    "proofs/TurnSeats.lean": "875d22b49d8e43fd68f144be836f600ce44473d6ac7a7702be49298c340c997c",
+    "proofs/TurnState.lean": "23d23f1e80ada7060ee416aede603fe36b9f0e1d2e24888fb17c280f3145be1a",
+    "proofs/coverage.json": "b5c9bd4a330acd1f76c6e983a7929eeb5fd1ef610e6c3e9d6f9fed1f360d21fe",
+    "proofs/engine-extraction.sha256": "25c27dd72ebb03321564aa42e70d15ce595e50fff2dd7bb62a03e2f6c7690ef7",
+    "proofs/extraction.sha256": "662ce56f6ef4523d725672c24b375bafd3c4ebac5de505195c695862c44b0235",
+    "proofs/generated/MtgEngine.lean": "6dbd930f205cee63e8b645d3875c479fe951b91243a025cdc9b2dc9108a1b4b3",
+    "proofs/generated/MtgKernel.lean": "0c1cc0f2b2d65c98ccfc6aabfef401142e64d097b6e9a2b65aa0b56ec8bb5f0a",
+    "proofs/generated/mtg_engine.llbc": "3e6873b48e72f4d97ec9b31f274807a24827806880c911b7ebfb722df5a61f98",
+    "proofs/generated/mtg_kernel.llbc": "bd1fe0e7fe7ad4d29b9d0eac661fdcdd88cf4f932037b8bc2cbb264cd88390e2",
+    "proofs/lake-manifest.json": "1efd469fa03f31d7acc47b61739d52a473f027acd5d2c816185227cdeb4c8c5a",
+    "proofs/lakefile.toml": "16b4b08181b7f73cd6cacfaf219aa5ba3a4d48c0b8368a838042de348b5fc2a5",
+    "proofs/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "proofs/refinement-dependencies.json": "87187ffd7609bda4e6039c95ba6a3b61df3fc262adb2846750a55de52e06422c",
+    "proofs/required-rule-coverage.json": "1563521188bd8fc33183f29ad6db993feaf2916f3021ff6ad6b48c636206759a",
+    "proofs/tool-pins.env": "60a47f097e14c9acd3be239ea266aca840d1181dc771c6d32e453ede9be1ea8c",
+    "rust-toolchain.toml": "7553618f800829444096beea3dce84c3d07585efda504c19adb6787369bbd9e8",
+    "scripts/check-coverage": "311b87829f871dd999668dd4ae73927535d23b575e722419201812efda77a797",
+    "scripts/check-engine": "864fbfdfdf4b89754134fc45059c3c6dbe68b6fda97daa610446e09292b1b718",
+    "scripts/check-proof-axioms.py": "58cc0186c896e51cfa52b98ed4421a971aae421bdf2c736e38cf950f8e7b5cec",
+    "scripts/check-proof-dependencies.py": "0ea9a943e3494e6d196841e6cdc27f59544b864de2c21c2c433c1e996333a6b3",
+    "scripts/check-refinement": "58e9595bb74b35adec974dd2da8af95d6f8055884bb3cee446b8d57695fd6dd1",
+    "scripts/coverage_lib.py": "8da9de36d51b037547af246f78a9e17044d11f300293d86b3b5b7b464295d22a",
+    "scripts/extract-engine": "da6761cfa30875a86f3170c733da5f4b3afd2116daa5092baf5a4f71213ba949",
+    "scripts/extract-kernel": "e304c7a73b4721474c6e9b815a892816e7fd723aa6d22de8d8b2389e63f76a19",
+    "scripts/make-proof-audit.py": "8c0cd8d9a86e3d69623c0049939b7b700e5a2b4338f698249877032dab32aec7",
+    "scripts/make-proof-dependencies.py": "aa6d6cc5385bda735d134555cbf3426c7af5d490e0264edee9cae68ece94238a",
+    "scripts/proof_dependencies.py": "ac828376510f8681e1352012ab6a883b089b297335de2b3360f87e12c34b5669"
+  },
+  "cards": [
+    {
+      "engine_id": 0,
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "card_version": "1dfbaeb445e930ac7ada8143937343d98310ede2c1ba24913732f41c97cd4bb3",
+      "gameplay": {
+        "cmc": 0.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "",
+        "name": "Forest",
+        "oracle_text": "({T}: Add {G}.)",
+        "produced_mana": [
+          "G"
+        ],
+        "type_line": "Basic Land \u2014 Forest"
+      }
+    },
+    {
+      "engine_id": 1,
+      "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+      "card_version": "1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "name": "Grizzly Bears",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Bear"
+      }
+    },
+    {
+      "engine_id": 2,
+      "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221",
+      "card_version": "3b7e97282ae98b1569d3171ac342efa4e68753833f156f42c47af686de3b1f29",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "name": "Runeclaw Bear",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Bear"
+      }
+    },
+    {
+      "engine_id": 3,
+      "oracle_id": "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e",
+      "card_version": "be4b4fa582ef10c5787828432ebd69a886bf896cf3b813ea315eea1ee6c5875a",
+      "gameplay": {
+        "cmc": 3.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "name": "Centaur Courser",
+        "oracle_text": "",
+        "power": "3",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Centaur Warrior"
+      }
+    },
+    {
+      "engine_id": 4,
+      "oracle_id": "e876d1fc-3acd-41a3-a34b-2bfa83204393",
+      "card_version": "512c28c990413f1a728cf67615299704e8f3447d3a1956ecde27f3e69e9ba724",
+      "gameplay": {
+        "cmc": 3.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "name": "Nessian Courser",
+        "oracle_text": "",
+        "power": "3",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Centaur Warrior"
+      }
+    },
+    {
+      "engine_id": 5,
+      "oracle_id": "3191c6ca-4d25-4ba3-bfe1-4aeab1295573",
+      "card_version": "b847f11d7c7bd620dfb80afc98e54543ea563bac20c3755cc190bb6c932c94b9",
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{2}{G}{G}",
+        "name": "Rumbling Baloth",
+        "oracle_text": "",
+        "power": "4",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Beast"
+      }
+    },
+    {
+      "engine_id": 6,
+      "oracle_id": "a17a86a3-9f9c-4e09-93e6-e543a70733bc",
+      "card_version": "417147a9e8a0b2fa796337762c6f221abf27f49e23df2589880b9ace73cf89eb",
+      "gameplay": {
+        "cmc": 6.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{5}{G}",
+        "name": "Vastwood Gorger",
+        "oracle_text": "",
+        "power": "5",
+        "toughness": "6",
+        "type_line": "Creature \u2014 Wurm"
+      }
+    },
+    {
+      "engine_id": 7,
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "card_version": "179befea47c0c439d429049b3fc74d38193fdd085ca96a30f9188cba6ea38385",
+      "gameplay": {
+        "cmc": 0.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "",
+        "name": "Plains",
+        "oracle_text": "({T}: Add {W}.)",
+        "produced_mana": [
+          "W"
+        ],
+        "type_line": "Basic Land \u2014 Plains"
+      }
+    },
+    {
+      "engine_id": 8,
+      "oracle_id": "60ba93eb-39e6-4af2-9c66-cd38f72daff2",
+      "card_version": "4b7a953fa73ffaadbb2b53fdd9ed62c62839175c23359875c32b183ea06063ef",
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "name": "Savannah Lions",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Cat"
+      }
+    },
+    {
+      "engine_id": 9,
+      "oracle_id": "b3b9a87d-cb95-435c-90b6-037406cab32e",
+      "card_version": "6100ab6f6dfdbd01e6c949f6de4d6b48d89b7b45dc45886b6ff4aa740c3da3dd",
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "name": "Elite Vanguard",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Human Soldier"
+      }
+    },
+    {
+      "engine_id": 10,
+      "oracle_id": "e3c0b11e-7340-4e0a-98b7-91b38439d4f9",
+      "card_version": "0523712f9ac0d880a035fb62ab8536777e856110f5e373f2e72ef740d9c2e67b",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Silvercoat Lion",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Cat"
+      }
+    },
+    {
+      "engine_id": 11,
+      "oracle_id": "1adc4691-20cf-4f55-af85-3132fe1ff2a8",
+      "card_version": "85ad31d6a80dcdaea0438a1282cc6311b05b13b981bf6a3754e511b22bdf685a",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Traveling Philosopher",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Human Advisor"
+      }
+    },
+    {
+      "engine_id": 12,
+      "oracle_id": "0f7c70c4-9795-4c76-8b27-043942a963c6",
+      "card_version": "964051381aa631c51505bc96e47fe6823608ef4621e9ca1eb6d7a9ddf4e2e367",
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "name": "Pillarfield Ox",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Ox"
+      }
+    },
+    {
+      "engine_id": 13,
+      "oracle_id": "b4c404d8-9f2d-4429-ac36-449ae319abb7",
+      "card_version": "d3b85b9f9043b923e439153916fb3360b4adcfc6d99d7e14436f78125245a6cb",
+      "gameplay": {
+        "cmc": 5.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{4}{W}",
+        "name": "Siege Mastodon",
+        "oracle_text": "",
+        "power": "3",
+        "toughness": "5",
+        "type_line": "Creature \u2014 Elephant"
+      }
+    }
+  ]
+}

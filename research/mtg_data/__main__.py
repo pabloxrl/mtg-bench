@@ -75,9 +75,19 @@ def main(argv=None):
     compare.add_argument("artifacts", nargs=3, type=Path)
     compare.add_argument("--split", type=Path, required=True)
     compare.add_argument("--limit", type=int, default=128)
+    bridge = sub.add_parser("bridge", help="Validate/export exactly the supported two-deck identities and proof references")
+    bridge.add_argument("directory", type=Path)
+    bridge.add_argument("--repo", type=Path, default=Path.cwd(), help="Repository whose runtime/proof content must match reviewed pins")
+    bridge.add_argument("--card", help="Inspect separate legality, implementation and proof statuses")
+    bridge.add_argument("--require-supported", action="store_true", help="Reject unsupported engine imports; requires --card")
     args = parser.parse_args(argv)
     try:
-        if args.command == "model-download":
+        if args.command == "bridge":
+            from . import bridge as b
+            if args.require_supported and not args.card:
+                raise SnapshotError("--require-supported requires --card")
+            result = b.inspect_card(args.directory, args.repo, args.card, args.require_supported) if args.card else b.build(args.directory, args.repo)
+        elif args.command == "model-download":
             result = emb.download(args.model_cache)
         elif args.command == "embed":
             result = emb.generate(args.directory, args.output, args.kind, args.model_cache,

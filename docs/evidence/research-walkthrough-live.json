@@ -1,0 +1,699 @@
+{
+  "bridge": {
+    "cards": [
+      {
+        "card_version": "1dfbaeb445e930ac7ada8143937343d98310ede2c1ba24913732f41c97cd4bb3",
+        "engine_id": 0,
+        "implementation_status": "supported_two_deck",
+        "name": "Forest",
+        "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "arena_format_unspecified",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          }
+        ]
+      },
+      {
+        "card_version": "1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9",
+        "engine_id": 1,
+        "implementation_status": "supported_two_deck",
+        "name": "Grizzly Bears",
+        "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "3b7e97282ae98b1569d3171ac342efa4e68753833f156f42c47af686de3b1f29",
+        "engine_id": 2,
+        "implementation_status": "supported_two_deck",
+        "name": "Runeclaw Bear",
+        "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "be4b4fa582ef10c5787828432ebd69a886bf896cf3b813ea315eea1ee6c5875a",
+        "engine_id": 3,
+        "implementation_status": "supported_two_deck",
+        "name": "Centaur Courser",
+        "oracle_id": "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "arena_format_unspecified",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "512c28c990413f1a728cf67615299704e8f3447d3a1956ecde27f3e69e9ba724",
+        "engine_id": 4,
+        "implementation_status": "supported_two_deck",
+        "name": "Nessian Courser",
+        "oracle_id": "e876d1fc-3acd-41a3-a34b-2bfa83204393",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "b847f11d7c7bd620dfb80afc98e54543ea563bac20c3755cc190bb6c932c94b9",
+        "engine_id": 5,
+        "implementation_status": "supported_two_deck",
+        "name": "Rumbling Baloth",
+        "oracle_id": "3191c6ca-4d25-4ba3-bfe1-4aeab1295573",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "arena_format_unspecified",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "417147a9e8a0b2fa796337762c6f221abf27f49e23df2589880b9ace73cf89eb",
+        "engine_id": 6,
+        "implementation_status": "supported_two_deck",
+        "name": "Vastwood Gorger",
+        "oracle_id": "a17a86a3-9f9c-4e09-93e6-e543a70733bc",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "179befea47c0c439d429049b3fc74d38193fdd085ca96a30f9188cba6ea38385",
+        "engine_id": 7,
+        "implementation_status": "supported_two_deck",
+        "name": "Plains",
+        "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "arena_format_unspecified",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          }
+        ]
+      },
+      {
+        "card_version": "4b7a953fa73ffaadbb2b53fdd9ed62c62839175c23359875c32b183ea06063ef",
+        "engine_id": 8,
+        "implementation_status": "supported_two_deck",
+        "name": "Savannah Lions",
+        "oracle_id": "60ba93eb-39e6-4af2-9c66-cd38f72daff2",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "arena_format_unspecified",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "legal"
+          }
+        ]
+      },
+      {
+        "card_version": "6100ab6f6dfdbd01e6c949f6de4d6b48d89b7b45dc45886b6ff4aa740c3da3dd",
+        "engine_id": 9,
+        "implementation_status": "supported_two_deck",
+        "name": "Elite Vanguard",
+        "oracle_id": "b3b9a87d-cb95-435c-90b6-037406cab32e",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "0523712f9ac0d880a035fb62ab8536777e856110f5e373f2e72ef740d9c2e67b",
+        "engine_id": 10,
+        "implementation_status": "supported_two_deck",
+        "name": "Silvercoat Lion",
+        "oracle_id": "e3c0b11e-7340-4e0a-98b7-91b38439d4f9",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "85ad31d6a80dcdaea0438a1282cc6311b05b13b981bf6a3754e511b22bdf685a",
+        "engine_id": 11,
+        "implementation_status": "supported_two_deck",
+        "name": "Traveling Philosopher",
+        "oracle_id": "1adc4691-20cf-4f55-af85-3132fe1ff2a8",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "964051381aa631c51505bc96e47fe6823608ef4621e9ca1eb6d7a9ddf4e2e367",
+        "engine_id": 12,
+        "implementation_status": "supported_two_deck",
+        "name": "Pillarfield Ox",
+        "oracle_id": "0f7c70c4-9795-4c76-8b27-043942a963c6",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      },
+      {
+        "card_version": "d3b85b9f9043b923e439153916fb3360b4adcfc6d99d7e14436f78125245a6cb",
+        "engine_id": 13,
+        "implementation_status": "supported_two_deck",
+        "name": "Siege Mastodon",
+        "oracle_id": "b4c404d8-9f2d-4429-ac36-449ae319abb7",
+        "proof_reference": "proofs/coverage.json",
+        "proof_status": "registered_refinement",
+        "standard_legality": [
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "arena_format_unspecified",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "mtgo",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          },
+          {
+            "observed_at": "2026-12-13T16:18:01.824858+00:00",
+            "platform": "paper",
+            "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+            "status": "not_legal"
+          }
+        ]
+      }
+    ],
+    "manifest_hash": "2bec4cc875cea7aad5604a8bd9ff4c177748adf6de5a7356f6f56fcd2dc59694",
+    "pin_hash": "4d3ec8c4ee0197781064158a8f471f899b43f67000fe10f11b366b028cbd15a1",
+    "runtime_proof_revision": "0fd262d06512a1942b3fa3575732f8413a61340724b50d683c06311172faeaff"
+  },
+  "cache_rerun": {
+    "artifact_id": "ecb1404a79ae6bdca3c68d68d268da170b6e602f4efea5f4c20e37f7e81c92c8",
+    "generated": 0,
+    "reused": 5460
+  },
+  "catalog": {
+    "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+    "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+    "observed_at": "2026-12-13T16:18:01.824858+00:00",
+    "quarantined_records": 0,
+    "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+    "status": "complete"
+  },
+  "conditions": {
+    "batch_size": 16,
+    "duckdb": "1.4.3",
+    "host": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "measurement": "Single local CPU run; warm model/OS caches possible; verification may overlap; not a throughput guarantee",
+    "names": "included",
+    "python": "3.14.3",
+    "threads": 2
+  },
+  "executed_at": "2026-12-13T19:28:24.529451+00:00",
+  "features": {
+    "artifact_hash": "cb06f51d8f438ba4c32e9e5c67b5be2be639584499d15c58480b102447a2d5e0",
+    "rows": 39412
+  },
+  "fixture": false,
+  "import_rejection": "Unsupported engine import: Druid of the Cowl. Outside the explicit 14-card two-deck allowlist; catalog presence, Standard legality and vector similarity do not implement or prove behavior.",
+  "kind": "end-to-end-research-walkthrough",
+  "limits": "Text and structured data only. Standard research, not full Standard gameplay or policy training. Bridge references existing proofs; fresh candidate verification/review receipts are separate.",
+  "model": {
+    "dimension": 384,
+    "dtype": "float32-le",
+    "files": {
+      "onnx/model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+    },
+    "long_input": "all WordPiece tokens, consecutive 254-token chunks plus CLS/SEP; no truncation",
+    "normalization": "L2 after pooling",
+    "pooling": "attention-mask mean per 256-token chunk; token-count weighted chunk mean",
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "model_runtime": {
+    "numpy": "2.4.2",
+    "onnxruntime": "1.24.4",
+    "tokenizers": "0.22.2"
+  },
+  "neighbors": {
+    "artifact_id": "ecb1404a79ae6bdca3c68d68d268da170b6e602f4efea5f4c20e37f7e81c92c8",
+    "observed_at": "2026-12-13T16:18:01.824858+00:00",
+    "query": "Druid of the Cowl",
+    "rows": [
+      {
+        "card_version": "790a032551a6769d7efdc64fae2a23c4c20a1dcfa8a7e46d880cbdae561b8ed1",
+        "cosine": 0.9092528882224424,
+        "mana_cost": "{G}",
+        "name": "Llanowar Elves",
+        "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+        "oracle_text": "{T}: Add {G}.",
+        "playable": false,
+        "power": "1",
+        "runtime_support": "unverified_catalog_mapping",
+        "source_fields": {
+          "cmc": 1.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{G}",
+          "name": "Llanowar Elves",
+          "oracle_text": "{T}: Add {G}.",
+          "power": "1",
+          "produced_mana": [
+            "G"
+          ],
+          "toughness": "1",
+          "type_line": "Creature \u2014 Elf Druid"
+        },
+        "support_note": "Similarity does not validate engine support; use the bridge command for a checked mapping",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Elf Druid"
+      },
+      {
+        "card_version": "25b82d312507ab04c14bc7cfa9cd6314dd4b96a3ca923bfda951c181dd846811",
+        "cosine": 0.8715644668222341,
+        "mana_cost": "{3}{G}",
+        "name": "Ordinary Bear",
+        "oracle_id": "89a2fab8-b074-42aa-a871-d9c5de2d0895",
+        "oracle_text": "",
+        "playable": false,
+        "power": "4",
+        "runtime_support": "unverified_catalog_mapping",
+        "source_fields": {
+          "cmc": 4.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{3}{G}",
+          "name": "Ordinary Bear",
+          "oracle_text": "",
+          "power": "4",
+          "toughness": "5",
+          "type_line": "Creature \u2014 Bear"
+        },
+        "support_note": "Similarity does not validate engine support; use the bridge command for a checked mapping",
+        "toughness": "5",
+        "type_line": "Creature \u2014 Bear"
+      },
+      {
+        "card_version": "ed1d40cc03e609b87fe351e88bca3f203f64883960ce00c2a038bd9ec64c8c2a",
+        "cosine": 0.8568255857062032,
+        "mana_cost": "{1}{G}",
+        "name": "Great Forest Druid",
+        "oracle_id": "5cb6ebf7-6a75-4464-9e39-e171fcb52de3",
+        "oracle_text": "{T}: Add one mana of any color.",
+        "playable": false,
+        "power": "0",
+        "runtime_support": "unverified_catalog_mapping",
+        "source_fields": {
+          "cmc": 2.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Great Forest Druid",
+          "oracle_text": "{T}: Add one mana of any color.",
+          "power": "0",
+          "produced_mana": [
+            "B",
+            "G",
+            "R",
+            "U",
+            "W"
+          ],
+          "toughness": "4",
+          "type_line": "Creature \u2014 Treefolk Druid"
+        },
+        "support_note": "Similarity does not validate engine support; use the bridge command for a checked mapping",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Treefolk Druid"
+      },
+      {
+        "card_version": "8ee528432acd053b752a7a000bbbe64b16322f8a92503edf7f3e22da15c5338d",
+        "cosine": 0.8511958819667587,
+        "mana_cost": "{1}{G}",
+        "name": "Bear Cub",
+        "oracle_id": "ed206651-3d9b-4546-8d45-0682817192fd",
+        "oracle_text": "",
+        "playable": false,
+        "power": "2",
+        "runtime_support": "unverified_catalog_mapping",
+        "source_fields": {
+          "cmc": 2.0,
+          "color_identity": [
+            "G"
+          ],
+          "colors": [
+            "G"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{G}",
+          "name": "Bear Cub",
+          "oracle_text": "",
+          "power": "2",
+          "toughness": "2",
+          "type_line": "Creature \u2014 Bear"
+        },
+        "support_note": "Similarity does not validate engine support; use the bridge command for a checked mapping",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Bear"
+      },
+      {
+        "card_version": "c58dcdee344f8e52f0d16f45cf9be3a628e89981826013190efaa0608f3b2d3b",
+        "cosine": 0.8508439843009235,
+        "mana_cost": "{1}{W}",
+        "name": "Coeurl",
+        "oracle_id": "00d1596a-c3e2-4109-86da-388934a0c652",
+        "oracle_text": "{1}{W}, {T}: Tap target nonenchantment creature.",
+        "playable": false,
+        "power": "2",
+        "runtime_support": "unverified_catalog_mapping",
+        "source_fields": {
+          "cmc": 2.0,
+          "color_identity": [
+            "W"
+          ],
+          "colors": [
+            "W"
+          ],
+          "keywords": [],
+          "layout": "normal",
+          "mana_cost": "{1}{W}",
+          "name": "Coeurl",
+          "oracle_text": "{1}{W}, {T}: Tap target nonenchantment creature.",
+          "power": "2",
+          "toughness": "2",
+          "type_line": "Creature \u2014 Cat Beast"
+        },
+        "support_note": "Similarity does not validate engine support; use the bridge command for a checked mapping",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Cat Beast"
+      }
+    ]
+  },
+  "source": {
+    "bytes": 25587542,
+    "discovery_endpoint": "https://api.scryfall.com/bulk-data",
+    "fetch_started_at": "2026-12-13T16:17:57.891779+00:00",
+    "fetched_at": "2026-12-13T16:18:01.824858+00:00",
+    "forced_refresh": false,
+    "parser_version": "scryfall-jsonl-gzip-v1",
+    "record_count": 39412,
+    "schema_version": 1,
+    "selection_id": "4d817f67592ef5745ad3b7b5e03b982d2b36fb7057d9c6a05a2bebfa20657d35",
+    "sha256": "e859b6af5e03d46539f0635d718cfdc6716ce03c8cef7f7d32454de8f36c680d",
+    "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+    "source": {
+      "compressed_size": 25587542,
+      "description": "A JSON file containing one Scryfall card object for each Oracle ID on Scryfall. The chosen sets for the cards are an attempt to return the most up-to-date recognizable version of the card.",
+      "id": "27bf3214-1271-490b-bdfe-c0be6c23d02e",
+      "jsonl_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261213100209.jsonl.gz",
+      "name": "Oracle Cards",
+      "object": "bulk_data",
+      "type": "oracle_cards",
+      "updated_at": "2026-12-13T10:02:09.527+00:00",
+      "uri": "https://api.scryfall.com/bulk-data/27bf3214-1271-490b-bdfe-c0be6c23d02e"
+    },
+    "transport": {
+      "attempts": 1,
+      "bytes": 25587542,
+      "etag": "\"a85f93c38e3e4017d7777b6628691900\"",
+      "last_modified": "Sun, 13 Dec 2026 10:02:10 GMT"
+    }
+  },
+  "standard_pool": {
+    "observed_date": "2026-12-13",
+    "platform": "paper",
+    "rows": 5460
+  },
+  "supported_example": {
+    "bridge_manifest_hash": "2bec4cc875cea7aad5604a8bd9ff4c177748adf6de5a7356f6f56fcd2dc59694",
+    "card_version": "1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9",
+    "catalog": {
+      "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+      "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+      "observed_at": "2026-12-13T16:18:01.824858+00:00",
+      "quarantined_records": 0,
+      "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+      "status": "complete"
+    },
+    "engine_id": 1,
+    "implementation_status": "supported_two_deck",
+    "name": "Grizzly Bears",
+    "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+    "proof_reference": "proofs/coverage.json",
+    "proof_status": "registered_refinement",
+    "standard_legality": [
+      {
+        "observed_at": "2026-12-13T16:18:01.824858+00:00",
+        "platform": "mtgo",
+        "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+        "status": "not_legal"
+      },
+      {
+        "observed_at": "2026-12-13T16:18:01.824858+00:00",
+        "platform": "paper",
+        "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+        "status": "not_legal"
+      }
+    ]
+  },
+  "timings_seconds": {
+    "actual_local_text_vectors": 219.651,
+    "archived_source_normalize": 21.038,
+    "bridge_export": 10.627,
+    "catalog_inspect": 0.177,
+    "features": 2.534,
+    "neighbors": 8.543,
+    "snapshot_inspect": 0.889,
+    "standard_query": 0.947,
+    "supported_card": 11.61,
+    "unsupported_card": 12.544,
+    "vector_cache_rerun": 8.477
+  },
+  "total_seconds": 310.653,
+  "unsupported_example": {
+    "bridge_manifest_hash": "2bec4cc875cea7aad5604a8bd9ff4c177748adf6de5a7356f6f56fcd2dc59694",
+    "card_version": "479438eab513eec2b2b46b99b46093ddb1130c45a9130b9e591904093c3a7ad1",
+    "catalog": {
+      "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+      "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+      "observed_at": "2026-12-13T16:18:01.824858+00:00",
+      "quarantined_records": 0,
+      "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+      "status": "complete"
+    },
+    "implementation_status": "unsupported",
+    "name": "Druid of the Cowl",
+    "oracle_id": "b1793c3b-25d6-4fae-a99d-cfdd2210ca67",
+    "proof_status": "none",
+    "reason": "Outside the explicit 14-card two-deck allowlist; catalog presence, Standard legality and vector similarity do not implement or prove behavior.",
+    "standard_legality": [
+      {
+        "observed_at": "2026-12-13T16:18:01.824858+00:00",
+        "platform": "arena_format_unspecified",
+        "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+        "status": "legal"
+      },
+      {
+        "observed_at": "2026-12-13T16:18:01.824858+00:00",
+        "platform": "mtgo",
+        "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+        "status": "legal"
+      },
+      {
+        "observed_at": "2026-12-13T16:18:01.824858+00:00",
+        "platform": "paper",
+        "source_updated_at": "2026-12-13T10:02:09.527+00:00",
+        "status": "legal"
+      }
+    ]
+  },
+  "vectors": {
+    "artifact_id": "ecb1404a79ae6bdca3c68d68d268da170b6e602f4efea5f4c20e37f7e81c92c8",
+    "generated": 5460,
+    "reused": 0
+  }
+}

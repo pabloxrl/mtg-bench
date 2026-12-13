@@ -299,7 +299,7 @@ def neighbors(directory, artifact, selector, count=10, standard=False, observed_
         row = dict(fields[(value["mapping"][i]["oracle_id"], value["mapping"][i]["card_version"])])
         row["source_fields"] = json.loads(row.pop("gameplay_json"))
         row.update(cosine=score, runtime_support="unverified_catalog_mapping", playable=False,
-                   support_note="No checked catalog-to-runtime bridge yet; research similarity grants no support")
+                   support_note="Similarity does not validate engine support; use the bridge command for a checked mapping")
         result.append(row)
     return {"artifact_id": value["artifact_id"], "observed_at": meta["observed_at"], "query": selector, "rows": result}
 
