@@ -2,11 +2,13 @@
 
 ## Acceptance
 
+Data-only requirement: use structured card fields and text only. Do not download, store, display or process card images/artwork, run OCR, generate image embeddings, or add vision-model/image-processing dependencies. Card faces mean per-face textual/rules records, not images. Raw upstream JSON may retain image URL strings as unchanged source evidence, but never dereference them or export them as research features. Normalized catalogs, tutorials and embeddings must exclude image/artwork fields.
+
 Provide documented DuckDB-backed CLI queries and an executable walkthrough for inspecting one card, filtering a pinned Standard cohort, mana/color/type distributions, multiface inspection and comparing catalog revisions. Commands must work from a small fixture without network and from the recorded live snapshot with no code edits. Preserve explanatory help and actionable errors.
 
 Implement versioned structured features from raw/normalized data with missing-value masks and symbolic-value handling. Add a deterministic full-card text template including costs, types, colors, stats, ordered faces and rules text, with optional name exclusion. Never rely on rules text alone for vanilla creatures.
 
-Create reproducible evaluation/split manifests grouping all printings/faces of a gameplay identity to prevent duplicate leakage, with explicit seeds and dataset hashes. Optional temporal/functional-equivalence splits must state assumptions and use only archived data. Exclude popularity/prices/art from gameplay features unless separately selected. Tests cover repeatability, no train/test identity overlap and template invalidation. Do not add a hosted database, new engine mechanics or a policy trainer.
+Create reproducible evaluation/split manifests grouping all printings/faces of a gameplay identity to prevent duplicate leakage, with explicit seeds and dataset hashes. Optional temporal/functional-equivalence splits must state assumptions and use only archived data. Exclude popularity/prices from gameplay features unless separately selected; exclude artwork/image features entirely. Tests cover repeatability, no train/test identity overlap and template invalidation. Do not add a hosted database, new engine mechanics or a policy trainer.
 
 ## Delivery requirements
 

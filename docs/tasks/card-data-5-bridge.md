@@ -2,6 +2,8 @@
 
 ## Acceptance
 
+Data-only requirement: use structured card fields and text only. Do not download, store, display or process card images/artwork, run OCR, generate image embeddings, or add vision-model/image-processing dependencies. Card faces mean per-face textual/rules records, not images. Raw upstream JSON may retain image URL strings as unchanged source evidence, but never dereference them or export them as research features. Normalized catalogs, tutorials and embeddings must exclude image/artwork fields.
+
 Create a reproducible bridge manifest linking catalog identities/versions to the existing Rust card definitions and their actual proof coverage. Export/validate only the explicit existing two-deck supported allowlist; every other catalog card remains unsupported. Check all existing names/costs/types/stats against pinned source data, reject changed gameplay facts requiring review, and retain separate Standard-legality, implementation and proof statuses.
 
 Do not replace proven runtime behavior with unverified generated code. Any necessary generation/refactor must preserve the complete established refinement gate and bind proof evidence to the exact runtime/card revision. No database lookup, embedding computation or Oracle prose interpretation in game transitions. Verify stable mappings and explicit rejection of unsupported engine imports; prove any changed formal boundary rather than weakening checks.

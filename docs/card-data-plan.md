@@ -6,6 +6,10 @@ After the two-deck formal-verification milestone is integrated, Symphony will bu
 
 This expands the research catalog, not the playable engine. The Rust engine and its verified two-deck scope stay intact. Implementing Standard mechanics, training policies, adding search/undo algorithms or a graphical game UI requires separate tasks.
 
+## Data-only scope
+
+Data-only requirement: use structured card fields and text only. Do not download, store, display or process card images/artwork, run OCR, generate image embeddings, or add vision-model/image-processing dependencies. Card faces mean per-face textual/rules records, not images. Raw upstream JSON may retain image URL strings as unchanged source evidence, but never dereference them or export them as research features. Normalized catalogs, tutorials and embeddings must exclude image/artwork fields.
+
 ## Data flow
 
 1. Immutable upstream JSON and a provenance manifest retain the source evidence.
@@ -54,7 +58,7 @@ Every stage depends on the previous stage. Stage 1 depends on verified integrati
 
 ## Validation and developer experience
 
-Use one approachable CLI with discoverable help, explicit snapshot selection and useful errors. Documentation must distinguish implemented commands from examples/proposals. Include source schemas/manifests, transformations, tiny representative fixtures and tests in Git. Keep raw full snapshots, model weights, downloaded images and generated embeddings in ignored local artifact storage; document an optional future remote artifact location without requiring infrastructure.
+Use one approachable CLI with discoverable help, explicit snapshot selection and useful errors. Documentation must distinguish implemented commands from examples/proposals. Include source schemas/manifests, transformations, tiny representative fixtures and tests in Git. Keep raw full snapshots, text-model weights and generated embeddings in ignored local artifact storage; document an optional future remote artifact location without requiring infrastructure.
 
 Integrate meaningful offline checks into ./scripts/verify and the appropriate Bazel targets. Default verification must not depend on upstream APIs or model downloads. Record separate explicit live-import and actual local-model smoke evidence. Live downloads need a descriptive user agent, current provider guidance, bounded retry/backoff, streaming I/O, atomic completion and content hashes. Don't use canned vectors as evidence of actual embedding integration. Do not omit previous Rust/Bazel/Lean proofs from the gate.
 
