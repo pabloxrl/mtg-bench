@@ -76,8 +76,8 @@ gate. Engine source/output hashes are in `engine-extraction.sha256`; the
 machine-readable inventory is `coverage.json`. See
 [the foundation architecture](../docs/proof-foundation.md) for precise roots,
 exclusions, input domains, changed API return types, and next-stage obligations.
-The later GH-9 catalog/deck and history/copy proofs close two required rows;
-the other ten whole-rule rows remain unverified (status `extracted`).
+Ten GH-9 rows now have rooted stage-specification proofs; mana/deployment and whole
+game remain unverified pending full abstraction correspondence.
 
 ## Opening correspondence (GH-4)
 
@@ -164,3 +164,12 @@ isolation, and `ManaTrace.lean`. The latter proves finite resource-event languag
 equality with explicit activations and mana expiration and connects single-card
 payment to reachable extracted states. It does not yet establish complete
 expanded-game or observation equivalence. See the composition audit above.
+
+The subsequent GH-9 proof pass adds rooted diagnostics, public API and current
+information correspondence, constructive decisions, and explicit duplicate-helper
+equalities. `Priority.lean` checks quiet-window pass erasure and resource budgets.
+`ManaGame.lean` and `ManaHistory.lean` check labeled explicit resource realizations
+for every actual initialized history, including both observers' endpoint budgets.
+The reverse full-game abstraction and observable-substep equivalence remain open.
+Checked proof-term dependency witnesses and independent rule/declaration retention
+now make private-helper coverage reviewable and reject coverage regressions.

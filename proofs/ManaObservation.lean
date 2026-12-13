@@ -1,0 +1,251 @@
+import ManaHistory
+
+open Aeneas Aeneas.Std mtg_engine
+namespace ManaObservation
+open ManaGame Mana Deployment
+
+/-- Erase only which interchangeable basic land was tapped. Creature taps,
+IDs, card identities, sickness, damage and board order remain observable. The
+separate ready count retains the budget; this does not erase wasted resources. -/
+def permanent (p : Permanent) : Permanent :=
+  if land p then {p with tapped := false} else p
+
+def board (ps : List Permanent) : List Permanent := ps.map permanent
+
+@[simp] theorem card (p : Permanent) : (permanent p).card = p.card := by
+  unfold permanent; split <;> rfl
+
+@[simp] theorem id (p : Permanent) : (permanent p).id = p.id := by
+  unfold permanent; split <;> rfl
+
+/-- Tapping only eligible basic lands preserves every erased board field. -/
+theorem tapped_board (ps : List Permanent) (ids : List Nat)
+    (hs : ∀ i ∈ ids, i < ps.length ∧ availableAt ps i = true) :
+    board (tapped ps ids) = board ps := by
+  apply List.ext_getElem
+  · simp [board]
+  · intro i h1 h2
+    have hi : i < ps.length := by simpa [board] using h2
+    simp only [board,List.getElem_map,tapped_get ps ids i hi]
+    split
+    · rename_i hm
+      have hav := (hs i hm).2
+      simp only [availableAt,List.getElem?_eq_getElem hi,Option.any_some] at hav
+      have hl : land ps[i] = true := (Bool.and_eq_true_iff.mp hav).1
+      have hl' : land {ps[i] with tapped := true} = true := hl
+      simp only [permanent,hl,hl',↓reduceIte]
+    · rfl
+
+/-- Equal-cost legal payments agree on the complete erased board and on the
+remaining budget; equality of raw tapped-land observations is not asserted. -/
+theorem choices {ps : List Permanent} {a b : List Nat}
+    (ha : a.Nodup) (hb : b.Nodup) (hlen : a.length = b.length)
+    (hsa : ∀ i ∈ a, i < ps.length ∧ availableAt ps i = true)
+    (hsb : ∀ i ∈ b, i < ps.length ∧ availableAt ps i = true) :
+    board (tapped ps a) = board (tapped ps b) ∧
+      ready (tapped ps a) = ready (tapped ps b) := by
+  rw [tapped_board ps a hsa,tapped_board ps b hsb,
+    ready_tapped ps a ha hsa,ready_tapped ps b hb hsb,hlen]
+  exact ⟨rfl,rfl⟩
+
+@[simp] theorem attack_eligible (p : Permanent) : CombatMenus.eligible (permanent p) = CombatMenus.eligible p := by
+  by_cases hl : land p = true
+  · have hc : p.card.val = 0 ∨ p.card.val = 7 := by simpa [land] using hl
+    rcases hc with hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc]
+  · simp [permanent,hl]
+
+@[simp] theorem block_choices (cs : List Combat) (p : Permanent) :
+    CombatMenus.blockChoices cs (permanent p) = CombatMenus.blockChoices cs p := by
+  by_cases hl : land p = true
+  · have hc : p.card.val = 0 ∨ p.card.val = 7 := by simpa [land] using hl
+    simp [permanent,hl,CombatMenus.blockChoices,hc]
+  · simp [permanent,hl]
+
+/-- Every attack and block menu survives the projection, including ordered IDs.
+This is stronger than preserving only future creature affordability. -/
+theorem combat_menus (ps : List Permanent) (cs : List Combat) :
+    CombatMenus.attacks (board ps) = CombatMenus.attacks ps ∧
+      CombatMenus.blocks cs (board ps) = CombatMenus.blocks cs ps := by
+  constructor
+  · induction ps with
+    | nil => rfl
+    | cons p ps ih =>
+      simp only [board,List.map_cons,CombatMenus.attacks,List.filter_cons] at *
+      rw [attack_eligible]
+      split <;> simpa using ih
+  · simp only [CombatMenus.blocks,board,List.flatMap_map]
+    congr 1
+    funext p
+    exact block_choices cs p
+
+def Equivalent (a b : List Permanent) : Prop := board a = board b ∧ ready a = ready b
+
+theorem menus {a b} (h : Equivalent a b) (cs : List Combat) :
+    CombatMenus.attacks a = CombatMenus.attacks b ∧ CombatMenus.blocks cs a = CombatMenus.blocks cs b := by
+  have ha := combat_menus a cs
+  have hb := combat_menus b cs
+  rw [← ha.1,← hb.1,← ha.2,← hb.2,h.1]
+  exact ⟨rfl,rfl⟩
+
+@[simp] theorem damage (p : Permanent) : (permanent p).damage = p.damage := by
+  unfold permanent; split <;> rfl
+
+@[simp] theorem dead (p : Permanent) : CombatDeaths.dead (permanent p) = CombatDeaths.dead p := by
+  simp only [CombatDeaths.dead,card,damage]
+
+@[simp] theorem land_flag (p : Permanent) : land (permanent p) = land p := by
+  simp only [land,card]
+
+theorem land_count (ps : List Permanent) : lands (board ps) = lands ps := by
+  apply lands_flags
+  simp only [board,List.map_map,Function.comp_def,land_flag]
+
+theorem same_lands {a b} (h : Equivalent a b) : lands a = lands b := by
+  rw [← land_count a,← land_count b,h.1]
+
+def power (ps : List Permanent) (target : U8) : Nat :=
+  ((ps.find? (fun p => p.id == target)).map (fun p => TwoDeck.power p.card.val)).getD 0
+
+theorem power_board (ps : List Permanent) (target : U8) : power (board ps) target = power ps target := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    simp only [board,List.map_cons,power,List.find?_cons,id] at *
+    split <;> simp_all only [Option.map_some,Option.getD_some,card]
+
+theorem power_equal {a b} (h : Equivalent a b) (target : U8) : power a target = power b target := by
+  rw [← power_board a,← power_board b,h.1]
+
+theorem survivors_board (ps : List Permanent) :
+    board (CombatDeaths.survivors ps) = CombatDeaths.survivors (board ps) := by
+  simp only [board,CombatDeaths.survivors,List.filter_map,Function.comp_def,dead]
+
+theorem deaths_board (ps : List Permanent) : CombatDeaths.deaths (board ps) = CombatDeaths.deaths ps := by
+  simp only [CombatDeaths.deaths,board,List.filter_map,Function.comp_def,dead,List.map_map,card]
+
+theorem survivors_equal {a b} (h : Equivalent a b) :
+    Equivalent (CombatDeaths.survivors a) (CombatDeaths.survivors b) ∧
+      CombatDeaths.deaths a = CombatDeaths.deaths b := by
+  refine ⟨⟨?_,?_⟩,?_⟩
+  · rw [survivors_board,survivors_board,h.1]
+  · rw [ready_survivors,ready_survivors,h.2]
+  · rw [← deaths_board a,← deaths_board b,h.1]
+
+theorem clear_permanent (p : Permanent) :
+    permanent (TurnSeats.cleared p) = TurnSeats.cleared (permanent p) := by
+  unfold permanent
+  have he : land (TurnSeats.cleared p) = land p := rfl
+  rw [he]
+  split <;> rfl
+
+theorem untap_permanent (p : Permanent) :
+    permanent (TurnSeats.ready p) = TurnSeats.ready (permanent p) := by
+  unfold permanent
+  have he : land (TurnSeats.ready p) = land p := rfl
+  rw [he]
+  split <;> rfl
+
+theorem cleared_equal {a b} (h : Equivalent a b) :
+    Equivalent (a.map TurnSeats.cleared) (b.map TurnSeats.cleared) := by
+  constructor
+  · have he := congrArg (List.map TurnSeats.cleared) h.1
+    simp only [board,List.map_map,Function.comp_def,clear_permanent]
+    simpa only [board,List.map_map,Function.comp_def] using he
+  · rw [ready_cleared,ready_cleared,h.2]
+
+theorem untapped_equal {a b} (h : Equivalent a b) :
+    Equivalent (a.map TurnSeats.ready) (b.map TurnSeats.ready) := by
+  constructor
+  · have he := congrArg (List.map TurnSeats.ready) h.1
+    simp only [board,List.map_map,Function.comp_def,untap_permanent]
+    simpa only [board,List.map_map,Function.comp_def] using he
+  · rw [ready_untapped,ready_untapped]
+    exact same_lands h
+
+theorem monocolor_board (ps : List Permanent) (color : cards.Color) :
+    ManaChoices.Monocolor (board ps) color ↔ ManaChoices.Monocolor ps color := by
+  constructor
+  · intro hm p hp hl
+    have hh := hm (permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
+    simpa only [card] using hh (by simpa only [card] using hl)
+  · intro hm p hp hl
+    obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
+    simpa only [card] using hm q hq (by simpa only [card] using hl)
+
+theorem monocolor_transport {a b} (h : Equivalent a b) (color : cards.Color)
+    (ha : ManaChoices.Monocolor a color) : ManaChoices.Monocolor b color := by
+  apply (monocolor_board b color).mp
+  rw [← h.1]
+  exact (monocolor_board a color).mpr ha
+
+theorem payable_budget (ps : List Permanent) (c : cards.Card)
+    (hm : ManaChoices.Monocolor ps (facts c).color) :
+    Payable ps c ↔ ManaTrace.cost c ≤ ready ps := by
+  have he := funext (ManaChoices.matching_mono ps (facts c).color hm)
+  unfold Payable
+  rw [he,ready_scanned]
+  unfold ManaTrace.cost
+  omega
+
+theorem payable_equal {a b} (h : Equivalent a b) (c : cards.Card)
+    (ha : ManaChoices.Monocolor a (facts c).color)
+    (hb : ManaChoices.Monocolor b (facts c).color) : Payable a c ↔ Payable b c := by
+  rw [payable_budget a c ha,payable_budget b c hb,h.2]
+
+/-- The projection is preserved by the board operations relevant after payment.
+This remains a local relation; full game-step simulation remains a separate obligation. -/
+def Stable (a b : List Permanent) : Prop :=
+  Equivalent a b ∧
+  (∀ cs, CombatMenus.attacks a = CombatMenus.attacks b ∧ CombatMenus.blocks cs a = CombatMenus.blocks cs b) ∧
+  (∀ target, power a target = power b target) ∧
+  Equivalent (a.map TurnSeats.cleared) (b.map TurnSeats.cleared) ∧
+  Equivalent (a.map TurnSeats.ready) (b.map TurnSeats.ready) ∧
+  Equivalent (CombatDeaths.survivors a) (CombatDeaths.survivors b) ∧
+  CombatDeaths.deaths a = CombatDeaths.deaths b ∧
+  ∀ c, ManaChoices.Monocolor a (facts c).color → ManaChoices.Monocolor b (facts c).color →
+    (Payable a c ↔ Payable b c)
+
+theorem stable {a b} (h : Equivalent a b) : Stable a b :=
+  ⟨h,menus h,power_equal h,cleared_equal h,untapped_equal h,
+    (survivors_equal h).1,(survivors_equal h).2,payable_equal h⟩
+
+def Payment (g : Game) (c : cards.Card) (result : Option (alloc.vec.Vec Usize)) : Prop :=
+  let ps := (TurnCleanup.seatAt g g.active).board.val
+  ∀ selected, result = some selected → ∀ explicit : List Nat,
+    explicit.Nodup → explicit.length = ManaTrace.cost c →
+    (∀ i ∈ explicit, i < ps.length ∧ availableAt ps i = true) →
+    Stable (tapped ps (selected.val.map UScalar.val)) (tapped ps explicit)
+
+/-- Actual selected payments preserve all projected permanent fields and all
+combat choices compared with any explicit eligible equal-cost payment. -/
+theorem payment {decks g} (h : DeploymentInvariant.Inv decks g)
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
+    (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
+    Game.payment g c ⦃ result => Payment g c result ⦄ := by
+  have d := DeploymentInvariant.domain h hp ho
+  apply WP.spec_mono (Mana.payment_checked g c (d.hand_cards c hc)
+    (by simpa [← d.actor] using d.board_bound)
+    (by simpa [← d.actor] using d.board_cards))
+  rintro result ⟨_,_,hs⟩ selected hsel explicit hn hlen hel
+  have hs := hs selected hsel
+  have he : Equivalent (tapped (TurnCleanup.seatAt g g.active).board.val (selected.val.map UScalar.val))
+      (tapped (TurnCleanup.seatAt g g.active).board.val explicit) := by
+    apply choices hs.1 hn
+    · simpa only [List.length_map] using hs.2.1.trans hlen.symm
+    · intro i hi
+      obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
+      exact hs.2.2.1 j hj
+    · exact hel
+  exact stable he
+
+theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (xs : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      ∀ c, c ∈ (DeploymentAPI.seat g).hand.val →
+        (g.phase = .Main1 ∨ g.phase = .Main2) → g.outcome = none →
+        Game.payment g c ⦃ result => Payment g c result ⦄ ⦄ := by
+  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  rintro g ⟨initial,hi,history,h⟩ c hc hp ho
+  exact payment h.state.toInv hp ho c hc
+
+end ManaObservation

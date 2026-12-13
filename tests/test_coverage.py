@@ -53,6 +53,57 @@ class CoverageGate(unittest.TestCase):
         row['theorems'] = ['Catalog.table']
         self.check_rejected()
 
+    def test_required_rule_declaration_cannot_disappear(self):
+        self.registry['rules'][0]['generated'].pop()
+        self.check_rejected()
+
+    def test_contextual_root_cannot_assume_invariant(self):
+        root = self.registry['contextual_roots'][0]
+        claim = next(p for p in self.registry['proofs'] if p['theorem'] == root)
+        claim['assumptions'] = ['Assume the desired invariant per move']
+        self.check_rejected()
+
+    def test_generated_call_graph_is_not_proof_evidence(self):
+        path = self.root / 'proofs/refinement-dependencies.json'
+        report = json.loads(path.read_text())
+        witnesses = next(iter(report['roots'].values()))
+        declaration, witness = next(iter(witnesses.items()))
+        witnesses[declaration] = [witness[0], declaration, declaration]
+        path.write_text(json.dumps(report))
+        self.check_rejected()
+
+    def test_stale_handwritten_proof_dependencies(self):
+        path = self.root / 'proofs/Composition.lean'
+        path.write_text(path.read_text() + '\n')
+        self.check_rejected()
+
+    def test_missing_contextual_helper_is_rejected(self):
+        path = self.root / 'proofs/refinement-dependencies.json'
+        report = json.loads(path.read_text())
+        declaration = 'mtg_engine.Seat.untap_loop.body'
+        self.assertTrue(any(declaration in w for w in report['roots'].values()))
+        for witnesses in report['roots'].values():
+            witnesses.pop(declaration, None)
+        path.write_text(json.dumps(report))
+        self.check_rejected()
+
+    def test_forged_proof_edge_fails_fresh_comparison(self):
+        path = self.root / 'proofs/refinement-dependencies.json'
+        report = json.loads(path.read_text())
+        evidence = self.root / '.nv-evidence'
+        evidence.mkdir()
+        (evidence / 'proof-dependencies.raw.json').write_text(json.dumps(report['roots']))
+        command = ['python3', 'scripts/check-proof-dependencies.py']
+        baseline = subprocess.run(command, cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
+        witnesses = next(iter(report['roots'].values()))
+        declaration, witness = next(iter(witnesses.items()))
+        witnesses[declaration] = [witness[0], 'Invented.checkedProof', declaration]
+        path.write_text(json.dumps(report))
+        result = subprocess.run(command, cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('contextual proof dependency regression', result.stderr)
+
     def test_generated_axiom_rejected(self):
         path = self.root / 'proofs/generated/MtgEngine.lean'
         path.write_text(path.read_text() + '\naxiom fake : True\n')

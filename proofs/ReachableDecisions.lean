@@ -1,0 +1,57 @@
+import Composition
+import CombatAttackComplete
+import CombatBlockComplete
+import CombatAllocationComplete
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace ReachableDecisions
+
+/-- Every complete optional attack declaration is realizable after any reachable
+history. Eligibility is a constraint on the requested decision; state validity
+is supplied by initialization and preservation, not by the caller. -/
+theorem attacks (seed : U64) (decks : Array cards.Deck 2#usize)
+    (xs : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      ∀ ids : List U8, ids.Nodup → CombatAttackComplete.EligibleIDs g ids →
+        g.phase = .Attack → g.outcome = none →
+        CombatReach.Reach Game.apply (ids.length+1) g (fun after =>
+          CombatAttackComplete.Declared g ids after) ⦄ := by
+  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  rintro g ⟨initial,hi,hh,hg⟩ ids hn he hp ho
+  apply CombatReach.mono (CombatAttackComplete.complete hg.state.toInv hp ho ids hn he)
+  intro after h; exact h.2
+
+/-- Every legal block mapping, including no blockers and multiple blockers on
+one attacker, is realizable and followed by the exact damage-advance effect. -/
+theorem blocks (seed : U64) (decks : Array cards.Deck 2#usize)
+    (xs : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      ∀ choices, CombatBlockComplete.Legal g choices →
+        g.phase = .Block → g.outcome = none →
+        CombatReach.Reach Game.apply (choices.length+1) g (fun after =>
+          ∃ declared : Game, declared.phase = .Block ∧
+            (CombatBlockComplete.pairs declared.combat.val).Perm
+              (CombatBlockComplete.pairs g.combat.val ++ choices) ∧
+            CombatFinish.Advance {declared with phase := .Damage, actor := declared.active} after) ⦄ := by
+  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  rintro g ⟨initial,hi,hh,hg⟩ choices hl hp ho
+  apply CombatReach.mono (CombatBlockComplete.complete_finish hg.state.toInv hp ho choices hl)
+  rintro after ⟨_,declared,_,hp,he,ha⟩
+  exact ⟨declared,hp,he,ha⟩
+
+/-- Complete natural-number damage distributions are realizable from every
+reachable completed block declaration. The bound is deck-derived, and no lethal
+first order or upper bound by blocker toughness is imposed on the distribution. -/
+theorem allocations (seed : U64) (decks : Array cards.Deck 2#usize)
+    (xs : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      ∀ target, CombatAllocationPlan.LegalTarget g target →
+        g.phase = .Block → g.outcome = none →
+        CombatReach.Bounded Game.apply 202 g (CombatAllocationPlan.Resolved g target) ⦄ := by
+  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  rintro g ⟨initial,hi,hh,hg⟩ target ht hp ho
+  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg.state.toInv hp ho ht)
+  intro after h; exact h.2
+
+end ReachableDecisions

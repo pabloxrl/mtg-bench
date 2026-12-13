@@ -313,4 +313,37 @@ theorem initialized_isolation (seed : U64) (decks : Array cards.Deck 2#usize)
   step with history_refines hg branch as ⟨changed,hbranch,hchanged⟩
   exact ⟨⟨initial,hi,hpast⟩,hbranch,hg,hchanged⟩
 
+/-- All public rules operations are available on every reachable state, including
+states reached through rejected or post-terminal calls. The caller supplies only
+seed, deck pair and finite history, not any internal proof precondition. -/
+theorem initialized_api (seed : U64) (decks : Array cards.Deck 2#usize)
+    (xs : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      (Game.legal_actions g ⦃ actions => InterfaceMenu.Menu g actions.val ⦄) ∧
+      (∀ p a, Game.apply g p a ⦃ r => Step g p a r.1 r.2 ∧
+        Domain (OpeningRound.get decks) r.2 ⦄) ∧
+      (∀ viewer, Game.observe g viewer ⦃ o => ObservationSpec g viewer o ⦄) ∧
+      Game.impl.actor g = .ok g.actor ∧ Game.impl.outcome g = .ok g.outcome ⦄ := by
+  apply WP.spec_mono (initialized_history seed decks xs)
+  rintro g ⟨initial,hi,hh,hg⟩
+  exact ⟨InterfaceMenu.total hg.state.toInv,step_refines hg,observation_refines hg,rfl,rfl⟩
+
+/-- Current observations depend only on authorized information even when the
+two states come from different supported deck pairs, seeds and histories. -/
+theorem initialized_information (seed seed' : U64)
+    (decks decks' : Array cards.Deck 2#usize) (xs ys : List (Player × Action)) :
+    (do let initial ← Game.new seed decks
+        let g ← InterfaceReplay.replay initial xs
+        let initial' ← Game.new seed' decks'
+        let other ← InterfaceReplay.replay initial' ys
+        .ok (g,other)) ⦃ r =>
+      ∀ viewer, InterfaceInformation.Same viewer r.1 r.2 →
+        Game.observe r.1 viewer = Game.observe r.2 viewer ⦄ := by
+  step with initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with history_refines hinit xs as ⟨g,hh,hg⟩
+  step with initial_refines seed' decks' as ⟨initial',hi',hinit'⟩
+  step with history_refines hinit' ys as ⟨other,hh',ho⟩
+  intro viewer hs
+  exact InterfaceObserve.noninterference hs hg.state.toInv ho.state.toInv
+
 end Composition

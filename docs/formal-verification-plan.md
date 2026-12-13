@@ -8,9 +8,9 @@ This is a finite card pool: Forest, Plains, and the twelve existing vanilla crea
 
 The foundation now adds concrete extracted catalog/deck/player properties to
 `lose_life` and `lethal`; see `proof-foundation.md` and `proofs/coverage.json` for
-exact statements and domains. The GH-9 catalog/deck and history/copy rows are now proved; the other ten
-whole-rule rows below remain **unverified** (status `extracted`), including rows
-with partial foundation theorems. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
+exact statements and domains. Ten GH-9 rows are now proved against the independent stage specifications;
+mana/deployment and whole game remain **unverified** (status `extracted`) while
+the full abstraction correspondence is incomplete. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
 
 ## What counts as complete
 
@@ -135,7 +135,7 @@ and release audit remain GH-9; no whole-engine verification claim is made.
 
 [The composition audit](proof-composition.md) records initialization-plus-history
 and observation correspondence to the composed stage specifications, together
-with strengthened theorem-retention and opaque-project-function checks. Expanded
-floating-mana and priority/substep equivalence remain unproved. The strict all-required-rules gate now fails on the broad unproved
+with strengthened theorem-retention and opaque-project-function checks. Forward initialized resource histories and quiet priority-window equivalence
+are checked; full expanded-game and observable-substep equivalence remain unproved. The strict all-required-rules gate now fails on the broad unproved
 rule rows, which must be closed before declaring
 the supported ruleset formally verified. No release claim is made by this work.

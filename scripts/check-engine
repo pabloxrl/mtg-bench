@@ -9,6 +9,7 @@ shasum -a 256 -c proofs/engine-extraction.sha256
 shasum -a 256 -c proofs/engine-extraction.sha256
 ./scripts/check-coverage --structural-only
 python3 scripts/make-proof-audit.py
+python3 scripts/make-proof-dependencies.py
 cd .tools/aeneas/backends/lean
 lake env bash -c '
   set -euo pipefail
@@ -100,10 +101,30 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/Composition.olean" "$root/proofs/Composition.lean"
   lean --root="$root/proofs" -o "$root/proofs/ManaTrace.olean" "$root/proofs/ManaTrace.lean"
   lean --root="$root/proofs" -o "$root/proofs/Catalog.olean" "$root/proofs/Catalog.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Diagnostics.olean" "$root/proofs/Diagnostics.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Representation.olean" "$root/proofs/Representation.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ReachableDecisions.olean" "$root/proofs/ReachableDecisions.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Priority.olean" "$root/proofs/Priority.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaGame.olean" "$root/proofs/ManaGame.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaHistory.olean" "$root/proofs/ManaHistory.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Substeps.olean" "$root/proofs/Substeps.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaObservation.olean" "$root/proofs/ManaObservation.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaView.olean" "$root/proofs/ManaView.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaDeployment.olean" "$root/proofs/ManaDeployment.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaTransport.olean" "$root/proofs/ManaTransport.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaCleanup.olean" "$root/proofs/ManaCleanup.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaBoundary.olean" "$root/proofs/ManaBoundary.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaResolution.olean" "$root/proofs/ManaResolution.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaDecisions.olean" "$root/proofs/ManaDecisions.lean"
+  lean --root="$root/proofs" -o "$root/proofs/ManaBisim.olean" "$root/proofs/ManaBisim.lean"
+  lean --root="$root/proofs" -o "$root/proofs/DecisionTrace.olean" "$root/proofs/DecisionTrace.lean"
+  lean --root="$root/proofs" -o "$root/proofs/TerminalLife.olean" "$root/proofs/TerminalLife.lean"
   lean --root="$root/proofs" "$root/.nv-evidence/ProofAudit.lean" > "$root/.nv-evidence/proof-axioms.log" 2>&1
+  lean --root="$root/proofs" "$root/.nv-evidence/ProofDependencies.lean"
 ' bash "$root"
 cd "$root"
 python3 scripts/check-proof-axioms.py
+python3 scripts/check-proof-dependencies.py
 # Run completion last so all registered theorem/type/axiom checks still execute.
 # No integration or verify entry point bypasses this required-rule gate.
 ./scripts/check-coverage

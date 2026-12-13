@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 from coverage_lib import inventory, rule_names, upstream_identifiers, require_complete_rules
+from proof_dependencies import load_checked
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--structural-only', action='store_true',
@@ -24,6 +25,9 @@ assert len(registry['symbols']) == len(actual), 'duplicate Rust symbols'
 all_generated = {n for names in actual.values() for n in names}
 proofs = {p['theorem']: p for p in registry['proofs']}
 assert len(proofs) == len(registry['proofs']), 'duplicate proofs'
+contextual = load_checked(registry)
+required_rows = json.loads(Path('proofs/required-rule-coverage.json').read_text())
+assert {r['rule']: r['generated'] for r in registry['rules']} == required_rows, 'required rule declaration inventory regression'
 required = {line.strip() for line in Path('proofs/required-theorems.txt').read_text().splitlines()
             if line.strip() and not line.startswith('#')}
 assert required <= proofs.keys(), f'missing required theorems: {required - proofs.keys()}'
@@ -37,6 +41,8 @@ for entry in registry['symbols'] + registry['rules']:
         claims = [proofs[t] for t in entry['theorems']]
         assert all(not c['assumptions'] for c in claims), 'conditional theorem cannot verify an entire symbol/rule'
         covered = {d for c in claims for d in c['rust_declarations']}
+        for name in entry['theorems']:
+            covered.update(contextual.get(name, set()))
         assert set(entry['generated']) <= covered, 'partial theorems do not verify an entire symbol/rule'
     for name in entry['generated']:
         assert name in all_generated, f'unknown generated declaration: {name}'

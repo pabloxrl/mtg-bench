@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 registry = json.loads(Path('proofs/coverage.json').read_text())
-lines = ['import Foundation', 'import Refinement', 'import OpeningExact', 'import DeploymentInvariant', 'import CombatAPI', 'import CombatAllocation', 'import CombatAssign', 'import CombatConservation', 'import CombatAssignState', 'import CombatAssignInvariant', 'import CombatReach', 'import CombatAttackComplete', 'import CombatBlockComplete', 'import CombatAllocationComplete', 'import TurnBounds', 'import InterfaceIndices', 'import InterfaceObserve', 'import InterfaceReplay', 'import Composition', 'import ManaTrace', 'import Catalog', 'open Lean']
+lines = ['import Foundation', 'import Refinement', 'import OpeningExact', 'import DeploymentInvariant', 'import CombatAPI', 'import CombatAllocation', 'import CombatAssign', 'import CombatConservation', 'import CombatAssignState', 'import CombatAssignInvariant', 'import CombatReach', 'import CombatAttackComplete', 'import CombatBlockComplete', 'import CombatAllocationComplete', 'import TurnBounds', 'import InterfaceIndices', 'import InterfaceObserve', 'import InterfaceReplay', 'import Composition', 'import ManaTrace', 'import Catalog', 'import Diagnostics', 'import Representation', 'import ReachableDecisions', 'import Priority', 'import ManaGame', 'import ManaHistory', 'import Substeps', 'import ManaObservation', 'import ManaView', 'import ManaDeployment', 'import ManaBisim', 'import DecisionTrace', 'import TerminalLife', 'open Lean']
 for proof in registry['proofs']:
     name = proof['theorem']
     lines += [f'#check {name}', f'#print axioms {name}', 'run_meta do',

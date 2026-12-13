@@ -1168,28 +1168,15 @@
         "InterfaceReplay.replay"
       ],
       "theorems": [
-        "Foundation.player_other_refines",
-        "Foundation.player_other_involution",
-        "Foundation.player_index_refines",
-        "Opening.seat_new_spec",
-        "Opening.game_new_spec",
-        "OpeningInvariant.initialized",
-        "OpeningExact.seat_exact",
-        "OpeningExact.initial_complete",
-        "Deployment.tap_payment_refines",
-        "DeploymentInvariant.initialized",
-        "TurnSeats.clear_loop",
-        "TurnSeats.clear",
-        "TurnSeats.untap_loop",
-        "TurnSeats.untap",
-        "TurnPreserve.initialized",
-        "InterfaceSafety.initialized",
-        "InterfaceReplay.seeded",
-        "InterfaceReplay.seeded_total"
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Diagnostics.initialized_checked",
+        "Composition.initialized_isolation",
+        "Representation.player_clone"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Random initialization",
@@ -1236,29 +1223,13 @@
         "InterfaceReplay.replay"
       ],
       "theorems": [
-        "Opening.random_refines",
-        "Opening.rejection_refines",
-        "Opening.shuffle_body_spec",
-        "Opening.shuffle_spec",
-        "Opening.pop_spec",
-        "Opening.draw_seven_spec",
-        "Opening.seat_new_spec",
-        "Opening.game_new_spec",
-        "OpeningInvariant.initialized",
-        "ShuffleExact.body_exact",
-        "ShuffleExact.loop_exact",
-        "ShuffleExact.shuffle_exact",
-        "OpeningExact.seat_exact",
-        "OpeningExact.initial_complete",
-        "DeploymentInvariant.initialized",
-        "TurnPreserve.initialized",
-        "InterfaceSafety.initialized",
-        "InterfaceReplay.seeded",
-        "InterfaceReplay.seeded_total"
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Composition.initial_refines"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "Opening constructor, bounded shuffle, rejection and draw properties are proved for all seeds and deck pairs. Row remains extracted because the registry requires direct theorem statements for every generated loop/body, including implementation-only declarations. See docs/proof-opening.md."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "London mulligans",
@@ -1345,68 +1316,15 @@
         "InterfaceIndices.Bounded"
       ],
       "theorems": [
-        "Opening.rejection_refines",
-        "Opening.shuffle_body_spec",
-        "Opening.shuffle_spec",
-        "Opening.draw_seven_spec",
-        "CardMoves.remove_spec",
-        "Mulligan.next_unkept_refines",
-        "Mulligan.next_bottom_refines",
-        "Mulligan.next_declaration_refines",
-        "Mulligan.advance_refines",
-        "Mulligan.advance_exact",
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "ShuffleExact.body_exact",
-        "ShuffleExact.loop_exact",
-        "ShuffleExact.shuffle_exact",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.first_draw_skip",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected"
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "All opening Keep/Mulligan/Bottom paths and advance_mulligan have total refinement and initialized invariant preservation. Row includes the shared Game.apply implementation and its non-opening branches, reserved for later stages; it is not marked fully proved. See docs/proof-opening.md."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Mana and deployment",
@@ -1637,95 +1555,17 @@
         "InterfaceInformation.Same"
       ],
       "theorems": [
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.menu_spec",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentMenus.main_menu",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "CombatMenus.attack_menu",
-        "CombatMenus.block_menu",
-        "CombatMenus.blocker_used",
-        "CombatMenus.assignment_loop",
-        "CombatLookup.attack_index",
-        "CombatLookup.combat_index",
-        "CombatAPI.finish_attacks",
-        "CombatAPI.attack",
-        "CombatAPI.attack_illegal",
-        "CombatAPI.block",
-        "CombatAPI.block_illegal",
-        "CombatInvariant.enter_attack_valid",
-        "CombatInvariant.attack_valid",
-        "CombatInvariant.finish_attacks_valid",
-        "CombatInvariant.block_valid",
-        "CombatPending.pending_checked",
-        "CombatPending.pending_domain",
-        "CombatMark.mark_checked",
-        "CombatDeaths.remove_checked",
-        "CombatLedger.blockers_loop",
-        "CombatAccumulate.accumulate",
-        "CombatResolution.resolve",
-        "CombatFinish.advance",
-        "CombatFinish.finish_blocks",
-        "CombatAssignMenu.menu",
-        "CombatAssignMenu.blocker_index",
-        "CombatAssign.assign",
-        "CombatInvariant.finish_blocks_valid",
-        "CombatInvariant.assign_valid",
-        "CombatAttackComplete.complete",
-        "CombatBlockComplete.complete",
-        "CombatBlockComplete.complete_finish",
-        "CombatAllocationPlan.complete",
-        "CombatAllocationPlan.finish_complete",
-        "TurnMenus.discard_menu_spec",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.mandatory_discard",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.total",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.menu_iff",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected",
-        "InterfaceObserve.menus_equal"
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body",
+        "ReachableDecisions.attacks",
+        "ReachableDecisions.blocks"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "GH-6 combat premises, exported-transition preservation, constructive declaration/allocation histories and whole snapshot resolution are checked. This broad registry row includes shared Game.apply declarations spanning other stages, and retains extracted status under the fail-closed whole-declaration policy. Whole-engine history/interface/turn composition remains for subsequent stages. See docs/proof-combat.md."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Allocate and resolve",
@@ -1822,84 +1662,16 @@
         "InterfaceIndices.Bounded"
       ],
       "theorems": [
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "CombatAllocation.assigned_sum",
-        "CombatLookup.attack_index",
-        "CombatAPI.finish_attacks",
-        "CombatAPI.attack",
-        "CombatAPI.attack_illegal",
-        "CombatAPI.block",
-        "CombatAPI.block_illegal",
-        "CombatInvariant.enter_attack_valid",
-        "CombatInvariant.attack_valid",
-        "CombatInvariant.finish_attacks_valid",
-        "CombatInvariant.block_valid",
-        "CombatPending.pending_checked",
-        "CombatPending.pending_domain",
-        "CombatMark.mark_checked",
-        "CombatDeaths.remove_checked",
-        "CombatLedger.blockers_loop",
-        "CombatAccumulate.accumulate",
-        "CombatResolution.resolve",
-        "CombatFinish.advance",
-        "CombatFinish.finish_blocks",
-        "CombatAssignMenu.menu",
-        "CombatAssignMenu.blocker_index",
-        "CombatAssign.assign",
-        "CombatInvariant.finish_blocks_valid",
-        "CombatInvariant.assign_valid",
-        "CombatAttackComplete.complete",
-        "CombatBlockComplete.complete",
-        "CombatBlockComplete.complete_finish",
-        "CombatAllocationPlan.complete",
-        "CombatAllocationPlan.finish_complete",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected"
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body",
+        "ReachableDecisions.allocations"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "GH-6 combat premises, exported-transition preservation, constructive declaration/allocation histories and whole snapshot resolution are checked. This broad registry row includes shared Game.apply declarations spanning other stages, and retains extracted status under the fail-closed whole-declaration policy. Whole-engine history/interface/turn composition remains for subsequent stages. See docs/proof-combat.md."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Phases and cleanup",
@@ -1962,60 +1734,15 @@
         "InterfaceIndices.Bounded"
       ],
       "theorems": [
-        "Opening.pop_spec",
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "TurnSeats.clear_loop",
-        "TurnSeats.clear",
-        "TurnSeats.untap_loop",
-        "TurnSeats.untap",
-        "TurnCleanup.cleanup",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected"
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "GH-7 checks scoped turn/cleanup/outcome correspondence and initialized/preserved validity and draw budget. Shared declarations span other stages, so the broad row remains extracted; interface and whole-history composition remain GH-8/GH-9."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Outcomes",
@@ -2080,59 +1807,17 @@
         "InterfaceIndices.Bounded"
       ],
       "theorems": [
-        "Foundation.engine_lethal_refines",
-        "Foundation.engine_life_refines",
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "TurnCleanup.cleanup",
-        "TurnAPI.terminal_absorbing",
+        "Composition.initialized_history",
+        "Composition.initialized_api",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body",
         "TurnOutcomes.signed_life",
-        "TurnOutcomes.outcome_exact",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected"
+        "Foundation.engine_lethal_refines"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "GH-7 checks scoped turn/cleanup/outcome correspondence and initialized/preserved validity and draw budget. Shared declarations span other stages, so the broad row remains extracted; interface and whole-history composition remain GH-8/GH-9."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Public API",
@@ -2203,73 +1888,19 @@
         "InterfaceInformation.Same"
       ],
       "theorems": [
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.menu_spec",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentMenus.main_menu",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "TurnMenus.discard_menu_spec",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.mandatory_discard",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.total",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.menu_iff",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected",
-        "InterfaceObserve.exact_view",
-        "InterfaceObserve.menus_equal",
-        "InterfaceObserve.noninterference",
-        "InterfaceObserve.total",
-        "CombatAttackComplete.complete",
-        "CombatBlockComplete.complete_finish",
-        "CombatAllocationPlan.finish_complete",
-        "Composition.accepted_effect",
-        "Composition.step_refines",
-        "Composition.initial_refines",
         "Composition.initialized_history",
-        "Composition.observation_refines",
-        "Composition.initialized_observation"
+        "Composition.initialized_api",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body",
+        "Composition.initialized_information",
+        "ReachableDecisions.attacks",
+        "ReachableDecisions.blocks",
+        "ReachableDecisions.allocations"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "GH-8 interface obligations checked under initialized/preserved two-deck invariants. Shared whole-declaration row remains extracted under the unconditional-promotion policy; final whole-rules trace correspondence and release audit remain GH-9."
+      "status": "proved-refinement",
+      "remaining": "Complete reachable-state refinement to the independent stage specification, including initialized/preserved preconditions. Contextual helper coverage is inspected from Lean-checked proof terms; expanded mana/priority observational equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Histories and search copies",
@@ -2416,7 +2047,11 @@
         "Composition.initial_refines",
         "Composition.initialized_history",
         "Composition.observation_refines",
-        "Composition.initialized_observation"
+        "Composition.initialized_observation",
+        "Diagnostics.loop_checked",
+        "Diagnostics.seat_checked",
+        "Diagnostics.game_checked",
+        "Diagnostics.initialized_checked"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -4647,6 +4282,382 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Both supported deck constructors return the exact ordered forty-card multiset, sixteen lands and twenty-four creatures."
+    },
+    {
+      "theorem": "Diagnostics.loop_checked",
+      "rust_declarations": [
+        "mtg_engine.Seat.check_invariants_loop"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Board length at most 40; total ID vector capacity at most 80; unique bounded IDs; supported nonlethal permanents."
+      ],
+      "status": "proved-refinement",
+      "scope": "Diagnostic traversal terminates and appends every inspected ID in exact board order."
+    },
+    {
+      "theorem": "Diagnostics.seat_checked",
+      "rust_declarations": [
+        "mtg_engine.Seat.check_invariants"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Forty conserved cards; life at most 20; bounded unique IDs and supported nonlethal board."
+      ],
+      "status": "proved-refinement",
+      "scope": "Seat diagnostic terminates, returns Ok, and appends exactly this board to the ID accumulator."
+    },
+    {
+      "theorem": "Diagnostics.game_checked",
+      "rust_declarations": [
+        "mtg_engine.Game.check_invariants"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Initialized and preserved interface domain."
+      ],
+      "status": "proved-refinement",
+      "scope": "The production diagnostic returns Ok on every state in the proof domain; its preconditions are derived from the rules invariant."
+    },
+    {
+      "theorem": "Diagnostics.initialized_checked",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.check_invariants"
+      ],
+      "specs": [
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "After any finite typed history from either deck pairing, the actual diagnostic terminates and returns Ok. No per-move invariant assumption."
+    },
+    {
+      "theorem": "Composition.initialized_api",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.observe",
+        "mtg_engine.Game.impl.actor",
+        "mtg_engine.Game.impl.outcome"
+      ],
+      "specs": [
+        "Composition.Step",
+        "Composition.ObservationSpec",
+        "InterfaceMenu.Menu"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every public rules operation refines its independent specification after any finite typed history, with preconditions derived from initialization and preservation."
+    },
+    {
+      "theorem": "Composition.initialized_information",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "InterfaceInformation.Same"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Observations agree for reachable states with equal authorized information, even for different seeds, deck pairs and histories; no per-move validity assumption."
+    },
+    {
+      "theorem": "Representation.redraw_copy_body",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact definitional equality of the duplicate extracted redraw branch with its canonical branch; includes failure/divergence. Reachable canonical-branch total correctness is inherited from initialized history refinement."
+    },
+    {
+      "theorem": "Representation.redraw_copy",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact definitional equality of the duplicate extracted redraw branch with its canonical branch; includes failure/divergence. Reachable canonical-branch total correctness is inherited from initialized history refinement."
+    },
+    {
+      "theorem": "Representation.redraw_round_body",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact definitional equality of the duplicate extracted redraw branch with its canonical branch; includes failure/divergence. Reachable canonical-branch total correctness is inherited from initialized history refinement."
+    },
+    {
+      "theorem": "Representation.player_clone",
+      "rust_declarations": [
+        "mtg_engine.Player.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact derived clone or comparison for every value of the closed extracted enum."
+    },
+    {
+      "theorem": "Representation.phase_clone",
+      "rust_declarations": [
+        "mtg_engine.Phase.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact derived clone or comparison for every value of the closed extracted enum."
+    },
+    {
+      "theorem": "Representation.declaration_clone",
+      "rust_declarations": [
+        "mtg_engine.MulliganDeclaration.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact derived clone or comparison for every value of the closed extracted enum."
+    },
+    {
+      "theorem": "Representation.declaration_eq",
+      "rust_declarations": [
+        "mtg_engine.MulliganDeclaration.Insts.CoreCmpPartialEqMulliganDeclaration.eq"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact derived clone or comparison for every value of the closed extracted enum."
+    },
+    {
+      "theorem": "ReachableDecisions.attacks",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "CombatReach.Bounded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every complete legal attacks decision is constructively realizable by actual Game.apply calls after any finite typed history. Eligibility constrains the requested decision; state invariants are derived from initialization."
+    },
+    {
+      "theorem": "ReachableDecisions.blocks",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "CombatReach.Bounded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every complete legal blocks decision is constructively realizable by actual Game.apply calls after any finite typed history. Eligibility constrains the requested decision; state invariants are derived from initialization."
+    },
+    {
+      "theorem": "ReachableDecisions.allocations",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "CombatReach.Bounded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every complete legal allocations decision is constructively realizable by actual Game.apply calls after any finite typed history. Eligibility constrains the requested decision; state invariants are derived from initialization."
+    },
+    {
+      "theorem": "Priority.initialized_windows",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "Priority.Trace",
+        "Priority.Quiet"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every reachable quiet priority window has bounded explicit pass/activation traces, exact per-player resource projections and complete activation-language scheduling; actual accepted deployment obeys main-phase active-player timing. Not full expanded-game or observation equivalence."
+    },
+    {
+      "theorem": "ManaGame.initialized_deployment",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "ManaTrace.Expanded",
+        "ManaGame.Projection"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact per-player resource traces for accepted actual land/cast calls following arbitrary initialized histories; validity, payment and monocolor premises are derived, not supplied per move."
+    },
+    {
+      "theorem": "ManaHistory.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ManaHistory.Labeled",
+        "ManaTrace.Expanded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every actual initialized finite typed history, including rejected calls, has resource events tied to its independent stage steps and exact endpoint budgets for both players. This is the runtime-to-expanded-resource direction, not complete expanded-game language equivalence."
+    },
+    {
+      "theorem": "ManaHistory.initialized_observation",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "ManaHistory.Labeled",
+        "ManaHistory.observed",
+        "Composition.ObservationSpec"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialized typed histories realize labeled explicit resource traces from zero lands to the exact budgets of either actual observer, together with full stage observation correspondence. Does not equate wasted-mana raw observations or menus."
+    },
+    {
+      "theorem": "Substeps.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "Substeps.Micro"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Any finite initialized batch of attack/block/allocation micro choices preserves actor, active player, turn and RNG; every out-of-owner attempt is rejected atomically. Does not itself prove full observable atomic-decision equivalence."
+    },
+    {
+      "theorem": "ManaObservation.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.payment"
+      ],
+      "specs": [
+        "ManaObservation.Payment",
+        "ManaObservation.Stable"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "After arbitrary initialized histories, actual payment choices agree with any explicit eligible equal-cost choice under a projection retaining all permanent fields except basic-land tap identities and retaining availability. The relation preserves combat menus/power, deaths, cleanup, untap and same-color affordability."
+    },
+    {
+      "theorem": "ManaView.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "ManaView.Same",
+        "ManaView.project"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Two independently initialized histories related by Same have identical actual menus in every phase and equal projected actual observations, retaining all authorized fields and both availability budgets. Same is a comparison relation, not an assumed state invariant; this does not assert preservation by every future game step."
+    },
+    {
+      "theorem": "ManaDeployment.initialized_complete",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "DeploymentAPI.Effect",
+        "ManaView.Same",
+        "ManaView.project"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every eligible equal-cost land choice for an accepted reachable actual cast constructively yields a bounded alternative deployment, with proved downstream API domain, same complete projected state, equal actual menus and equal projected actual observations. Full future-history bisimulation and wasted/delayed floating-mana equivalence remain separate."
+    },
+    {
+      "theorem": "ManaBisim.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "ManaView.Same",
+        "ManaView.project",
+        "ManaBisim.FutureEquivalent"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Related initialized states remain related after every common typed future history, including all actions, rejection and terminal states. Actual legal menus and all authorized observation fields agree under the declared land-tap projection; initialization establishes and each move preserves the API domain."
+    },
+    {
+      "theorem": "ManaBisim.payment_futures",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "ManaView.Same",
+        "ManaView.project",
+        "ManaBisim.FutureEquivalent"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every eligible equal-cost explicit land payment after an initialized reachable cast constructively yields an alternative deployment with equivalent actual menus and projected observations for every future typed history. This does not identify wasted mana with available mana."
+    },
+    {
+      "theorem": "DecisionTrace.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "DecisionTrace.Completes",
+        "DecisionTrace.Execution",
+        "Composition.ObservationSpec"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All legal complete attack sets, block mappings and damage targets from initialized histories have bounded successful real-API logs and exact complete authorized observations at their decision boundaries. Intermediate observations are not hidden by this claim."
+    },
+    {
+      "theorem": "TerminalLife.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [
+        "CombatPending.Next",
+        "CombatAccumulate.face"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialized histories supply every resolution safety premise. When no damage choice remains, actual extracted resolution returns exactly the signed-life lethal outcome; negative terminal numerical life is intentionally represented as zero."
     }
   ],
   "upstream_identifiers": [
@@ -4703,5 +4714,27 @@
     "Aeneas.Std.core.slice.Slice.contains",
     "Aeneas.Std.core.slice.Slice.swap",
     "Aeneas.Std.core.slice.index.SliceIndexUsizeSlice"
+  ],
+  "contextual_roots": [
+    "Composition.initialized_api",
+    "Composition.initialized_history",
+    "Composition.initialized_information",
+    "Composition.initialized_isolation",
+    "Diagnostics.initialized_checked",
+    "ReachableDecisions.attacks",
+    "ReachableDecisions.blocks",
+    "ReachableDecisions.allocations",
+    "Priority.initialized_windows",
+    "ManaGame.initialized_deployment",
+    "ManaHistory.initialized",
+    "ManaHistory.initialized_observation",
+    "Substeps.initialized",
+    "ManaObservation.initialized",
+    "ManaView.initialized",
+    "ManaDeployment.initialized_complete",
+    "ManaBisim.initialized",
+    "ManaBisim.payment_futures",
+    "DecisionTrace.initialized",
+    "TerminalLife.initialized"
   ]
 }

@@ -1,0 +1,203 @@
+import ManaResolution
+import CombatAllocationProgress
+
+open Aeneas Aeneas.Std mtg_engine
+namespace ManaDecisions
+open ManaObservation ManaView
+
+theorem index_unique {α β} {xs : List α} {i j : Nat} {a b : α} (key : α → β)
+    (hn : (xs.map key).Nodup) (hi : xs[i]? = some a) (hj : xs[j]? = some b)
+    (he : key a = key b) : i = j := by
+  obtain ⟨hib,hiv⟩ := List.getElem_of_getElem? hi
+  obtain ⟨hjb,hjv⟩ := List.getElem_of_getElem? hj
+  apply hn.getElem_inj_iff.mp
+  rw [List.getElem_map,List.getElem_map,hiv,hjv]
+  exact he
+  all_goals first | simpa using hib | simpa using hjb
+
+theorem combat_index {decks g} (h : CombatInvariant.Inv decks g) {i j : Nat} {c d : Combat}
+    (hi : g.combat.val[i]? = some c) (hj : g.combat.val[j]? = some d)
+    (he : c.attacker = d.attacker) : i = j := by
+  have hn : (g.combat.val.map (fun x => x.attacker.val)).Nodup := by
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
+    simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using h17
+  exact index_unique (fun c : Combat => c.attacker.val) hn hi hj (congrArg UScalar.val he)
+
+theorem board_index {decks g h} (e : Same g h) (hg : CombatInvariant.Inv decks g)
+    (p : Player) {i j : Nat} {a b : Permanent}
+    (hi : (ManaGame.boardAt g p)[i]? = some a) (hj : (ManaGame.boardAt h p)[j]? = some b)
+    (he : a.id = b.id) : i = j ∧ permanent a = permanent b := by
+  have hn := CombatState.board_nodup hg.valid (TwoDeck.player p)
+  have hn' : ((board (ManaGame.boardAt g p)).map (fun q => q.id.val)).Nodup := by
+    simpa only [board,List.map_map,Function.comp_def,ManaObservation.id,TwoDeck.abstract,TwoDeck.seat,TwoDeck.permanent,
+      ManaGame.boardAt,TurnCleanup.seatAt] using hn
+  have hai : (board (ManaGame.boardAt g p))[i]? = some (permanent a) := by
+    simp only [board,List.getElem?_map,hi,Option.map_some]
+  have hbj : (board (ManaGame.boardAt g p))[j]? = some (permanent b) := by
+    rw [(e.boards p).1]
+    simp only [board,List.getElem?_map,hj,Option.map_some]
+  have hij := index_unique (fun q : Permanent => q.id.val) hn' hai hbj
+    (by simpa only [ManaObservation.id] using congrArg UScalar.val he)
+  exact ⟨hij,Option.some.inj (hai.symm.trans (hij ▸ hbj))⟩
+
+theorem tapped_permanent (p : Permanent) :
+    permanent {p with tapped := true} =
+      {permanent p with tapped := if ManaGame.land p then false else true} := by
+  unfold permanent
+  have he : ManaGame.land {p with tapped := true} = ManaGame.land p := rfl
+  rw [he]
+  split <;> rfl
+
+theorem tapped_equal {p q : Permanent} (he : permanent p = permanent q) :
+    permanent {p with tapped := true} = permanent {q with tapped := true} := by
+  have hc : ManaGame.land p = ManaGame.land q := by
+    have hl := congrArg ManaGame.land he
+    simpa only [land_flag] using hl
+  rw [tapped_permanent,tapped_permanent,he,hc]
+
+theorem next {g h} (e : Same g h) (i : Option Usize) (hi : CombatPending.Next g i) :
+    CombatPending.Next h i := by
+  have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
+    intro c
+    have he := power_equal (e.boards g.active) c.attacker
+    unfold CombatPending.Pending
+    change (_ ∧ _ < power (ManaGame.boardAt g g.active) c.attacker) ↔
+      (_ ∧ _ < power (ManaGame.boardAt h h.active) c.attacker)
+    rw [← e.active,he]
+  cases i with
+  | none =>
+    intro c hc hp
+    exact hi c (by simpa [e.combat] using hc) ((hd c).mpr hp)
+  | some i =>
+    obtain ⟨hbnd,c,hc,hp,hfirst⟩ := hi
+    refine ⟨by simpa [e.combat] using hbnd,c,by simpa [e.combat] using hc,(hd c).mp hp,?_⟩
+    intro j hj d he hp
+    exact hfirst j hj d (by simpa [e.combat] using he) ((hd d).mpr hp)
+
+theorem advance {g h a b} (e : Same g h)
+    (ha : CombatFinish.Advance g a) (hb : CombatFinish.Advance h b) : Same a b := by
+  rcases ha with ⟨hn,ha⟩ | ⟨i,hi,rfl⟩
+  · rcases hb with ⟨_,hb⟩ | ⟨j,hj,rfl⟩
+    · exact ManaResolution.resolution e ha hb
+    · have he := InterfaceInformation.next_unique (next e none hn) hj
+      contradiction
+  · rcases hb with ⟨hn,hb⟩ | ⟨j,hj,rfl⟩
+    · have he := InterfaceInformation.next_unique (next e (some i) hi) hn
+      contradiction
+    · exact e
+
+theorem finish_blocks {g h a b} (e : Same g h)
+    (ha : Composition.Effect g .FinishBlocks a) (hb : Composition.Effect h .FinishBlocks b) : Same a b := by
+  apply advance _ ha hb
+  exact {e with phase := rfl,actor := e.active}
+
+theorem block {decks g h a b blocker attacker} (e : Same g h) (hg : CombatInvariant.Inv decks g)
+    (ha : Composition.Effect g (.Block blocker attacker) a)
+    (hb : Composition.Effect h (.Block blocker attacker) b) : Same a b := by
+  obtain ⟨i,c,bs,assigned,combat,hi,hic,hatt,hbs,has,hcombat,rfl⟩ := ha
+  obtain ⟨j,d,bs',assigned',combat',hj,hjd,hatt',hbs',has',hcombat',rfl⟩ := hb
+  have hjd' : g.combat.val[j.val]? = some d := by rw [e.combat]; exact hjd
+  have hij := combat_index hg hic hjd' (hatt.trans hatt'.symm)
+  have heij : i = j := UScalar.eq_of_val_eq hij
+  subst j
+  have hcd : c = d := Option.some.inj (hic.symm.trans hjd')
+  subst d
+  have hbe : bs = bs' := by apply alloc.vec.Vec.ext; rw [hbs,hbs']
+  have hae : assigned = assigned' := by apply alloc.vec.Vec.ext; rw [has,has']
+  have hce : combat = combat' := by
+    apply alloc.vec.Vec.ext
+    rw [hcombat,hcombat',hbe,hae,e.combat]
+  exact {e with combat := hce}
+
+theorem assign {decks g h a b attacker blocker} (e : Same g h) (hg : CombatInvariant.Inv decks g)
+    (ha : Composition.Effect g (.Assign attacker blocker) a)
+    (hb : Composition.Effect h (.Assign attacker blocker) b) : Same a b := by
+  obtain ⟨i,k,c,v,hic,hatt,hkc,hk,hv,ht,ha⟩ := ha
+  obtain ⟨j,l,d,w,hjd,hatt',hld,hl,hw,ht',hb⟩ := hb
+  have hjd' : g.combat.val[j.val]? = some d := by rw [e.combat]; exact hjd
+  have hij := combat_index hg hic hjd' (hatt.trans hatt'.symm)
+  have heij : i = j := UScalar.eq_of_val_eq hij
+  subst j
+  have hcd : c = d := Option.some.inj (hic.symm.trans hjd')
+  subst d
+  have hkl := index_unique (fun x : U8 => x) (by
+    simpa using CombatAllocationPlan.blockers_nodup hg c (List.mem_of_getElem? hic)) hkc hld rfl
+  have hekl : k = l := UScalar.eq_of_val_eq hkl
+  subst l
+  have hvw : v = w := UScalar.eq_of_val_eq (hv.trans hw.symm)
+  subst w
+  apply advance _ ha hb
+  exact {e with combat := by rw [e.combat]}
+
+theorem board_update {g h} (e : Same g h) (ba bb : alloc.vec.Vec Permanent)
+    (ca cb : alloc.vec.Vec Combat) (he : Equivalent ba.val bb.val) (hc : ca = cb) :
+    Same {g with seats := g.seats.set (OpeningTransition.actorIndex g.actor) {DeploymentAPI.seat g with board := ba},combat := ca}
+      {h with seats := h.seats.set (OpeningTransition.actorIndex h.actor) {DeploymentAPI.seat h with board := bb},combat := cb} := by
+  constructor
+  · exact e.actor
+  · exact e.active
+  · exact e.turn
+  · exact e.phase
+  · exact e.rng
+  · exact e.nextId
+  · exact e.land
+  · exact hc
+  · exact e.kept
+  · exact e.declarations
+  · exact e.mulligans
+  · exact e.bottom
+  · exact e.outcome
+  all_goals
+    intro p
+    have hl := e.life p
+    have hh := e.hand p
+    have hlib := e.library p
+    have hgrave := e.graveyard p
+    have hb := e.boards p
+    have ha := e.actor
+    cases hgactor : g.actor <;> cases hhactor : h.actor <;> cases p <;>
+      simp_all [TurnCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
+        OpeningTransition.actorIndex,Array.set_val_eq,DeploymentAPI.seat,
+        OpeningRound.get,OpeningTransition.actorFin,Equivalent]
+
+theorem attack {decks decks' g h a b attacker} (e : Same g h)
+    (hg : CombatInvariant.Inv decks g) (hh : CombatInvariant.Inv decks' h)
+    (hmg : Action.Attack attacker ∈ CombatAPI.attackMenu g)
+    (hmh : Action.Attack attacker ∈ CombatAPI.attackMenu h)
+    (ha : Composition.Effect g (.Attack attacker) a)
+    (hb : Composition.Effect h (.Attack attacker) b) : Same a b := by
+  have hca := ManaGame.attacked hg hmg ha
+  have hcb := ManaGame.attacked hh hmh hb
+  obtain ⟨i,p,ba,ca,hi,hip,hpid,hba,hca',rfl⟩ := ha
+  obtain ⟨j,q,bb,cb,hj,hjq,hqid,hbb,hcb',rfl⟩ := hb
+  have hlookg : (ManaGame.boardAt g g.actor)[i.val]? = some p := by
+    simpa [ManaGame.boardAt,TurnCleanup.seatAt,DeploymentAPI.seat_at] using hip
+  have hlookh : (ManaGame.boardAt h g.actor)[j.val]? = some q := by
+    rw [e.actor]
+    simpa [ManaGame.boardAt,TurnCleanup.seatAt,DeploymentAPI.seat_at] using hjq
+  obtain ⟨hij,hpq⟩ := board_index e hg g.actor hlookg hlookh (hpid.trans hqid.symm)
+  have heij : i = j := UScalar.eq_of_val_eq hij
+  subst j
+  have hraw : board (DeploymentAPI.seat g).board.val = board (DeploymentAPI.seat h).board.val :=
+    (ManaTransport.seat_boards e).1
+  have hreadyg : ManaGame.ready ba.val = ManaGame.ready (DeploymentAPI.seat g).board.val := by
+    have he := (hca g.actor).2
+    cases hact : g.actor <;>
+      simpa [TurnCleanup.seatAt,TwoDeck.player,TwoDeck.atPlayer,Array.set_val_eq,
+        DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorIndex,OpeningTransition.actorFin,hact] using he
+  have hreadyh : ManaGame.ready bb.val = ManaGame.ready (DeploymentAPI.seat h).board.val := by
+    have he := (hcb h.actor).2
+    cases hact : h.actor <;>
+      simpa [TurnCleanup.seatAt,TwoDeck.player,TwoDeck.atPlayer,Array.set_val_eq,
+        DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorIndex,OpeningTransition.actorFin,hact] using he
+  apply board_update e ba bb ca cb
+  · constructor
+    · rw [hba,hbb]
+      simp only [board,List.map_set]
+      rw [tapped_equal hpq]
+      exact congrArg (fun xs => xs.set i.val (permanent {q with tapped := true})) hraw
+    · rw [hreadyg,hreadyh,(ManaTransport.seat_boards e).2]
+  · apply alloc.vec.Vec.ext
+    rw [hca',hcb',e.combat]
+
+end ManaDecisions

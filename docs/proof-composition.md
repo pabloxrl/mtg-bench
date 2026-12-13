@@ -63,9 +63,10 @@ still a coverage failure. Changes to this inventory require review.
 Disposable-copy regressions cover missing obligations, missing symbols, removed
 registered theorems (also with their references removed), generated proof holes,
 opaque LLBC game bodies, stale source/extraction and a concrete starting-life
-change from 20 to 19. The behavioral mutation checks provenance rejection; it
-must not be described as a mutation whose regenerated implementation was proved
-incorrect by Lean. A separate disposable Lean source copy renames `accepted_effect` while retaining
+change from 20 to 19. The retained regenerated behavioral mutation changes production Rust starting life
+to 19, runs the pinned extraction, checks both generated modules and prerequisites,
+and fails in `Opening.seat_new_spec` on 19 versus 20. This is separate from the
+faster source-freshness rejection test. A separate disposable Lean source copy renames `accepted_effect` while retaining
 its dependent proof; Lean rejects the missing theorem. The live gate separately
 regenerates and checks the actual unmodified production source.
 
@@ -118,33 +119,102 @@ transitive dependencies of this registered refinement theorem and are therefore
 included in the axiom audit. This is partial mana abstraction coverage, not an
 unconnected replacement implementation or a full expanded-game simulation.
 
-The registry now marks **two of twelve** required rule rows proved (catalog/decks
-and histories/copies); all nine newly registered theorems are also retained in
-`required-theorems.txt`. Every old claim remains in that inventory. The partial-row
-negative test now removes all but the catalog-table claim from the completed
-catalog row and verifies that the gate rejects the incomplete coverage.
+`Diagnostics.initialized_checked` proves that the actual diagnostic terminates
+successfully after every initialized history. Its accumulator uniqueness and
+capacity, supported card and nonlethal-survivor conditions are derived from the
+preserved proof invariant. `initialized_api` exposes all public operations on
+reachable states, and `initialized_information` roots current noninterference in
+two independently initialized histories. `ReachableDecisions` similarly roots
+constructive complete attack, block and damage decisions without per-move state
+assumptions. `Representation` checks exact equalities for duplicate extracted
+redraw helpers and enum operations.
+
+The registry marks **ten of twelve** required rows proved against the independent
+stage specifications. Mana/deployment and whole game remain incomplete pending
+the abstraction obligations below. Every previous theorem remains retained.
+Private-helper coverage is supported by `refinement-dependencies.json`, generated
+from Lean-checked proof values rooted in unconditional initialized theorems.
+Traversal follows project theorem terms and proposition-valued proof auxiliaries;
+it never follows generated implementation bodies or ordinary specification
+definitions. Each generated helper has a retained witness chain. Fresh generation
+must exactly match the retained report and source hashes. A separate
+`required-rule-coverage.json` prevents dropping required declarations from a row.
+Negative checks remove witnesses and obligations, forge a dependency edge, insert
+a generated call-graph intermediate, add a root assumption, and stale a source.
+
+`Priority.lean` models consecutive passes and per-player land activations,
+including resetting the pass count after an activation. A decreasing measure
+bounds every quiet window; constructive scheduling proves equality of activation
+languages after pass erasure and exact projection into expanded resources.
+`initialized_windows` derives the budgets and actual main-phase deployment timing
+from reachable states. This models quiet windows, not a complete stack simulator.
+
+`ManaGame.lean` proves exact land/ready counts through deployment, attacking,
+simultaneous damage and deaths, damage clearing and next-player untap.
+`ManaHistory.transition` checks every actual action and atomic rejection against
+labeled resource events. `initialized` composes those events over arbitrary
+finite typed histories; `initialized_observation` starts at zero lands and ends
+at the exact resource budgets exposed to either actual observer, alongside full
+stage observation correspondence. Labels are tied to the game steps, not chosen
+arbitrarily to fit endpoints. These are forward realizations of actual histories;
+they do not assert raw observation equality after deliberate mana waste.
+
+`Substeps.initialized` proves that every finite batch of attack/block/allocation
+micro choices keeps the actor, active player, turn and RNG unchanged. Any other
+player's attempted action is rejected atomically at the end of every such prefix,
+including concession under the declared deciding-player API. Finish actions are
+explicit boundaries, not micro choices. This rules out opponent intervention;
+full observable atomic-decision correspondence remains a separate obligation.
+
+`ManaObservation` defines the precise equal-payment projection: all permanent
+fields and board order remain, except which interchangeable basic lands are
+tapped; both availability budgets remain. It preserves combat menus and power,
+creature deaths, damage clearing, untap and future same-color affordability.
+`ManaView.initialized` lifts that relation to identical actual legal menus in
+every phase and equal projected full authorized observations for independently
+initialized histories. No additional authorized fields or legal menus are discarded by the
+observation projection.
+
+`ManaDeployment.initialized_complete` directly connects accepted reachable casts
+to every explicit eligible equal-cost choice. It constructs a bounded alternative
+deployment, proves its downstream API domain, and proves projected observations
+and actual menus equal. Existence is checked, not assumed through an empty effect
+premise. These results address land identities; `ManaBisim.payment_futures` now proves preservation across every future typed
+game history, including rejection, all phases and terminal states. The proof
+transports all state fields through deployment, cleanup, combat resolution and
+every decision branch. Arbitrary delayed/wasted floating mana remains separate.
+
+`DecisionTrace.initialized` strengthens complete-choice reachability to explicit
+successful runtime action logs, with deck-derived bounds and exact full authorized
+observations at the decision boundary. `Execution` records each actual successful
+call; `replay` proves that its fold returns the same final state. This is compatible
+with visible intermediate choices and does not claim their observations are equal
+to the endpoint. `TerminalLife.initialized` additionally lifts the signed-life
+lethal outcome correspondence through reachable-state safety to actual extracted
+combat resolution whenever no damage assignment remains.
 
 ## Remaining release obligations
 
-The new resource language theorem does not yet lift to complete expanded game
-histories with casting zones, combat, phase order and authorized observations.
-That connection, including the precise projection of resource observations,
-remains required. Equality of raw menus cannot be inferred from resource-trace
-language equality. The earlier payment-choice theorem remains useful for
-identical monocolored land choices but is not by itself a whole-game proof.
+The forward connection from actual initialized game histories to expanded resource
+histories is checked, including the public endpoint budgets. The reverse direction
+still needs a full game relation: an arbitrary expanded resource trace alone has
+no casting zones, combat legality or hidden information. Equality of raw menus
+cannot be inferred from resource-language equality. Wasting mana can reduce
+available casts and changes public tapped flags; any full abstraction equivalence
+must state its projection and treatment of that deliberate waste explicitly.
 
-There is also no expanded priority/stack model with a checked equivalence to the
-collapsed API. Constructive complete attack/block/allocation histories cover all
-complete supported decisions, but do not by themselves prove an equivalence of
-priority windows and observable incremental substeps. A suitable equivalence must
-state which intermediate observations and tapped-land identities are abstracted;
-raw observation equality is stronger than the existing payment theorem.
+Quiet priority windows now have checked scheduling and erasure equivalence. The
+remaining work is composition with creature-spell resolution and game-observation
+histories. Constructive complete attack/block/allocation histories cover all
+complete supported decisions, but do not by themselves establish observable
+substep equivalence. The full correspondence must specify which intermediate
+observations and land identities are abstracted and preserve meaningful decisions.
 
 Signed-versus-saturated terminal-life outcome equivalence is already checked by
 `TurnOutcomes.signed_life`; exact negative numerical life is intentionally not
 preserved. That theorem does not discharge the two unrelated abstraction gaps.
 
-Ten broad rule rows remain `extracted`. The default coverage gate rejects every
+Two broad rule rows remain `extracted`. The default coverage gate rejects every
 unproved required row. `scripts/verify` rebuilds all registered proofs and audits
 their axioms/types before the final completion gate. Structural-only checking is
 not release evidence. No gate, acceptance criterion or controller policy was
