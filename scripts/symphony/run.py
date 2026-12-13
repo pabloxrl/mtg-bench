@@ -8,12 +8,17 @@ import signal
 import subprocess
 import sys
 import time
+import tomllib
+
+from integrate import load_queue, pause_queue, save
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nv-symphony", type=Path, required=True, help="Path to the nv-symphony checkout")
-    parser.add_argument("--issue", type=int, action="append", required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--issue", type=int, action="append")
+    selection.add_argument("--queue", type=Path, help="Authorized dependency queue JSON")
     cache = parser.add_mutually_exclusive_group()
     cache.add_argument("--tool-cache", type=Path, help="Trusted installed extraction/Bazel tool cache")
     cache.add_argument("--reuse-tool-cache", action="store_true", help="Snapshot each worker's installed tools for integration")
@@ -21,7 +26,14 @@ def main():
     root = Path(__file__).resolve().parents[2]
     runtime = root / ".runtime"
     runtime.mkdir(exist_ok=True)
+    queue = load_queue(args.queue) if args.queue else None
+    if queue:
+        label = tomllib.loads((root / "symphony.toml").read_text())["tracker"]["ready_label"]
+        pause_queue(queue, label)
     env = os.environ.copy()
+    tools = args.tool_cache.resolve() if args.tool_cache else root / ".tools"
+    if tools.is_dir():
+        env["MTG_BENCH_TOOL_CACHE"] = str(tools)
     env["NV_SYMPHONY_GITHUB_TOKEN"] = subprocess.check_output(["gh", "auth", "token"], text=True).strip()
     # A local process setting, never a global Git configuration change.
     count = int(env.get("GIT_CONFIG_COUNT", "0"))
@@ -63,8 +75,13 @@ def main():
                             command += ["--tool-cache", str(args.tool_cache.resolve())]
                         elif args.reuse_tool_cache:
                             command += ["--reuse-tool-cache"]
-                        for issue in args.issue:
-                            command += ["--issue", str(issue)]
+                        if queue:
+                            queued = runtime / "integration" / snapshot.name / "authorized-queue.json"
+                            save(queued, queue)
+                            command += ["--queue", str(queued)]
+                        else:
+                            for issue in args.issue:
+                                command += ["--issue", str(issue)]
                         integration = subprocess.Popen(command, cwd=root, env=env, start_new_session=True)
                         children.append(integration)
                 if any(process.poll() is not None for process in children):

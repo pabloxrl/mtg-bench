@@ -338,29 +338,195 @@ def poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache=
         return queue_repair(issue, snapshot, state_dir, str(error), dry_run)
 
 
+def validate_queue(value):
+    if not isinstance(value, dict) or set(value) != {"version", "issues"} or type(value["version"]) is not int or value["version"] != 1:
+        raise ValueError("Queue must have version 1 and an issues map")
+    issues = value["issues"]
+    if not isinstance(issues, dict) or not issues:
+        raise ValueError("Queue must contain at least one issue")
+    for issue, dependencies in issues.items():
+        if not isinstance(issue, str) or not re.fullmatch(r"[1-9][0-9]*", issue):
+            raise ValueError("Queue issue keys must be positive integers")
+        if not isinstance(dependencies, list) or any(type(d) is not int or d < 1 for d in dependencies) or len(dependencies) != len(set(dependencies)):
+            raise ValueError("Queue dependencies must be unique positive integers")
+        if any(str(d) not in issues for d in dependencies):
+            raise ValueError("Every dependency must be in the queue")
+    visited, visiting = set(), set()
+    def visit(issue):
+        if issue in visiting:
+            raise ValueError("Queue contains a dependency cycle")
+        if issue not in visited:
+            visiting.add(issue)
+            for dependency in issues[issue]:
+                visit(str(dependency))
+            visiting.remove(issue)
+            visited.add(issue)
+    for issue in issues:
+        visit(issue)
+    return value
+
+
+def load_queue(path):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate queue key")
+            result[key] = value
+        return result
+    digest(path)
+    return validate_queue(json.loads(path.read_text(), object_pairs_hook=unique))
+
+
+def queue_state(queue, state_dir):
+    path = state_dir / "queue.json"
+    if path.exists():
+        state = read(path)
+        if state["queue"] != queue:
+            raise ValueError("Queue changed; start a new authorized run")
+        return state
+    state = {"queue": queue, "revisions": {i: issue_revision(int(i)) for i in queue["issues"]}, "released": []}
+    save(path, state)
+    return state
+
+
+def verified_completion(issue, state_dir):
+    """A closed issue alone is never a prerequisite receipt."""
+    paths = sorted(state_dir.parent.glob(f"*/issue-{issue}.json"))
+    if not any(read(path).get("merged") is True for path in paths):
+        return False
+    record = gh(f"issues/{issue}")
+    if record["state"] != "closed":
+        return False
+    revision = issue_revision(issue)
+    for path in paths:
+        state = read(path)
+        if state.get("merged") is not True or state.get("issue_revision") != revision:
+            continue
+        head, base = state.get("verified_head"), state.get("verified_base")
+        if not all(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (head, base)):
+            continue
+        evidence = path.parent / f"evidence-{issue}-{head}"
+        try:
+            manifest = read(evidence / "manifest.json")
+            project = manifest["project"]
+            if project["tracker"]["project"] != REPO or project["tracker"]["kind"] != "github" or project["base_branch"] != "main" or project["verify_commands"] != ["./scripts/verify"]:
+                continue
+            verification, review = read(evidence / "verification.json"), read(evidence / "review.json")
+            expected = {"head": head, "base": base, "contract_sha256": verification["contract_sha256"],
+                        "acceptance_sha256": digest(evidence / "acceptance.md")}
+            validate_evidence(verification, review, expected)
+        except (ValueError, KeyError, OSError):
+            continue
+        pr = gh(f"pulls/{state['pr']}")
+        if (pr.get("merged") is not True or pr["base"]["ref"] != "main" or pr["base"]["repo"]["full_name"] != REPO
+                or not pr["head"]["repo"] or pr["head"]["repo"]["full_name"] != REPO
+                or pr["head"]["ref"] != f"agent/gh-{issue}" or pr["head"]["sha"] != head):
+            continue
+        if gh(f"git/commits/{head}")["tree"]["sha"] != state.get("tree"):
+            continue
+        main = gh("git/ref/heads/main")["object"]["sha"]
+        if gh(f"compare/{head}...{main}")["status"] in {"ahead", "identical"}:
+            return True
+    return False
+
+
+def remove_readiness(issue, record, label, dry_run):
+    if not dry_run and any(item["name"] == label for item in record["labels"]):
+        gh(f"issues/{issue}/labels/{label}", "--method", "DELETE")
+
+
+def pause_queue(queue, label):
+    """Run before starting Symphony so stale readiness cannot bypass dependencies."""
+    for issue in queue["issues"]:
+        record = gh(f"issues/{issue}")
+        if record["state"] == "open":
+            remove_readiness(issue, record, label, False)
+
+
+def queue_gate(issue, queue, state_dir, label, dry_run=False, cache=None):
+    cache = {} if cache is None else cache
+    def cached(kind, number, get):
+        key = (kind, number)
+        if key not in cache:
+            cache[key] = get()
+        return cache[key]
+    def revision(number):
+        return cached("revision", number, lambda: issue_revision(number))
+    def complete(number):
+        return cached("complete", number, lambda: verified_completion(number, state_dir))
+    state = queue_state(queue, state_dir)
+    record = gh(f"issues/{issue}")
+    if revision(issue) != state["revisions"][str(issue)]:
+        remove_readiness(issue, record, label, dry_run)
+        raise ValueError("Queue acceptance changed; inspect it and start a new authorized run")
+    if record["state"] == "closed" and complete(issue):
+        return False, "completed with verified integration receipt"
+    if record["state"] != "open":
+        return False, "issue closed without a current verified receipt; successors remain blocked"
+    predecessors = set()
+    def ancestors(number):
+        for dependency in queue["issues"][str(number)]:
+            if dependency not in predecessors:
+                predecessors.add(dependency)
+                ancestors(dependency)
+    ancestors(issue)
+    pending = [dependency for dependency in sorted(predecessors)
+               if not complete(dependency)
+               or revision(dependency) != state["revisions"][str(dependency)]]
+    if pending:
+        remove_readiness(issue, record, label, dry_run)
+        return False, f"waiting for verified predecessors: {pending}"
+    if issue not in state["released"]:
+        prs = gh(f"pulls?state=open&head=pabloxrl:agent/gh-{issue}&base=main")
+        ready = any(item["name"] == label for item in record["labels"])
+        if dry_run:
+            return False, "dependencies satisfied; dry run, no release"
+        # A delivered PR is handled by verification/repair, not a second initial dispatch.
+        if not ready and not any(not pr["draft"] for pr in prs):
+            gh(f"issues/{issue}/labels", "--method", "POST", "-f", f"labels[]={label}")
+        state["released"].append(issue)
+        save(state_dir / "queue.json", state)
+    return True, "released"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, required=True)
-    parser.add_argument("--issue", type=int, action="append", required=True, help="Explicitly authorized issue (repeatable)")
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--issue", type=int, action="append", help="Explicitly authorized issue (repeatable)")
+    selection.add_argument("--queue", type=Path, help="Authorized dependency queue JSON")
     parser.add_argument("--state-dir", type=Path, default=Path(".runtime/integration"))
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--interval", type=int, default=30)
+    parser.add_argument("--interval", type=int, help="Poll seconds (queue: 60, explicit issues: 30)")
     cache = parser.add_mutually_exclusive_group()
     cache.add_argument("--tool-cache", type=Path, help="Snapshot installed tools from this trusted .tools directory")
     cache.add_argument("--reuse-tool-cache", action="store_true", help="Snapshot installed tools from each worker's .tools directory")
     args = parser.parse_args()
+    queue = load_queue(args.queue) if args.queue else None
+    if queue:
+        args.issue = [int(i) for i in queue["issues"]]
+    if args.interval is None:
+        args.interval = 60 if queue else 30
     if min(args.issue) < 1 or args.interval < 1:
         parser.error("Issue numbers and interval must be positive")
     args.state_dir = args.state_dir.resolve()
     args.state_dir.mkdir(parents=True, exist_ok=True)
     with (args.state_dir / "controller.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        label = snapshot_contract(args.snapshot.resolve())[0]["project"]["tracker"]["ready_label"] if queue else None
+        if queue:
+            queue_state(queue, args.state_dir)
         while True:
             failed = False
+            gate_cache = {}
             for issue in args.issue:
                 try:
-                    message = poll(issue, args.snapshot.resolve(), args.state_dir, args.dry_run, args.tool_cache, args.reuse_tool_cache)
+                    eligible, message = queue_gate(issue, queue, args.state_dir, label, args.dry_run, gate_cache) if queue else (True, "")
+                    if eligible:
+                        message = poll(issue, args.snapshot.resolve(), args.state_dir, args.dry_run, args.tool_cache, args.reuse_tool_cache)
+                        gate_cache.clear()
                 except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
                     message, failed = str(error), True
                 record = {"time": time.time(), "issue": issue, "message": message}

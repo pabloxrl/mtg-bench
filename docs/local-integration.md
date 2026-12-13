@@ -63,3 +63,51 @@ When the base or candidate moves, evidence becomes stale, or isolated local veri
 Repair does not authorize a merge. Policy or acceptance changes, draft or unrelated PRs, and completed integrations are never automatically requeued. Changed acceptance still requires inspection and a fresh authorized state directory as described above. Dry runs never dispatch repair, close an issue, or record a recovered merge; they may only create the documented initial acceptance snapshot and local event log.
 
 Validation subprocesses receive only an allowlist of platform and tool-path environment variables. Controller authentication and unrelated host credentials are not inherited by build commands or their logs. GitHub API calls and pushes keep the controller's authenticated environment.
+
+## Work through a dependent milestone
+
+Use a versioned queue when later issues need earlier proof work:
+
+```sh
+./scripts/symphony/run.sh --nv-symphony ../nv-symphony \
+  --queue symphony-queue.json --reuse-tool-cache
+```
+
+The queue is a small JSON dependency graph. Every referenced issue must appear
+in the graph; repeated dependencies, invalid IDs, and cycles are rejected:
+
+```json
+{"version": 1, "issues": {"3": [], "4": [3], "5": [4]}}
+```
+
+Stop an existing paired service before starting a new one. Before starting
+Symphony, the launcher removes readiness from open issues in this queue. The
+integration controller snapshots the queue and each issue's acceptance revision,
+then releases the first eligible issue. It releases each successor only after
+all its direct and indirect predecessors have verified integration receipts.
+Polling defaults to 60 seconds for queues, and 30 seconds for explicit `--issue`
+runs. The two selection modes are mutually exclusive.
+
+A receipt requires retained passing verification and independent review, a
+matching closed issue and merged same-repository issue PR, and the tested commit
+still being an ancestor of `main`. Manually closing an issue is insufficient.
+Receipts from previous run directories under `.runtime/integration/` support
+restart without repeating completed work; keep those directories and their
+retained evidence. Missing evidence blocks release. Completed issues whose
+acceptance changes no longer satisfy dependencies. Restart with a new authorized
+run only after inspecting changed acceptance and refreshing the affected work.
+
+Readiness is added once per initial dispatch. A delivered PR waits for its merge
+checks; stale delivery repair remains the existing label-and-feedback mechanism.
+A premature readiness label on a blocked queued issue is removed on the next
+poll, and the integration gate remains closed. Do not manually label dependent
+issues ready: Symphony can observe that label between controller polls. Startup
+removal prevents old labels from bypassing the initial dependency check.
+
+The launcher sets `MTG_BENCH_TOOL_CACHE` to `--tool-cache` when supplied, otherwise
+to this repository's installed `.tools` directory. Project setup invokes
+`scripts/symphony/provision.py` to snapshot those installed tools into new worker
+checkouts. Existing installations are left unchanged; incomplete installations
+fail with a repair message rather than being silently overwritten. No absolute
+machine path is committed, and the environment variable contains a cache path,
+not credentials. Installation remains governed by `proofs/README.md`.

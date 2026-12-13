@@ -250,6 +250,159 @@ class ToolCacheTests(unittest.TestCase):
                 integration.check_tool_tree(tool)
 
 
+class QueueTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.state_dir = self.root / "run"
+        self.state_dir.mkdir()
+        self.queue = {"version": 1, "issues": {"3": [], "4": [3]}}
+        self.records = {3: {"state": "open", "labels": []}, 4: {"state": "open", "labels": []}}
+        self.api = patch.object(integration, "gh", side_effect=self.call).start()
+        self.addCleanup(patch.stopall)
+        self.revision = patch.object(integration, "issue_revision", side_effect=lambda i: f"revision-{i}").start()
+        self.completed = patch.object(integration, "verified_completion", return_value=False).start()
+
+    def call(self, endpoint, *args):
+        if endpoint in {"issues/3", "issues/4"}:
+            return self.records[int(endpoint[-1])]
+        if endpoint.startswith("pulls?"):
+            return []
+        return {}
+
+    def mutations(self):
+        return [c.args for c in self.api.call_args_list if "--method" in c.args]
+
+    def test_graph_validation_rejects_bad_dependencies_duplicates_cycles(self):
+        for issues in ({"0": []}, {"3": [True]}, {"3": [4]}, {"3": [3]}, {"3": [4, 4], "4": []}, {"3": [4], "4": [3]}):
+            with self.subTest(issues=issues), self.assertRaises(ValueError):
+                integration.validate_queue({"version": 1, "issues": issues})
+        queue_file = self.root / "queue.json"
+        queue_file.write_text('{"version":1,"issues":{"3":[],"3":[]}}')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            integration.load_queue(queue_file)
+        self.assertEqual(integration.validate_queue(self.queue), self.queue)
+
+    def test_release_once_and_wait_for_verified_predecessor(self):
+        eligible, _ = integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.assertTrue(eligible)
+        integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.assertEqual([c[0] for c in self.mutations()], ["issues/3/labels"])
+        self.assertFalse(integration.queue_gate(4, self.queue, self.state_dir, "ready")[0])
+        self.completed.return_value = True
+        self.assertTrue(integration.queue_gate(4, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual([c[0] for c in self.mutations()], ["issues/3/labels", "issues/4/labels"])
+
+    def test_closed_predecessor_without_receipt_does_not_unlock(self):
+        self.records[3]["state"] = "closed"
+        self.assertFalse(integration.queue_gate(4, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual(self.mutations(), [])
+
+    def test_premature_ready_label_is_removed(self):
+        self.records[4]["labels"] = [{"name": "ready"}]
+        self.assertFalse(integration.queue_gate(4, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual(self.mutations(), [("issues/4/labels/ready", "--method", "DELETE")])
+
+    def test_acceptance_change_stops_release(self):
+        integration.queue_state(self.queue, self.state_dir)
+        self.revision.side_effect = lambda i: "changed"
+        with self.assertRaisesRegex(ValueError, "acceptance changed"):
+            integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.assertEqual(self.mutations(), [])
+
+    def test_changed_transitive_predecessor_blocks_release(self):
+        self.queue["issues"]["5"] = [4]
+        self.records[5] = {"state": "open", "labels": []}
+        integration.queue_state(self.queue, self.state_dir)
+        self.api.side_effect = lambda endpoint, *a: self.records[5] if endpoint == "issues/5" else self.call(endpoint, *a)
+        self.completed.return_value = True
+        self.revision.side_effect = lambda i: "changed" if i == 3 else f"revision-{i}"
+        self.assertFalse(integration.queue_gate(5, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual(self.mutations(), [])
+
+    def test_dry_run_never_releases(self):
+        integration.queue_gate(3, self.queue, self.state_dir, "ready", True)
+        self.assertEqual(self.mutations(), [])
+        self.assertEqual(integration.read(self.state_dir / "queue.json")["released"], [])
+
+    def test_delivered_pr_not_redispatched(self):
+        self.api.side_effect = lambda endpoint, *a: [{"draft": False}] if endpoint.startswith("pulls?") else self.call(endpoint, *a)
+        self.assertTrue(integration.queue_gate(3, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual(self.mutations(), [])
+
+
+class CompletionReceiptTests(unittest.TestCase):
+    def test_restart_requires_receipt_review_acceptance_merged_pr_and_ancestry(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            previous, current = root / "old-run", root / "new-run"
+            previous.mkdir(); current.mkdir()
+            head, base = "a" * 40, "b" * 40
+            state = {"merged": True, "issue_revision": "accepted", "verified_head": head, "verified_base": base, "tree": "tree", "pr": 9}
+            integration.save(previous / "issue-3.json", state)
+            evidence = previous / f"evidence-3-{head}"
+            evidence.mkdir()
+            (evidence / "acceptance.md").write_text("criteria")
+            binding = {"head": head, "base": base, "contract_sha256": "contract", "acceptance_sha256": integration.digest(evidence / "acceptance.md")}
+            integration.save(evidence / "verification.json", {**binding, "passed": True, "commands": [{"command": "./scripts/verify", "exit_code": 0}]})
+            review = {**binding, "passed": True, "status": "complete", "verdict": "pass", "findings": []}
+            integration.save(evidence / "review.json", review)
+            integration.save(evidence / "manifest.json", {"project": {"tracker": {"kind": "github", "project": integration.REPO}, "base_branch": "main", "verify_commands": ["./scripts/verify"]}})
+            pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": integration.REPO}}, "head": {"ref": "agent/gh-3", "sha": head, "repo": {"full_name": integration.REPO}}}
+            ancestry = {"status": "ahead"}
+            def api(endpoint, *args):
+                if endpoint == "issues/3": return {"state": "closed"}
+                if endpoint == "pulls/9": return pr
+                if endpoint.startswith("git/commits/"): return {"tree": {"sha": "tree"}}
+                if endpoint == "git/ref/heads/main": return {"object": {"sha": "c" * 40}}
+                if endpoint.startswith("compare/"): return ancestry
+                raise AssertionError(endpoint)
+            with patch.object(integration, "gh", side_effect=api), patch.object(integration, "issue_revision", return_value="accepted") as revision:
+                self.assertTrue(integration.verified_completion(3, current))
+                ancestry["status"] = "diverged"
+                self.assertFalse(integration.verified_completion(3, current))
+                ancestry["status"] = "ahead"
+                revision.return_value = "changed"
+                self.assertFalse(integration.verified_completion(3, current))
+                revision.return_value = "accepted"
+                integration.save(evidence / "review.json", {**review, "passed": False})
+                self.assertFalse(integration.verified_completion(3, current))
+
+
+class ProvisionTests(unittest.TestCase):
+    def test_missing_source_and_independent_install_without_overwrite(self):
+        import sys
+        script = Path(__file__).parents[1] / "scripts/symphony/provision.py"
+        with patch.dict(sys.modules, {"integrate": integration}):
+            spec = importlib.util.spec_from_file_location("provision", script)
+            provision = importlib.util.module_from_spec(spec); spec.loader.exec_module(provision)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkout, source = root / "checkout", root / "source"
+            checkout.mkdir()
+            with self.assertRaisesRegex(ValueError, "missing"):
+                provision.provision(checkout, source)
+            source.mkdir(); (source / "aeneas").mkdir()
+            required = ("src/_build/default/main.exe", "charon/charon/target/release/charon", "charon/charon/target/release/charon-driver")
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                provision.provision(checkout, source)
+            for name in required:
+                tool = source / "aeneas" / name
+                tool.parent.mkdir(parents=True, exist_ok=True); tool.write_text("installed")
+            def copy(src, dest):
+                for name in required:
+                    tool = dest / ".tools/aeneas" / name
+                    tool.parent.mkdir(parents=True, exist_ok=True); tool.write_text("installed")
+                (dest / ".tools/aeneas/tool").write_text("installed")
+            with patch.object(provision, "copy_tool_cache", side_effect=copy) as copier:
+                provision.provision(checkout, source)
+                (checkout / ".tools/aeneas/tool").write_text("worker change")
+                provision.provision(checkout, source)
+                self.assertEqual(copier.call_count, 1)
+                self.assertEqual((checkout / ".tools/aeneas/tool").read_text(), "worker change")
+
+
 class PushTests(unittest.TestCase):
     def test_exact_base_fast_forward_and_stale_base_rejection(self):
         with tempfile.TemporaryDirectory() as temporary:
