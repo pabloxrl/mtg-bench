@@ -36,7 +36,8 @@ fixtures, never source APIs or models; installing pinned tools may need network.
 All five files are genuine Zstandard-compressed Parquet, including empty tables.
 Strings are VARCHAR, string arrays VARCHAR[], indexes INTEGER/BIGINT, numeric
 convenience columns DOUBLE. Nullability is retained; required keys are validated
-separately. The manifest embeds schema, keys, normalizer version, full source
+separately. Normalizer `scryfall-text-v2` invalidates the pre-review v1 artifacts that retained
+card-back design IDs. The manifest embeds schema, keys, normalizer version, full source
 manifest, per-table counts, physical SHA-256 and deterministic logical SHA-256.
 The logical hash covers canonical newline-delimited typed rows in source order.
 This promises repeatability for the **same archive**, not reorder-invariant hashes
@@ -98,7 +99,7 @@ array. Typed columns are convenience projections, not replacements for raw JSON.
 
 Artwork/image keys are removed recursively from all normalized JSON, including
 unknown nested objects: image, artwork, art, illustration, artist, watermark,
-frame, border-color and full-art metadata. Everything else, including unknown
+frame, border-color, full-art and `card_back_id` design metadata. Everything else, including unknown
 non-artwork fields, is retained in printing `raw_json`. The immutable compressed
 source retains original image URL strings; only hashes/provenance refer back to
 that evidence. No URL in a card record is dereferenced. No artwork is downloaded,

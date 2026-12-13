@@ -12,7 +12,7 @@ import duckdb
 from . import snapshots as s
 
 VERSION = 1
-NORMALIZER = "scryfall-text-v1"
+NORMALIZER = "scryfall-text-v2"
 # Exact projection hashed as a rules revision, independent of price/printing/legality.
 GAME_FIELDS = ("name", "layout", "mana_cost", "cmc", "type_line", "oracle_text",
                "power", "toughness", "loyalty", "defense", "colors", "color_identity",
@@ -20,7 +20,7 @@ GAME_FIELDS = ("name", "layout", "mana_cost", "cmc", "type_line", "oracle_text",
                "life_modifier")
 FACE_FIELDS = ("name", "mana_cost", "cmc", "type_line", "oracle_text", "power",
                "toughness", "loyalty", "defense", "colors", "color_indicator", "oracle_id")
-ART = re.compile(r"image|artwork|(?:^|_)art(?:_|$)|illustration|artist|watermark|^full_art$|^frame(?:_|$)|^border_color$", re.I)
+ART = re.compile(r"^card_back_id$|image|artwork|(?:^|_)art(?:_|$)|illustration|artist|watermark|^full_art$|^frame(?:_|$)|^border_color$", re.I)
 TEXT = "VARCHAR"
 BASE = {"snapshot_id": TEXT}
 RULES = {k: TEXT for k in ("name", "mana_cost", "type_line", "oracle_text", "power", "toughness", "loyalty", "defense")}

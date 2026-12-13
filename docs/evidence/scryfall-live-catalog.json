@@ -1,7 +1,7 @@
 {
   "kind": "live-source-normalization",
   "offline_verification": false,
-  "observed_at": "2026-12-13T16:59:56.601048+00:00",
+  "observed_at": "2026-12-13T17:15:25.747622+00:00",
   "source_receipt": "docs/evidence/scryfall-live-import.json",
   "method": "Normalize both previously archived full live exports offline; no new API or image requests.",
   "conditions": {
@@ -13,13 +13,13 @@
   },
   "catalogs": [
     {
-      "catalog_id": "d7970c6b8008f9441f7f67bf15439e4c2dfa282c1879e81cf0c0a1e69e41e147",
+      "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
       "source_snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
       "source_sha256": "e859b6af5e03d46539f0635d718cfdc6716ce03c8cef7f7d32454de8f36c680d",
       "source_type": "oracle_cards",
       "schema_version": 1,
-      "normalizer": "scryfall-text-v1",
-      "elapsed_seconds": 21.644,
+      "normalizer": "scryfall-text-v2",
+      "elapsed_seconds": 20.959,
       "input_records": 39412,
       "status": "complete",
       "tables": {
@@ -35,8 +35,8 @@
         },
         "printings": {
           "rows": 39412,
-          "logical_sha256": "52bfd1e9cc069b80d7bad5a3ecaade69ad0009bfd9f5a8f122c2ea65394d8c15",
-          "sha256": "fad22493527e0f741737765fc0d531025d903d3b756c09a38a20590e0bccdde0"
+          "logical_sha256": "405ccfbcda05eb897f4ce5861b40e17990515e000532bf7d91612cd6de77cb27",
+          "sha256": "e47d54002533863b464416b58bd7409cb337ed1a1b88f7d146a96292a8e0b8d3"
         },
         "legalities": {
           "rows": 906476,
@@ -88,16 +88,17 @@
           "paper",
           1
         ]
-      ]
+      ],
+      "card_back_field_rows": 0
     },
     {
-      "catalog_id": "0db31aca5baa1d52ca44e87d6ccda9f5df6e81a81aec93bd4b2def2276738377",
+      "catalog_id": "86e8c69009a25e28daa49436a46c7b14c62abbdf833827cdc88fdce42bf78a17",
       "source_snapshot_id": "b0773aee78c82679e20c0cb0acabf2596ac23053edc146ae6878ff6662562ee3",
       "source_sha256": "ddc8897cbb2b8244f8a68c528d85edde8eab5910014e84d2f8ffe7c3fc2b394c",
       "source_type": "default_cards",
       "schema_version": 1,
-      "normalizer": "scryfall-text-v1",
-      "elapsed_seconds": 60.634,
+      "normalizer": "scryfall-text-v2",
+      "elapsed_seconds": 61.123,
       "input_records": 120287,
       "status": "complete_with_quarantine",
       "tables": {
@@ -113,8 +114,8 @@
         },
         "printings": {
           "rows": 120195,
-          "logical_sha256": "2ff1f6767fae07724ca00fa4ed4ee3c83323fbf3ccce19e7122cac3fb3e63d4b",
-          "sha256": "2c07f213e71892f517bed4fc14982fb32c41be660a30f04fbc2cb80730633a37"
+          "logical_sha256": "8011d95b40b12bfd1e64d03dbd3d4e22605857be61bda80d9f3ce85f6d2d0cb9",
+          "sha256": "3b73baa963f368396344335a69f1eaccaa82bfa4919a01de60730a6bc22352e0"
         },
         "legalities": {
           "rows": 2764485,
@@ -171,7 +172,8 @@
           "paper",
           4
         ]
-      ]
+      ],
+      "card_back_field_rows": 0
     }
   ],
   "official_scope_check": {
@@ -187,5 +189,6 @@
     ],
     "coverage": "Manual scope and named-sample comparison only; not independent verification of every card/platform or historical effective dates."
   },
-  "model_integration": "none; not part of GH-11"
+  "model_integration": "none; not part of GH-11",
+  "review_correction": "Normalizer scryfall-text-v2 excludes card_back_id recursively; both full catalogs rebuilt. Earlier pre-review catalogs are invalidated."
 }

@@ -65,6 +65,8 @@ class Catalog(unittest.TestCase):
                 self.assertNotIn("never-fetch", str(row))
                 self.assertNotIn("image_uris", str(row))
                 self.assertNotIn("illustration_id", str(row))
+                self.assertNotIn("card_back_id", str(row))
+                self.assertNotIn("excluded-card-back-design", str(row))
         self.assertEqual(c.normalize(self.root, snapshot, self.root / "catalogs"), manifest)
         second = c.normalize(self.root, snapshot, self.root / "repeated")
         self.assertEqual({k:v['logical_sha256'] for k,v in manifest['tables'].items()},
