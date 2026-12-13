@@ -129,3 +129,12 @@ combined invariant is initialized and preserved, including opening bookkeeping.
 Existing constructive complete combat-decision histories remain part of the
 interface completeness evidence. Final whole-rules trace/refinement composition
 and release audit remain GH-9; no whole-engine verification claim is made.
+
+## GH-9 composition audit — milestone incomplete
+
+[The composition audit](proof-composition.md) records initialization-plus-history
+and observation correspondence to the composed stage specifications, together
+with strengthened theorem-retention and opaque-project-function checks. Expanded
+floating-mana and priority/substep equivalence remain unproved. The broad required
+rule rows and the all-required-rules release gate must be closed before declaring
+the supported ruleset formally verified. No release claim is made by this work.

@@ -142,3 +142,13 @@ and sibling values. The actual extracted Clone symbol is proved unconditionally.
 See [the interface proof map](../docs/proof-interface.md) for precise authorized
 information, whole-decision completeness, ownership assumptions and the remaining
 GH-9 whole-rules trace/refinement boundary. No policy/search/UI feature is added.
+
+## Composed stage histories (GH-9, release incomplete)
+
+`Composition.lean` assembles exact accepted-action effects and atomic rejection,
+then composes initialization, arbitrary finite typed histories and authorized
+observations. The invariant is initialized and preserved, never supplied per
+move. See [the composition audit](../docs/proof-composition.md) for precise
+statements and the remaining floating-mana/priority equivalence obligations.
+These gaps keep the whole-ruleset milestone incomplete and prohibit a full
+formal-verification release claim. The registry retains its broad unverified rows.

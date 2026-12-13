@@ -97,6 +97,7 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/InterfaceAPI.olean" "$root/proofs/InterfaceAPI.lean"
   lean --root="$root/proofs" -o "$root/proofs/InterfaceReplay.olean" "$root/proofs/InterfaceReplay.lean"
   lean --root="$root/proofs" -o "$root/proofs/InterfaceIndices.olean" "$root/proofs/InterfaceIndices.lean"
+  lean --root="$root/proofs" -o "$root/proofs/Composition.olean" "$root/proofs/Composition.lean"
   lean --root="$root/proofs" "$root/.nv-evidence/ProofAudit.lean" > "$root/.nv-evidence/proof-axioms.log" 2>&1
 ' bash "$root"
 cd "$root"

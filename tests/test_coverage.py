@@ -68,3 +68,38 @@ class CoverageGate(unittest.TestCase):
 
     def test_stale_generated_output_rejected(self):
         self.assert_hash_freshness_rejects('proofs/generated/MtgEngine.lean')
+
+    def test_opaque_game_function_rejected(self):
+        path = self.root / 'proofs/generated/mtg_engine.llbc'
+        llbc = json.loads(path.read_text())
+        candidates = [f for f in llbc['translated']['fun_decls'] if f and
+                      isinstance(f['body'], dict) and 'Structured' in f['body']]
+        # Replace all structured bodies: the audit must detect project functions
+        # even though all Lean declarations and source hashes remain untouched.
+        self.assertTrue(candidates)
+        for function in candidates:
+            function['body'] = 'Opaque'
+        path.write_text(json.dumps(llbc))
+        self.check_rejected()
+
+    def test_removed_registered_theorem_rejected(self):
+        referenced = {t for row in self.registry['rules'] + self.registry['symbols']
+                      for t in row['theorems']}
+        theorem = next(p for p in self.registry['proofs'] if p['theorem'] in referenced)
+        self.registry['proofs'].remove(theorem)
+        self.check_rejected()
+
+    def test_behavior_change_rejected(self):
+        command = ['shasum', '-a', '256', '-c', 'proofs/engine-extraction.sha256']
+        self.assertEqual(subprocess.run(command, cwd=self.root, capture_output=True).returncode, 0)
+        path = self.root / 'crates/engine/src/lib.rs'
+        source = path.read_text()
+        self.assertIn('life: 20', source)
+        path.write_text(source.replace('life: 20', 'life: 19', 1))
+        self.assertNotEqual(subprocess.run(command, cwd=self.root, capture_output=True).returncode, 0)
+
+    def test_removed_theorem_and_references_rejected(self):
+        theorem = self.registry['proofs'].pop()['theorem']
+        for entry in self.registry['rules'] + self.registry['symbols']:
+            entry['theorems'] = [t for t in entry['theorems'] if t != theorem]
+        self.check_rejected()

@@ -18,6 +18,9 @@ assert len(registry['symbols']) == len(actual), 'duplicate Rust symbols'
 all_generated = {n for names in actual.values() for n in names}
 proofs = {p['theorem']: p for p in registry['proofs']}
 assert len(proofs) == len(registry['proofs']), 'duplicate proofs'
+required = {line.strip() for line in Path('proofs/required-theorems.txt').read_text().splitlines()
+            if line.strip() and not line.startswith('#')}
+assert required <= proofs.keys(), f'missing required theorems: {required - proofs.keys()}'
 for entry in registry['symbols'] + registry['rules']:
     assert entry['status'] in {'planned', 'extracted', 'specification-only', 'proved-refinement'}
     for name in entry['theorems']:
@@ -54,3 +57,33 @@ for path in ['crates/engine/src/lib.rs', 'crates/engine/src/cards.rs', 'crates/k
         match = re.match(r'\s*(?:pub(?:\([^)]*\))?\s+)?fn\s+(\w+)', line)
         if match and match[1] != 'exhaustive_small_domain':
             assert (path, number) in spans or (path, match[1]) in excluded, f'uninventoried function: {path}:{number}'
+# Charon retains opaque upstream declarations, but no project game function may
+# be replaced by one. Resolve its deduplicated item-name graph rather than using
+# source strings (which are optional in LLBC).
+name_nodes = {}
+def collect_name_nodes(value):
+    if isinstance(value, dict):
+        wrapped = value.get('Value')
+        if isinstance(wrapped, list) and len(wrapped) == 2:
+            index, node = wrapped
+            if isinstance(node, dict) and 'parent' in node and 'elem' in node:
+                name_nodes[index] = node
+        for child in value.values():
+            collect_name_nodes(child)
+    elif isinstance(value, list):
+        for child in value:
+            collect_name_nodes(child)
+collect_name_nodes(x['translated'])
+def crate_of_name(value):
+    node = name_nodes[value['Deduplicated']] if 'Deduplicated' in value else value['Value'][1]
+    if node['parent'] is not None:
+        return crate_of_name(node['parent'])
+    return node['elem'].get('Ident', ['<builtin>'])[0]
+local_functions = 0
+for function in x['translated']['fun_decls']:
+    if function and crate_of_name(function['item_meta']['name']) in {'mtg_engine', 'mtg_kernel'}:
+        assert isinstance(function['body'], dict) and 'Structured' in function['body'], \
+            f'opaque/external game function: {function["def_id"]}'
+        local_functions += 1
+assert local_functions, 'empty game function inventory'
+print(f'LLBC audit: {local_functions} project functions have translated bodies')

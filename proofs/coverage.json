@@ -681,24 +681,11 @@
       ],
       "status": "proved-refinement",
       "specs": [
-        "TwoDeck.Valid",
-        "OpeningInvariant.Inv",
-        "OpeningExact.InitialExact",
-        "DeploymentInvariant.Inv",
-        "DeploymentState.Budget",
-        "TurnPreserve.Inv",
-        "TurnState.DrawBudget",
-        "InterfaceSafety.Domain",
-        "InterfaceReplay.replay"
+        "Composition.Initial",
+        "InterfaceSafety.Domain"
       ],
       "theorems": [
-        "Opening.game_new_spec",
-        "OpeningInvariant.initialized",
-        "OpeningExact.initial_complete",
-        "DeploymentInvariant.initialized",
-        "TurnPreserve.initialized",
-        "InterfaceSafety.initialized",
-        "InterfaceReplay.seeded_total"
+        "Composition.initial_refines"
       ],
       "assumptions": []
     },
@@ -2270,7 +2257,13 @@
         "InterfaceObserve.total",
         "CombatAttackComplete.complete",
         "CombatBlockComplete.complete_finish",
-        "CombatAllocationPlan.finish_complete"
+        "CombatAllocationPlan.finish_complete",
+        "Composition.accepted_effect",
+        "Composition.step_refines",
+        "Composition.initial_refines",
+        "Composition.initialized_history",
+        "Composition.observation_refines",
+        "Composition.initialized_observation"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -2292,7 +2285,13 @@
       ],
       "theorems": [
         "InterfaceClone.game",
-        "InterfaceReplay.isolated_total"
+        "InterfaceReplay.isolated_total",
+        "Composition.accepted_effect",
+        "Composition.step_refines",
+        "Composition.initial_refines",
+        "Composition.initialized_history",
+        "Composition.observation_refines",
+        "Composition.initialized_observation"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -2413,7 +2412,13 @@
         "InterfaceObserve.noninterference",
         "InterfaceObserve.total",
         "InterfaceReplay.seeded",
-        "InterfaceReplay.seeded_total"
+        "InterfaceReplay.seeded_total",
+        "Composition.accepted_effect",
+        "Composition.step_refines",
+        "Composition.initial_refines",
+        "Composition.initialized_history",
+        "Composition.observation_refines",
+        "Composition.initialized_observation"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -4432,6 +4437,91 @@
       ],
       "status": "proved-refinement",
       "scope": "Composition of three extracted clones and API replay returns unchanged original and sibling values plus the changed branch, without a successful-execution assumption."
+    },
+    {
+      "theorem": "Composition.accepted_effect",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "Composition.Effect"
+      ],
+      "assumptions": [
+        "Initialized and preserved interface domain, live actor and legal menu membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact stage effects for every accepted action and every phase."
+    },
+    {
+      "theorem": "Composition.step_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "Composition.Step",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [
+        "Initialized and preserved interface domain."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every typed call terminates, refines its stage effect or rejects atomically, and preserves all preconditions."
+    },
+    {
+      "theorem": "Composition.initial_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "Composition.Initial",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact seeded initialization and all invariant preconditions for every deck pairing."
+    },
+    {
+      "theorem": "Composition.initialized_history",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "Composition.Initial",
+        "Composition.History",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every finite typed history from extracted initialization refines the composed independent stage effects, with no invariant supplied by callers."
+    },
+    {
+      "theorem": "Composition.observation_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "Composition.ObservationSpec"
+      ],
+      "assumptions": [
+        "Initialized and preserved interface domain."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total observation correspondence to authorized fields and independent phase menus."
+    },
+    {
+      "theorem": "Composition.initialized_observation",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "Composition.Initial",
+        "Composition.History",
+        "Composition.ObservationSpec"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialization, arbitrary finite typed history and observation correspondence together. Does not prove equivalence to expanded floating-mana/priority semantics."
     }
   ],
   "upstream_identifiers": [
