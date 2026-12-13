@@ -1,0 +1,154 @@
+import CombatMenus
+import CombatLookup
+import DeploymentAPI
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace CombatAPI
+open CombatMenus OpeningActions OpeningRound OpeningTransition DeploymentAPI
+
+structure AttackDomain (g : Game) : Prop where
+  phase : g.phase = .Attack
+  outcome : g.outcome = none
+  board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
+  board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
+    p.card.val < 14
+
+def attackMenu (g : Game) :=
+  attacks (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
+
+@[step] theorem attack_domain_menu (g : Game) (h : AttackDomain g) :
+    Game.legal_actions g ⦃ r => r.val = attackMenu g ⦄ :=
+  attack_menu g h.outcome h.phase h.board_bound h.board_cards
+
+/-- Finishing immediately is permitted, and nonempty declarations transfer the actor. -/
+theorem finish_attacks (g : Game) (h : AttackDomain g) :
+    Game.apply g g.actor .FinishAttacks ⦃ r => r.1 = .Ok () ∧
+      r.2 = if g.combat.val = [] then {g with phase := .Main2}
+      else {g with phase := .Block, actor := Foundation.other g.active} ⦄ := by
+  unfold Game.apply
+  simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
+  step with attack_domain_menu g h
+  rw [contains_refines]
+  have hm : Action.FinishAttacks ∈ v.val := by simp [v_post, attackMenu]
+  simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
+  rw [Foundation.player_index_refines]
+  simp [alloc.vec.Vec.is_empty, Foundation.player_other_refines]
+  split_ifs <;> simp_all
+
+/-- An unavailable declaration action is rejected without any state change. -/
+theorem attack_illegal (g : Game) (h : AttackDomain g) (a : Action)
+    (ha : a ∉ attackMenu g) :
+    Game.apply g g.actor a ⦃ r => r.1 = .Err (.IllegalAction a g.phase) ∧ r.2 = g ⦄ := by
+  unfold Game.apply
+  simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
+  step with attack_domain_menu g h
+  rw [contains_refines]
+  simp [alloc.vec.Vec.deref, v_post, ha]
+
+def newCombat (id : U8) : Combat :=
+  { attacker := id, blockers := alloc.vec.Vec.new U8, blocked := false,
+    assigned := alloc.vec.Vec.new U16 }
+
+/-- The selected permanent is tapped and one fresh empty combat record appended.
+    Exact ordered frame includes every seat, zone and non-combat game field. -/
+theorem attack (g : Game) (h : AttackDomain g) (id : U8)
+    (hc : g.combat.length ≤ 40) (hm : Action.Attack id ∈ attackMenu g) :
+    Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧
+      ∃ (n : Usize) (p : Permanent) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat),
+        n.val < (seat g).board.val.length ∧ (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
+        board.val = (seat g).board.val.set n.val {p with tapped := true} ∧
+        combat.val = g.combat.val ++ [newCombat id] ∧
+        r.2 = {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ⦄ := by
+  have hex : ∃ p ∈ (seat g).board.val, p.id = id := by
+    have hm' : Action.Attack id ∈ attacks (seat g).board.val := by simpa [attackMenu] using hm
+    obtain ⟨p, hp, hid, _⟩ := (attack_mem _ _).mp hm'
+    exact ⟨p, hp, hid⟩
+  unfold Game.apply
+  simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
+  step with attack_domain_menu g h
+  rw [contains_refines]
+  have hmem : Action.Attack id ∈ v.val := by rw [v_post]; exact hm
+  simp only [alloc.vec.Vec.deref, Slice.from_val, hmem, decide_true, ↓reduceIte, bind_ok,
+    player_index_exact]
+  have hib := actor_index_bound g.actor
+  have hb := h.board_bound
+  simp only [seat_at] at hb
+  have hscan := CombatLookup.attack_index g.seats (actorIndex g.actor) hib id
+    (by simpa [seat, OpeningRound.get, actorFin] using hb)
+    (by simpa [seat, OpeningRound.get, actorFin] using hex)
+  step with hscan as ⟨n, hn, hnid⟩
+  step as ⟨s1, back, hs1, hback⟩
+  have hidx : n.val < s1.board.val.length := by simpa [hs1] using hn
+  step as ⟨p, back1, hp, hback1⟩
+  step
+  refine ⟨n, p, back1 {p with tapped := true}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
+  · simpa [seat, OpeningRound.get, actorFin] using hn
+  · simp [seat, OpeningRound.get, actorFin, hp, hs1, hn]
+  · simpa [← hs1, List.getElem?_eq_getElem hidx, hp] using hnid
+  · simp [hback1, hp, hs1, seat, OpeningRound.get, actorFin]
+  · simp [hback, hs1, seat, OpeningRound.get, actorFin]
+
+structure BlockDomain (g : Game) : Prop where
+  phase : g.phase = .Block
+  outcome : g.outcome = none
+  board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
+  board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
+    p.card.val < 14
+  combat_bound : g.combat.length ≤ 40
+  blockers_bound : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length ≤ 40
+
+def blockMenu (g : Game) :=
+  blocks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishBlocks, .Concede]
+
+@[step] theorem block_domain_menu (g : Game) (h : BlockDomain g) :
+    Game.legal_actions g ⦃ r => r.val = blockMenu g ⦄ :=
+  block_menu g h.outcome h.phase h.combat_bound h.board_bound h.board_cards
+
+/-- Multiple blockers append to the same attacker, each with a fresh zero allocation. -/
+theorem block (g : Game) (h : BlockDomain g) (blocker attacker : U8)
+    (hm : Action.Block blocker attacker ∈ blockMenu g) :
+    Game.apply g g.actor (.Block blocker attacker) ⦃ r => r.1 = .Ok () ∧
+      ∃ (n : Usize) (c : Combat) (blockers : alloc.vec.Vec U8) (assigned : alloc.vec.Vec U16)
+        (combat : alloc.vec.Vec Combat),
+        n.val < g.combat.val.length ∧ g.combat.val[n.val]? = some c ∧ c.attacker = attacker ∧
+        blockers.val = c.blockers.val ++ [blocker] ∧ assigned.val = c.assigned.val ++ [0#u16] ∧
+        combat.val = g.combat.val.set n.val {c with blockers, assigned, blocked := true} ∧
+        r.2 = {g with combat} ⦄ := by
+  have hex : ∃ c ∈ g.combat.val, c.attacker = attacker := by
+    have hm' : Action.Block blocker attacker ∈ blocks g.combat.val (seat g).board.val := by
+      simpa [blockMenu] using hm
+    exact ((block_mem _ _ _ _).mp hm').2.2
+  unfold Game.apply
+  simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
+  step with block_domain_menu g h
+  rw [contains_refines]
+  have hmem : Action.Block blocker attacker ∈ v.val := by rw [v_post]; exact hm
+  simp only [alloc.vec.Vec.deref, Slice.from_val, hmem, decide_true, ↓reduceIte, bind_ok,
+    player_index_exact]
+  step with CombatLookup.combat_index g attacker h.combat_bound hex as ⟨n, hn, hnid⟩
+  step as ⟨c, back, hc, hback⟩
+  have hbounds := h.blockers_bound c (by rw [hc]; exact List.getElem_mem _)
+  step
+  step
+  refine ⟨n, c, v1, v2, back {c with blockers := v1, assigned := v2, blocked := true},
+    hn, ?_, ?_, v1_post, v2_post, ?_, rfl⟩
+  · simp [hn, hc]
+  · simpa [List.getElem?_eq_getElem hn, hc] using hnid
+  · simp [hback]
+
+theorem block_illegal (g : Game) (h : BlockDomain g) (a : Action)
+    (ha : a ∉ blockMenu g) :
+    Game.apply g g.actor a ⦃ r => r.1 = .Err (.IllegalAction a g.phase) ∧ r.2 = g ⦄ := by
+  unfold Game.apply
+  simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
+  step with block_domain_menu g h
+  rw [contains_refines]
+  simp [alloc.vec.Vec.deref, v_post, ha]
+
+end CombatAPI

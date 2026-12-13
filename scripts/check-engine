@@ -36,6 +36,10 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/DeploymentState.olean" "$root/proofs/DeploymentState.lean"
   lean --root="$root/proofs" -o "$root/proofs/ManaChoices.olean" "$root/proofs/ManaChoices.lean"
   lean --root="$root/proofs" -o "$root/proofs/DeploymentInvariant.olean" "$root/proofs/DeploymentInvariant.lean"
+  lean --root="$root/proofs" -o "$root/proofs/CombatMenus.olean" "$root/proofs/CombatMenus.lean"
+  lean --root="$root/proofs" -o "$root/proofs/CombatLookup.olean" "$root/proofs/CombatLookup.lean"
+  lean --root="$root/proofs" -o "$root/proofs/CombatAllocation.olean" "$root/proofs/CombatAllocation.lean"
+  lean --root="$root/proofs" -o "$root/proofs/CombatAPI.olean" "$root/proofs/CombatAPI.lean"
   lean --root="$root/proofs" "$root/.nv-evidence/ProofAudit.lean" > "$root/.nv-evidence/proof-axioms.log" 2>&1
 ' bash "$root"
 cd "$root"
