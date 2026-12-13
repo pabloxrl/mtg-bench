@@ -29,9 +29,42 @@ def main(argv=None):
     standard = sub.add_parser("standard", help="Dated provider-reported Standard observations (all statuses)")
     standard.add_argument("directory", type=Path)
     standard.add_argument("--platform", choices=["paper", "mtgo", "arena_format_unspecified", "unspecified"])
+    from . import experiments as e
+    query = sub.add_parser("query", help="Offline DuckDB card, face, Standard, distribution and revision queries")
+    query.add_argument("directory", type=Path)
+    query.add_argument("kind", choices=["card", "faces", "standard", "distributions", "compare"])
+    query.add_argument("--card", help="Exact name or Oracle ID; returns all matching revisions")
+    query.add_argument("--platform", choices=e.PLATFORMS, default="paper")
+    query.add_argument("--other", type=Path, help="Second archived catalog for revision-set comparison")
+    feature = sub.add_parser("features", help="Versioned structured masks, symbolic stats and full-card text (JSON)")
+    feature.add_argument("directory", type=Path)
+    feature.add_argument("--exclude-name", action="store_true", help="Omit names and redact exact self/face names in rules text")
+    split = sub.add_parser("split", help="Seeded gameplay-identity train/test manifest; all revisions and printings stay together")
+    split.add_argument("directory", type=Path)
+    split.add_argument("--seed", type=int, required=True)
+    split.add_argument("--test-fraction", type=float, default=0.2)
+    walk = sub.add_parser("walkthrough", help="Run all examples with deterministic samples from any archived catalog")
+    walk.add_argument("directory", type=Path)
+    walk.add_argument("--platform", choices=e.PLATFORMS, default="paper")
+    walk.add_argument("--other", type=Path, help="Defaults to a self-comparison sanity check")
+    fixture = sub.add_parser("fixture", help="Build an offline catalog from a local JSONL fixture; never connects to network")
+    fixture.add_argument("input", type=Path)
+    fixture.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        if args.command == "list":
+        if args.command == "query":
+            result = e.query(args.directory, args.kind, args.card, args.platform, args.other)
+        elif args.command == "features":
+            result = e.features(args.directory, args.exclude_name)
+        elif args.command == "split":
+            result = e.splits(args.directory, args.seed, args.test_fraction)
+        elif args.command == "walkthrough":
+            result = e.walkthrough(args.directory, args.platform, args.other)
+        elif args.command == "fixture":
+            result = e.fixture_catalog(args.input, args.output)
+            print(json.dumps(result, indent=2))
+            return 2 if result["status"] == "complete_with_quarantine" else 0
+        elif args.command == "list":
             result = discover(Client())
             with args.output.open("x") as out:
                 json.dump(result, out, indent=2)

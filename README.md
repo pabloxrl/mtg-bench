@@ -167,3 +167,7 @@ experiments and embeddings remain subsequent work.
 The [research catalog guide](docs/research-catalog.md) normalizes immutable source
 snapshots into text-only Parquet cards, ordered faces, printings and dated legality
 observations. Imported cards remain outside runtime support and proof coverage.
+
+The [executable experiment walkthrough](docs/card-experiments.md) explores cards,
+pinned Standard cohorts and revisions with DuckDB, then produces versioned
+text/structured features and seeded identity-grouped evaluation manifests.

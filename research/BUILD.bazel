@@ -26,3 +26,11 @@ py_test(
     data = glob(["tests/fixtures/*"]),
     deps = [":mtg_data"],
 )
+
+py_test(
+    name = "experiments_test",
+    srcs = ["tests/test_experiments.py"],
+    main = "tests/test_experiments.py",
+    data = glob(["tests/fixtures/*"]),
+    deps = [":mtg_data"],
+)

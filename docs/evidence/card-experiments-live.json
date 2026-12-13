@@ -1,0 +1,100 @@
+{
+  "kind": "archived-live-card-experiments",
+  "offline_fixture_evidence": false,
+  "source_receipt": "docs/evidence/scryfall-live-catalog.json",
+  "method": "Run experiments.walkthrough, features(name excluded), split(seed 42), and named DuckDB query on both full archived live catalogs; no network or model calls.",
+  "conditions": {
+    "python": "3.14.3",
+    "duckdb": "1.4.3",
+    "threads": 2,
+    "host": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "timing": "single run per catalog with warm OS caches possible, includes repeated catalog validation; not a benchmark guarantee"
+  },
+  "catalogs": [
+    {
+      "catalog_id": "86e8c69009a25e28daa49436a46c7b14c62abbdf833827cdc88fdce42bf78a17",
+      "snapshot_id": "b0773aee78c82679e20c0cb0acabf2596ac23053edc146ae6878ff6662562ee3",
+      "observed_at": "2026-12-13T16:18:12.451884+00:00",
+      "dataset_hash": "217557b155f3af5058da3ab3dedc2aa2f4fa37e09478d2fb6a1949f0a0cf5a1c",
+      "status": "complete_with_quarantine",
+      "quarantined_records": 92,
+      "elapsed_seconds": 27.386,
+      "standard_paper_revisions": 5460,
+      "features": {
+        "count": 39412,
+        "artifact_hash": "8123a8928bc73a6ee5c83d78e41331bea8c94c45e806d45a8801e36146884415"
+      },
+      "no_name_artifact_hash": "b6cd947a749a1cc54f516dc0713ecb316d6c97f647db2cd72b0bd472d24209b7",
+      "split": {
+        "manifest_hash": "093410a769cd48b46431fba207b8cedfee95037213d91ee8d1b18712e5caf624",
+        "counts": {
+          "train": 31667,
+          "test": 7745
+        }
+      },
+      "printing_members": 120195,
+      "face_members": 42804,
+      "self_comparison_changes": 0,
+      "multiface_rows": 2,
+      "named_query": [
+        {
+          "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+          "name": "Llanowar Elves",
+          "mana_cost": "{G}"
+        },
+        {
+          "oracle_id": "eaddc7cf-5d58-422a-ba00-6708dee2d853",
+          "name": "Llanowar Elves",
+          "mana_cost": ""
+        }
+      ]
+    },
+    {
+      "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+      "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+      "observed_at": "2026-12-13T16:18:01.824858+00:00",
+      "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+      "status": "complete",
+      "quarantined_records": 0,
+      "elapsed_seconds": 13.0,
+      "standard_paper_revisions": 5460,
+      "features": {
+        "count": 39412,
+        "artifact_hash": "cb06f51d8f438ba4c32e9e5c67b5be2be639584499d15c58480b102447a2d5e0"
+      },
+      "no_name_artifact_hash": "affe2c1a4e413084453fe8951ad774bd462a120314de14db2d8318c3420eb69a",
+      "split": {
+        "manifest_hash": "1b81f91f83315732f94f5642f7273f1babd5d2d82527ebf2129ca806effb76de",
+        "counts": {
+          "train": 31667,
+          "test": 7745
+        }
+      },
+      "printing_members": 39412,
+      "face_members": 42804,
+      "self_comparison_changes": 0,
+      "multiface_rows": 2,
+      "named_query": [
+        {
+          "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+          "name": "Llanowar Elves",
+          "mana_cost": "{G}"
+        },
+        {
+          "oracle_id": "eaddc7cf-5d58-422a-ba00-6708dee2d853",
+          "name": "Llanowar Elves",
+          "mana_cost": ""
+        }
+      ]
+    }
+  ],
+  "model_integration": "none; GH-13 scope",
+  "limitations": "Same-snapshot self-comparisons only; changed-revision coverage is an offline regression test. Standard membership remains provider-reported; quarantined records are excluded explicitly.",
+  "executed_at": "2026-12-13T17:52:45.397329+00:00",
+  "cli_smoke": {
+    "command": "PYTHONPATH=research .artifacts/data-venv/bin/python -m mtg_data walkthrough \"$CAT\"",
+    "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+    "exit_code": 0,
+    "result": "feature and split hashes match direct full-archive run"
+  }
+}
