@@ -46,7 +46,8 @@
         "MtgSpec.loseLife"
       ],
       "theorems": [
-        "Foundation.engine_life_refines"
+        "Foundation.engine_life_refines",
+        "TurnOutcomes.signed_life"
       ],
       "assumptions": []
     },
@@ -574,8 +575,13 @@
         "mtg_engine.Seat.clear_damage"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "TurnSeats.cleared"
+      ],
+      "theorems": [
+        "TurnSeats.clear_loop",
+        "TurnSeats.clear"
+      ],
       "assumptions": []
     },
     {
@@ -586,8 +592,13 @@
         "mtg_engine.Seat.untap"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "TurnSeats.ready"
+      ],
+      "theorems": [
+        "TurnSeats.untap_loop",
+        "TurnSeats.untap"
+      ],
       "assumptions": []
     },
     {
@@ -669,13 +680,16 @@
         "OpeningInvariant.Inv",
         "OpeningExact.InitialExact",
         "DeploymentInvariant.Inv",
-        "DeploymentState.Budget"
+        "DeploymentState.Budget",
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Opening.game_new_spec",
         "OpeningInvariant.initialized",
         "OpeningExact.initial_complete",
-        "DeploymentInvariant.initialized"
+        "DeploymentInvariant.initialized",
+        "TurnPreserve.initialized"
       ],
       "assumptions": []
     },
@@ -695,8 +709,12 @@
         "mtg_engine.Game.impl.outcome"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "TwoDeck.abstract"
+      ],
+      "theorems": [
+        "TurnOutcomes.outcome_exact"
+      ],
       "assumptions": []
     },
     {
@@ -789,11 +807,17 @@
       "status": "extracted",
       "specs": [
         "OpeningAPI.menu",
-        "DeploymentMenus.menu"
+        "DeploymentMenus.menu",
+        "TurnMenus.discards",
+        "TwoDeck.Valid",
+        "TurnPreserve.Inv"
       ],
       "theorems": [
         "OpeningAPI.menu_spec",
-        "DeploymentMenus.main_menu"
+        "DeploymentMenus.main_menu",
+        "TurnMenus.discard_menu_spec",
+        "TurnAPI.terminal_absorbing",
+        "TurnBounds.mandatory_discard"
       ],
       "assumptions": []
     },
@@ -825,8 +849,12 @@
         "mtg_engine.Game.cleanup"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "TurnCleanup.Effect"
+      ],
+      "theorems": [
+        "TurnCleanup.cleanup"
+      ],
       "assumptions": []
     },
     {
@@ -939,7 +967,12 @@
         "Mana.paymentSpec",
         "DeploymentMenus.menu",
         "Mana.Payable",
-        "DeploymentInvariant.Inv"
+        "DeploymentInvariant.Inv",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -963,7 +996,24 @@
         "DeploymentAPI.invalid_index",
         "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid"
+        "DeploymentInvariant.cast_valid",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": []
     },
@@ -1089,7 +1139,11 @@
         "OpeningExact.InitialExact",
         "Deployment.tapSeat",
         "DeploymentInvariant.Inv",
-        "DeploymentState.Budget"
+        "DeploymentState.Budget",
+        "TurnSeats.cleared",
+        "TurnSeats.ready",
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Foundation.player_other_refines",
@@ -1101,7 +1155,12 @@
         "OpeningExact.seat_exact",
         "OpeningExact.initial_complete",
         "Deployment.tap_payment_refines",
-        "DeploymentInvariant.initialized"
+        "DeploymentInvariant.initialized",
+        "TurnSeats.clear_loop",
+        "TurnSeats.clear",
+        "TurnSeats.untap_loop",
+        "TurnSeats.untap",
+        "TurnPreserve.initialized"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1145,7 +1204,9 @@
         "OpeningExact.deal",
         "OpeningExact.InitialExact",
         "DeploymentInvariant.Inv",
-        "DeploymentState.Budget"
+        "DeploymentState.Budget",
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Opening.random_refines",
@@ -1162,7 +1223,8 @@
         "ShuffleExact.shuffle_exact",
         "OpeningExact.seat_exact",
         "OpeningExact.initial_complete",
-        "DeploymentInvariant.initialized"
+        "DeploymentInvariant.initialized",
+        "TurnPreserve.initialized"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1241,7 +1303,12 @@
         "Mana.paymentSpec",
         "DeploymentMenus.menu",
         "Mana.Payable",
-        "DeploymentInvariant.Inv"
+        "DeploymentInvariant.Inv",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Opening.rejection_refines",
@@ -1278,7 +1345,25 @@
         "DeploymentAPI.invalid_index",
         "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid"
+        "DeploymentInvariant.cast_valid",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.first_draw_skip",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1338,7 +1423,12 @@
         "DeploymentMenus.menu",
         "DeploymentInvariant.Inv",
         "ManaChoices.Monocolor",
-        "ManaChoices.ChoiceEquivalence"
+        "ManaChoices.ChoiceEquivalence",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "CardMoves.remove_spec",
@@ -1369,7 +1459,24 @@
         "DeploymentInvariant.play_valid",
         "DeploymentInvariant.cast_valid",
         "ManaChoices.payment_choice_refines",
-        "DeploymentInvariant.choices_valid"
+        "DeploymentInvariant.choices_valid",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1466,7 +1573,13 @@
         "CombatReach.Bounded",
         "CombatAllocationPlan.Fits",
         "CombatAllocationPlan.Resolved",
-        "CombatAllocationPlan.LegalTarget"
+        "CombatAllocationPlan.LegalTarget",
+        "TurnMenus.discards",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1526,7 +1639,26 @@
         "CombatBlockComplete.complete",
         "CombatBlockComplete.complete_finish",
         "CombatAllocationPlan.complete",
-        "CombatAllocationPlan.finish_complete"
+        "CombatAllocationPlan.finish_complete",
+        "TurnMenus.discard_menu_spec",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.mandatory_discard",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1615,7 +1747,12 @@
         "CombatReach.Bounded",
         "CombatAllocationPlan.Fits",
         "CombatAllocationPlan.Resolved",
-        "CombatAllocationPlan.LegalTarget"
+        "CombatAllocationPlan.LegalTarget",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1669,7 +1806,24 @@
         "CombatBlockComplete.complete",
         "CombatBlockComplete.complete_finish",
         "CombatAllocationPlan.complete",
-        "CombatAllocationPlan.finish_complete"
+        "CombatAllocationPlan.finish_complete",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1722,7 +1876,14 @@
         "Mana.paymentSpec",
         "DeploymentMenus.menu",
         "Mana.Payable",
-        "DeploymentInvariant.Inv"
+        "DeploymentInvariant.Inv",
+        "TurnSeats.cleared",
+        "TurnSeats.ready",
+        "TurnCleanup.Effect",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Opening.pop_spec",
@@ -1747,11 +1908,33 @@
         "DeploymentAPI.invalid_index",
         "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid"
+        "DeploymentInvariant.cast_valid",
+        "TurnSeats.clear_loop",
+        "TurnSeats.clear",
+        "TurnSeats.untap_loop",
+        "TurnSeats.untap",
+        "TurnCleanup.cleanup",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "GH-7 checks scoped turn/cleanup/outcome correspondence and initialized/preserved validity and draw budget. Shared declarations span other stages, so the broad row remains extracted; interface and whole-history composition remain GH-8/GH-9."
     },
     {
       "rule": "Outcomes",
@@ -1803,7 +1986,13 @@
         "Mana.paymentSpec",
         "DeploymentMenus.menu",
         "Mana.Payable",
-        "DeploymentInvariant.Inv"
+        "DeploymentInvariant.Inv",
+        "TurnCleanup.Effect",
+        "TwoDeck.abstract",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Foundation.engine_lethal_refines",
@@ -1829,11 +2018,31 @@
         "DeploymentAPI.invalid_index",
         "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid"
+        "DeploymentInvariant.cast_valid",
+        "TurnCleanup.cleanup",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.signed_life",
+        "TurnOutcomes.outcome_exact",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "GH-7 checks scoped turn/cleanup/outcome correspondence and initialized/preserved validity and draw budget. Shared declarations span other stages, so the broad row remains extracted; interface and whole-history composition remain GH-8/GH-9."
     },
     {
       "rule": "Public API",
@@ -1889,7 +2098,13 @@
         "DeploymentAPI.Effect",
         "Mana.paymentSpec",
         "Mana.Payable",
-        "DeploymentInvariant.Inv"
+        "DeploymentInvariant.Inv",
+        "TurnMenus.discards",
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard",
+        "TurnState.DrawBudget"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1915,7 +2130,26 @@
         "DeploymentAPI.invalid_index",
         "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid"
+        "DeploymentInvariant.cast_valid",
+        "TurnMenus.discard_menu_spec",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.mandatory_discard",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1985,7 +2219,11 @@
         "DeploymentMenus.menu",
         "Mana.Payable",
         "DeploymentInvariant.Inv",
-        "DeploymentState.Budget"
+        "DeploymentState.Budget",
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget",
+        "TurnCleanup.Effect",
+        "TurnDiscardState.discard"
       ],
       "theorems": [
         "Opening.game_new_spec",
@@ -2013,7 +2251,25 @@
         "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.initialized",
         "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid"
+        "DeploymentInvariant.cast_valid",
+        "TurnAPI.terminal_absorbing",
+        "TurnOutcomes.concede_preserves",
+        "TurnPreserve.initialized",
+        "TurnOpening.declaration",
+        "TurnOpening.bottom",
+        "TurnPass.pass_main1",
+        "TurnPass.pass_main2",
+        "TurnDiscard.discard",
+        "TurnFrames.play_land",
+        "TurnFrames.cast",
+        "TurnFrames.concede",
+        "TurnCombat.attack",
+        "TurnCombat.finish_attacks",
+        "TurnCombat.block",
+        "TurnCombat.finish_blocks",
+        "TurnCombat.assign",
+        "TurnBounds.pass_bounded",
+        "TurnBounds.discard_bounded"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -3413,6 +3669,403 @@
       ],
       "status": "proved-refinement",
       "scope": "Constructs FinishBlocks and all necessary Assign transitions, then resolves the exact target distribution with the original snapshot and preserved invariant. Includes empty blockers and overassignment. At most 202 transitions under the two-deck bound."
+    },
+    {
+      "theorem": "TurnSeats.clear_loop",
+      "rust_declarations": [
+        "mtg_engine.Seat.clear_damage_loop"
+      ],
+      "specs": [
+        "TurnSeats.cleared"
+      ],
+      "assumptions": [
+        "Board/hand bound of forty; Cleanup/no outcome for the menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total board loop clears all damage and frames all other seat fields."
+    },
+    {
+      "theorem": "TurnSeats.clear",
+      "rust_declarations": [
+        "mtg_engine.Seat.clear_damage"
+      ],
+      "specs": [
+        "TurnSeats.cleared"
+      ],
+      "assumptions": [
+        "Board/hand bound of forty; Cleanup/no outcome for the menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact simultaneous boundary damage removal, including lands; no intervening rule action."
+    },
+    {
+      "theorem": "TurnSeats.untap_loop",
+      "rust_declarations": [
+        "mtg_engine.Seat.untap_loop"
+      ],
+      "specs": [
+        "TurnSeats.ready"
+      ],
+      "assumptions": [
+        "Board/hand bound of forty; Cleanup/no outcome for the menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total board loop untaps and clears sickness while framing cards, IDs and damage."
+    },
+    {
+      "theorem": "TurnSeats.untap",
+      "rust_declarations": [
+        "mtg_engine.Seat.untap"
+      ],
+      "specs": [
+        "TurnSeats.ready"
+      ],
+      "assumptions": [
+        "Board/hand bound of forty; Cleanup/no outcome for the menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact active-seat untap and sickness reset."
+    },
+    {
+      "theorem": "TurnMenus.discard_menu_spec",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "TurnMenus.discards"
+      ],
+      "assumptions": [
+        "Board/hand bound of forty; Cleanup/no outcome for the menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every hand index in order followed only by concession; no Pass."
+    },
+    {
+      "theorem": "TurnCleanup.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [
+        "TurnCleanup.Effect"
+      ],
+      "assumptions": [
+        "Both seats have board/hand/library bounds forty; turn <83. Public Pass/Discard derive these from the initialized and preserved invariant."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact hand-size guard, two board clears, actor/active switch, increment, land reset, untap, one ordered draw or correct empty-library winner/reason; full state frame."
+    },
+    {
+      "theorem": "TurnAPI.terminal_absorbing",
+      "rust_declarations": [
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "TwoDeck.Valid"
+      ],
+      "assumptions": [
+        "Outcome is present; no validity or phase premise needed."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every caller/action returns GameOver and the identical state, including RNG; legal menu is empty."
+    },
+    {
+      "theorem": "TurnOutcomes.signed_life",
+      "rust_declarations": [
+        "mtg_engine.mtg_kernel.lose_life"
+      ],
+      "specs": [
+        "MtgSpec.loseLife"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Saturated zero iff signed rules life is nonpositive; positive remaining life equals signed subtraction."
+    },
+    {
+      "theorem": "TurnOutcomes.outcome_exact",
+      "rust_declarations": [
+        "mtg_engine.Game.impl.outcome"
+      ],
+      "specs": [
+        "TwoDeck.abstract"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exported outcome reports the stored winner/reason exactly."
+    },
+    {
+      "theorem": "TurnOutcomes.concede_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Initialized invariant and no outcome; any phase."
+      ],
+      "status": "proved-refinement",
+      "scope": "Deciding-player concession selects the other player and preserves full validity and ID budget."
+    },
+    {
+      "theorem": "TurnPreserve.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All seeds and all four ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
+    },
+    {
+      "theorem": "TurnOpening.first_draw_skip",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_mulligan"
+      ],
+      "specs": [
+        "Mulligan.advanceGame"
+      ],
+      "assumptions": [
+        "Both kept flags true and both bottom counts zero, established by the opening invariant."
+      ],
+      "status": "proved-refinement",
+      "scope": "First-main entry preserves both seats and turn exactly: no extra draw, and actor is active."
+    },
+    {
+      "theorem": "TurnOpening.declaration",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized opening invariant and the corresponding legal opening action premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves opening validity and the new draw budget through all declaration/redraw/bottom branches."
+    },
+    {
+      "theorem": "TurnOpening.bottom",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "OpeningInvariant.Inv",
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized opening invariant and the corresponding legal opening action premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves opening validity and the new draw budget through all declaration/redraw/bottom branches."
+    },
+    {
+      "theorem": "TurnPass.pass_main1",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, indicated main phase, no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Main1 enters Attack; Main2 enters mandatory cleanup or advances through exact cleanup. Full validity, ID and draw budgets preserved; no fresh turn-capacity assumption."
+    },
+    {
+      "theorem": "TurnPass.pass_main2",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, indicated main phase, no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Main1 enters Attack; Main2 enters mandatory cleanup or advances through exact cleanup. Full validity, ID and draw budgets preserved; no fresh turn-capacity assumption."
+    },
+    {
+      "theorem": "TurnDiscard.discard",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnDiscardState.discard",
+        "TurnCleanup.Effect"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, Cleanup, no outcome and any in-range hand index."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact chosen hand-to-graveyard move followed by cleanup; full validity, conservation, ID capacity and draw budget preserved, including the final discard."
+    },
+    {
+      "theorem": "TurnFrames.play_land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, no outcome and corresponding proved action/menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
+    },
+    {
+      "theorem": "TurnFrames.cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, no outcome and corresponding proved action/menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
+    },
+    {
+      "theorem": "TurnFrames.concede",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, no outcome and corresponding proved action/menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
+    },
+    {
+      "theorem": "TurnCombat.attack",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding combat phase, no outcome and corresponding proved menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves the new draw budget and full prior validity through production combat, including pending and resolving branches; resolution frames libraries and turn."
+    },
+    {
+      "theorem": "TurnCombat.finish_attacks",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding combat phase, no outcome and corresponding proved menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves the new draw budget and full prior validity through production combat, including pending and resolving branches; resolution frames libraries and turn."
+    },
+    {
+      "theorem": "TurnCombat.block",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding combat phase, no outcome and corresponding proved menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves the new draw budget and full prior validity through production combat, including pending and resolving branches; resolution frames libraries and turn."
+    },
+    {
+      "theorem": "TurnCombat.finish_blocks",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding combat phase, no outcome and corresponding proved menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves the new draw budget and full prior validity through production combat, including pending and resolving branches; resolution frames libraries and turn."
+    },
+    {
+      "theorem": "TurnCombat.assign",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding combat phase, no outcome and corresponding proved menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Preserves the new draw budget and full prior validity through production combat, including pending and resolving branches; resolution frames libraries and turn."
+    },
+    {
+      "theorem": "TurnBounds.mandatory_discard",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnMenus.discards"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, Cleanup and no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "No Pass; every menu action is concession or an in-range discard, and every in-range discard is present."
+    },
+    {
+      "theorem": "TurnBounds.pass_bounded",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding phase, no outcome; Discard index in range."
+      ],
+      "status": "proved-refinement",
+      "scope": "Turn capacity follows from the preserved library potential: at most 82 including terminal states and at most 81 while live. Earlier life loss/concession can terminate sooner."
+    },
+    {
+      "theorem": "TurnBounds.discard_bounded",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnState.DrawBudget"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, corresponding phase, no outcome; Discard index in range."
+      ],
+      "status": "proved-refinement",
+      "scope": "Turn capacity follows from the preserved library potential: at most 82 including terminal states and at most 81 while live. Earlier life loss/concession can terminate sooner."
     }
   ],
   "upstream_identifiers": [

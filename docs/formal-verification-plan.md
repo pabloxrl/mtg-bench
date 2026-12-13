@@ -110,3 +110,12 @@ complete snapshot resolution and full public invariant preservation. This closes
 the combat preservation component; turn/cleanup preservation and whole-game
 composition remain in their assigned later stages. Exact candidate verification
 and independent-review evidence belong in the issue workpad and PR.
+
+## GH-7 turn and outcome evidence
+
+[The turn proof map](proof-turns.md) records exact Pass/Discard/cleanup effects,
+first-draw skip, mandatory discards, actor consistency, all concession phases,
+terminal absorption and signed-life outcome equivalence. The initialized
+library/turn potential is preserved through opening, deployment, combat and
+cleanup, discharging turn-capacity preconditions. Interface and final whole-game
+history/observation composition remain the following stages.

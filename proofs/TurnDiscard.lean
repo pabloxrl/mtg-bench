@@ -1,0 +1,75 @@
+import TurnPass
+import TurnDiscardState
+
+open Aeneas Aeneas.Std mtg_engine
+namespace TurnDiscard
+open TurnPreserve TurnCleanup DeploymentAPI OpeningTransition
+
+def normalized (g : Game) (hand graveyard : alloc.vec.Vec cards.Card) :=
+  {TurnAPI.discarded g hand graveyard with phase := Phase.Main2}
+
+theorem abstract_discard (g : Game) (i : Usize) (hand graveyard : alloc.vec.Vec cards.Card)
+    (hh : hand.val = (seat g).hand.val.eraseIdx i.val)
+    (hg : graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!]) :
+    TwoDeck.abstract (normalized g hand graveyard) = TurnDiscardState.discard (TwoDeck.abstract g) i.val := by
+  cases ha : g.actor
+  all_goals
+    simp only [TwoDeck.abstract,TurnDiscardState.discard,normalized,TurnAPI.discarded]
+    congr 1
+    funext p
+    cases p <;>
+    simp [TwoDeck.atPlayer,TwoDeck.player,TwoDeck.seat,TurnDiscardState.discardSeat,
+      seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq,hh,hg,
+      List.eraseIdx_map,DeploymentInvariant.card_at,DeploymentInvariant.card_default]
+
+theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
+    (i : Usize) (hi : i.val < (seat g).hand.length)
+    (hand graveyard : alloc.vec.Vec cards.Card)
+    (hh : hand.val = (seat g).hand.val.eraseIdx i.val)
+    (hg : graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!]) :
+    Inv decks (normalized g hand graveyard) := by
+  have hab := abstract_discard g i hand graveyard hh hg
+  refine ⟨⟨?_,?_⟩,?_⟩
+  · rw [hab]
+    apply TurnDiscardState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
+      (by simp [TwoDeck.abstract,ho]) i.val
+    cases ha : g.actor <;>
+      simpa [TwoDeck.abstract,TwoDeck.atPlayer,TwoDeck.player,TwoDeck.seat,seat,
+        OpeningRound.get,actorFin,actorIndex,ha] using hi
+  · have hb := h.budget
+    rw [hab]
+    cases ha : g.actor <;>
+      simp [DeploymentState.Budget,DeploymentState.used,TurnDiscardState.discard,
+        TurnDiscardState.discardSeat,TwoDeck.abstract,TwoDeck.player,ha] at hb ⊢ <;> omega
+  · have hb := h.draws
+    rw [hab]
+    cases ha : g.actor <;>
+      simpa [TurnState.DrawBudget,TurnDiscardState.discard,TurnDiscardState.discardSeat,
+        TwoDeck.abstract,TwoDeck.player,ha] using hb
+
+theorem discard {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
+    (i : Usize) (hi : i.val < (seat g).hand.length) :
+    Game.apply g g.actor (.Discard i) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  have ht := TurnState.live_turn_bound h.draws (by simp [TwoDeck.abstract,ho])
+  have hb : ∀ p, (seatAt g p).board.length ≤ 40 := by
+    intro p
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.2.2.1
+  have hh : ∀ p, (seatAt g p).hand.length ≤ 40 := by
+    intro p
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.1
+  have hl : ∀ p, (seatAt g p).library.length ≤ 40 := by
+    intro p
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.1
+  have hg : (seat g).graveyard.length ≤ 40 := by
+    have hs := (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.1
+    cases ha : g.actor <;>
+      simpa [TwoDeck.abstract,TwoDeck.atPlayer,TwoDeck.player,TwoDeck.seat,seat,
+        OpeningRound.get,actorFin,actorIndex,ha] using hs
+  apply WP.spec_mono (TurnAPI.discard g hp ho hb hh hl hg ht i hi)
+  rintro ⟨result,r⟩ ⟨hok,hand,graveyard,hhand,hgrave,he⟩
+  refine ⟨hok,?_⟩
+  have hn := prepared h hp ho i hi hand graveyard hhand hgrave
+  apply TurnPass.preserves hn rfl ho
+  simpa [normalized,TurnAPI.discarded,hp] using he
+
+end TurnDiscard

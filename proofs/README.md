@@ -102,8 +102,7 @@ history-composition obligations. Production Rust and generated outputs are uncha
 
 ## What this does not prove
 
-The combined proof set does **not** verify observations, turn/cleanup transitions,
-CLI, bot, or whole-game composition. These retain Rust regression/invariant tests
+The combined proof set does **not** verify observations, CLI, bot, or whole-game composition. These retain Rust regression/invariant tests
 but lack complete refinement. The proof relies on the Lean kernel,
 Charon/Aeneas translation and standard-library models, and the compiler/toolchain
 boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
@@ -120,3 +119,13 @@ every step. See [the combat proof map](../docs/proof-combat.md) for precise
 premises, safety bounds, performance evidence and remaining project gaps.
 Both broad combat registry rows remain `extracted` under the unchanged
 whole-declaration policy because they include shared functions spanning stages.
+
+## Turns, cleanup and outcomes (GH-7)
+
+`TurnSeats` through `TurnBounds` check complete cleanup effects, exported
+Pass/Discard, mandatory cleanup menus, first-draw skip, concession in every
+phase, terminal absorption and signed/saturated life outcome equivalence.
+The initialized invariant now carries a library/turn potential preserved by
+opening, deployment, all combat branches and cleanup. Public Pass/Discard derive
+their integer capacity from that potential. See [the turn proof map](../docs/proof-turns.md)
+for exact statements and the remaining interface/whole-history boundary.
