@@ -1389,66 +1389,22 @@
         "InterfaceMenu.Menu",
         "InterfaceSafety.Domain",
         "InterfaceAPI.Legal",
-        "InterfaceIndices.Bounded"
+        "InterfaceIndices.Bounded",
+        "ManaView.Same",
+        "ManaBisim.FutureEquivalent"
       ],
       "theorems": [
-        "CardMoves.remove_spec",
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "Mana.colored_selection",
-        "Mana.generic_selection",
-        "Mana.payment_checked",
-        "Deployment.tap_payment_refines",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "ManaChoices.payment_choice_refines",
-        "DeploymentInvariant.choices_valid",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected",
-        "ManaTrace.payment_trace",
-        "ManaTrace.initialized_payment"
+        "ManaTrace.initialized_payment",
+        "Composition.initialized_api",
+        "ManaGame.initialized_deployment",
+        "ManaBisim.payment_futures",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "GH-5: total payment and main-phase PlayLand/Cast correspondence, rejection and preservation checked. Inv is initialized by Game.new and follows from every GH-4 opening invariant. Combat transitions preserve that budget via GH-6; later-stage turn transitions must preserve it before whole-game trace composition; other Game.apply branches are not claimed here. Whole-row status stays extracted because its generated inventory includes those branches."
+      "status": "proved-refinement",
+      "remaining": "Payment, exact deployment and initialized branch coverage are checked, including all future histories after any eligible equal-cost land choice. Whole-game floating-mana waste/delay and priority abstraction remain under the incomplete Whole game row; this row does not claim their equivalence."
     },
     {
       "rule": "Declare combat",
@@ -1984,78 +1940,50 @@
         "InterfaceIndices.Bounded",
         "InterfaceObserve.view",
         "InterfaceInformation.Same",
-        "InterfaceReplay.replay"
+        "InterfaceReplay.replay",
+        "ManaExpanded.Trace",
+        "ManaExpanded.Legal",
+        "ManaExpanded.Budget",
+        "PrioritySpell.Announce",
+        "PrioritySpell.Resolve",
+        "ManaOrder.State",
+        "CombatAllocationPlan.LegalTarget"
       ],
       "theorems": [
         "Opening.game_new_spec",
         "OpeningInvariant.initialized",
-        "Mulligan.return_hand_spec",
-        "OpeningRound.round_spec",
-        "OpeningInvariant.declaration_preserves",
-        "OpeningInvariant.bottom_preserves",
-        "OpeningAPI.wrong_player",
-        "OpeningAPI.game_over",
-        "OpeningAPI.illegal_unchanged",
-        "OpeningAPI.concede_spec",
-        "OpeningAPI.concede_preserves",
-        "OpeningAPI.declaration_valid",
-        "OpeningAPI.bottom_valid",
         "OpeningExact.initial_complete",
-        "OpeningExact.round_exact",
-        "OpeningExact.declaration_complete",
-        "DeploymentAPI.play_land",
-        "DeploymentAPI.cast_creature",
-        "DeploymentAPI.illegal_unchanged",
-        "DeploymentAPI.play_rejected",
-        "DeploymentAPI.cast_rejected",
-        "DeploymentAPI.invalid_index",
-        "DeploymentAPI.insufficient_mana",
         "DeploymentInvariant.initialized",
-        "DeploymentInvariant.play_valid",
-        "DeploymentInvariant.cast_valid",
-        "TurnAPI.terminal_absorbing",
-        "TurnOutcomes.concede_preserves",
         "TurnPreserve.initialized",
-        "TurnOpening.declaration",
-        "TurnOpening.bottom",
-        "TurnPass.pass_main1",
-        "TurnPass.pass_main2",
-        "TurnDiscard.discard",
-        "TurnFrames.play_land",
-        "TurnFrames.cast",
-        "TurnFrames.concede",
-        "TurnCombat.attack",
-        "TurnCombat.finish_attacks",
-        "TurnCombat.block",
-        "TurnCombat.finish_blocks",
-        "TurnCombat.assign",
-        "TurnBounds.pass_bounded",
-        "TurnBounds.discard_bounded",
         "InterfaceSafety.initialized",
-        "InterfaceMenu.rejected",
-        "InterfacePreserve.accepted",
-        "InterfaceAPI.apply_exact",
-        "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected",
         "InterfaceObserve.exact_view",
-        "InterfaceObserve.noninterference",
-        "InterfaceObserve.total",
-        "InterfaceReplay.seeded",
         "InterfaceReplay.seeded_total",
-        "Composition.accepted_effect",
-        "Composition.step_refines",
         "Composition.initial_refines",
         "Composition.initialized_history",
-        "Composition.observation_refines",
         "Composition.initialized_observation",
-        "Diagnostics.loop_checked",
-        "Diagnostics.seat_checked",
-        "Diagnostics.game_checked",
-        "Diagnostics.initialized_checked"
+        "Diagnostics.initialized_checked",
+        "ManaWaste.initialized",
+        "ManaCompact.initialized",
+        "ManaExpanded.initialized",
+        "ManaExpanded.initialized_complete",
+        "ManaExpanded.initialized_available",
+        "PrioritySpell.initialized",
+        "AllocationMatrix.initialized_finish",
+        "Ruleset.checked",
+        "AttackBatch.initialized",
+        "BlockBatch.initialized",
+        "AllocationBatch.initialized",
+        "DecisionTrace.initialized",
+        "Substeps.initialized",
+        "TerminalLife.initialized",
+        "ManaBisim.payment_futures",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "status": "proved-refinement",
+      "remaining": ""
     }
   ],
   "proofs": [
@@ -4658,6 +4586,172 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Initialized histories supply every resolution safety premise. When no damage choice remains, actual extracted resolution returns exactly the signed-life lethal outcome; negative terminal numerical life is intentionally represented as zero."
+    },
+    {
+      "theorem": "AttackBatch.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "AttackBatch.Prefix"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Successful attack substep batches exist exactly for distinct lists of initially eligible attackers, including empty declarations and every order. Domain comes from initialization and all prior API calls."
+    },
+    {
+      "theorem": "BlockBatch.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "BlockBatch.Prefix"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Successful block substep batches exist exactly for legal blocker-to-attacker mappings, including empty and many-to-one choices. Every blocker is used at most once; domain comes from initialized histories."
+    },
+    {
+      "theorem": "AllocationBatch.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "AllocationBatch.Prefix",
+        "AllocationBatch.Resolved"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every completed successful assignment batch preserves the combat snapshot and yields a complete legal allocation matrix and exact simultaneous resolution. target_legal connects the matrix to the prior legal-target specification; constructive target completeness is retained in ReachableDecisions and DecisionTrace."
+    },
+    {
+      "theorem": "ManaWaste.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "ManaOrder.State",
+        "DecisionTrace.Execution"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every reachable accepted cast with any eligible excess activation batch has a concrete bounded alternative deployment; each successful future continuation is simulated canonically with exact ordered non-mana state and outcomes. Menus are included, not equated after waste."
+    },
+    {
+      "theorem": "ManaCompact.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "ManaCompact.Compact",
+        "ManaTrace.Expanded",
+        "ManaHistory.Labeled"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every actual initialized history has exact canonical resource endpoints and full authorized observation correspondence. Every expanded activation/floating/expiration realization of its tied events has the same land counts and no larger effective budget."
+    },
+    {
+      "theorem": "ManaExpanded.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "ManaExpanded.Trace",
+        "ManaExpanded.Legal",
+        "ManaExpanded.Budget",
+        "Composition.History",
+        "Composition.ObservationSpec"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every initialized explicit-resource history erases to the full actual structural state and independent rules history; domain/budget preconditions are derived inductively. Explicitly legal actions are accepted and authorized observations match the independent view."
+    },
+    {
+      "theorem": "ManaExpanded.initialized_complete",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ManaExpanded.Trace",
+        "ManaExpanded.erase",
+        "DecisionTrace.Execution"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every successful actual game history has an initialized explicit-resource realization with the same action erasure and exact canonical endpoint resources. This compares successful gameplay languages; it does not equate errors or raw tap flags after waste."
+    },
+    {
+      "theorem": "ManaExpanded.initialized_available",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ManaExpanded.Trace",
+        "ManaExpanded.Legal",
+        "ManaExpanded.Step"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every independently legal explicit-resource choice after every initialized instrumented history has both a successful extracted call and a resource continuation. The successful-call conjunct of Step is proved redundant, not assumed as an extra legality restriction."
+    },
+    {
+      "theorem": "PrioritySpell.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.observe"
+      ],
+      "specs": [
+        "PrioritySpell.Announce",
+        "PrioritySpell.Resolve",
+        "Priority.Trace",
+        "ManaExpanded.Trace",
+        "Composition.ObservationSpec"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Accepted casts decompose exactly into announcement and vanilla resolution. Every closed quiet response window is bounded and retains explicit mana budget; no cast is legal with a pending spell. All subsequent instrumented histories erase to complete actual states and authorized observations."
+    },
+    {
+      "theorem": "AllocationMatrix.initialized_finish",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "AllocationBatch.Prefix",
+        "CombatAllocationPlan.LegalTarget",
+        "CombatAllocationPlan.Resolved"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every completed FinishBlocks/Assign batch constructs a legal target from its actual matrix and has exact simultaneous resolution, including immediate empty/unblocked resolution. Completeness for every legal target and bounded boundary observations is retained in DecisionTrace.initialized."
+    },
+    {
+      "theorem": "Ruleset.checked",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.observe",
+        "mtg_engine.Game.legal_actions",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.check_invariants"
+      ],
+      "specs": [
+        "Composition.Initial",
+        "Composition.History",
+        "Composition.Step",
+        "Composition.ObservationSpec",
+        "InterfaceSafety.Domain",
+        "InterfaceMenu.Menu"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Final composition over every finite typed history, all seeds and all four ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
     }
   ],
   "upstream_identifiers": [
@@ -4735,6 +4829,17 @@
     "ManaBisim.initialized",
     "ManaBisim.payment_futures",
     "DecisionTrace.initialized",
-    "TerminalLife.initialized"
+    "TerminalLife.initialized",
+    "AttackBatch.initialized",
+    "BlockBatch.initialized",
+    "AllocationBatch.initialized",
+    "ManaWaste.initialized",
+    "ManaCompact.initialized",
+    "ManaExpanded.initialized",
+    "ManaExpanded.initialized_complete",
+    "ManaExpanded.initialized_available",
+    "PrioritySpell.initialized",
+    "AllocationMatrix.initialized_finish",
+    "Ruleset.checked"
   ]
 }

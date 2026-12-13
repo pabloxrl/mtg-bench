@@ -76,8 +76,8 @@ gate. Engine source/output hashes are in `engine-extraction.sha256`; the
 machine-readable inventory is `coverage.json`. See
 [the foundation architecture](../docs/proof-foundation.md) for precise roots,
 exclusions, input domains, changed API return types, and next-stage obligations.
-Ten GH-9 rows now have rooted stage-specification proofs; mana/deployment and whole
-game remain unverified pending full abstraction correspondence.
+All twelve GH-9 rows now cite initialized composition and explicit abstraction
+proofs. Exact-candidate verification and independent review remain release gates.
 
 ## Opening correspondence (GH-4)
 
@@ -144,32 +144,20 @@ See [the interface proof map](../docs/proof-interface.md) for precise authorized
 information, whole-decision completeness, ownership assumptions and the remaining
 GH-9 whole-rules trace/refinement boundary. No policy/search/UI feature is added.
 
-## Composed stage histories (GH-9, release incomplete)
+## Composed rules and abstraction proofs (GH-9)
 
-`Composition.lean` assembles exact accepted-action effects and atomic rejection,
-then composes initialization, arbitrary finite typed histories and authorized
-observations. The invariant is initialized and preserved, never supplied per
-move. See [the composition audit](../docs/proof-composition.md) for precise
-statements and the remaining floating-mana/priority equivalence obligations.
-These gaps keep the whole-ruleset milestone incomplete and prohibit a full
-formal-verification release claim. The registry retains its broad unverified rows.
+`Ruleset.checked` composes actual initialization, every finite typed history,
+exact authorized observations and menus, diagnostics and every next-call effect
+with preserved preconditions. No state invariant is assumed anew per move.
 
-The strict required-rule completion gate now deliberately makes `scripts/verify`
-fail while those rows remain unproved. All registered Lean proofs and axiom/type
-audits run before that final failure. Structural-only coverage checks cannot be
-used as a release or integration receipt.
+The [composition audit](../docs/proof-composition.md) specifies equal-payment
+future equivalence, explicit floating/wasted mana, bounded quiet-priority
+announcement/resolution, complete attack/block/damage choices, visible substep
+boundaries and signed terminal-life correspondence. Mana waste uses successful
+language inclusion, not a false assertion of equal raw menus or tapped flags.
 
-The resumed GH-9 work also checks `Catalog.lean`, constructor-to-branch copy
-isolation, and `ManaTrace.lean`. The latter proves finite resource-event language
-equality with explicit activations and mana expiration and connects single-card
-payment to reachable extracted states. It does not yet establish complete
-expanded-game or observation equivalence. See the composition audit above.
-
-The subsequent GH-9 proof pass adds rooted diagnostics, public API and current
-information correspondence, constructive decisions, and explicit duplicate-helper
-equalities. `Priority.lean` checks quiet-window pass erasure and resource budgets.
-`ManaGame.lean` and `ManaHistory.lean` check labeled explicit resource realizations
-for every actual initialized history, including both observers' endpoint budgets.
-The reverse full-game abstraction and observable-substep equivalence remain open.
-Checked proof-term dependency witnesses and independent rule/declaration retention
-now make private-helper coverage reviewable and reject coverage regressions.
+All predecessor proofs remain checked. Kernel-inspected proof dependency chains,
+independent theorem/declaration inventories and regenerated source hashes reject
+coverage regressions. The default completion gate requires every rule row, then
+the exact clean candidate must pass nv-symphony verification and fresh independent
+review. Structural-only checking is never a release or integration receipt.

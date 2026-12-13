@@ -67,6 +67,14 @@ choices are visible but the other player cannot act on them. Empty combat
 skips blocking and damage. Forced single-blocker allocation is currently still
 shown one point at a time for a consistent interface.
 
+The formal mana projection compares successful gameplay-action languages and
+non-mana state/outcomes. Equal-cost land choices retain exact budgets and menus;
+voluntary waste can reduce availability, so neither raw tap flags nor rejected
+cast responses are equated after waste. The full typed-API refinement separately
+covers all rejected calls. The substep comparison observes complete decision
+boundaries while retaining visible intermediate choices and exclusive ownership.
+See [the composed proof boundary](proof-composition.md) for the exact statements.
+
 Life uses nonnegative `u16` remaining life: lethal damage maps to zero and ends
 the game immediately. This preserves the outcome but does not preserve the
 negative life total after lethal damage. No supported card observes negative

@@ -8,9 +8,9 @@ This is a finite card pool: Forest, Plains, and the twelve existing vanilla crea
 
 The foundation now adds concrete extracted catalog/deck/player properties to
 `lose_life` and `lethal`; see `proof-foundation.md` and `proofs/coverage.json` for
-exact statements and domains. Ten GH-9 rows are now proved against the independent stage specifications;
-mana/deployment and whole game remain **unverified** (status `extracted`) while
-the full abstraction correspondence is incomplete. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
+exact statements and domains. All twelve GH-9 rows now cite initialized stage composition and explicit abstraction proofs.
+Release acceptance requires full verification and fresh independent review of the exact candidate;
+see [the composition audit](proof-composition.md) for precise projections and evidence. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
 
 ## What counts as complete
 

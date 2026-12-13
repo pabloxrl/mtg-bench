@@ -186,3 +186,14 @@ ManaBisim.initialized
 ManaBisim.payment_futures
 DecisionTrace.initialized
 TerminalLife.initialized
+AttackBatch.initialized
+BlockBatch.initialized
+AllocationBatch.initialized
+ManaWaste.initialized
+ManaCompact.initialized
+ManaExpanded.initialized
+ManaExpanded.initialized_complete
+ManaExpanded.initialized_available
+PrioritySpell.initialized
+AllocationMatrix.initialized_finish
+Ruleset.checked
