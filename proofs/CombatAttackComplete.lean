@@ -1,0 +1,71 @@
+import CombatReach
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace CombatAttackComplete
+open CombatReach CombatInvariant CombatAPI DeploymentAPI CombatMenus OpeningTransition
+
+def EligibleIDs (g : Game) (ids : List U8) : Prop :=
+  ∀ id ∈ ids, ∃ p ∈ (seat g).board.val, p.id = id ∧
+    ¬(p.card.val = 0 ∨ p.card.val = 7) ∧ p.tapped = false ∧ p.sick = false
+
+theorem set_preserves {α : Type} (xs : List α) (n : Nat) (old fresh q : α)
+    (hn : xs[n]? = some old) (hq : q ∈ xs) (hne : q ≠ old) : q ∈ xs.set n fresh := by
+  obtain ⟨j,hj,he⟩ := List.getElem_of_mem hq
+  have hnj : n ≠ j := by
+    intro eq
+    rw [eq,List.getElem?_eq_getElem hj,he] at hn
+    exact hne (Option.some.inj hn)
+  have hm := List.getElem_mem (l := xs.set n fresh) (n := j) (by simpa using hj)
+  simpa only [List.getElem_set,hnj,↓reduceIte,he] using hm
+
+theorem updated_seat (g : Game) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat) :
+    seat {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} =
+      {seat g with board} := by
+  cases ha : g.actor <;> simp [seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq]
+
+def Declared (before : Game) (ids : List U8) (after : Game) : Prop :=
+  after.combat.val.map Combat.attacker = before.combat.val.map Combat.attacker ++ ids ∧
+  (after.phase = .Main2 ∨ after.phase = .Block)
+
+/-- Every distinct optional list of eligible attackers is expressible, in that
+    order, followed by FinishAttacks. The empty list finishes immediately. -/
+theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Attack) (ho : g.outcome = none)
+    (ids : List U8) (hn : ids.Nodup) (he : EligibleIDs g ids) :
+    Reach Game.apply (ids.length+1) g (fun r => Inv decks r ∧ Declared g ids r) := by
+  induction ids generalizing g with
+  | nil =>
+    refine ⟨.FinishAttacks,?_⟩
+    apply WP.spec_mono (WP.spec_and (finish_attacks_valid h hp ho)
+      (CombatAPI.finish_attacks g (attack_domain h hp ho)))
+    rintro ⟨result,r⟩ ⟨⟨hok,hinv⟩,_,hr⟩
+    refine ⟨hok,hinv,?_⟩
+    unfold Declared
+    split_ifs at hr <;> rw [hr] <;> simp
+  | cons id ids ih =>
+    have hnd := List.nodup_cons.mp hn
+    have hel := he id (by simp)
+    have hlegal : Action.Attack id ∈ attackMenu g := by
+      apply List.mem_append_left
+      exact (attack_mem _ _).mpr (by simpa using hel)
+    refine ⟨.Attack id,?_⟩
+    apply WP.spec_mono (WP.spec_and (attack_valid h hp ho id hlegal)
+      (CombatAPI.attack g (attack_domain h hp ho) id (combat_bound h) hlegal))
+    rintro ⟨result,r⟩ ⟨⟨hok,hinv⟩,_,n,p,board,combat,hnb,hlookup,hid,hboard,hcombat,rfl⟩
+    refine ⟨hok,?_⟩
+    have hremain : EligibleIDs {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ids := by
+      intro next hnext
+      obtain ⟨q,hq,hqid,hland,ht,hsk⟩ := he next (by simp [hnext])
+      refine ⟨q,?_,hqid,hland,ht,hsk⟩
+      rw [updated_seat,hboard]
+      apply set_preserves _ n.val p _ q hlookup hq
+      intro eq
+      have heq : next = id := hqid.symm.trans ((congrArg Permanent.id eq).trans hid)
+      exact hnd.1 (heq ▸ hnext)
+    have hr := ih hinv hp ho hnd.2 hremain
+    apply mono hr
+    intro r ⟨hv,ha⟩
+    refine ⟨hv,?_,ha.2⟩
+    simpa [Declared,hcombat,List.map_append,newCombat,List.append_assoc] using ha.1
+
+end CombatAttackComplete

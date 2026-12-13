@@ -102,18 +102,21 @@ history-composition obligations. Production Rust and generated outputs are uncha
 
 ## What this does not prove
 
-The combined opening/deployment results do **not** verify combat collection/mutation,
-observations, later phase transitions, CLI, or bot. These retain Rust regression/invariant
-tests but lack complete refinement. The proof relies on the Lean kernel,
+The combined proof set does **not** verify observations, turn/cleanup transitions,
+CLI, bot, or whole-game composition. These retain Rust regression/invariant tests
+but lack complete refinement. The proof relies on the Lean kernel,
 Charon/Aeneas translation and standard-library models, and the compiler/toolchain
 boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
 future work. The Rust engine must not be described as formally verified.
 
-## Combat development (GH-6, incomplete)
+## Combat (GH-6)
 
-The combat modules check declaration menus and effects, entry and declaration
-invariant preservation, pending selection, exact one-point Assign, and complete
-snapshot resolution with ordered zone effects and life/outcome. See
-[the combat proof map](../docs/proof-combat.md) for precise premises and remaining
-acceptance: complete declaration/allocation histories and post-resolution
-invariant preservation. Both combat registry rows remain `extracted`.
+The combat modules check declaration menus and effects; initialized entry and
+full invariant preservation through declarations, allocations and resolution;
+constructive histories for every optional attack set, legal block mapping and
+full damage distribution; and whole snapshot resolution with ordered zones,
+conservation and life/outcome. Histories invoke the extracted `Game.apply` at
+every step. See [the combat proof map](../docs/proof-combat.md) for precise
+premises, safety bounds, performance evidence and remaining project gaps.
+Both broad combat registry rows remain `extracted` under the unchanged
+whole-declaration policy because they include shared functions spanning stages.

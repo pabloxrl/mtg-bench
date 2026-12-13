@@ -100,6 +100,13 @@ coverage and the later-stage obligations above remain open.
 [The mana proof map](proof-mana.md) describes the checked payment, both main-phase
 menus, exported PlayLand/Cast correspondence and rejection, and initialized /
 preserved validity and ID-capacity bound. Payment-choice equivalence is scoped
-to monocolored resources derived from the conserved deck. Later stages must
-preserve this invariant through combat, turns and cleanup before whole-game
-history composition; no whole-engine verification claim is made here.
+to monocolored resources derived from the conserved deck. Combat preservation is covered below; later stages must preserve the invariant
+through turns and cleanup before whole-game history composition. No whole-engine
+verification claim is made here.
+
+The GH-6 combat proof map is [docs/proof-combat.md](proof-combat.md). It records
+constructive declaration/allocation histories over production `Game.apply`,
+complete snapshot resolution and full public invariant preservation. This closes
+the combat preservation component; turn/cleanup preservation and whole-game
+composition remain in their assigned later stages. Exact candidate verification
+and independent-review evidence belong in the issue workpad and PR.

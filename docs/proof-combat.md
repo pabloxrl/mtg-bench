@@ -1,6 +1,6 @@
 # Combat proof development (GH-6)
 
-GH-6 is **not complete**. These modules establish correspondence
+These modules establish correspondence
 for production combat declarations, allocation steps and snapshot resolution, using the existing
 pinned Charon/Aeneas extraction. Rust and generated implementations are unchanged.
 The scope is still the two teaching decks, including mirrors.
@@ -57,8 +57,7 @@ assigned exactly its attacker's full power when selection returns none.
 attacker is a choice, independent of toughness and ordering. The blocker search
 is total and in range. `CombatAssign.assign` checks the exported one-point
 increment and invokes `CombatFinish.advance` on the updated structural domain.
-It does not yet establish arbitrary allocation histories or preservation of the
-full public invariant across every result.
+The invariant and history results below compose this step through complete allocations.
 
 `CombatLedger.blockers_loop` and `CombatAccumulate.accumulate` check both nested
 production damage loops. The natural ledger adds each assigned amount to its
@@ -80,20 +79,61 @@ proves the resulting card multiset conservation from those exact effects.
 `CombatFinish.advance` covers both pending and resolving branches;
 `finish_blocks` connects the exported FinishBlocks action to it.
 
-## Remaining acceptance
+## Preservation and complete histories
 
-GH-6 still requires complete incremental attack sets, blocker assignments and
-full allocation histories, including arbitrary overassignment distributions.
-Full public validity must also be preserved across allocation and resolution,
-so the established single-step statements compose for every reachable combat
-history. `CombatAssignState` supplies a mathematical assignment-preservation
-lemma for an unresolved state; its runtime composition remains to be completed.
+`CombatInvariant.finish_blocks_valid` and `assign_valid` preserve the complete
+public invariant and ID budget for both pending and resolving results.
+`CombatLandDamage` derives zero land damage from global ID uniqueness and the
+nonland combat references. `CombatPostSeat` combines exact marking/death effects
+with deck conservation and survivor bounds. `CombatPost` and
+`CombatResolutionInvariant` lift these results to all game fields, actor, life,
+outcome and capacity. The transient structural domain is needed only inside
+resolution; every exported result again satisfies the full public invariant.
 
-Both combat rule rows remain `extracted`; individual refinement entries state
-only the checked claims and their exact premises. No completed GH-6 or
-whole-engine verification claim is made. The modules are included in
-`./scripts/check-engine` and the transitive axiom audit; final fresh extraction,
-full `./scripts/verify` and independent review are still required for delivery.
+`CombatAttackComplete.complete` constructs every distinct optional list of
+initially eligible attackers in its requested order and then FinishAttacks.
+The final declared IDs are exactly the original declarations plus that list.
+`CombatBlockComplete.complete` constructs every initially legal list of distinct
+blockers and arbitrary attacker targets. Repeated targets give multiple blockers;
+its final blocker/attacker multiset is exactly the original plus the requested
+pairs. `complete_finish` includes FinishBlocks, including the empty list.
+
+`CombatAllocationPlan.finish_complete` quantifies over any natural amount for
+each attacker/blocker pair whose per-attacker sum is its full power. It
+constructs FinishBlocks followed by successful Assign transitions and reaches
+exactly that distribution before the proved snapshot resolution. For already
+partial allocations, `complete` accepts any such target componentwise above the
+current allocation. The construction repeatedly chooses a blocker below its
+target; no toughness or blocker-order condition occurs. This includes arbitrary
+overassignment, zero allocations to other blockers, and immediate resolution
+with no blockers. The finite bound is 202 transitions including FinishBlocks;
+it is conservative (at most 200 damage points arise from the deck bounds).
+
+These histories use `CombatReach.Reach Game.apply` and
+`CombatReach.Bounded Game.apply`: each recursive step directly requires a total,
+successful application of the extracted production transition, and decreases a
+natural bound. `reached` and `bounded_reached` establish existence of the stated
+final state. This is a specification of production histories, not a second game
+engine or a fixture. The input invariant is initialized by the predecessor and
+preserved through entry, every declaration, every allocation and resolution.
+
+## Registry boundary and remaining project gaps
+
+The individual refinement claims record their exact phase and initialized-state
+premises. The two broad combat registry rows retain `extracted` status because
+their generated-symbol lists include shared `Game.apply` declarations spanning
+other stages. The registry deliberately requires unconditional coverage of every
+listed declaration before promoting a whole row. Its policy is unchanged.
+The GH-6 combat obligations above are checked; whole-engine history composition,
+turn/cleanup and interface proofs remain assigned to subsequent stages. No
+whole-engine or machine-code verification claim is made.
+
+`./scripts/check-engine` builds these modules after fresh pinned extraction and
+runs the transitive axiom/type audit. `./scripts/verify` and the fresh independent
+review remain mandatory delivery gates; exact candidate evidence is recorded in
+the issue workpad and PR. Existing Rust regressions cover simultaneous deaths,
+no lethal-first/order restriction, blocked-without-blockers, terminal damage,
+maximum capacities and blocker eligibility. Tests supplement these proofs.
 
 ## Measurement checkpoint
 

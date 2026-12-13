@@ -1457,7 +1457,16 @@
         "CombatResolution.Effect",
         "CombatFinish.Advance",
         "CombatAssignMenu.Menu",
-        "CombatAssign.Effect"
+        "CombatAssign.Effect",
+        "CombatReach.Reach",
+        "CombatAttackComplete.EligibleIDs",
+        "CombatAttackComplete.Declared",
+        "CombatBlockComplete.Legal",
+        "CombatBlockComplete.pairs",
+        "CombatReach.Bounded",
+        "CombatAllocationPlan.Fits",
+        "CombatAllocationPlan.Resolved",
+        "CombatAllocationPlan.LegalTarget"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1510,11 +1519,18 @@
         "CombatFinish.finish_blocks",
         "CombatAssignMenu.menu",
         "CombatAssignMenu.blocker_index",
-        "CombatAssign.assign"
+        "CombatAssign.assign",
+        "CombatInvariant.finish_blocks_valid",
+        "CombatInvariant.assign_valid",
+        "CombatAttackComplete.complete",
+        "CombatBlockComplete.complete",
+        "CombatBlockComplete.complete_finish",
+        "CombatAllocationPlan.complete",
+        "CombatAllocationPlan.finish_complete"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "GH-6 is incomplete. Declaration invariant preservation, pending selection, exact Assign and whole snapshot resolution are checked. Complete incremental declaration/allocation histories and post-resolution invariant preservation remain. See docs/proof-combat.md."
+      "remaining": "GH-6 combat premises, exported-transition preservation, constructive declaration/allocation histories and whole snapshot resolution are checked. This broad registry row includes shared Game.apply declarations spanning other stages, and retains extracted status under the fail-closed whole-declaration policy. Whole-engine history/interface/turn composition remains for subsequent stages. See docs/proof-combat.md."
     },
     {
       "rule": "Allocate and resolve",
@@ -1590,7 +1606,16 @@
         "CombatResolution.Effect",
         "CombatFinish.Advance",
         "CombatAssignMenu.Menu",
-        "CombatAssign.Effect"
+        "CombatAssign.Effect",
+        "CombatReach.Reach",
+        "CombatAttackComplete.EligibleIDs",
+        "CombatAttackComplete.Declared",
+        "CombatBlockComplete.Legal",
+        "CombatBlockComplete.pairs",
+        "CombatReach.Bounded",
+        "CombatAllocationPlan.Fits",
+        "CombatAllocationPlan.Resolved",
+        "CombatAllocationPlan.LegalTarget"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1637,11 +1662,18 @@
         "CombatFinish.finish_blocks",
         "CombatAssignMenu.menu",
         "CombatAssignMenu.blocker_index",
-        "CombatAssign.assign"
+        "CombatAssign.assign",
+        "CombatInvariant.finish_blocks_valid",
+        "CombatInvariant.assign_valid",
+        "CombatAttackComplete.complete",
+        "CombatBlockComplete.complete",
+        "CombatBlockComplete.complete_finish",
+        "CombatAllocationPlan.complete",
+        "CombatAllocationPlan.finish_complete"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "GH-6 is incomplete. Declaration invariant preservation, pending selection, exact Assign and whole snapshot resolution are checked. Complete incremental declaration/allocation histories and post-resolution invariant preservation remain. See docs/proof-combat.md."
+      "remaining": "GH-6 combat premises, exported-transition preservation, constructive declaration/allocation histories and whole snapshot resolution are checked. This broad registry row includes shared Game.apply declarations spanning other stages, and retains extracted status under the fail-closed whole-declaration policy. Whole-engine history/interface/turn composition remains for subsequent stages. See docs/proof-combat.md."
     },
     {
       "rule": "Phases and cleanup",
@@ -3272,6 +3304,115 @@
       ],
       "status": "proved-refinement",
       "scope": "Exported Assign safely increments exactly one chosen allocation by one while below attacker power, then invokes pending-or-whole-resolution; exact state effect."
+    },
+    {
+      "theorem": "CombatInvariant.finish_blocks_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Initialized invariant, Block, no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported FinishBlocks preserves full validity and ID budget in both pending and resolving branches."
+    },
+    {
+      "theorem": "CombatInvariant.assign_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "CombatAssignMenu.Menu"
+      ],
+      "assumptions": [
+        "Initialized invariant, Damage, no outcome, legal Assign menu choice."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Assign preserves full validity and ID budget in both pending and resolving branches, including simultaneous zone changes and life outcome."
+    },
+    {
+      "theorem": "CombatAttackComplete.complete",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "CombatAttackComplete.EligibleIDs",
+        "CombatAttackComplete.Declared"
+      ],
+      "assumptions": [
+        "Initialized invariant, Attack, no outcome; any distinct optional list of eligible attacker IDs."
+      ],
+      "status": "proved-refinement",
+      "scope": "Constructs a successful history of exactly list length plus one actual Game.apply transitions: every requested attack, then FinishAttacks. Final declared IDs are exactly the original declarations plus the requested list; empty choices are included."
+    },
+    {
+      "theorem": "CombatBlockComplete.complete",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "CombatBlockComplete.Legal",
+        "CombatBlockComplete.pairs"
+      ],
+      "assumptions": [
+        "Initialized invariant, Block, no outcome; any initially legal list of blocker/attacker pairs with distinct blockers."
+      ],
+      "status": "proved-refinement",
+      "scope": "Constructs all incremental block assignments. Targets may repeat; the exact resulting blocker/attacker multiset is the old multiset plus the requested pairs."
+    },
+    {
+      "theorem": "CombatBlockComplete.complete_finish",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "CombatBlockComplete.Legal",
+        "CombatFinish.Advance"
+      ],
+      "assumptions": [
+        "Initialized invariant, Block, no outcome; any initially legal list of blocker/attacker pairs with distinct blockers."
+      ],
+      "status": "proved-refinement",
+      "scope": "Constructs the assignments followed by FinishBlocks, including empty choices, retaining exact declarations, full invariant and pending-or-resolution effect."
+    },
+    {
+      "theorem": "CombatAllocationPlan.complete",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Bounded",
+        "CombatAllocationPlan.Fits",
+        "CombatAllocationPlan.Resolved"
+      ],
+      "assumptions": [
+        "Initialized invariant, Damage, no outcome; any target distribution componentwise above current assignments and with full per-attacker power sums."
+      ],
+      "status": "proved-refinement",
+      "scope": "Constructs a bounded successful history of actual Assign transitions reaching exactly that distribution and whole snapshot resolution. Targets are natural amounts with no toughness or ordering restriction."
+    },
+    {
+      "theorem": "CombatAllocationPlan.finish_complete",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Bounded",
+        "CombatAllocationPlan.LegalTarget",
+        "CombatAllocationPlan.Resolved"
+      ],
+      "assumptions": [
+        "Initialized invariant, Block, no outcome; any natural amount per attacker/blocker pair summing to each blocked attacker power."
+      ],
+      "status": "proved-refinement",
+      "scope": "Constructs FinishBlocks and all necessary Assign transitions, then resolves the exact target distribution with the original snapshot and preserved invariant. Includes empty blockers and overassignment. At most 202 transitions under the two-deck bound."
     }
   ],
   "upstream_identifiers": [
