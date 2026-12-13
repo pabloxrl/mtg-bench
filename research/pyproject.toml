@@ -3,4 +3,4 @@ name = "mtg-data"
 version = "0.1.0"
 description = "Offline text-only Magic research source snapshots"
 requires-python = "==3.14.3"
-dependencies = []
+dependencies = ["duckdb==1.4.3"]

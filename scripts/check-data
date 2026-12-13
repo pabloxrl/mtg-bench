@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-data_python="${MTG_DATA_PYTHON:-python3.14}"
+data_python="${MTG_DATA_PYTHON:-$PWD/.artifacts/data-venv/bin/python}"
+if [[ ! -x "$data_python" ]]; then
+  if [[ -z "${MTG_DATA_PYTHON:-}" ]]; then
+    exec ./scripts/bazel test //research:snapshots_test //research:catalog_test
+  fi
+  echo "MTG_DATA_PYTHON must name an executable Python 3.14.3 with research/requirements.txt installed" >&2
+  exit 1
+fi
 "$data_python" -c 'import sys; assert sys.version_info[:3] == (3, 14, 3), "Install Python 3.14.3 (research/.python-version)"'
 PYTHONPATH=research "$data_python" -B -m unittest discover -s research/tests -p 'test_*.py'

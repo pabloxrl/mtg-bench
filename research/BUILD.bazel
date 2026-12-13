@@ -4,6 +4,7 @@ py_library(
     name = "mtg_data",
     srcs = glob(["mtg_data/*.py"]),
     imports = ["."],
+    deps = ["@research_pip//duckdb"],
 )
 py_binary(
     name = "cli",
@@ -14,6 +15,14 @@ py_test(
     name = "snapshots_test",
     srcs = ["tests/test_snapshots.py"],
     main = "tests/test_snapshots.py",
+    data = glob(["tests/fixtures/*"]),
+    deps = [":mtg_data"],
+)
+
+py_test(
+    name = "catalog_test",
+    srcs = ["tests/test_catalog.py"],
+    main = "tests/test_catalog.py",
     data = glob(["tests/fixtures/*"]),
     deps = [":mtg_data"],
 )

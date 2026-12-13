@@ -161,4 +161,9 @@ respective owners. No card art is included.
 Capture immutable, text-only Scryfall Oracle/Default source snapshots with the
 [research CLI](docs/source-snapshots.md). This data package is separate from the
 verified two-deck engine; importing cards does not make them playable or proved.
-Catalog queries and embeddings are planned subsequent work.
+Parquet normalization and dated Standard observations are implemented; feature
+experiments and embeddings remain subsequent work.
+
+The [research catalog guide](docs/research-catalog.md) normalizes immutable source
+snapshots into text-only Parquet cards, ordered faces, printings and dated legality
+observations. Imported cards remain outside runtime support and proof coverage.

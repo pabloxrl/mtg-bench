@@ -1,20 +1,21 @@
 # Archive a source, then work offline
 
 The research package captures Scryfall's Oracle Cards and optionally Default Cards.
-It does not change runtime card support or any two-deck proof. Catalog tables,
-features, embeddings and an engine bridge are subsequent tasks, not implemented commands.
+It does not change runtime card support or any two-deck proof. [Normalized Parquet catalogs](research-catalog.md) are implemented. Features,
+embeddings and an engine bridge remain subsequent tasks.
 
-Use Python **3.14.3** (`research/.python-version`); the package uses only the
-standard library and has zero third-party runtime dependencies. Bazel pins
+Use Python **3.14.3** (`research/.python-version`); snapshot capture uses only the
+standard library. Catalog normalization uses pinned DuckDB; see the catalog guide
+for venv setup (required for the CLI). Bazel pins
 `rules_python` 1.9.3 and the same Python interpreter. From the repository root:
 
 ```sh
 mkdir -p .artifacts
-PYTHONPATH=research python3.14 -m mtg_data list --output .artifacts/sources.json
+PYTHONPATH=research .artifacts/data-venv/bin/python -m mtg_data list --output .artifacts/sources.json
 # Copy the selection_id next to oracle_cards in the output (or default_cards).
-PYTHONPATH=research python3.14 -m mtg_data import \
+PYTHONPATH=research .artifacts/data-venv/bin/python -m mtg_data import \
   --selection-file .artifacts/sources.json --selection-id <selection_id>
-PYTHONPATH=research python3.14 -m mtg_data inspect <snapshot_id>
+PYTHONPATH=research .artifacts/data-venv/bin/python -m mtg_data inspect <snapshot_id>
 ```
 
 Bazel exposes the same CLI as `./scripts/bazel run //research:cli -- --help`
@@ -23,8 +24,8 @@ Bazel runs commands in its runfiles working directory: pass absolute paths for
 `--store`, `--output` and `--selection-file` when invoking imports through Bazel.
 `./scripts/check-data` runs those tests locally; `./scripts/verify` includes both
 entry points alongside every preceding Rust, extraction, Lean and audit check.
-The local check selects `python3.14` (or `MTG_DATA_PYTHON`) and checks the exact
-patch version, avoiding a different system `python3`. Default verification makes
+The local check selects the catalog venv (or `MTG_DATA_PYTHON`) and checks the exact
+patch version, falling back to pinned Bazel tests when no venv exists. Default verification makes
 no Scryfall requests or model downloads.
 
 `list` discovers current URLs from `https://api.scryfall.com/bulk-data`. Its output
@@ -43,8 +44,8 @@ not a gameplay-content hash. It preserves unknown fields, ordered textual faces,
 missing fields, symbolic values and raw image URL strings unchanged. Only the
 selected bulk JSONL gzip URL on `data.scryfall.io` is fetched; redirects and image
 URLs are rejected. There are no image-processing or vision dependencies and no
-image downloads, rendering, OCR or image embeddings. Future normalized catalogs,
-tutorials and features must exclude image/artwork fields.
+image downloads, rendering, OCR or image embeddings. Normalized catalogs exclude image/artwork fields; future tutorials and features
+must preserve this boundary.
 
 A manifest records schema version, parser version, source metadata, selection ID,
 fetch start/completion times, HTTP metadata, byte count, record count and hash.

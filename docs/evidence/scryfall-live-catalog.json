@@ -1,0 +1,191 @@
+{
+  "kind": "live-source-normalization",
+  "offline_verification": false,
+  "observed_at": "2026-12-13T16:59:56.601048+00:00",
+  "source_receipt": "docs/evidence/scryfall-live-import.json",
+  "method": "Normalize both previously archived full live exports offline; no new API or image requests.",
+  "conditions": {
+    "host": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.3",
+    "duckdb": "1.4.3",
+    "threads": 2,
+    "measurement": "single cold catalog build per archive, includes source integrity validation and publication; warm OS cache possible; not a benchmark guarantee"
+  },
+  "catalogs": [
+    {
+      "catalog_id": "d7970c6b8008f9441f7f67bf15439e4c2dfa282c1879e81cf0c0a1e69e41e147",
+      "source_snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+      "source_sha256": "e859b6af5e03d46539f0635d718cfdc6716ce03c8cef7f7d32454de8f36c680d",
+      "source_type": "oracle_cards",
+      "schema_version": 1,
+      "normalizer": "scryfall-text-v1",
+      "elapsed_seconds": 21.644,
+      "input_records": 39412,
+      "status": "complete",
+      "tables": {
+        "cards": {
+          "rows": 39412,
+          "logical_sha256": "111456e069e05f64b786968f723668a9ce3ae38ba4fb471cba508ad5c17acdd7",
+          "sha256": "d3bb5ff604e47c28586abc00c36be9bb4fa4bdf41473b44b0b39cc01e89ba71e"
+        },
+        "faces": {
+          "rows": 42804,
+          "logical_sha256": "1ac9d86f5dba5bd3478b9eec530cf424b0e09921a1d90d4836b574bc83a25d2d",
+          "sha256": "b5aab0c03acc7eb04c9aeb73d7618aaa377a7a6413df637e253edb26424a42cb"
+        },
+        "printings": {
+          "rows": 39412,
+          "logical_sha256": "52bfd1e9cc069b80d7bad5a3ecaade69ad0009bfd9f5a8f122c2ea65394d8c15",
+          "sha256": "fad22493527e0f741737765fc0d531025d903d3b756c09a38a20590e0bccdde0"
+        },
+        "legalities": {
+          "rows": 906476,
+          "logical_sha256": "d128d869d793f5c0d80f37115dcf06dfa49634f49a44e7d9433feb2d101fb28c",
+          "sha256": "f0d0b47c6e30da5c983ade0d8295c8b3447c015825a5421ee1fd2830e337bf12"
+        },
+        "quarantine": {
+          "rows": 0,
+          "logical_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sha256": "0bbde44c909aebdf70e6ce106f1d699c12e1cf44872b9dae8b91532bb6e583d4"
+        }
+      },
+      "quarantine_reasons": [],
+      "multiple_version_oracle_ids": 0,
+      "samples": [
+        [
+          "Cori-Steel Cutter",
+          "banned",
+          "arena_format_unspecified",
+          1
+        ],
+        [
+          "Cori-Steel Cutter",
+          "banned",
+          "mtgo",
+          1
+        ],
+        [
+          "Cori-Steel Cutter",
+          "banned",
+          "paper",
+          1
+        ],
+        [
+          "Leyline of Resonance",
+          "legal",
+          "arena_format_unspecified",
+          1
+        ],
+        [
+          "Leyline of Resonance",
+          "legal",
+          "mtgo",
+          1
+        ],
+        [
+          "Leyline of Resonance",
+          "legal",
+          "paper",
+          1
+        ]
+      ]
+    },
+    {
+      "catalog_id": "0db31aca5baa1d52ca44e87d6ccda9f5df6e81a81aec93bd4b2def2276738377",
+      "source_snapshot_id": "b0773aee78c82679e20c0cb0acabf2596ac23053edc146ae6878ff6662562ee3",
+      "source_sha256": "ddc8897cbb2b8244f8a68c528d85edde8eab5910014e84d2f8ffe7c3fc2b394c",
+      "source_type": "default_cards",
+      "schema_version": 1,
+      "normalizer": "scryfall-text-v1",
+      "elapsed_seconds": 60.634,
+      "input_records": 120287,
+      "status": "complete_with_quarantine",
+      "tables": {
+        "cards": {
+          "rows": 39412,
+          "logical_sha256": "0269c05a1f4f28492be7d09fed2949dd28a1fe872ed41912b31c260b14261c3b",
+          "sha256": "190dec2821807813220024a1ae8df0f1a6dcfe53080f88fed03951e151f74dd8"
+        },
+        "faces": {
+          "rows": 42804,
+          "logical_sha256": "0277dadba57f3375ee2989b92839c34bf13692fbe7c6a9be4997e7070992b91e",
+          "sha256": "705c033769eff489bce8c873db09fc1730865506d148ebda535083567875ffe8"
+        },
+        "printings": {
+          "rows": 120195,
+          "logical_sha256": "2ff1f6767fae07724ca00fa4ed4ee3c83323fbf3ccce19e7122cac3fb3e63d4b",
+          "sha256": "2c07f213e71892f517bed4fc14982fb32c41be660a30f04fbc2cb80730633a37"
+        },
+        "legalities": {
+          "rows": 2764485,
+          "logical_sha256": "9252f6f71110c3098ffbbb665f028e4f593adad6e715f1b12b022ca4749d9d4e",
+          "sha256": "047b61475932a267a8008a6a86ebd5520c87809418766020cf143565534cb08f"
+        },
+        "quarantine": {
+          "rows": 92,
+          "logical_sha256": "ac37655603ef1bb8e243420c235c5ee9c69943959dba75e567a3783bd240e1ad",
+          "sha256": "0cd5aea60ba18152ea23368fabffee932179238d9a92e12eb0d6d840e6b5ff54"
+        }
+      },
+      "quarantine_reasons": [
+        [
+          "missing/non-string oracle_id; no identity inferred from name or faces",
+          92
+        ]
+      ],
+      "multiple_version_oracle_ids": 0,
+      "samples": [
+        [
+          "Cori-Steel Cutter",
+          "banned",
+          "arena_format_unspecified",
+          1
+        ],
+        [
+          "Cori-Steel Cutter",
+          "banned",
+          "mtgo",
+          2
+        ],
+        [
+          "Cori-Steel Cutter",
+          "banned",
+          "paper",
+          4
+        ],
+        [
+          "Leyline of Resonance",
+          "legal",
+          "arena_format_unspecified",
+          1
+        ],
+        [
+          "Leyline of Resonance",
+          "legal",
+          "mtgo",
+          2
+        ],
+        [
+          "Leyline of Resonance",
+          "legal",
+          "paper",
+          4
+        ]
+      ]
+    }
+  ],
+  "official_scope_check": {
+    "checked_at": "2026-12-13",
+    "sources": [
+      "https://magic.wizards.com/en/formats/standard",
+      "https://magic.wizards.com/en/banned-restricted-list"
+    ],
+    "findings": [
+      "Official Standard page distinguishes paper and digital availability; set release alone is insufficient.",
+      "Cori-Steel Cutter is on the official Standard banned list; sampled provider Standard observations agree.",
+      "Official list qualifies Leyline of Resonance ban as Arena Best-of-One; provider generic standard is legal. The catalog retains legal with arena_format_unspecified and does not claim BO1 validity."
+    ],
+    "coverage": "Manual scope and named-sample comparison only; not independent verification of every card/platform or historical effective dates."
+  },
+  "model_integration": "none; not part of GH-11"
+}
