@@ -559,7 +559,7 @@ fn reachable_information_boundaries_and_clone_isolation() {
                         } else {
                             Action::Keep
                         }
-                    } else if random(&mut policy_rng) % 4 == 0 {
+                    } else if random(&mut policy_rng).is_multiple_of(4) {
                         actions[(random(&mut policy_rng) % actions.len() as u64) as usize].clone()
                     } else {
                         bot(&game.observe(game.actor())).unwrap()
