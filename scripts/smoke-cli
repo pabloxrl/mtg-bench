@@ -43,3 +43,47 @@ assert run('bench', '2', '18446744073709551615', 'green', 'white').returncode ==
 assert run('demo', 'oops', 'green', 'white').returncode == 2
 assert run('demo', '42', 'blue', 'white').returncode == 2
 print('CLI malformed input, EOF, deterministic demo, human/demo replay, and argument checks passed')
+
+# Setup is a CLI concern: all ordered pairings reach decisions and complete.
+assert 'Bigger on the Inside' in run('decks').stdout
+assert 'First to the Field' in run('decks').stdout
+for deck, land, creature in [('green', 'Forest', 'Vastwood Gorger'), ('white', 'Plains', 'Savannah Lions')]:
+    inspected = run('decks', deck)
+    assert inspected.returncode == 0
+    assert f'16 x {land}' in inspected.stdout and f'4 x {creature}' in inspected.stdout
+    assert sum(int(line.strip().split()[0]) for line in inspected.stdout.splitlines()[1:]) == 40
+for command in ['play', 'demo', 'bench', 'replay', 'decks']:
+    for flag in ['--help', '-h']:
+        p = run(command, flag)
+        assert p.returncode == 0 and 'default seed is 42' in p.stdout
+        assert 'Your deck [' not in p.stdout
+for args in [('play', 'oops'), ('play', '42', 'green'), ('play', '42', 'green', 'blue'), ('decks', 'blue'), ('decks', 'green', 'white')]:
+    p = run(*args)
+    assert p.returncode == 2 and 'Your deck [' not in p.stdout
+for setup in ['', '1\n', 'quit\n', '1\nquit\n']:
+    p = run('play', input=setup)
+    assert p.returncode == 0 and 'no game started' in p.stdout
+    assert 'REPLAY' not in p.stdout and 'Your hand:' not in p.stdout
+for human in ['green', 'white']:
+    for opponent in ['green', 'white']:
+        demo = run('demo', '42', human, opponent)
+        assert demo.returncode == 0 and 'Game over:' in demo.stdout
+        lines = demo.stdout.splitlines()
+        choices = [lines[i-1].removeprefix('CHOICE ') for i, line in enumerate(lines) if line.startswith('One:')]
+        actions = '\n'.join(choices) + '\n'
+        explicit = run('play', '42', human, opponent, input=actions)
+        picked = run('play', input=f'bad\n0\n3\nhelp\n{human}\n{opponent}\n' + actions)
+        assert explicit.returncode == picked.returncode == 0
+        assert 'Your deck [' not in explicit.stdout
+        assert picked.stdout.count('Choose 1 (green)') == 3
+        assert '16 x Forest' in picked.stdout and '16 x Plains' in picked.stdout
+        assert picked.stdout[picked.stdout.index('REPLAY v1'):] == explicit.stdout
+        assert 'Game over:' in picked.stdout and 'Next decision:' in picked.stdout
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'picked.txt'
+            path.write_text(picked.stdout)
+            assert 'finished' in run('replay', str(path)).stdout
+        assert run('bench', '1', '42', human, opponent).returncode == 0
+p = run('play', '7', input='2\n1\n3\n')
+assert p.returncode == 0 and 'REPLAY v1 7 white green' in p.stdout and 'Concession' in p.stdout
+print('Deck inspection, picker help/errors/EOF, explicit paths and all four complete pairings passed')

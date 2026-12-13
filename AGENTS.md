@@ -1,5 +1,8 @@
 # Working on mtg-bench
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for check commands and
+[the architecture guide](docs/architecture.md) for source entry points and boundaries.
+
 Build a small, understandable Magic: The Gathering research engine. Read the assigned issue and its milestone plan: docs/formal-verification-plan.md for rules proofs, docs/card-data-plan.md for the subsequent research-data work.
 
 - Use Rust for the engine. Keep the deterministic rules core independent of terminal I/O, policies, clocks, networking, and logging. Use safe Rust; measure performance rather than promising it.

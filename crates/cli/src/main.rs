@@ -160,11 +160,121 @@ fn number(line: &str, count: usize) -> Result<usize, &'static str> {
         Ok(n - 1)
     }
 }
+fn deck_name(deck: Deck) -> &'static str {
+    match deck {
+        Deck::Green => "green",
+        Deck::White => "white",
+    }
+}
+fn list_decks() {
+    println!("1. green — Bigger on the Inside: build toward larger creatures.");
+    println!("2. white — First to the Field: deploy small creatures early.");
+    println!("Each has 40 cards: 16 basic lands and 24 creatures. Mirrors are welcome.");
+}
+fn inspect_deck(deck: Deck) {
+    println!("{} — card list:", deck_name(deck));
+    let cards = deck.cards();
+    let mut seen = Vec::new();
+    for card in &cards {
+        if !seen.contains(card) {
+            println!(
+                "  {} x {}",
+                cards.iter().filter(|c| *c == card).count(),
+                card.facts().name
+            );
+            seen.push(*card);
+        }
+    }
+}
+fn pick_deck(seat: &str) -> Result<Option<Deck>, String> {
+    loop {
+        print!("{seat} deck [1/2, green/white, help, quit]: ");
+        io::stdout().flush().map_err(|e| e.to_string())?;
+        let mut line = String::new();
+        if io::stdin()
+            .read_line(&mut line)
+            .map_err(|e| e.to_string())?
+            == 0
+        {
+            println!("\nEOF: setup cancelled; no game started.");
+            return Ok(None);
+        }
+        match line.trim() {
+            "1" | "green" => return Ok(Some(Deck::Green)),
+            "2" | "white" => return Ok(Some(Deck::White)),
+            "quit" => {
+                println!("Setup cancelled; no game started.");
+                return Ok(None);
+            }
+            "help" | "?" => {
+                list_decks();
+                inspect_deck(Deck::Green);
+                inspect_deck(Deck::White);
+            }
+            _ => println!("Choose 1 (green) or 2 (white); help lists cards, quit cancels."),
+        }
+    }
+}
+fn help() {
+    println!(
+        "Tiny table — 40-card teaching decks
+
+cargo run -p mtg-cli -- decks [green|white]
+cargo run -p mtg-cli -- play [SEED]
+cargo run -p mtg-cli -- play SEED DECK DECK
+cargo run -p mtg-cli -- demo SEED DECK DECK
+cargo run --release -p mtg-cli -- bench GAMES FIRST_SEED DECK DECK
+cargo run -p mtg-cli -- replay MATCH.txt
+
+play [SEED] asks for your deck and the bot's deck; default seed is 42.
+Explicit deck arguments skip the picker. Decks: green or white; mirrors work.
+Player 1 is human and starts. Enter numbered legal actions; Concede ends a game.
+Piped setup reads the same two choices; EOF cancels setup or truncates a game.
+play/demo print replay headers and choices; recordings reconstruct hidden state.
+Limits are not game-rule draws. Use COMMAND --help for this help."
+    );
+}
 fn run() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.is_empty() || args[0] == "--help" {
-        println!("Tiny table — 40-card teaching decks\n\ncargo run -p mtg-cli -- play 42 green white\ncargo run -p mtg-cli -- demo 42 green white\ncargo run --release -p mtg-cli -- bench 1000 0 green white\ncargo run -p mtg-cli -- replay MATCH.txt\n\nPlayer 1 starts; in play mode you are player 1. Decks: green or white.\nplay/demo print a replay header and numbered choices; save those lines to replay.\nEOF exits as a truncation. Limits are not game-rule draws.");
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if args.is_empty()
+        || args == ["--help"]
+        || args == ["-h"]
+        || (args.len() == 2
+            && ["play", "demo", "bench", "replay", "decks"].contains(&args[0].as_str())
+            && ["--help", "-h"].contains(&args[1].as_str()))
+    {
+        help();
         return Ok(());
+    }
+    if args[0] == "decks" {
+        match args.len() {
+            1 => list_decks(),
+            2 => inspect_deck(Deck::parse(&args[1])?),
+            _ => return Err("usage: decks [green|white]".into()),
+        }
+        return Ok(());
+    }
+    if args[0] == "play" && args.len() <= 2 {
+        let seed: u64 = args
+            .get(1)
+            .map(|s| s.parse().map_err(|_| "invalid seed"))
+            .transpose()?
+            .unwrap_or(42);
+        println!("Choose both decks. You are Player 1; seed {seed}.");
+        list_decks();
+        let Some(human) = pick_deck("Your")? else {
+            return Ok(());
+        };
+        let Some(opponent) = pick_deck("Bot's")? else {
+            return Ok(());
+        };
+        println!(); // Keep the replay header on its own line for piped setup.
+        args = vec![
+            "play".into(),
+            seed.to_string(),
+            deck_name(human).into(),
+            deck_name(opponent).into(),
+        ];
     }
     if args[0] == "replay" {
         if args.len() != 2 {
