@@ -18,6 +18,7 @@ import time
 
 REPO = "pabloxrl/mtg-bench"
 IDENTITY = "pabloxrl <3399745+pabloxrl@users.noreply.github.com>"
+OPERATOR_LABEL = "needs-operator"
 
 
 class RepairNeeded(ValueError):
@@ -213,6 +214,10 @@ def _poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache
         save(state_path, state)
     if state["snapshot_sha256"] != digest(snapshot / "manifest.json"):
         raise ValueError("Controller state belongs to another Symphony snapshot")
+    record = gh(f"issues/{issue}")
+    if record.get("state") == "open" and any(item["name"] == OPERATOR_LABEL for item in record.get("labels", [])):
+        remove_readiness(issue, record, manifest["project"]["tracker"]["ready_label"], dry_run)
+        return "waiting for essential operator input (needs-operator)"
     if state.get("merged"):
         if dry_run:
             return "already merged; dry run, no issue update"
@@ -302,6 +307,9 @@ def queue_repair(issue, snapshot, state_dir, reason, dry_run):
     record = gh(f"issues/{issue}")
     if record["state"] != "open":
         return "issue closed; no repair dispatched"
+    if any(item["name"] == OPERATOR_LABEL for item in record["labels"]):
+        remove_readiness(issue, record, manifest["project"]["tracker"]["ready_label"], dry_run)
+        return "waiting for essential operator input (needs-operator)"
     prs = gh(f"pulls?state=open&head=pabloxrl:agent/gh-{issue}&base=main")
     if len(prs) != 1:
         return "PR no longer eligible; no repair dispatched"
@@ -444,7 +452,7 @@ def pause_queue(queue, label):
             remove_readiness(issue, record, label, False)
 
 
-def queue_gate(issue, queue, state_dir, label, dry_run=False, cache=None):
+def queue_gate(issue, queue, state_dir, label, dry_run=False, cache=None, workspace_root=None):
     cache = {} if cache is None else cache
     def cached(kind, number, get):
         key = (kind, number)
@@ -464,6 +472,9 @@ def queue_gate(issue, queue, state_dir, label, dry_run=False, cache=None):
         return False, "completed with verified integration receipt"
     if record["state"] != "open":
         return False, "issue closed without a current verified receipt; successors remain blocked"
+    if any(item["name"] == OPERATOR_LABEL for item in record["labels"]):
+        remove_readiness(issue, record, label, dry_run)
+        return False, "waiting for essential operator input (needs-operator)"
     predecessors = set()
     def ancestors(number):
         for dependency in queue["issues"][str(number)]:
@@ -487,6 +498,31 @@ def queue_gate(issue, queue, state_dir, label, dry_run=False, cache=None):
             gh(f"issues/{issue}/labels", "--method", "POST", "-f", f"labels[]={label}")
         state["released"].append(issue)
         save(state_dir / "queue.json", state)
+    elif not any(item["name"] == label for item in record["labels"]):
+        prs = gh(f"pulls?state=open&head=pabloxrl:agent/gh-{issue}&base=main")
+        if not prs:
+            if dry_run:
+                return False, "undelivered task needs continuation; dry run, no dispatch"
+            # Missing implementation or failed checks remain agent work. Only an
+            # explicit needs-operator label pauses this path for essential input.
+            if issue_revision(issue) != state["revisions"][str(issue)]:
+                raise ValueError("Queue acceptance changed before continuation")
+            feedback = {"issue": issue, "issue_revision": state["revisions"][str(issue)],
+                        "reason": "Released task is open with no readiness label and no open PR",
+                        "next_step": "Resume existing work. Implement missing code or proofs and repair failed checks; these are not operator-input blockers. Fetch current main, preserve changes, finish acceptance, then verify, independently review and deliver. Use needs-operator only for essential unavailable authentication, permission or requirements.",
+                        "time": time.time()}
+            if workspace_root is not None:
+                workspace = Path(workspace_root) / f"GH-{issue}"
+                if (workspace / ".git").exists():
+                    evidence = workspace / ".nv-evidence"
+                    target = evidence / "integration-feedback.json"
+                    if evidence.is_symlink() or target.is_symlink():
+                        raise ValueError("Refusing symlinked continuation feedback")
+                    save(target, feedback)
+            gh(f"issues/{issue}/labels", "--method", "POST", "-f", f"labels[]={label}")
+            state.setdefault("continuations", {})[str(issue)] = feedback
+            save(state_dir / "queue.json", state)
+            return True, "requeued unfinished work; missing implementation and failed checks remain actionable"
     return True, "released"
 
 
@@ -515,7 +551,8 @@ def main():
     args.state_dir.mkdir(parents=True, exist_ok=True)
     with (args.state_dir / "controller.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        label = snapshot_contract(args.snapshot.resolve())[0]["project"]["tracker"]["ready_label"] if queue else None
+        manifest = snapshot_contract(args.snapshot.resolve())[0] if queue else None
+        label = manifest["project"]["tracker"]["ready_label"] if queue else None
         if queue:
             queue_state(queue, args.state_dir)
         while True:
@@ -523,7 +560,7 @@ def main():
             gate_cache = {}
             for issue in args.issue:
                 try:
-                    eligible, message = queue_gate(issue, queue, args.state_dir, label, args.dry_run, gate_cache) if queue else (True, "")
+                    eligible, message = queue_gate(issue, queue, args.state_dir, label, args.dry_run, gate_cache, manifest["workspace_root"]) if queue else (True, "")
                     if eligible:
                         message = poll(issue, args.snapshot.resolve(), args.state_dir, args.dry_run, args.tool_cache, args.reuse_tool_cache)
                         gate_cache.clear()
