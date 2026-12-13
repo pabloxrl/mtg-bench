@@ -47,7 +47,10 @@ class CoverageGate(unittest.TestCase):
         self.check_rejected()
 
     def test_partial_proof_cannot_verify_whole_rule(self):
-        self.registry['rules'][0]['status'] = 'proved-refinement'
+        row = self.registry['rules'][0]
+        row['status'] = 'proved-refinement'
+        # Even a completed row must fail when reduced to one partial claim.
+        row['theorems'] = ['Catalog.table']
         self.check_rejected()
 
     def test_generated_axiom_rejected(self):

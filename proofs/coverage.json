@@ -1087,16 +1087,16 @@
         "TwoDeck.deck"
       ],
       "theorems": [
-        "Foundation.catalog_refines",
-        "Foundation.catalog_identity_refines",
-        "Foundation.land_refines",
-        "Foundation.deck_refines",
-        "Foundation.deck_size_and_lands",
-        "Foundation.deck_composition"
+        "Catalog.color_eq",
+        "Catalog.deck_eq",
+        "Catalog.card_clone",
+        "Catalog.table",
+        "Catalog.card",
+        "Catalog.deck"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "status": "proved-refinement",
+      "remaining": "Closed supported catalog and both deck constructors checked. Parsing unsupported names remains explicitly excluded from extraction and tested by the CLI/catalog gate."
     },
     {
       "rule": "Players and representation",
@@ -1524,7 +1524,9 @@
         "InterfacePreserve.accepted",
         "InterfaceAPI.apply_exact",
         "InterfaceAPI.preserves",
-        "InterfaceIndices.rejected"
+        "InterfaceIndices.rejected",
+        "ManaTrace.payment_trace",
+        "ManaTrace.initialized_payment"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -2285,17 +2287,13 @@
       ],
       "theorems": [
         "InterfaceClone.game",
-        "InterfaceReplay.isolated_total",
-        "Composition.accepted_effect",
-        "Composition.step_refines",
-        "Composition.initial_refines",
+        "InterfaceReplay.seeded_total",
         "Composition.initialized_history",
-        "Composition.observation_refines",
-        "Composition.initialized_observation"
+        "Composition.initialized_isolation"
       ],
       "assumptions": [],
-      "status": "extracted",
-      "remaining": "Exact extracted clone and total deterministic finite API replay with branch isolation checked. Full rules-trace refinement remains GH-9; no policy/search/UI feature is introduced."
+      "status": "proved-refinement",
+      "remaining": "No remaining history/copy obligation for finite typed histories of the supported API. Expanded Magic priority and mana observation equivalence remains a separate whole-game obligation."
     },
     {
       "rule": "Whole game",
@@ -4522,6 +4520,133 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Initialization, arbitrary finite typed history and observation correspondence together. Does not prove equivalence to expanded floating-mana/priority semantics."
+    },
+    {
+      "theorem": "Composition.initialized_isolation",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [
+        "Composition.Initial",
+        "Composition.History",
+        "InterfaceSafety.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Any finite reachable prefix can be cloned and replayed; original and sibling stay identical, branch history refines the composed stage effects, and all computations terminate without caller-supplied invariants."
+    },
+    {
+      "theorem": "ManaTrace.payment_trace",
+      "rust_declarations": [
+        "mtg_engine.Game.payment"
+      ],
+      "specs": [
+        "ManaTrace.Payment",
+        "ManaTrace.Expanded"
+      ],
+      "assumptions": [
+        "Initialized/preserved deployment invariant; live main phase; card belongs to acting hand."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual payment succeeds iff an explicit basic-land activation/spending trace exists. The trace projection erases land identities and floating mana, not full Game observations."
+    },
+    {
+      "theorem": "ManaTrace.initialized_payment",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.payment"
+      ],
+      "specs": [
+        "ManaTrace.Payment",
+        "ManaTrace.Expanded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "After any finite typed history from either deck pairing, main-phase hand-card payment has an explicit mana-trace witness iff it succeeds. Monocolor and bounds are derived, never supplied per move. This is not a full expanded-game simulation."
+    },
+    {
+      "theorem": "Catalog.color_eq",
+      "rust_declarations": [
+        "mtg_engine.cards.Color",
+        "mtg_engine.cards.Color.Insts.CoreCmpPartialEqColor.eq"
+      ],
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact comparison for every supported color."
+    },
+    {
+      "theorem": "Catalog.deck_eq",
+      "rust_declarations": [
+        "mtg_engine.cards.Deck",
+        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
+      ],
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact comparison for both supported deck constructors."
+    },
+    {
+      "theorem": "Catalog.card_clone",
+      "rust_declarations": [
+        "mtg_engine.cards.Card",
+        "mtg_engine.cards.Card.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact owned card clone."
+    },
+    {
+      "theorem": "Catalog.table",
+      "rust_declarations": [
+        "mtg_engine.cards.CATALOG",
+        "mtg_engine.cards.Facts"
+      ],
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact fourteen-entry extracted numeric catalog constant."
+    },
+    {
+      "theorem": "Catalog.card",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.facts",
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every supported index in Fin 14 has exact numeric facts, name, color and land classification."
+    },
+    {
+      "theorem": "Catalog.deck",
+      "rust_declarations": [
+        "mtg_engine.cards.Deck.cards"
+      ],
+      "specs": [
+        "Foundation.numericFacts",
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Both supported deck constructors return the exact ordered forty-card multiset, sixteen lands and twenty-four creatures."
     }
   ],
   "upstream_identifiers": [

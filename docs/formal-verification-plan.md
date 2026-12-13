@@ -8,8 +8,9 @@ This is a finite card pool: Forest, Plains, and the twelve existing vanilla crea
 
 The foundation now adds concrete extracted catalog/deck/player properties to
 `lose_life` and `lethal`; see `proof-foundation.md` and `proofs/coverage.json` for
-exact statements and domains. Every whole-rule row below remains **unverified**
-(status `extracted`), including rows with partial foundation theorems. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
+exact statements and domains. The GH-9 catalog/deck and history/copy rows are now proved; the other ten
+whole-rule rows below remain **unverified** (status `extracted`), including rows
+with partial foundation theorems. An executable model, generated Lean code, sampled simulation, or a passing test is not a refinement proof.
 
 ## What counts as complete
 

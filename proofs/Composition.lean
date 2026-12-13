@@ -290,4 +290,27 @@ theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
   step with observation_refines hlast viewer as ⟨o,ho⟩
   exact ⟨⟨g,hi,htrace⟩,hlast,ho⟩
 
+/-- Fork any state reached by a finite typed prefix. The extracted clone and
+branch replay terminate; the retained original and sibling remain exactly the
+prefix state, while every branch move refines the composed rules relation. -/
+theorem initialized_isolation (seed : U64) (decks : Array cards.Deck 2#usize)
+    (past branch : List (Player × Action)) :
+    (do let initial ← Game.new seed decks
+        let g ← InterfaceReplay.replay initial past
+        let original ← Game.Insts.CoreCloneClone.clone g
+        let sibling ← Game.Insts.CoreCloneClone.clone g
+        let copy ← Game.Insts.CoreCloneClone.clone g
+        let changed ← InterfaceReplay.replay copy branch
+        .ok (original,sibling,changed)) ⦃ r =>
+      r.1 = r.2.1 ∧
+      (∃ initial, Initial seed decks initial ∧ History initial past r.1) ∧
+      History r.1 branch r.2.2 ∧
+      Domain (OpeningRound.get decks) r.1 ∧
+      Domain (OpeningRound.get decks) r.2.2 ⦄ := by
+  step with initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with history_refines hinit past as ⟨g,hpast,hg⟩
+  simp only [InterfaceClone.game,bind_ok]
+  step with history_refines hg branch as ⟨changed,hbranch,hchanged⟩
+  exact ⟨⟨initial,hi,hpast⟩,hbranch,hg,hchanged⟩
+
 end Composition

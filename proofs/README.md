@@ -76,7 +76,8 @@ gate. Engine source/output hashes are in `engine-extraction.sha256`; the
 machine-readable inventory is `coverage.json`. See
 [the foundation architecture](../docs/proof-foundation.md) for precise roots,
 exclusions, input domains, changed API return types, and next-stage obligations.
-All twelve whole-rule rows remain unverified (status `extracted`).
+The later GH-9 catalog/deck and history/copy proofs close two required rows;
+the other ten whole-rule rows remain unverified (status `extracted`).
 
 ## Opening correspondence (GH-4)
 
@@ -157,3 +158,9 @@ The strict required-rule completion gate now deliberately makes `scripts/verify`
 fail while those rows remain unproved. All registered Lean proofs and axiom/type
 audits run before that final failure. Structural-only coverage checks cannot be
 used as a release or integration receipt.
+
+The resumed GH-9 work also checks `Catalog.lean`, constructor-to-branch copy
+isolation, and `ManaTrace.lean`. The latter proves finite resource-event language
+equality with explicit activations and mana expiration and connects single-card
+payment to reachable extracted states. It does not yet establish complete
+expanded-game or observation equivalence. See the composition audit above.

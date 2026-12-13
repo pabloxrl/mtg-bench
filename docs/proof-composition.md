@@ -84,13 +84,54 @@ No result here claims all Magic, ideal randomness, compiler correctness or forma
 GUI correctness. The existing CLI examples and baseline benchmark report remain
 unchanged; no performance improvement is claimed for proof/audit changes.
 
+## Additional checked coverage on resume
+
+`Catalog.lean` closes the catalog/deck row: the extracted fourteen-entry constant,
+all supported names/colors/numeric facts, land classification, exact deck lists
+and 16/24 land/creature counts, enum comparisons and card clone. The card theorem
+quantifies over `Fin 14`, the closed supported index domain. It does not expose
+an arbitrary unchecked card index as a supported public constructor.
+
+`Composition.initialized_isolation` closes the histories/copies row. Starting at
+the actual constructor, it runs any finite typed past, clones the resulting state
+three times through the extracted Clone, and runs an arbitrary finite branch.
+The original and sibling remain identical; both the past and branch have composed
+rule histories and preserved domains. No validity assumption is supplied by the
+caller. Earlier deterministic-replay and clone results remain retained and audited.
+
+`ManaTrace.lean` adds an explicit **resource** semantics with land activation,
+spending, unused-mana expiration at boundaries, land entry and untap. `erase`
+proves every finite expanded resource trace has a collapsed trace with at least
+as much remaining mana capacity; `expand` constructs one-land-at-a-time
+activations for every collapsed trace. `language` proves equality of finite
+resource-event languages. The projection deliberately erases activations,
+floating mana and land identities. It does **not** assert equality of tapped
+boards or legal menus: wasting mana can leave the expanded state with fewer
+resources, including across first-main to second-main boundaries.
+
+`payment_trace` connects existence of an explicit activation/spending trace to
+the actual extracted `Game.payment` result, including failure when unaffordable.
+`initialized_payment` derives this result after every finite typed history from
+`Game.new`, for live main-phase hand cards. Bounds and monocolor follow from the
+initialized/preserved domain. The language and activation lemmas occur in the
+transitive dependencies of this registered refinement theorem and are therefore
+included in the axiom audit. This is partial mana abstraction coverage, not an
+unconnected replacement implementation or a full expanded-game simulation.
+
+The registry now marks **two of twelve** required rule rows proved (catalog/decks
+and histories/copies); all nine newly registered theorems are also retained in
+`required-theorems.txt`. Every old claim remains in that inventory. The partial-row
+negative test now removes all but the catalog-table claim from the completed
+catalog row and verifies that the gate rejects the incomplete coverage.
+
 ## Remaining release obligations
 
-The existing mana-choice theorem establishes equal future affordability after
-spending equal numbers of eligible monocolored lands. It does **not** establish a
-trace equivalence with an explicit floating-mana model, unused-mana expiration,
-or deliberately tapping a land without spending its mana. The rules-scope prose
-is not a formal proof of those abstractions.
+The new resource language theorem does not yet lift to complete expanded game
+histories with casting zones, combat, phase order and authorized observations.
+That connection, including the precise projection of resource observations,
+remains required. Equality of raw menus cannot be inferred from resource-trace
+language equality. The earlier payment-choice theorem remains useful for
+identical monocolored land choices but is not by itself a whole-game proof.
 
 There is also no expanded priority/stack model with a checked equivalence to the
 collapsed API. Constructive complete attack/block/allocation histories cover all
@@ -103,20 +144,9 @@ Signed-versus-saturated terminal-life outcome equivalence is already checked by
 `TurnOutcomes.signed_life`; exact negative numerical life is intentionally not
 preserved. That theorem does not discharge the two unrelated abstraction gaps.
 
-Consequently the broad rule rows remain `extracted`. The default coverage gate
-now rejects every unproved required row. `scripts/verify` still rebuilds all
-registered proofs and audits their axioms/types before this final completion
-gate fails. `check-coverage --structural-only` exists for inventory regression
-tests and the earlier structural pass; it is explicitly not release evidence.
-The verification path always runs the strict default completion check last.
-
-The initial candidate passed the predecessor-style gate, but fresh independent
-review correctly rejected that gate because it allowed all twelve required rows
-to remain unproved. The corrected gate has no partial-coverage success state.
-The downgrade test checks every required row individually; mutation tests first
-require the unmodified structural baseline to pass, avoiding vacuous rejection
-from unrelated incomplete rules.
-
-GH-9 and the milestone remain incomplete. The remaining proofs and a fresh
-successful full verification/review are necessary before delivery. This is an
-explicit failing release gate, not a weakened definition of full verification.
+Ten broad rule rows remain `extracted`. The default coverage gate rejects every
+unproved required row. `scripts/verify` rebuilds all registered proofs and audits
+their axioms/types before the final completion gate. Structural-only checking is
+not release evidence. No gate, acceptance criterion or controller policy was
+weakened. GH-9 remains incomplete until full verification and fresh independent
+review pass for the exact candidate.

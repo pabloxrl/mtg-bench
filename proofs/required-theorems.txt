@@ -149,3 +149,12 @@ TurnSeats.untap
 TurnSeats.untap_loop
 lethal_refines
 lose_life_refines
+Composition.initialized_isolation
+ManaTrace.payment_trace
+ManaTrace.initialized_payment
+Catalog.color_eq
+Catalog.deck_eq
+Catalog.card_clone
+Catalog.table
+Catalog.card
+Catalog.deck

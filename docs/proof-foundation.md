@@ -18,7 +18,7 @@ are explicitly included, not external stubs. The needed standard-library
 types, constants and derived implementations) and their generated declarations,
 plus all 12 rule rows from `formal-verification-plan.md`. It records the exact
 13 refinement claims, specifications, input assumptions and remaining gaps.
-Rule rows remain `extracted`: the attached partial theorems do not discharge an
+At this foundation stage, rule rows remained `extracted`: partial theorems do not discharge an
 entire rule. The checker compares this inventory with regenerated declarations
 and requires every handwritten rules function to have an extracted source span.
 
