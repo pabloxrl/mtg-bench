@@ -111,3 +111,21 @@ checkouts. Existing installations are left unchanged; incomplete installations
 fail with a repair message rather than being silently overwritten. No absolute
 machine path is committed, and the environment variable contains a cache path,
 not credentials. Installation remains governed by `proofs/README.md`.
+
+## Continue unfinished work
+
+A released queue task that is still open, has no readiness label, and has no
+open PR is automatically returned to readiness while its acceptance is unchanged
+and every prerequisite remains verified. Missing code, incomplete proofs, failed
+checks, and ordinary implementation obstacles remain agent work. The controller
+records continuation instructions in local integration state and, when the
+worker checkout exists, `.nv-evidence/integration-feedback.json`. It does not
+post comments or rewrite acceptance. Existing readiness and open PRs do not
+cause repeated continuation dispatches; merge and review gates are unchanged.
+
+Use the explicit `needs-operator` label only when essential authentication,
+permission, or a required requirement/decision genuinely needs the user's input.
+That label pauses release, continuation, stale-delivery repair, and integration.
+Removing it allows the existing acceptance to continue. A failed implementation
+or unproved theorem alone is not a reason to use it. Changed acceptance still
+requires the documented reviewed restart instead of silently adopting new work.

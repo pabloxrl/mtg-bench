@@ -201,6 +201,12 @@ class RecoveryAndRepairTests(unittest.TestCase):
             integration.queue_repair(1, self.snapshot, self.root, "stale base", False)
         self.assertEqual(self.mutations(), [])
 
+    def test_operator_label_blocks_stale_delivery_repair(self):
+        self.record["labels"] = [{"name": "needs-operator"}]
+        result = integration.queue_repair(1, self.snapshot, self.root, "stale base", False)
+        self.assertIn("essential operator input", result)
+        self.assertEqual(self.mutations(), [])
+
     def test_local_failure_is_routed_to_repair(self):
         with patch.object(integration, "_poll", side_effect=integration.RepairNeeded("Local verification failed")):
             self.assertIn("queued worker repair", integration.poll(1, self.snapshot, self.root, False))
@@ -267,6 +273,12 @@ class QueueTests(unittest.TestCase):
     def call(self, endpoint, *args):
         if endpoint in {"issues/3", "issues/4"}:
             return self.records[int(endpoint[-1])]
+        if endpoint in {"issues/3/labels", "issues/4/labels"} and "POST" in args:
+            label = next(value.removeprefix("labels[]=") for value in args if value.startswith("labels[]="))
+            record = self.records[int(endpoint.split("/")[1])]
+            if not any(item["name"] == label for item in record["labels"]):
+                record["labels"].append({"name": label})
+            return record["labels"]
         if endpoint.startswith("pulls?"):
             return []
         return {}
@@ -293,6 +305,50 @@ class QueueTests(unittest.TestCase):
         self.completed.return_value = True
         self.assertTrue(integration.queue_gate(4, self.queue, self.state_dir, "ready")[0])
         self.assertEqual([c[0] for c in self.mutations()], ["issues/3/labels", "issues/4/labels"])
+
+    def test_released_undelivered_task_resumes_with_local_feedback(self):
+        integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.records[3]["labels"] = []  # worker stopped before creating a PR
+        workspace = self.root / "GH-3"
+        (workspace / ".git").mkdir(parents=True)
+        result = integration.queue_gate(3, self.queue, self.state_dir, "ready", workspace_root=self.root)
+        self.assertIn("requeued unfinished work", result[1])
+        self.assertEqual([c[0] for c in self.mutations()], ["issues/3/labels", "issues/3/labels"])
+        feedback = integration.read(workspace / ".nv-evidence/integration-feedback.json")
+        self.assertIn("Implement missing code or proofs", feedback["next_step"])
+        integration.queue_gate(3, self.queue, self.state_dir, "ready", workspace_root=self.root)
+        self.assertEqual(len(self.mutations()), 2)
+
+    def test_continuation_dry_run_and_existing_pr_never_requeue(self):
+        integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.records[3]["labels"] = []
+        before = integration.read(self.state_dir / "queue.json")
+        result = integration.queue_gate(3, self.queue, self.state_dir, "ready", True)
+        self.assertIn("dry run", result[1])
+        self.assertEqual(integration.read(self.state_dir / "queue.json"), before)
+        for draft in (False, True):
+            self.api.side_effect = lambda endpoint, *a: [{"draft": draft}] if endpoint.startswith("pulls?") else self.call(endpoint, *a)
+            integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.assertEqual(len(self.mutations()), 1)
+
+    def test_operator_label_pauses_initial_and_continuation_dispatch(self):
+        self.records[3]["labels"] = [{"name": "needs-operator"}]
+        result = integration.queue_gate(3, self.queue, self.state_dir, "ready")
+        self.assertIn("essential operator input", result[1])
+        self.assertFalse(result[0])
+        state = integration.read(self.state_dir / "queue.json")
+        state["released"] = [3]; integration.save(self.state_dir / "queue.json", state)
+        self.assertFalse(integration.queue_gate(3, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual(self.mutations(), [])
+
+    def test_completed_and_blocked_released_tasks_do_not_continue(self):
+        integration.queue_state(self.queue, self.state_dir)
+        state = integration.read(self.state_dir / "queue.json")
+        state["released"] = [3, 4]; integration.save(self.state_dir / "queue.json", state)
+        self.assertFalse(integration.queue_gate(4, self.queue, self.state_dir, "ready")[0])
+        self.records[3]["state"] = "closed"; self.completed.return_value = True
+        self.assertFalse(integration.queue_gate(3, self.queue, self.state_dir, "ready")[0])
+        self.assertEqual(self.mutations(), [])
 
     def test_closed_predecessor_without_receipt_does_not_unlock(self):
         self.records[3]["state"] = "closed"
