@@ -68,7 +68,7 @@ three files, and rerun full verification/review. Never hand-edit generated files
 production Game roots and all rules helpers, including the kernel bodies.
 `Foundation.lean` checks concrete deck/catalog/player properties and retains
 life/lethal correspondence. `StateSpec.lean` defines the state relation and
-validity predicate; their initialization/preservation remains unproved.
+validity predicate. GH-4 proves initialization and preservation throughout opening play, as described below.
 
 Run `./scripts/check-engine` for both kernel and engine extraction, compilation,
 proofs, coverage and transitive axiom audits, or `./scripts/verify` for the whole
@@ -78,11 +78,22 @@ machine-readable inventory is `coverage.json`. See
 exclusions, input domains, changed API return types, and next-stage obligations.
 All twelve whole-rule rows remain unverified (status `extracted`).
 
+## Opening correspondence (GH-4)
+
+`ShuffleBits.lean` through `OpeningAPI.lean` prove total bounded shuffle,
+initialization, London declarations/redraws/bottom order, opening legal menus,
+and invariant preservation for all seeds and all four deck pairings. Actual
+exported `Game.new`, `Game.apply`, `Game.legal_actions` and
+`Game.advance_mulligan` are connected to these results. Rejection sampling takes
+at most two draws for the thresholds in scope; no randomness or termination
+assumption is needed. See [the opening proof map](../docs/proof-opening.md) for
+the exact theorem boundaries and inductive preconditions.
+
 ## What this does not prove
 
-Even correspondence for both tiny primitives does **not** verify the engine's
-mulligans, mana, combat collection/mutation, observations, shuffle, CLI, or bot.
-Those have extracted implementations and Rust regression/invariant tests, but no complete refinement yet. The proof relies on the Lean kernel,
+The opening results do **not** verify mana, combat collection/mutation,
+observations, later phases, CLI, or bot. These retain Rust regression/invariant
+tests but lack complete refinement. The proof relies on the Lean kernel,
 Charon/Aeneas translation and standard-library models, and the compiler/toolchain
 boundary; it is not an end-to-end machine-code proof. Full-engine refinement is
 future work. The Rust engine must not be described as formally verified.

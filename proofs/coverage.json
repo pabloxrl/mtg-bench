@@ -488,8 +488,12 @@
         "mtg_engine.remove_card"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "List.eraseIdx"
+      ],
+      "theorems": [
+        "CardMoves.remove_spec"
+      ],
       "assumptions": []
     },
     {
@@ -498,8 +502,12 @@
         "mtg_engine.pop_card"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "List.reverse"
+      ],
+      "theorems": [
+        "Opening.pop_spec"
+      ],
       "assumptions": []
     },
     {
@@ -510,8 +518,12 @@
         "mtg_engine.draw_seven"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "List.reverse"
+      ],
+      "theorems": [
+        "Opening.draw_seven_spec"
+      ],
       "assumptions": []
     },
     {
@@ -591,9 +603,13 @@
       "generated": [
         "mtg_engine.random"
       ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "status": "proved-refinement",
+      "specs": [
+        "ShuffleBits.mix"
+      ],
+      "theorems": [
+        "Opening.random_refines"
+      ],
       "assumptions": []
     },
     {
@@ -606,8 +622,15 @@
         "mtg_engine.shuffle"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "Opening.sample",
+        "List.Perm"
+      ],
+      "theorems": [
+        "Opening.rejection_refines",
+        "Opening.shuffle_body_spec",
+        "Opening.shuffle_spec"
+      ],
       "assumptions": []
     },
     {
@@ -615,9 +638,13 @@
       "generated": [
         "mtg_engine.Seat.new"
       ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "status": "proved-refinement",
+      "specs": [
+        "Opening.SeatOpening"
+      ],
+      "theorems": [
+        "Opening.seat_new_spec"
+      ],
       "assumptions": []
     },
     {
@@ -625,9 +652,15 @@
       "generated": [
         "mtg_engine.Game.new"
       ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "status": "proved-refinement",
+      "specs": [
+        "TwoDeck.Valid",
+        "OpeningInvariant.Inv"
+      ],
+      "theorems": [
+        "Opening.game_new_spec",
+        "OpeningInvariant.initialized"
+      ],
       "assumptions": []
     },
     {
@@ -724,8 +757,12 @@
         "mtg_engine.Game.legal_actions"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "OpeningAPI.menu"
+      ],
+      "theorems": [
+        "OpeningAPI.menu_spec"
+      ],
       "assumptions": []
     },
     {
@@ -782,8 +819,12 @@
         "mtg_engine.Game.next_unkept"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "Mulligan.first"
+      ],
+      "theorems": [
+        "Mulligan.next_unkept_refines"
+      ],
       "assumptions": []
     },
     {
@@ -794,8 +835,12 @@
         "mtg_engine.Game.next_bottom"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "Mulligan.first"
+      ],
+      "theorems": [
+        "Mulligan.next_bottom_refines"
+      ],
       "assumptions": []
     },
     {
@@ -803,9 +848,15 @@
       "generated": [
         "mtg_engine.Game.advance_mulligan"
       ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "status": "proved-refinement",
+      "specs": [
+        "Mulligan.advance",
+        "Mulligan.advanceGame"
+      ],
+      "theorems": [
+        "Mulligan.advance_refines",
+        "Mulligan.advance_exact"
+      ],
       "assumptions": []
     },
     {
@@ -816,8 +867,12 @@
         "mtg_engine.Game.next_declaration"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "Mulligan.first"
+      ],
+      "theorems": [
+        "Mulligan.next_declaration_refines"
+      ],
       "assumptions": []
     },
     {
@@ -838,8 +893,28 @@
         "mtg_engine.Game.apply"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
+      "specs": [
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "TwoDeck.Rel",
+        "OpeningAPI.menu",
+        "TwoDeck.Valid"
+      ],
+      "theorems": [
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": []
     },
     {
@@ -957,12 +1032,17 @@
         "TwoDeck.Valid",
         "TwoDeck.Rel",
         "Foundation.other",
-        "TwoDeck.player"
+        "TwoDeck.player",
+        "Opening.SeatOpening",
+        "OpeningInvariant.Inv"
       ],
       "theorems": [
         "Foundation.player_other_refines",
         "Foundation.player_other_involution",
-        "Foundation.player_index_refines"
+        "Foundation.player_index_refines",
+        "Opening.seat_new_spec",
+        "Opening.game_new_spec",
+        "OpeningInvariant.initialized"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -994,12 +1074,28 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "ShuffleBits.mix",
+        "Opening.sample",
+        "List.Perm",
+        "List.reverse",
+        "Opening.SeatOpening",
+        "OpeningInvariant.Inv"
       ],
-      "theorems": [],
+      "theorems": [
+        "Opening.random_refines",
+        "Opening.rejection_refines",
+        "Opening.shuffle_body_spec",
+        "Opening.shuffle_spec",
+        "Opening.pop_spec",
+        "Opening.draw_seven_spec",
+        "Opening.seat_new_spec",
+        "Opening.game_new_spec",
+        "OpeningInvariant.initialized"
+      ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "Opening constructor, bounded shuffle, rejection and draw properties are proved for all seeds and deck pairs. Row remains extracted because the registry requires direct theorem statements for every generated loop/body, including implementation-only declarations. See docs/proof-opening.md."
     },
     {
       "rule": "London mulligans",
@@ -1053,12 +1149,46 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "Opening.sample",
+        "List.Perm",
+        "List.reverse",
+        "List.eraseIdx",
+        "Mulligan.first",
+        "Mulligan.advance",
+        "Mulligan.advanceGame",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "Opening.rejection_refines",
+        "Opening.shuffle_body_spec",
+        "Opening.shuffle_spec",
+        "Opening.draw_seven_spec",
+        "CardMoves.remove_spec",
+        "Mulligan.next_unkept_refines",
+        "Mulligan.next_bottom_refines",
+        "Mulligan.next_declaration_refines",
+        "Mulligan.advance_refines",
+        "Mulligan.advance_exact",
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
+      "remaining": "All opening Keep/Mulligan/Bottom paths and advance_mulligan have total refinement and initialized invariant preservation. Row includes the shared Game.apply implementation and its non-opening branches, reserved for later stages; it is not marked fully proved. See docs/proof-opening.md."
     },
     {
       "rule": "Mana and deployment",
@@ -1096,9 +1226,28 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "List.eraseIdx",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "CardMoves.remove_spec",
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
       "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
@@ -1151,9 +1300,27 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.menu_spec",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
       "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
@@ -1200,9 +1367,26 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
       "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
@@ -1241,9 +1425,28 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "List.reverse",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "Opening.pop_spec",
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
       "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
@@ -1286,11 +1489,27 @@
         "TwoDeck.Valid",
         "TwoDeck.Rel",
         "MtgSpec.lethal",
-        "MtgSpec.loseLife"
+        "MtgSpec.loseLife",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
       "theorems": [
         "Foundation.engine_lethal_refines",
-        "Foundation.engine_life_refines"
+        "Foundation.engine_life_refines",
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
       ],
       "assumptions": [],
       "status": "extracted",
@@ -1338,9 +1557,27 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.menu_spec",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
       "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
@@ -1394,9 +1631,29 @@
       ],
       "specs": [
         "TwoDeck.Valid",
-        "TwoDeck.Rel"
+        "TwoDeck.Rel",
+        "OpeningInvariant.Inv",
+        "List.append",
+        "OpeningRound.Resolved",
+        "OpeningTransition.DeclarationEffect",
+        "OpeningTransition.BottomEffect",
+        "OpeningAPI.menu"
       ],
-      "theorems": [],
+      "theorems": [
+        "Opening.game_new_spec",
+        "OpeningInvariant.initialized",
+        "Mulligan.return_hand_spec",
+        "OpeningRound.round_spec",
+        "OpeningInvariant.declaration_preserves",
+        "OpeningInvariant.bottom_preserves",
+        "OpeningAPI.wrong_player",
+        "OpeningAPI.game_over",
+        "OpeningAPI.illegal_unchanged",
+        "OpeningAPI.concede_spec",
+        "OpeningAPI.concede_preserves",
+        "OpeningAPI.declaration_valid",
+        "OpeningAPI.bottom_valid"
+      ],
       "assumptions": [],
       "status": "extracted",
       "remaining": "No complete refinement for this rule row. See stage obligations in docs/tasks."
@@ -1564,6 +1821,366 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Preserved standalone actual-kernel extraction"
+    },
+    {
+      "theorem": "Opening.random_refines",
+      "rust_declarations": [
+        "mtg_engine.random"
+      ],
+      "specs": [
+        "ShuffleBits.mix"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All U64 inputs; exact wrapping SplitMix arithmetic, no statistical claim"
+    },
+    {
+      "theorem": "Opening.rejection_refines",
+      "rust_declarations": [
+        "mtg_engine.shuffle_loop0_loop0"
+      ],
+      "specs": [
+        "Opening.sample"
+      ],
+      "assumptions": [
+        "Threshold value \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact accepted output and advanced generator state; at most two draws"
+    },
+    {
+      "theorem": "Opening.shuffle_body_spec",
+      "rust_declarations": [
+        "mtg_engine.shuffle_loop0.body"
+      ],
+      "specs": [
+        "List.Perm"
+      ],
+      "assumptions": [
+        "1 < index \u2264 pile length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "One Fisher-Yates iteration terminates, preserves cards and decreases index"
+    },
+    {
+      "theorem": "Opening.shuffle_spec",
+      "rust_declarations": [
+        "mtg_engine.shuffle"
+      ],
+      "specs": [
+        "List.Perm"
+      ],
+      "assumptions": [
+        "Pile length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Total shuffle and permutation for every U64 seed"
+    },
+    {
+      "theorem": "Opening.pop_spec",
+      "rust_declarations": [
+        "mtg_engine.pop_card"
+      ],
+      "specs": [
+        "List.reverse"
+      ],
+      "assumptions": [
+        "Nonempty pile of length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact last-card removal"
+    },
+    {
+      "theorem": "Opening.draw_seven_spec",
+      "rust_declarations": [
+        "mtg_engine.draw_seven"
+      ],
+      "specs": [
+        "List.reverse"
+      ],
+      "assumptions": [
+        "7 \u2264 library length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Seven-card draw with exact remaining-library/hand order"
+    },
+    {
+      "theorem": "Opening.seat_new_spec",
+      "rust_declarations": [
+        "mtg_engine.Seat.new"
+      ],
+      "specs": [
+        "Opening.SeatOpening"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Life 20, hand seven, library 33, empty board/graveyard, deck multiset; both decks and all seeds"
+    },
+    {
+      "theorem": "Opening.game_new_spec",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "TwoDeck.Valid"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exported constructor establishes foundation validity and both opening seats for all seeds and all four deck pairings"
+    },
+    {
+      "theorem": "OpeningInvariant.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "OpeningInvariant.Inv"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Constructor establishes the stronger inductive opening invariant for all seeds/deck pairs"
+    },
+    {
+      "theorem": "CardMoves.remove_spec",
+      "rust_declarations": [
+        "mtg_engine.remove_card"
+      ],
+      "specs": [
+        "List.eraseIdx"
+      ],
+      "assumptions": [
+        "Valid selected index; pile length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Ordered selected-card removal"
+    },
+    {
+      "theorem": "Mulligan.next_unkept_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.next_unkept"
+      ],
+      "specs": [
+        "Mulligan.first"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact first unkept player"
+    },
+    {
+      "theorem": "Mulligan.next_bottom_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.next_bottom"
+      ],
+      "specs": [
+        "Mulligan.first"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact first player with pending bottom selections"
+    },
+    {
+      "theorem": "Mulligan.next_declaration_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.next_declaration"
+      ],
+      "specs": [
+        "Mulligan.first"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact public declaration order excluding kept and already-declared players"
+    },
+    {
+      "theorem": "Mulligan.advance_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_mulligan"
+      ],
+      "specs": [
+        "Mulligan.advance"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Foundation state relation: bottom, next declaration round, or first main in that order"
+    },
+    {
+      "theorem": "Mulligan.advance_exact",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_mulligan"
+      ],
+      "specs": [
+        "Mulligan.advanceGame"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact scheduling state update"
+    },
+    {
+      "theorem": "Mulligan.return_hand_spec",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop0_loop0"
+      ],
+      "specs": [
+        "List.append"
+      ],
+      "assumptions": [
+        "Combined library/hand length \u2264 40"
+      ],
+      "status": "proved-refinement",
+      "scope": "Ordered return of hand before redraw"
+    },
+    {
+      "theorem": "OpeningRound.round_spec",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop0"
+      ],
+      "specs": [
+        "OpeningRound.Resolved"
+      ],
+      "assumptions": [
+        "Every seat has 40 cards in hand/library; each declared mulligan count < 7"
+      ],
+      "status": "proved-refinement",
+      "scope": "Delayed resolution after declarations, seven-card redraw, count increment, kept-player exclusion"
+    },
+    {
+      "theorem": "OpeningInvariant.declaration_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "OpeningTransition.DeclarationEffect"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Mulligan phase; chosen Mulligan count < 7"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Keep/Mulligan refine declaration and redraw semantics and preserve the initialized opening invariant"
+    },
+    {
+      "theorem": "OpeningInvariant.bottom_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "OpeningTransition.BottomEffect"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Bottom phase; valid selected index"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Bottom removes selected hand index, inserts in selection order, decrements pending count and advances; preserves initialized invariant"
+    },
+    {
+      "theorem": "OpeningAPI.menu_spec",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "OpeningAPI.menu"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Mulligan or Bottom phase"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact opening legal-action menu, including count-seven exclusion and bottom index range"
+    },
+    {
+      "theorem": "OpeningAPI.wrong_player",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Rel"
+      ],
+      "assumptions": [
+        "No outcome; caller differs from actor"
+      ],
+      "status": "proved-refinement",
+      "scope": "Wrong player rejected with unchanged complete state"
+    },
+    {
+      "theorem": "OpeningAPI.game_over",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Rel"
+      ],
+      "assumptions": [
+        "Outcome present"
+      ],
+      "status": "proved-refinement",
+      "scope": "Actions after outcome rejected with unchanged complete state"
+    },
+    {
+      "theorem": "OpeningAPI.illegal_unchanged",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "OpeningAPI.menu"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; opening phase; action outside menu"
+      ],
+      "status": "proved-refinement",
+      "scope": "Every action outside opening menu rejected with unchanged complete state"
+    },
+    {
+      "theorem": "OpeningAPI.concede_spec",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Mulligan or Bottom phase"
+      ],
+      "status": "proved-refinement",
+      "scope": "Opening concession awards other player and changes only outcome; concession_valid proves foundation validity"
+    },
+    {
+      "theorem": "OpeningAPI.concede_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Mulligan or Bottom phase"
+      ],
+      "status": "proved-refinement",
+      "scope": "Opening concession awards other player and changes only outcome; concession_valid proves foundation validity; foundation validity through the state abstraction"
+    },
+    {
+      "theorem": "OpeningAPI.declaration_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Mulligan phase; chosen Mulligan count < 7"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Keep/Mulligan refine declaration and redraw semantics and preserve the initialized opening invariant; foundation validity through the state abstraction"
+    },
+    {
+      "theorem": "OpeningAPI.bottom_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TwoDeck.Valid"
+      ],
+      "assumptions": [
+        "OpeningInvariant.Inv; Bottom phase; valid selected index"
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Bottom removes selected hand index, inserts in selection order, decrements pending count and advances; preserves initialized invariant; foundation validity through the state abstraction"
     }
   ],
   "upstream_identifiers": [

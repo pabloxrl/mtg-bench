@@ -85,3 +85,12 @@ Human play is currently a terminal match against a simple observation-only bot, 
 - [7: Prove turn progression, cleanup and game outcomes](https://github.com/pabloxrl/mtg-bench/issues/7) — [verification-5-turns.md](tasks/verification-5-turns.md)
 - [8: Prove legal actions, rejection atomicity and player information boundaries](https://github.com/pabloxrl/mtg-bench/issues/8) — [verification-6-interface.md](tasks/verification-6-interface.md)
 - [9: Compose and audit full formal verification of the two-deck ruleset](https://github.com/pabloxrl/mtg-bench/issues/9) — [verification-7-composition.md](tasks/verification-7-composition.md)
+
+## GH-4 opening evidence
+
+[Opening correspondence](proof-opening.md) maps the checked exported-root proofs
+for initialization, bounded deterministic shuffle and London opening actions.
+The initialized invariant implies the foundation validity predicate and is
+preserved through first main. All seeds and four deck pairings are quantified;
+rejection termination is proved without a randomness assumption. Whole-game
+coverage and the later-stage obligations above remain open.
