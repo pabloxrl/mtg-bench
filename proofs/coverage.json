@@ -1373,7 +1373,7 @@
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "GH-5: total payment and main-phase PlayLand/Cast correspondence, rejection and preservation checked. Inv is initialized by Game.new and follows from every GH-4 opening invariant. Later-stage turn/combat transitions must preserve the same consumed-ID budget before whole-game trace composition; other Game.apply branches are not claimed here. Whole-row status stays extracted because its generated inventory includes those branches."
+      "remaining": "GH-5: total payment and main-phase PlayLand/Cast correspondence, rejection and preservation checked. Inv is initialized by Game.new and follows from every GH-4 opening invariant. Combat transitions preserve that budget via GH-6; later-stage turn transitions must preserve it before whole-game trace composition; other Game.apply branches are not claimed here. Whole-row status stays extracted because its generated inventory includes those branches."
     },
     {
       "rule": "Declare combat",
@@ -2935,7 +2935,7 @@
         "Selected combat blocker length \u226440."
       ],
       "status": "proved-refinement",
-      "scope": "Inner allocation menu lists every blocker of the selected attacker; does not yet verify pending selection or Assign."
+      "scope": "Inner allocation menu lists every blocker of the selected attacker; composed with CombatPending.pending_checked and CombatAssign.assign for selection and the exported transition."
     },
     {
       "theorem": "CombatAllocation.assigned_sum",
@@ -2946,7 +2946,7 @@
         "CombatAllocation.total"
       ],
       "assumptions": [
-        "Assigned vector length \u226440 and natural sum \u22645; preservation and derivation remain open."
+        "Assigned vector length \u226440 and natural sum \u22645, derived from initialized validity by CombatPending.assignment_bound and preserved by CombatInvariant.assign_valid."
       ],
       "status": "proved-refinement",
       "scope": "Total inner pending-damage accumulation equals the natural sum, with bounded additions and safe indexing."
@@ -3021,7 +3021,7 @@
         "AttackDomain, combat length \u226440, requested Attack is in the menu."
       ],
       "status": "proved-refinement",
-      "scope": "Exact indexed tapping and append of one empty unblocked record; exact frame. Does not yet derive eligibility of the selected ID from initialized uniqueness or prove invariant preservation."
+      "scope": "Exact indexed tapping and append of one empty unblocked record; exact frame. CombatInvariant.attack_valid derives eligibility from initialized ID uniqueness and proves invariant preservation."
     },
     {
       "theorem": "CombatAPI.attack_illegal",
