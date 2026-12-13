@@ -2,10 +2,16 @@
 """Fail closed on missing rules/symbols, unsupported claims, or proof holes.
 Lean compilation and transitive axiom/type audits are run by check-engine.
 """
+import argparse
 import json
 import re
 from pathlib import Path
-from coverage_lib import inventory, rule_names, upstream_identifiers
+from coverage_lib import inventory, rule_names, upstream_identifiers, require_complete_rules
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--structural-only', action='store_true',
+                    help='check inventory integrity only; not a successful release check')
+args = parser.parse_args()
 
 registry = json.loads(Path('proofs/coverage.json').read_text())
 assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
@@ -87,3 +93,9 @@ for function in x['translated']['fun_decls']:
         local_functions += 1
 assert local_functions, 'empty game function inventory'
 print(f'LLBC audit: {local_functions} project functions have translated bodies')
+
+if not args.structural_only:
+    require_complete_rules(registry['rules'])
+    print('required rule refinement: complete')
+else:
+    print('STRUCTURAL CHECK ONLY: required rule completion has not been accepted')

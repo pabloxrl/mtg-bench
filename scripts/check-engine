@@ -7,7 +7,7 @@ root="$PWD"
 shasum -a 256 -c proofs/engine-extraction.sha256
 ./scripts/extract-engine
 shasum -a 256 -c proofs/engine-extraction.sha256
-./scripts/check-coverage
+./scripts/check-coverage --structural-only
 python3 scripts/make-proof-audit.py
 cd .tools/aeneas/backends/lean
 lake env bash -c '
@@ -102,3 +102,6 @@ lake env bash -c '
 ' bash "$root"
 cd "$root"
 python3 scripts/check-proof-axioms.py
+# Run completion last so all registered theorem/type/axiom checks still execute.
+# No integration or verify entry point bypasses this required-rule gate.
+./scripts/check-coverage

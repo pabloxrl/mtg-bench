@@ -3,10 +3,13 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from coverage_lib import require_complete_rules
 
 
 class CoverageGate(unittest.TestCase):
@@ -21,10 +24,13 @@ class CoverageGate(unittest.TestCase):
             shutil.copy2(ROOT / name, self.root / name)
         self.path = self.root / 'proofs/coverage.json'
         self.registry = json.loads(self.path.read_text())
+        baseline = subprocess.run(['python3', 'scripts/check-coverage', '--structural-only'],
+                                  cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
     def check_rejected(self):
         self.path.write_text(json.dumps(self.registry))
-        result = subprocess.run(['python3', 'scripts/check-coverage'], cwd=self.root,
+        result = subprocess.run(['python3', 'scripts/check-coverage', '--structural-only'], cwd=self.root,
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0, result.stdout)
 
@@ -103,3 +109,23 @@ class CoverageGate(unittest.TestCase):
         for entry in self.registry['rules'] + self.registry['symbols']:
             entry['theorems'] = [t for t in entry['theorems'] if t != theorem]
         self.check_rejected()
+
+    def test_required_rule_downgrade(self):
+        # Isolate the completion policy; this does not assert these synthetic
+        # statuses have proofs or permit them through the full coverage checker.
+        rows = [dict(row, status='proved-refinement') for row in self.registry['rules']]
+        require_complete_rules(rows)
+        for index in range(len(rows)):
+            with self.subTest(rule=rows[index]['rule']):
+                downgraded = [dict(row) for row in rows]
+                downgraded[index]['status'] = 'extracted'
+                with self.assertRaisesRegex(AssertionError, 'required rules lack completed refinement'):
+                    require_complete_rules(downgraded)
+
+    def test_default_gate_rejects_required_rule_downgrade(self):
+        self.registry['rules'][0]['status'] = 'extracted'
+        self.path.write_text(json.dumps(self.registry))
+        result = subprocess.run(['python3', 'scripts/check-coverage'], cwd=self.root,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('required rules lack completed refinement', result.stderr)

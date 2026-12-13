@@ -135,6 +135,6 @@ and release audit remain GH-9; no whole-engine verification claim is made.
 [The composition audit](proof-composition.md) records initialization-plus-history
 and observation correspondence to the composed stage specifications, together
 with strengthened theorem-retention and opaque-project-function checks. Expanded
-floating-mana and priority/substep equivalence remain unproved. The broad required
-rule rows and the all-required-rules release gate must be closed before declaring
+floating-mana and priority/substep equivalence remain unproved. The strict all-required-rules gate now fails on the broad unproved
+rule rows, which must be closed before declaring
 the supported ruleset formally verified. No release claim is made by this work.

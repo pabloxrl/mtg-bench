@@ -35,3 +35,9 @@ def upstream_identifiers():
     # Option::clone and its instance are genuinely extracted in this module.
     return sorted('Aeneas.Std.' + n for n in names
                   if not n.startswith('core.option.Option.Insts.CoreCloneClone'))
+
+
+def require_complete_rules(rules):
+    """The release gate has no partial-coverage success state."""
+    incomplete = [row['rule'] for row in rules if row['status'] != 'proved-refinement']
+    assert not incomplete, 'required rules lack completed refinement: ' + ', '.join(incomplete)

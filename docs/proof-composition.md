@@ -103,9 +103,20 @@ Signed-versus-saturated terminal-life outcome equivalence is already checked by
 `TurnOutcomes.signed_life`; exact negative numerical life is intentionally not
 preserved. That theorem does not discharge the two unrelated abstraction gaps.
 
-Consequently the broad rule rows remain `extracted`. The ordinary verification
-gate checks all registered claims and prevents their loss, but still does not
-require every broad row to be proved. The requested all-required-rules release
-gate and a fresh independent successful release audit remain necessary before
-GH-9 or the milestone can be closed. This is an explicit incomplete result,
-not a weakened definition of full verification.
+Consequently the broad rule rows remain `extracted`. The default coverage gate
+now rejects every unproved required row. `scripts/verify` still rebuilds all
+registered proofs and audits their axioms/types before this final completion
+gate fails. `check-coverage --structural-only` exists for inventory regression
+tests and the earlier structural pass; it is explicitly not release evidence.
+The verification path always runs the strict default completion check last.
+
+The initial candidate passed the predecessor-style gate, but fresh independent
+review correctly rejected that gate because it allowed all twelve required rows
+to remain unproved. The corrected gate has no partial-coverage success state.
+The downgrade test checks every required row individually; mutation tests first
+require the unmodified structural baseline to pass, avoiding vacuous rejection
+from unrelated incomplete rules.
+
+GH-9 and the milestone remain incomplete. The remaining proofs and a fresh
+successful full verification/review are necessary before delivery. This is an
+explicit failing release gate, not a weakened definition of full verification.

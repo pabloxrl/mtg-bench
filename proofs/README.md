@@ -152,3 +152,8 @@ move. See [the composition audit](../docs/proof-composition.md) for precise
 statements and the remaining floating-mana/priority equivalence obligations.
 These gaps keep the whole-ruleset milestone incomplete and prohibit a full
 formal-verification release claim. The registry retains its broad unverified rows.
+
+The strict required-rule completion gate now deliberately makes `scripts/verify`
+fail while those rows remain unproved. All registered Lean proofs and axiom/type
+audits run before that final failure. Structural-only coverage checks cannot be
+used as a release or integration receipt.
