@@ -1,0 +1,143 @@
+import CombatBlocks
+import CombatAPI
+import DeploymentInvariant
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace CombatInvariant
+open DeploymentInvariant DeploymentAPI CombatAPI
+
+abbrev Inv := DeploymentInvariant.Inv
+
+theorem attack_domain {decks g} (h : Inv decks g)
+    (hp : g.phase = .Attack) (ho : g.outcome = none) : AttackDomain g := by
+  have sv := h.valid.1 (TwoDeck.player g.actor)
+  refine ⟨hp, ho, ?_, ?_⟩
+  · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
+  · intro p hp
+    have he := sv.2.2.2.2.2.2 (TwoDeck.permanent p) (by
+      exact List.mem_map.mpr ⟨p, hp, rfl⟩)
+    exact he.1
+
+theorem actor_active {decks g} (h : Inv decks g)
+    (hp : g.phase = .Attack) : g.actor = g.active := by
+  rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,h14,_,_,_,_,_,_,_⟩
+  have he := (h14 (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
+    (by simp [TwoDeck.abstract, TwoDeck.phase, hp])).2
+  have he' : TwoDeck.player g.actor = TwoDeck.player g.active := by
+    simpa [TwoDeck.abstract, TwoDeck.phase, hp] using he
+  cases ha : g.actor <;> cases hb : g.active <;> simp_all [TwoDeck.player]
+
+theorem board_id_unique {decks g} (h : Inv decks g) (player : Player)
+    (a b : Permanent)
+    (ha : a ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val)
+    (hb : b ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val)
+    (hid : a.id = b.id) : a = b := by
+  have he := CombatState.id_unique h.valid (TwoDeck.player player)
+    (TwoDeck.permanent a) (TwoDeck.permanent b)
+    (List.mem_map.mpr ⟨a, ha, rfl⟩) (List.mem_map.mpr ⟨b, hb, rfl⟩)
+    (by simpa [TwoDeck.permanent, hid])
+  cases a; cases b
+  simp only [TwoDeck.permanent, TwoDeck.Permanent.mk.injEq] at he
+  rcases he with ⟨h1,h2,h3,h4,h5⟩
+  congr <;> try assumption
+  all_goals scalar_tac
+
+theorem combat_bound {decks g} (h : Inv decks g) : g.combat.length ≤ 40 := by
+  have hl := CombatState.combat_length h.valid
+  have hb := (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
+  simp only [TwoDeck.abstract, TwoDeck.seat, List.length_map] at hl hb
+  exact le_trans hl hb
+
+theorem block_domain {decks g} (h : Inv decks g)
+    (hp : g.phase = .Block) (ho : g.outcome = none) : BlockDomain g := by
+  have sv := h.valid.1 (TwoDeck.player g.actor)
+  refine ⟨hp, ho, ?_, ?_, combat_bound h, ?_⟩
+  · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
+  · intro p hp
+    exact (sv.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p, hp, rfl⟩)).1
+  · intro c hc
+    have hcm : TwoDeck.combat c ∈ (TwoDeck.abstract g).combat := List.mem_map.mpr ⟨c, hc, rfl⟩
+    have hb := CombatState.blockers_length h.valid (TwoDeck.combat c) hcm
+    have hl := (CombatState.entries h.valid (TwoDeck.combat c) hcm).2.1
+    have hboard := (h.valid.1 (TwoDeck.other (TwoDeck.player g.active))).2.2.2.2.2.1
+    simp only [TwoDeck.abstract, TwoDeck.combat, TwoDeck.seat, List.length_map] at hb hl hboard
+    change c.blockers.val.length ≤ 40 ∧ c.assigned.val.length ≤ 40
+    constructor <;> omega
+
+theorem abstract_attack (g : Game) (n : Usize) (p : Permanent)
+    (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat)
+    (ha : g.actor = g.active) (hp : (seat g).board.val[n.val]? = some p)
+    (hb : board.val = (seat g).board.val.set n.val {p with tapped := true})
+    (hc : combat.val = g.combat.val ++ [CombatAPI.newCombat p.id]) :
+    TwoDeck.abstract {g with seats := g.seats.set (OpeningTransition.actorIndex g.actor) {seat g with board}, combat} =
+      CombatState.attack (TwoDeck.abstract g) n.val (TwoDeck.permanent p) := by
+  have ht := CombatState.tap_single ((seat g).board.val.map TwoDeck.permanent) n.val
+    (TwoDeck.permanent p) (by simp [List.getElem?_map, hp])
+  have he : board.val.map TwoDeck.permanent =
+      DeploymentState.tap ((seat g).board.val.map TwoDeck.permanent) [n.val] := by
+    rw [ht, hb, List.map_set]
+    rfl
+  cases hpa : g.actor <;> have hap := ha.symm.trans hpa
+  all_goals
+    simp only [TwoDeck.abstract, CombatState.attack]
+    congr 1
+    all_goals try simp only [hpa, hap]
+    · funext player
+      cases player <;>
+        simp [TwoDeck.seat, TwoDeck.atPlayer, TwoDeck.player, seat, OpeningRound.get,
+          OpeningTransition.actorFin, OpeningTransition.actorIndex, hpa, hap, Array.set_val_eq,
+          CombatState.tapSeat]
+      all_goals simpa [seat, OpeningRound.get, OpeningTransition.actorFin,
+        OpeningTransition.actorIndex, hpa] using he
+    · simp [hc, TwoDeck.combat, CombatAPI.newCombat, TwoDeck.permanent]
+
+theorem attack_valid {decks g} (h : Inv decks g)
+    (hp : g.phase = .Attack) (ho : g.outcome = none) (id : U8)
+    (hm : Action.Attack id ∈ attackMenu g) :
+    Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  have ha := actor_active h hp
+  have hm' : Action.Attack id ∈ CombatMenus.attacks (seat g).board.val := by simpa [attackMenu] using hm
+  obtain ⟨a, ham, hid, hal, hat, has⟩ := (CombatMenus.attack_mem _ _).mp hm'
+  apply WP.spec_mono (CombatAPI.attack g (attack_domain h hp ho) id (combat_bound h) hm)
+  rintro ⟨result, g'⟩ ⟨hr, n, p, board, combat, hn, hnp, hpid, hb, hc, rfl⟩
+  have hpm : p ∈ (seat g).board.val := List.mem_of_getElem? hnp
+  have hpa : p = a := board_id_unique h g.actor p a (by simpa using hpm)
+    (by simpa using ham) (hpid.trans hid.symm)
+  have hab := abstract_attack g n p board combat ha hnp hb (by simpa [hpid] using hc)
+  refine ⟨hr, ?_, ?_⟩
+  · rw [hab]
+    apply CombatState.attack_valid h.valid (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
+      (by simp [TwoDeck.abstract, ho]) n.val (TwoDeck.permanent p)
+      (by simpa [TwoDeck.abstract, TwoDeck.seat, ← ha] using hn)
+    · have hmap : ((seat g).board.val.map TwoDeck.permanent)[n.val]? = some (TwoDeck.permanent p) := by
+        simp [List.getElem?_map, hnp]
+      simpa [TwoDeck.abstract, TwoDeck.seat, ← ha] using (List.getElem?_eq_some_iff.mp hmap).2
+    · simpa [CombatState.Eligible, TwoDeck.permanent, TwoDeck.land, hpa] using And.intro hal (And.intro hat has)
+  · rw [hab]
+    exact CombatState.attack_budget _ _ _ h.budget
+
+theorem abstract_finish_attacks (g : Game) :
+    TwoDeck.abstract (if g.combat.val = [] then {g with phase := .Main2}
+      else {g with phase := .Block, actor := Foundation.other g.active}) =
+      CombatState.finishAttacks (TwoDeck.abstract g) := by
+  by_cases hc : g.combat.val = []
+  · simp [hc, CombatState.finishAttacks, TwoDeck.abstract, TwoDeck.phase]
+  · have hn : (g.combat.val.map TwoDeck.combat) ≠ [] := by simpa using hc
+    simp only [hc, ↓reduceIte, CombatState.finishAttacks, TwoDeck.abstract, hn]
+    cases g.active <;> rfl
+
+theorem finish_attacks_valid {decks g} (h : Inv decks g)
+    (hp : g.phase = .Attack) (ho : g.outcome = none) :
+    Game.apply g g.actor .FinishAttacks ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (CombatAPI.finish_attacks g (attack_domain h hp ho))
+  rintro ⟨result, g'⟩ ⟨hr, rfl⟩
+  refine ⟨hr, ?_, ?_⟩
+  · rw [abstract_finish_attacks]
+    apply CombatState.finish_attacks_valid h.valid
+    · simp [TwoDeck.abstract, TwoDeck.phase, hp]
+    · simp [TwoDeck.abstract, ho]
+  · rw [abstract_finish_attacks]
+    exact CombatState.finish_attacks_budget _ h.budget
+
+end CombatInvariant

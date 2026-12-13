@@ -111,8 +111,9 @@ future work. The Rust engine must not be described as formally verified.
 
 ## Combat development (GH-6, incomplete)
 
-`CombatMenus`, `CombatLookup`, `CombatAllocation` and `CombatAPI` check conditional
-menu/declaration correspondence, searches and an inner allocation sum. See
+The combat modules check declaration menus and effects, entry and declaration
+invariant preservation, pending selection, exact one-point Assign, and complete
+snapshot resolution with ordered zone effects and life/outcome. See
 [the combat proof map](../docs/proof-combat.md) for precise premises and remaining
-acceptance. Whole resolution and initialized/preserved combat validity are not
-proved; both combat registry rows remain `extracted`.
+acceptance: complete declaration/allocation histories and post-resolution
+invariant preservation. Both combat registry rows remain `extracted`.

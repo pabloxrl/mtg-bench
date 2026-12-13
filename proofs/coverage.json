@@ -1444,7 +1444,20 @@
         "CombatAPI.attackMenu",
         "CombatAPI.newCombat",
         "CombatAPI.BlockDomain",
-        "CombatAPI.blockMenu"
+        "CombatAPI.blockMenu",
+        "CombatPending.Next",
+        "CombatPending.Domain",
+        "CombatMark.marked",
+        "CombatDeaths.survivors",
+        "CombatDeaths.deaths",
+        "CombatSnapshot.Domain",
+        "CombatLedger.contribution",
+        "CombatAccumulate.hits",
+        "CombatAccumulate.face",
+        "CombatResolution.Effect",
+        "CombatFinish.Advance",
+        "CombatAssignMenu.Menu",
+        "CombatAssign.Effect"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1481,11 +1494,27 @@
         "CombatAPI.attack",
         "CombatAPI.attack_illegal",
         "CombatAPI.block",
-        "CombatAPI.block_illegal"
+        "CombatAPI.block_illegal",
+        "CombatInvariant.enter_attack_valid",
+        "CombatInvariant.attack_valid",
+        "CombatInvariant.finish_attacks_valid",
+        "CombatInvariant.block_valid",
+        "CombatPending.pending_checked",
+        "CombatPending.pending_domain",
+        "CombatMark.mark_checked",
+        "CombatDeaths.remove_checked",
+        "CombatLedger.blockers_loop",
+        "CombatAccumulate.accumulate",
+        "CombatResolution.resolve",
+        "CombatFinish.advance",
+        "CombatFinish.finish_blocks",
+        "CombatAssignMenu.menu",
+        "CombatAssignMenu.blocker_index",
+        "CombatAssign.assign"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "GH-6 is incomplete. Conditional menu/declaration/search helpers are checked; initialized and preserved combat premises, complete incremental choices, pending-damage selection, Assign and whole snapshot resolution remain unproved. See docs/proof-combat.md."
+      "remaining": "GH-6 is incomplete. Declaration invariant preservation, pending selection, exact Assign and whole snapshot resolution are checked. Complete incremental declaration/allocation histories and post-resolution invariant preservation remain. See docs/proof-combat.md."
     },
     {
       "rule": "Allocate and resolve",
@@ -1548,7 +1577,20 @@
         "CombatAPI.attackMenu",
         "CombatAPI.newCombat",
         "CombatAPI.BlockDomain",
-        "CombatAPI.blockMenu"
+        "CombatAPI.blockMenu",
+        "CombatPending.Next",
+        "CombatPending.Domain",
+        "CombatMark.marked",
+        "CombatDeaths.survivors",
+        "CombatDeaths.deaths",
+        "CombatSnapshot.Domain",
+        "CombatLedger.contribution",
+        "CombatAccumulate.hits",
+        "CombatAccumulate.face",
+        "CombatResolution.Effect",
+        "CombatFinish.Advance",
+        "CombatAssignMenu.Menu",
+        "CombatAssign.Effect"
       ],
       "theorems": [
         "Mulligan.return_hand_spec",
@@ -1579,11 +1621,27 @@
         "CombatAPI.attack",
         "CombatAPI.attack_illegal",
         "CombatAPI.block",
-        "CombatAPI.block_illegal"
+        "CombatAPI.block_illegal",
+        "CombatInvariant.enter_attack_valid",
+        "CombatInvariant.attack_valid",
+        "CombatInvariant.finish_attacks_valid",
+        "CombatInvariant.block_valid",
+        "CombatPending.pending_checked",
+        "CombatPending.pending_domain",
+        "CombatMark.mark_checked",
+        "CombatDeaths.remove_checked",
+        "CombatLedger.blockers_loop",
+        "CombatAccumulate.accumulate",
+        "CombatResolution.resolve",
+        "CombatFinish.advance",
+        "CombatFinish.finish_blocks",
+        "CombatAssignMenu.menu",
+        "CombatAssignMenu.blocker_index",
+        "CombatAssign.assign"
       ],
       "assumptions": [],
       "status": "extracted",
-      "remaining": "GH-6 is incomplete. Conditional menu/declaration/search helpers are checked; initialized and preserved combat premises, complete incremental choices, pending-damage selection, Assign and whole snapshot resolution remain unproved. See docs/proof-combat.md."
+      "remaining": "GH-6 is incomplete. Declaration invariant preservation, pending selection, exact Assign and whole snapshot resolution are checked. Complete incremental declaration/allocation histories and post-resolution invariant preservation remain. See docs/proof-combat.md."
     },
     {
       "rule": "Phases and cleanup",
@@ -2114,7 +2172,7 @@
         "Opening.sample"
       ],
       "assumptions": [
-        "Threshold value ≤ 40"
+        "Threshold value \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact accepted output and advanced generator state; at most two draws"
@@ -2128,7 +2186,7 @@
         "List.Perm"
       ],
       "assumptions": [
-        "1 < index ≤ pile length ≤ 40"
+        "1 < index \u2264 pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "One Fisher-Yates iteration terminates, preserves cards and decreases index"
@@ -2142,7 +2200,7 @@
         "List.Perm"
       ],
       "assumptions": [
-        "Pile length ≤ 40"
+        "Pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Total shuffle and permutation for every U64 seed"
@@ -2156,7 +2214,7 @@
         "List.reverse"
       ],
       "assumptions": [
-        "Nonempty pile of length ≤ 40"
+        "Nonempty pile of length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact last-card removal"
@@ -2170,7 +2228,7 @@
         "List.reverse"
       ],
       "assumptions": [
-        "7 ≤ library length ≤ 40"
+        "7 \u2264 library length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Seven-card draw with exact remaining-library/hand order"
@@ -2220,7 +2278,7 @@
         "List.eraseIdx"
       ],
       "assumptions": [
-        "Valid selected index; pile length ≤ 40"
+        "Valid selected index; pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Ordered selected-card removal"
@@ -2294,7 +2352,7 @@
         "List.append"
       ],
       "assumptions": [
-        "Combined library/hand length ≤ 40"
+        "Combined library/hand length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Ordered return of hand before redraw"
@@ -2462,7 +2520,7 @@
         "ShuffleExact.run"
       ],
       "assumptions": [
-        "1 < index ≤ pile length ≤ 40"
+        "1 < index \u2264 pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact swap indices, ordered pile and RNG for one iteration"
@@ -2476,7 +2534,7 @@
         "ShuffleExact.run"
       ],
       "assumptions": [
-        "Index ≤ pile length ≤ 40"
+        "Index \u2264 pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Total descending shuffle loop equals independent ordered-pile/RNG model"
@@ -2490,7 +2548,7 @@
         "ShuffleExact.shuffle"
       ],
       "assumptions": [
-        "Pile length ≤ 40"
+        "Pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Total shuffle equals independent deterministic model in both ordered pile and RNG; also permutation"
@@ -2556,7 +2614,7 @@
         "Mana.scanned"
       ],
       "assumptions": [
-        "Board length ≤40; board card IDs <14"
+        "Board length \u226440; board card IDs <14"
       ],
       "status": "proved-refinement",
       "scope": "Total terminating colored scan returns exactly the first requested matching untapped basic-land positions, or all such positions when insufficient."
@@ -2571,7 +2629,7 @@
         "Mana.remainingAt"
       ],
       "assumptions": [
-        "Board length ≤40; supported board cards; total cost ≤6; prior length ≤total"
+        "Board length \u226440; supported board cards; total cost \u22646; prior length \u2264total"
       ],
       "status": "proved-refinement",
       "scope": "Total terminating generic scan takes the outstanding count of untapped basic lands excluding the prior selected positions."
@@ -2586,7 +2644,7 @@
         "Mana.paymentSpec"
       ],
       "assumptions": [
-        "Supported card; board length ≤40; supported board cards"
+        "Supported card; board length \u226440; supported board cards"
       ],
       "status": "proved-refinement",
       "scope": "Actual payment succeeds iff both matching-color and total available-land counts suffice; exact ordered result, distinct eligible indices, exact total and colored requirement. Includes both insufficient-color and insufficient-total rejection."
@@ -2600,7 +2658,7 @@
         "Deployment.tapSeat"
       ],
       "assumptions": [
-        "Payment length ≤6; every payment index in board bounds"
+        "Payment length \u22646; every payment index in board bounds"
       ],
       "status": "proved-refinement",
       "scope": "Exact full-seat result: only selected board positions become tapped; all cards, IDs, damage, sickness and other zones/life are unchanged. No index failure; total termination."
@@ -2614,7 +2672,7 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length ≤40"
+        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length \u226440"
       ],
       "status": "proved-refinement",
       "scope": "Exact main-phase menu in original hand order; PlayLand iff land and land allowance remains; Cast iff creature and payable; Pass and Concede appended."
@@ -2699,7 +2757,7 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "DeploymentAPI.Domain; index ≥hand length"
+        "DeploymentAPI.Domain; index \u2265hand length"
       ],
       "status": "proved-refinement",
       "scope": "Both PlayLand and Cast reject every out-of-range usize index without mutation."
@@ -2771,7 +2829,7 @@
         "Mana.Payable"
       ],
       "assumptions": [
-        "Supported card and board; board length ≤40; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
+        "Supported card and board; board length \u226440; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
       ],
       "status": "proved-refinement",
       "scope": "Every successful production selection has the same remaining affordability for every future same-color card as any explicit distinct eligible payment of the exact total. Non-payment permanent fields are framed by tap_payment_refines; unused mana wasting remains outside meaningful choices."
@@ -2800,7 +2858,7 @@
         "CombatMenus.attacks"
       ],
       "assumptions": [
-        "Attack phase, no outcome, actor board length ≤40 and catalog cards."
+        "Attack phase, no outcome, actor board length \u226440 and catalog cards."
       ],
       "status": "proved-refinement",
       "scope": "Exact ordered menu of untapped nonsick nonlands, FinishAttacks and Concede."
@@ -2814,7 +2872,7 @@
         "CombatMenus.blocks"
       ],
       "assumptions": [
-        "Block phase, no outcome, actor board and combat lengths ≤40 and catalog cards."
+        "Block phase, no outcome, actor board and combat lengths \u226440 and catalog cards."
       ],
       "status": "proved-refinement",
       "scope": "Exact ordered pairs of unused untapped nonlands and declared attackers, FinishBlocks and Concede; sickness irrelevant."
@@ -2828,7 +2886,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length ≤40."
+        "Combat length \u226440."
       ],
       "status": "proved-refinement",
       "scope": "Total scan returns true iff the blocker ID occurs in a combat record."
@@ -2842,7 +2900,7 @@
         "List.map"
       ],
       "assumptions": [
-        "Selected combat blocker length ≤40."
+        "Selected combat blocker length \u226440."
       ],
       "status": "proved-refinement",
       "scope": "Inner allocation menu lists every blocker of the selected attacker; does not yet verify pending selection or Assign."
@@ -2856,7 +2914,7 @@
         "CombatAllocation.total"
       ],
       "assumptions": [
-        "Assigned vector length ≤40 and natural sum ≤5; preservation and derivation remain open."
+        "Assigned vector length \u226440 and natural sum \u22645; preservation and derivation remain open."
       ],
       "status": "proved-refinement",
       "scope": "Total inner pending-damage accumulation equals the natural sum, with bounded additions and safe indexing."
@@ -2870,7 +2928,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Selected board length ≤40; target exists and is the unique permanent with its ID."
+        "Selected board length \u226440; target exists and is the unique permanent with its ID."
       ],
       "status": "proved-refinement",
       "scope": "Total production lookup returns that permanent; no successful-execution premise."
@@ -2884,7 +2942,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Actor index <2, selected board length ≤40, and an ID-matching permanent exists."
+        "Actor index <2, selected board length \u226440, and an ID-matching permanent exists."
       ],
       "status": "proved-refinement",
       "scope": "Total attack search returns an in-range index whose permanent has the requested ID."
@@ -2898,7 +2956,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length ≤40 and an attacker-ID-matching record exists."
+        "Combat length \u226440 and an attacker-ID-matching record exists."
       ],
       "status": "proved-refinement",
       "scope": "Total combat search returns an in-range index with the requested attacker ID."
@@ -2928,7 +2986,7 @@
         "CombatAPI.newCombat"
       ],
       "assumptions": [
-        "AttackDomain, combat length ≤40, requested Attack is in the menu."
+        "AttackDomain, combat length \u226440, requested Attack is in the menu."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed tapping and append of one empty unblocked record; exact frame. Does not yet derive eligibility of the selected ID from initialized uniqueness or prove invariant preservation."
@@ -2958,7 +3016,7 @@
         "CombatAPI.blockMenu"
       ],
       "assumptions": [
-        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length ≤40 and each blocker/assigned length ≤40; requested Block in menu."
+        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length \u226440 and each blocker/assigned length \u226440; requested Block in menu."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed append of blocker and zero assignment, blocked flag set, all other game fields unchanged."
@@ -2977,6 +3035,243 @@
       ],
       "status": "proved-refinement",
       "scope": "Any unavailable action is rejected with all game fields unchanged."
+    },
+    {
+      "theorem": "CombatInvariant.enter_attack_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Initialized deployment invariant, Main1 and no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Pass enters Attack and preserves the full invariant and ID budget."
+    },
+    {
+      "theorem": "CombatInvariant.attack_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "CombatAPI.attackMenu"
+      ],
+      "assumptions": [
+        "Invariant, Attack, no outcome, legal Attack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Attack preserves full validity and budget; unique IDs identify the eligible untapped nonsick permanent that is tapped once."
+    },
+    {
+      "theorem": "CombatInvariant.finish_attacks_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Invariant, Attack, no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported FinishAttacks preserves validity across optional empty combat or transfer to Block."
+    },
+    {
+      "theorem": "CombatInvariant.block_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "CombatAPI.blockMenu"
+      ],
+      "assumptions": [
+        "Invariant, Block, no outcome, legal Block."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Block preserves validity, unique blocker use and all reference bounds; sickness is permitted."
+    },
+    {
+      "theorem": "CombatPending.pending_checked",
+      "rust_declarations": [
+        "mtg_engine.Game.pending_damage"
+      ],
+      "specs": [
+        "CombatPending.Next",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Initialized invariant."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total first-incomplete-attacker selection with safe lookups and sums; none means no pending record."
+    },
+    {
+      "theorem": "CombatPending.pending_domain",
+      "rust_declarations": [
+        "mtg_engine.Game.pending_damage"
+      ],
+      "specs": [
+        "CombatPending.Next",
+        "CombatPending.Domain"
+      ],
+      "assumptions": [
+        "Structural domain derived from the invariant; also valid at the internal final-assignment boundary."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total pending selection without requiring a pending record to exist."
+    },
+    {
+      "theorem": "CombatMark.mark_checked",
+      "rust_declarations": [
+        "mtg_engine.Seat.mark_damage"
+      ],
+      "specs": [
+        "CombatMark.marked"
+      ],
+      "assumptions": [
+        "Board length at most 40, IDs below 80, existing damage plus ledger value at most 65535."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact natural damage addition to every permanent; life and all nonboard zones unchanged."
+    },
+    {
+      "theorem": "CombatDeaths.remove_checked",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal"
+      ],
+      "specs": [
+        "CombatDeaths.survivors",
+        "CombatDeaths.deaths"
+      ],
+      "assumptions": [
+        "Board and graveyard lengths at most 40; board card IDs below 14."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total whole-seat ordered survivor filter and graveyard append; exact life/hand/library frame."
+    },
+    {
+      "theorem": "CombatLedger.blockers_loop",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage_loop0_loop0"
+      ],
+      "specs": [
+        "CombatSnapshot.Domain",
+        "CombatLedger.contribution"
+      ],
+      "assumptions": [
+        "Structural snapshot domain, combat membership, initial ledger entries at most 16000."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every blocker receives assigned damage and deals full snapshot power to its attacker; exact ledger addition and bounded operations."
+    },
+    {
+      "theorem": "CombatAccumulate.accumulate",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage_loop0"
+      ],
+      "specs": [
+        "CombatSnapshot.Domain",
+        "CombatAccumulate.hits",
+        "CombatAccumulate.face"
+      ],
+      "assumptions": [
+        "Structural snapshot domain derived from initialized validity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Entire combat ledger and player-damage accumulation from the original game; only unblocked records contribute to player damage, including blocked records with no blockers."
+    },
+    {
+      "theorem": "CombatResolution.resolve",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [
+        "CombatSnapshot.Domain",
+        "CombatPending.Next",
+        "CombatResolution.Effect"
+      ],
+      "assumptions": [
+        "Structural snapshot domain and no pending allocation."
+      ],
+      "status": "proved-refinement",
+      "scope": "Whole resolution: exact ledger, saturating defender life loss, both marking passes before either death pass, ordered survivors/graveyards, outcome, cleared combat, Main2 and frame."
+    },
+    {
+      "theorem": "CombatFinish.advance",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [
+        "CombatSnapshot.Domain",
+        "CombatFinish.Advance"
+      ],
+      "assumptions": [
+        "Structural snapshot domain."
+      ],
+      "status": "proved-refinement",
+      "scope": "Either an incomplete allocation leaves the game unchanged, or whole snapshot resolution occurs."
+    },
+    {
+      "theorem": "CombatFinish.finish_blocks",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "CombatFinish.Advance"
+      ],
+      "assumptions": [
+        "Invariant, Block and no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported FinishBlocks transfers actor to active player and enters Damage, then invokes the proved pending-or-resolution behavior."
+    },
+    {
+      "theorem": "CombatAssignMenu.menu",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "CombatSnapshot.Domain",
+        "CombatAssignMenu.Menu"
+      ],
+      "assumptions": [
+        "Structural snapshot domain, Damage and no outcome."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact menu of every blocker of the first incomplete attacker plus Concede; no toughness or blocker-order condition."
+    },
+    {
+      "theorem": "CombatAssignMenu.blocker_index",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop3"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Blocker vector length at most 40 and requested blocker exists."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total in-range blocker index with exact combat fields and matching ID."
+    },
+    {
+      "theorem": "CombatAssign.assign",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "CombatAssignMenu.Menu",
+        "CombatAssign.Effect"
+      ],
+      "assumptions": [
+        "Invariant, Damage, no outcome and Assign belongs to a proved damage menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported Assign safely increments exactly one chosen allocation by one while below attacker power, then invokes pending-or-whole-resolution; exact state effect."
     }
   ],
   "upstream_identifiers": [
