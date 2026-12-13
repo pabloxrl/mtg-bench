@@ -113,7 +113,7 @@ The [milestone](https://github.com/pabloxrl/mtg-bench/milestone/1) tracks the wo
 
 After the rules-verification milestone, the [card-data plan](docs/card-data-plan.md)
 adds versioned public card snapshots, a Parquet/DuckDB research catalog,
-structured features and local embedding experiments. You will be able to query
+structured features and local text-embedding experiments—no images or artwork. You will be able to query
 a dated Standard pool and compare cards while keeping engine support and proof
 coverage explicit. This is queued work; it does not yet make Standard playable.
 

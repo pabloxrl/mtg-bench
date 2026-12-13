@@ -2,6 +2,8 @@
 
 ## Acceptance
 
+Data-only requirement: use structured card fields and text only. Do not download, store, display or process card images/artwork, run OCR, generate image embeddings, or add vision-model/image-processing dependencies. Card faces mean per-face textual/rules records, not images. Raw upstream JSON may retain image URL strings as unchanged source evidence, but never dereference them or export them as research features. Normalized catalogs, tutorials and embeddings must exclude image/artwork fields.
+
 Create the offline data package/CLI boundary with pinned dependencies and normal monorepo checks. Discover current Scryfall bulk exports and import Oracle Cards and, when selected, Default Cards using streaming I/O, atomic publication, source metadata, SHA-256, schema/parser version and explicit immutable snapshot IDs. Do not overwrite prior snapshots or commit bulk payloads/model assets.
 
 Provide explicit list/import/inspect operations with helpful errors, descriptive user agent, provider-compliant request pacing, bounded retry/backoff for transient failures/429 and no infinite retry. Handle truncated/malformed downloads and interrupted writes without publishing a successful manifest. Reimport of the same selected snapshot is idempotent and content-addressed. A forced refresh creates new provenance rather than mutating old evidence.

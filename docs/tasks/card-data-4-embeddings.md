@@ -2,6 +2,8 @@
 
 ## Acceptance
 
+Data-only requirement: use structured card fields and text only. Do not download, store, display or process card images/artwork, run OCR, generate image embeddings, or add vision-model/image-processing dependencies. Card faces mean per-face textual/rules records, not images. Raw upstream JSON may retain image URL strings as unchanged source evidence, but never dereference them or export them as research features. Normalized catalogs, tutorials and embeddings must exclude image/artwork fields.
+
 Choose and pin a small CPU-friendly local text embedding model (exact weights/tokenizer revision and documented source), preserving an offline lexical baseline. Implement explicit model download/cache and configurable batch execution. No automatic hosted/paid API calls and no credential requirement. Generate actual embeddings for the pinned research cohort and record a real model smoke receipt; mocks may test orchestration but cannot stand in for that run.
 
 Version vector artifacts by catalog/card version, representation/input hash, model revision, pooling/normalization, dimension/dtype and generation settings. Provide deterministic identity/order mapping, exact input-based cache invalidation, bounded memory batches and interrupted-run handling. Reject incompatible vectors/dimensions rather than mixing them. Support combined-card embeddings preserving ordered faces; document face-level scope.

@@ -2,6 +2,8 @@
 
 ## Acceptance
 
+Data-only requirement: use structured card fields and text only. Do not download, store, display or process card images/artwork, run OCR, generate image embeddings, or add vision-model/image-processing dependencies. Card faces mean per-face textual/rules records, not images. Raw upstream JSON may retain image URL strings as unchanged source evidence, but never dereference them or export them as research features. Normalized catalogs, tutorials and embeddings must exclude image/artwork fields.
+
 Build explicit versioned Parquet schemas and normalization from immutable source snapshots. Define gameplay/card-version/printing identities and key cardinalities, including source exceptions; never use card names as primary keys. Produce cards, faces, printings and legalities tables with provenance/content hashes, unique keys, referential checks and row-count reconciliation.
 
 Preserve multiface order/layout, exact mana symbols, symbolic stats (including *), color identity versus color, raw values, null versus empty and unknown-source fields. Add optional parsed numeric values without losing raw strings. Report/quarantine invalid normalization explicitly and avoid silently skipping data. Include examples of normal, split, transform/modal multiface, variable-stat and absent-field records.
