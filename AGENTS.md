@@ -1,6 +1,6 @@
 # Working on mtg-bench
 
-Build a small, understandable Magic: The Gathering research engine. Read docs/first-milestone.md and docs/formal-verification-plan.md before coding.
+Build a small, understandable Magic: The Gathering research engine. Read the assigned issue and its milestone plan: docs/formal-verification-plan.md for rules proofs, docs/card-data-plan.md for the subsequent research-data work.
 
 - Use Rust for the engine. Keep the deterministic rules core independent of terminal I/O, policies, clocks, networking, and logging. Use safe Rust; measure performance rather than promising it.
 - Cargo is the friendly local entry point; Bazel is the monorepo build graph. Both must build and test the same sources. Pin tools and dependencies. Keep future simulation/training adapters outside the rules core.
@@ -14,4 +14,6 @@ Build a small, understandable Magic: The Gathering research engine. Read docs/fi
 
 On resume, read `.nv-evidence/integration-feedback.json` if present. A stale delivery is automatically returned to readiness: integrate the current main, fix the reported failure, and rerun verification and independent review before delivering again.
 
-The active milestone is formal verification of all rules necessary for the two existing teaching decks (including mirrors). Do not add new cards/mechanics or training/UI features during this milestone. Each stage must connect actual runtime Rust to a Lean specification through genuine extraction, preserve existing proofs and update the rule-to-theorem coverage registry. Preconditions must be initialized and preserved; unproved reachable branches, game-rule axioms, sorry/admit or a proof-only shadow engine cannot satisfy acceptance. Read the assigned stage in docs/tasks and its predecessor evidence. The sequential queue is controller-owned; workers must not edit it or its acceptance gates.
+Issues 3–9 cover formal verification of all rules necessary for the two existing teaching decks (including mirrors). Do not add new cards/mechanics or training/UI features during that milestone. Each stage must connect actual runtime Rust to a Lean specification through genuine extraction, preserve existing proofs and update the rule-to-theorem coverage registry. Preconditions must be initialized and preserved; unproved reachable branches, game-rule axioms, sorry/admit or a proof-only shadow engine cannot satisfy acceptance. Read the assigned stage in docs/tasks and its predecessor evidence. The sequential queue is controller-owned; workers must not edit it or its acceptance gates.
+
+After verified integration of issue 9, the next milestone is docs/card-data-plan.md: versioned snapshots, a Parquet/DuckDB research catalog, features, local embeddings and an explicit bridge to the existing supported cards. Research catalog growth never implies playable support or proof coverage. Preserve all established engine proofs. Python research tooling is allowed with pinned dependencies; runtime gameplay remains Rust. Do not add Standard mechanics, policy training, search algorithms or a graphical game UI under the data milestone.

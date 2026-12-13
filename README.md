@@ -109,6 +109,14 @@ information boundary. Seven dependent stages finish with a whole-game
 refinement proof. This is work in progress, not additional verified coverage.
 The [milestone](https://github.com/pabloxrl/mtg-bench/milestone/1) tracks the work.
 
+## Next: explore the card catalog
+
+After the rules-verification milestone, the [card-data plan](docs/card-data-plan.md)
+adds versioned public card snapshots, a Parquet/DuckDB research catalog,
+structured features and local embedding experiments. You will be able to query
+a dated Standard pool and compare cards while keeping engine support and proof
+coverage explicit. This is queued work; it does not yet make Standard playable.
+
 ## Develop with agents
 
 We use nv-symphony to implement scoped issues, run local checks, and obtain a fresh
