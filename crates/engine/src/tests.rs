@@ -260,42 +260,59 @@ fn observations_hide_opponent_hand_library_and_rng() {
 }
 #[test]
 fn seeded_games_atomicity_replay_and_bounds() {
+    // Preserve every original seed/pairing and its deterministic policy stream.
+    for seed in 0..512 {
+        let decks = match seed % 4 {
+            0 => [Deck::Green, Deck::White],
+            1 => [Deck::White, Deck::Green],
+            2 => [Deck::Green, Deck::Green],
+            _ => [Deck::White, Deck::White],
+        };
+        check_seeded_game(seed, decks);
+    }
+}
+#[test]
+fn expanded_seeded_games_atomicity_replay_and_bounds() {
+    // Additional coverage includes all nine ordered pairings, including mirrors.
     for seed in 0..512 {
         let choices = [Deck::Green, Deck::White, Deck::RegistryFixture];
         let decks = [
             choices[(seed % 3) as usize],
             choices[((seed / 3) % 3) as usize],
         ];
-        let mut g = Game::new(seed, decks);
-        let mut replay = Game::new(seed, decks);
-        let mut policy_rng = seed;
-        let mut actions = 0;
-        while g.outcome().is_none() && actions < 10000 {
-            g.check_invariants().unwrap();
-            let before = g.clone();
-            assert!(g.apply(g.actor(), Action::Cast(usize::MAX)).is_err());
-            assert_eq!(g, before);
-            assert!(g.apply(g.actor().other(), Action::Keep).is_err());
-            assert_eq!(g, before);
-            let o = g.observe(g.actor());
-            let a = if seed % 2 == 0 {
-                bot(&o).unwrap()
-            } else {
-                let legal: Vec<_> = o
-                    .actions
-                    .iter()
-                    .filter(|a| !matches!(a, Action::Concede))
-                    .collect();
-                legal[(random(&mut policy_rng) % legal.len() as u64) as usize].clone()
-            };
-            replay.apply(g.actor(), a.clone()).unwrap();
-            g.apply(g.actor(), a).unwrap();
-            assert_eq!(g, replay);
-            actions += 1;
-        }
-        assert!(g.outcome().is_some(), "seed {seed} truncated");
-        g.check_invariants().unwrap();
+        check_seeded_game(seed, decks);
     }
+}
+fn check_seeded_game(seed: u64, decks: [Deck; 2]) {
+    let mut g = Game::new(seed, decks);
+    let mut replay = Game::new(seed, decks);
+    let mut policy_rng = seed;
+    let mut actions = 0;
+    while g.outcome().is_none() && actions < 10000 {
+        g.check_invariants().unwrap();
+        let before = g.clone();
+        assert!(g.apply(g.actor(), Action::Cast(usize::MAX)).is_err());
+        assert_eq!(g, before);
+        assert!(g.apply(g.actor().other(), Action::Keep).is_err());
+        assert_eq!(g, before);
+        let o = g.observe(g.actor());
+        let a = if seed % 2 == 0 {
+            bot(&o).unwrap()
+        } else {
+            let legal: Vec<_> = o
+                .actions
+                .iter()
+                .filter(|a| !matches!(a, Action::Concede))
+                .collect();
+            legal[(random(&mut policy_rng) % legal.len() as u64) as usize].clone()
+        };
+        replay.apply(g.actor(), a.clone()).unwrap();
+        g.apply(g.actor(), a).unwrap();
+        assert_eq!(g, replay);
+        actions += 1;
+    }
+    assert!(g.outcome().is_some(), "seed {seed} truncated");
+    g.check_invariants().unwrap();
 }
 #[test]
 fn maximum_battlefield_and_multi_block_capacity() {
