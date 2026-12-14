@@ -65,7 +65,13 @@ def archive(pin, destination):
     archive_path = CACHE / (destination.name + '.tar.gz')
     if not archive_path.exists():
         partial = archive_path.with_suffix('.partial')
-        run(['curl', '--fail', '--location', '--retry', '3', pin['url'], '-o', partial])
+        # Receive failures (curl 56) are not retried by --retry alone.
+        # Bound stalled attempts and retry the complete file; the checksum below
+        # remains authoritative before extraction, including after a retry.
+        run(['curl', '--fail', '--location', '--retry', '3', '--retry-all-errors',
+             '--connect-timeout', '30', '--max-time', '900',
+             '--speed-limit', '1024', '--speed-time', '60',
+             pin['url'], '-o', partial])
         partial.replace(archive_path)
     digest = hashlib.new(algorithm, archive_path.read_bytes()).hexdigest()
     if digest != pin[algorithm]:
