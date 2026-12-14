@@ -475,6 +475,11 @@ pub(crate) const fn compiled_matches<const N: usize>(
                     || a.reach != b.reach
                     || a.vigilance != b.vigilance
                     || a.haste != b.haste
+                    || a.first_strike != b.first_strike
+                    || a.double_strike != b.double_strike
+                    || a.trample != b.trample
+                    || a.deathtouch != b.deathtouch
+                    || a.lifelink != b.lifelink
                 {
                     return false;
                 }
@@ -549,7 +554,7 @@ pub(crate) const fn valid_decks(
 mod tests;
 
 /// Canonical comma-separated intrinsic keywords, in flying/reach/vigilance/haste
-/// order. Unknown, repeated, empty and reordered operations fail closed.
+/// then first_strike/double_strike/trample/deathtouch/lifelink order. Unknown, repeated, empty and reordered operations fail closed.
 pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
     if same(text, "vanilla") {
         return Ok(Ability::Vanilla);
@@ -571,6 +576,21 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
         } else if same(word, "haste") {
             keywords.haste = true;
             4
+        } else if same(word, "first_strike") {
+            keywords.first_strike = true;
+            5
+        } else if same(word, "double_strike") {
+            keywords.double_strike = true;
+            6
+        } else if same(word, "trample") {
+            keywords.trample = true;
+            7
+        } else if same(word, "deathtouch") {
+            keywords.deathtouch = true;
+            8
+        } else if same(word, "lifelink") {
+            keywords.lifelink = true;
+            9
         } else {
             return Err(RegistryError::Operation);
         };

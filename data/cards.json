@@ -196,5 +196,95 @@
     "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
     "type_line": "Creature \u2014 Goblin Warrior",
     "scryfall_uri": "https://scryfall.com/card/9ed/191/goblin-chariot?utm_source=api"
+  },
+  {
+    "name": "Youthful Knight",
+    "mana_cost": "{1}{W}",
+    "power": "2",
+    "toughness": "1",
+    "oracle_text": "First strike",
+    "type_line": "Creature \u2014 Human Knight",
+    "scryfall_uri": "https://scryfall.com/card/eld/37/youthful-knight?utm_source=api"
+  },
+  {
+    "name": "Tundra Wolves",
+    "mana_cost": "{W}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)",
+    "type_line": "Creature \u2014 Wolf",
+    "scryfall_uri": "https://scryfall.com/card/10e/54/tundra-wolves?utm_source=api"
+  },
+  {
+    "name": "Fencing Ace",
+    "mana_cost": "{1}{W}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
+    "type_line": "Creature \u2014 Human Soldier",
+    "scryfall_uri": "https://scryfall.com/card/j25/199/fencing-ace?utm_source=api"
+  },
+  {
+    "name": "Ridgetop Raptor",
+    "mana_cost": "{3}{R}",
+    "power": "2",
+    "toughness": "1",
+    "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
+    "type_line": "Creature \u2014 Dinosaur Beast",
+    "scryfall_uri": "https://scryfall.com/card/dmr/134/ridgetop-raptor?utm_source=api"
+  },
+  {
+    "name": "Stampeding Rhino",
+    "mana_cost": "{4}{G}",
+    "power": "4",
+    "toughness": "4",
+    "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+    "type_line": "Creature \u2014 Rhino",
+    "scryfall_uri": "https://scryfall.com/card/w17/29/stampeding-rhino?utm_source=api"
+  },
+  {
+    "name": "Charging Monstrosaur",
+    "mana_cost": "{4}{R}",
+    "power": "5",
+    "toughness": "5",
+    "oracle_text": "Trample, haste",
+    "type_line": "Creature \u2014 Dinosaur",
+    "scryfall_uri": "https://scryfall.com/card/xln/138/charging-monstrosaur?utm_source=api"
+  },
+  {
+    "name": "Sedge Scorpion",
+    "mana_cost": "{G}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+    "type_line": "Creature \u2014 Scorpion",
+    "scryfall_uri": "https://scryfall.com/card/m20/192/sedge-scorpion?utm_source=api"
+  },
+  {
+    "name": "Moss Viper",
+    "mana_cost": "{G}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "Deathtouch",
+    "type_line": "Creature \u2014 Snake",
+    "scryfall_uri": "https://scryfall.com/card/thb/179/moss-viper?utm_source=api"
+  },
+  {
+    "name": "Daybreak Chaplain",
+    "mana_cost": "{1}{W}",
+    "power": "1",
+    "toughness": "3",
+    "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
+    "type_line": "Creature \u2014 Human Cleric",
+    "scryfall_uri": "https://scryfall.com/card/j25/184/daybreak-chaplain?utm_source=api"
+  },
+  {
+    "name": "Trained Caracal",
+    "mana_cost": "{W}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
+    "type_line": "Creature \u2014 Cat",
+    "scryfall_uri": "https://scryfall.com/card/rtr/27/trained-caracal?utm_source=api"
   }
 ]

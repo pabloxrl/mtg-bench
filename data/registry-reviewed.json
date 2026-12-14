@@ -134,6 +134,66 @@
       "oracle_id": "6ef0dd51-31df-4fd3-8153-49a427a7fdcf",
       "card_revision": "fbab96cdb08e30e1f7a2e2cc8b44bc341a289f0004fe3151c6b74cb162df3ba4",
       "operation": "haste"
+    },
+    {
+      "engine_id": 22,
+      "oracle_id": "ef2a24f5-ce5e-4054-843a-2cae0c66318a",
+      "card_revision": "729f0e66bbba7fdd32e211f64b5bce1cc2b211093d8123389b509c881f13d16c",
+      "operation": "first_strike"
+    },
+    {
+      "engine_id": 23,
+      "oracle_id": "2155864e-5788-4e72-a800-e2cf25cf59a7",
+      "card_revision": "3562a879c50ed98070ea5a061f5d2812f13602daea66982d781c1dc943bd18c9",
+      "operation": "first_strike"
+    },
+    {
+      "engine_id": 24,
+      "oracle_id": "2f810936-2ba6-4c2b-84a0-ff4c1deb026b",
+      "card_revision": "0111b022a0a1ec0cd2a921f8c51b0d8555187ea1a0f103ca060058a0d06b8bc4",
+      "operation": "double_strike"
+    },
+    {
+      "engine_id": 25,
+      "oracle_id": "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8",
+      "card_revision": "cca0535200580d20c7b3caf8cd37032ae3a946a935a8137934c1122b188e8325",
+      "operation": "double_strike"
+    },
+    {
+      "engine_id": 26,
+      "oracle_id": "8e4dc1fc-e412-4aa3-8793-5c4abc598521",
+      "card_revision": "36149e687ca1687ad7210aca31dd03aeb78d0a2a46b69953a7fc722cc324a282",
+      "operation": "trample"
+    },
+    {
+      "engine_id": 27,
+      "oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59",
+      "card_revision": "84ef715e432193ec64888ddf30aa4557823fb0ce493114f4a495708d13486c80",
+      "operation": "haste,trample"
+    },
+    {
+      "engine_id": 28,
+      "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56",
+      "card_revision": "6b6637dec2fd56888e52a27ff6a536566f94466cdba2b673ec6e6d8fd224458a",
+      "operation": "deathtouch"
+    },
+    {
+      "engine_id": 29,
+      "oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
+      "card_revision": "334af2c41f01f65e94a608cf64e85e94cc027187eec23a37c34b6c017f9db0a2",
+      "operation": "deathtouch"
+    },
+    {
+      "engine_id": 30,
+      "oracle_id": "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b",
+      "card_revision": "5de05b5a900c13a12e4b2e66d44f9a5e810c601a5c382745a620250936110563",
+      "operation": "lifelink"
+    },
+    {
+      "engine_id": 31,
+      "oracle_id": "a939f01b-afce-4d92-a897-1a6dc3d788c6",
+      "card_revision": "f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d",
+      "operation": "lifelink"
     }
   ],
   "decks": {

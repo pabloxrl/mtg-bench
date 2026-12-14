@@ -187,6 +187,7 @@ fn blocked_attacker_without_blockers_does_not_hit_player() {
         blockers: vec![],
         blocked: true,
         assigned: vec![],
+        assigned_player: 0,
     }];
     g.phase = Phase::Damage;
     g.advance_damage();
@@ -762,6 +763,322 @@ fn data_defined_haste_tap_eligibility_does_not_grant_an_action() {
                     c.keywords().tap_symbol_eligible(!c.is_land(), sick, tapped),
                     expected
                 );
+            }
+        }
+    }
+}
+
+fn start_combat(g: &mut Game, attackers: &[u8], blocks: &[(u8, u8)]) {
+    g.apply(Player::One, Action::Pass).unwrap();
+    for &a in attackers {
+        g.apply(Player::One, Action::Attack(a)).unwrap();
+    }
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    for &(blocker, attacker) in blocks {
+        g.apply(Player::Two, Action::Block { blocker, attacker })
+            .unwrap();
+    }
+    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+}
+fn assign(g: &mut Game, attacker: u8, blocker: u8, amount: usize) {
+    for _ in 0..amount {
+        g.apply(Player::One, Action::Assign { attacker, blocker })
+            .unwrap();
+    }
+}
+#[test]
+fn first_strike_kills_before_normal_damage_and_does_not_hit_twice() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Youthful Knight");
+    let b = put(&mut g, Player::Two, "Grizzly Bears");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assert!(g.observe(Player::One).first_damage_step);
+    assign(&mut g, a, b, 2);
+    assert_eq!(g.phase, Phase::Main2);
+    assert!(g.permanent(Player::Two, b).is_none());
+    assert_eq!(g.permanent(Player::One, a).unwrap().damage, 0);
+    assert_eq!(g.seats[1].life, 20);
+
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Youthful Knight");
+    start_combat(&mut g, &[a], &[]);
+    assert_eq!(g.seats[1].life, 18);
+}
+#[test]
+fn first_strike_blocker_removes_attacker_before_normal_step() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Grizzly Bears");
+    let b = put(&mut g, Player::Two, "Youthful Knight");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assert_eq!(g.phase, Phase::Main2);
+    assert!(g.permanent(Player::One, a).is_none());
+    assert_eq!(g.permanent(Player::Two, b).unwrap().damage, 0);
+}
+#[test]
+fn first_strikers_deal_simultaneously() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Youthful Knight");
+    let b = put(&mut g, Player::Two, "Youthful Knight");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assign(&mut g, a, b, 2);
+    assert!(g.permanent(Player::One, a).is_none());
+    assert!(g.permanent(Player::Two, b).is_none());
+}
+#[test]
+fn double_strike_survivors_and_blocked_history() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Ridgetop Raptor");
+    let b = put(&mut g, Player::Two, "Grizzly Bears");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assign(&mut g, a, b, 2);
+    assert_eq!(g.phase, Phase::Main2);
+    assert_eq!(g.seats[1].life, 20); // blocker removed in a reachable first step
+    assert_eq!(g.permanent(Player::One, a).unwrap().damage, 0);
+
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Ridgetop Raptor");
+    let b = put(&mut g, Player::Two, "Giant Spider");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assign(&mut g, a, b, 2);
+    assert_eq!(g.phase, Phase::Damage);
+    assert!(!g.first_damage_step);
+    assert_eq!(g.permanent(Player::Two, b).unwrap().damage, 2);
+    assign(&mut g, a, b, 2);
+    assert!(g.permanent(Player::One, a).is_none());
+    assert!(g.permanent(Player::Two, b).is_none());
+
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Fencing Ace");
+    start_combat(&mut g, &[a], &[]);
+    assert_eq!(g.seats[1].life, 18);
+}
+#[test]
+fn second_step_only_offers_surviving_blockers() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Ridgetop Raptor");
+    let b = put(&mut g, Player::Two, "Grizzly Bears");
+    let c = put(&mut g, Player::Two, "Giant Spider");
+    start_combat(&mut g, &[a], &[(b, a), (c, a)]);
+    assign(&mut g, a, b, 2);
+    assert_eq!(g.combat[0].blockers, vec![c]);
+    assert_eq!(g.combat[0].assigned, vec![0]);
+    let before = g.clone();
+    assert!(g
+        .apply(
+            Player::One,
+            Action::Assign {
+                attacker: a,
+                blocker: b
+            }
+        )
+        .is_err());
+    assert_eq!(g, before);
+    assign(&mut g, a, c, 2);
+    assert!(g.permanent(Player::One, a).is_none());
+    assert_eq!(g.permanent(Player::Two, c).unwrap().damage, 2);
+}
+#[test]
+fn trample_requires_every_blocker_lethal_but_does_not_require_damage_order() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Charging Monstrosaur");
+    let b = put(&mut g, Player::Two, "Grizzly Bears");
+    let c = put(&mut g, Player::Two, "Grizzly Bears");
+    start_combat(&mut g, &[a], &[(b, a), (c, a)]);
+    let face = Action::AssignPlayer { attacker: a };
+    let before = g.clone();
+    assert!(g.apply(Player::One, face.clone()).is_err());
+    assert_eq!(g, before);
+    assign(&mut g, a, c, 1); // later blocker before earlier blocker; neither lethal
+    assign(&mut g, a, b, 1);
+    assert!(!g.legal_actions().contains(&face));
+    assign(&mut g, a, c, 1);
+    assign(&mut g, a, b, 1);
+    assert!(g.legal_actions().contains(&face));
+    g.apply(Player::One, face).unwrap();
+    assert_eq!(g.seats[1].life, 19);
+    assert_eq!(g.permanent(Player::One, a).unwrap().damage, 4);
+    assert!(g.permanent(Player::Two, b).is_none());
+    assert!(g.permanent(Player::Two, c).is_none());
+}
+#[test]
+fn trample_allows_overassignment_and_uses_marked_damage() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Stampeding Rhino");
+    let b = put(&mut g, Player::Two, "Grizzly Bears");
+    g.seats[1].board[0].damage = 1;
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assign(&mut g, a, b, 1);
+    assert!(g
+        .legal_actions()
+        .contains(&Action::AssignPlayer { attacker: a }));
+    assign(&mut g, a, b, 3); // choosing no damage to the player is legal
+    assert_eq!(g.seats[1].life, 20);
+}
+#[test]
+fn deathtouch_and_lifelink_damage_survive_source_death() {
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Stampeding Rhino");
+    let b = put(&mut g, Player::Two, "Moss Viper");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assign(&mut g, a, b, 4);
+    assert!(g.permanent(Player::One, a).is_none());
+    assert!(g.permanent(Player::Two, b).is_none());
+
+    let mut g = ready();
+    let a = put(&mut g, Player::One, "Trained Caracal");
+    let b = put(&mut g, Player::Two, "Grizzly Bears");
+    start_combat(&mut g, &[a], &[(b, a)]);
+    assign(&mut g, a, b, 1);
+    assert!(g.permanent(Player::One, a).is_none());
+    assert_eq!(g.seats[0].life, 21);
+}
+#[test]
+fn simultaneous_lifelink_offsets_damage_before_lethal_check() {
+    for (life, expected, dead) in [(1, 0, true), (2, 0, true), (3, 1, false)] {
+        let mut g = ready();
+        g.seats[1].life = life;
+        let a = put(&mut g, Player::One, "Centaur Courser");
+        let b = put(&mut g, Player::One, "Grizzly Bears");
+        let c = put(&mut g, Player::Two, "Trained Caracal");
+        start_combat(&mut g, &[a, b], &[(c, b)]);
+        assign(&mut g, b, c, 2);
+        assert_eq!(g.seats[1].life, expected); // life + 1 - 3, not max(life - 3,0) + 1
+        assert_eq!(g.outcome.is_some(), dead);
+        assert!(g.permanent(Player::Two, c).is_none());
+    }
+}
+#[test]
+fn damage_keyword_queries_cover_zero_damage_and_combined_trample_deathtouch() {
+    use crate::keywords::Keywords;
+    let k = Keywords {
+        deathtouch: true,
+        trample: true,
+        ..Keywords::NONE
+    };
+    assert!(!k.lethal_assignment(6, 0, 0));
+    assert!(k.lethal_assignment(6, 0, 1));
+    assert!(!Keywords::NONE.lethal_assignment(6, 0, 1));
+    assert!(Keywords::NONE.lethal_assignment(6, 5, 1));
+    assert!(Keywords::NONE.lethal_assignment(6, 6, 0));
+    for first in [false, true] {
+        for double in [false, true] {
+            let k = Keywords {
+                first_strike: first,
+                double_strike: double,
+                ..Keywords::NONE
+            };
+            assert_eq!(k.early_damage(), first || double);
+            assert_eq!(k.deals_in_step(true, k.early_damage()), first || double);
+            assert_eq!(k.deals_in_step(false, k.early_damage()), !first || double);
+        }
+    }
+    // Losing first strike after the first step never grants a second hit;
+    // gaining double strike does. These are query semantics, not playable effects.
+    assert!(!Keywords::NONE.deals_in_step(false, true));
+    assert!(Keywords {
+        double_strike: true,
+        ..Keywords::NONE
+    }
+    .deals_in_step(false, true));
+}
+
+// Development fixtures exercise the production transitions with real definitions.
+// They are deliberately not Deck variants or CLI choices until composition proofs
+// cover their constructors. Each recipe is forty cards, including sixteen lands.
+fn advanced_fixture(seed: u64, recipes: [usize; 2]) -> Game {
+    let mut g = Game::new(seed, [Deck::Green, Deck::Green]);
+    g.rng = seed;
+    for (p, recipe) in recipes.into_iter().enumerate() {
+        let (land, creatures): (&str, &[(&str, usize)]) = match recipe {
+            0 => (
+                "Plains",
+                &[
+                    ("Youthful Knight", 4),
+                    ("Tundra Wolves", 4),
+                    ("Fencing Ace", 4),
+                    ("Daybreak Chaplain", 4),
+                    ("Trained Caracal", 4),
+                    ("Serra Angel", 4),
+                ],
+            ),
+            1 => (
+                "Forest",
+                &[
+                    ("Sedge Scorpion", 8),
+                    ("Moss Viper", 8),
+                    ("Stampeding Rhino", 8),
+                ],
+            ),
+            2 => (
+                "Mountain",
+                &[("Ridgetop Raptor", 12), ("Charging Monstrosaur", 12)],
+            ),
+            _ => {
+                let deck = match recipe {
+                    3 => Deck::Green,
+                    4 => Deck::White,
+                    5 => Deck::FlyingFixture,
+                    6 => Deck::ReachFixture,
+                    7 => Deck::HasteFixture,
+                    _ => Deck::RegistryFixture,
+                };
+                g.seats[p] = Seat::new(deck, &mut g.rng);
+                continue;
+            }
+        };
+        let mut library = vec![card(land); 16];
+        for &(name, count) in creatures {
+            library.extend(vec![card(name); count]);
+        }
+        assert_eq!(library.len(), 40);
+        shuffle(&mut library, &mut g.rng);
+        g.seats[p] = Seat {
+            life: 20,
+            hand: draw_seven(&mut library),
+            library,
+            graveyard: vec![],
+            board: vec![],
+        };
+    }
+    g
+}
+#[test]
+fn advanced_forty_card_fixture_complete_games_and_replay() {
+    // All 81 ordered pairs, including mirrors and all earlier decks. Half use the
+    // observation-only bot; half select seeded legal choices without concession.
+    for first in 0..9 {
+        for second in 0..9 {
+            for seed in 0u64..8 {
+                let mut g = advanced_fixture(seed, [first, second]);
+                let mut replay = advanced_fixture(seed, [first, second]);
+                let mut rng = seed;
+                let mut actions = 0;
+                while g.outcome().is_none() && actions < 10000 {
+                    g.check_invariants().unwrap();
+                    let before = g.clone();
+                    assert!(g.apply(g.actor(), Action::Cast(usize::MAX)).is_err());
+                    assert_eq!(g, before);
+                    let o = g.observe(g.actor());
+                    assert!(g.observe(g.actor().other()).actions.is_empty());
+                    let a = if seed.is_multiple_of(2) {
+                        bot(&o).unwrap()
+                    } else {
+                        let legal: Vec<_> = o
+                            .actions
+                            .iter()
+                            .filter(|a| !matches!(a, Action::Concede))
+                            .collect();
+                        legal[(random(&mut rng) % legal.len() as u64) as usize].clone()
+                    };
+                    assert!(g.apply(g.actor().other(), a.clone()).is_err());
+                    assert_eq!(g, before);
+                    replay.apply(replay.actor(), a.clone()).unwrap();
+                    g.apply(g.actor(), a).unwrap();
+                    assert_eq!(g, replay);
+                    actions += 1;
+                }
+                assert!(g.outcome().is_some(), "truncated {first}/{second}/{seed}");
+                g.check_invariants().unwrap();
             }
         }
     }

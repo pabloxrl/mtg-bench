@@ -73,6 +73,7 @@ pub struct Combat {
     pub blockers: Vec<u8>,
     pub blocked: bool,
     pub assigned: Vec<u16>,
+    pub assigned_player: u16,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
@@ -87,6 +88,7 @@ pub enum Action {
     Block { blocker: u8, attacker: u8 },
     FinishBlocks,
     Assign { attacker: u8, blocker: u8 },
+    AssignPlayer { attacker: u8 },
     Discard(usize),
     Concede,
 }
@@ -110,6 +112,8 @@ pub struct Observation {
     pub boards: [Vec<Permanent>; 2],
     pub graveyards: [Vec<Card>; 2],
     pub combat: Vec<Combat>,
+    pub first_damage_step: bool,
+    pub early_participants: Vec<u8>,
     pub mulligans: [u8; 2],
     pub mulligan_declarations: [Option<MulliganDeclaration>; 2],
     pub kept_hands: [bool; 2],
@@ -127,6 +131,8 @@ pub struct Game {
     next_id: u8,
     land_played: bool,
     combat: Vec<Combat>,
+    first_damage_step: bool,
+    early_participants: Vec<u8>,
     kept: [bool; 2],
     declarations: [Option<MulliganDeclaration>; 2],
     mulligans: [u8; 2],
@@ -191,12 +197,14 @@ impl Seat {
             i += 1;
         }
     }
-    fn remove_lethal(&mut self) {
+    fn remove_lethal(&mut self, deathtouch: &[bool; 80]) {
         let mut survivors = Vec::new();
         let mut i = 0;
         while i < self.board.len() {
             let p = self.board[i].clone();
-            if !p.card.is_land() && lethal(p.card.facts().toughness, p.damage) {
+            if !p.card.is_land()
+                && (lethal(p.card.facts().toughness, p.damage) || deathtouch[p.id as usize])
+            {
                 self.graveyard.push(p.card);
             } else {
                 survivors.push(p);
@@ -223,9 +231,6 @@ impl Seat {
     fn check_invariants(&self, ids: &mut Vec<u8>) -> Result<(), InvariantError> {
         if self.hand.len() + self.library.len() + self.board.len() + self.graveyard.len() != 40 {
             return Err(InvariantError::CardConservation);
-        }
-        if self.life > 20 {
-            return Err(InvariantError::LifeBound);
         }
         let mut i = 0;
         while i < self.board.len() {
@@ -292,6 +297,8 @@ impl Game {
             next_id: 0,
             land_played: false,
             combat: vec![],
+            first_damage_step: false,
+            early_participants: vec![],
             kept: [false; 2],
             declarations: [None; 2],
             mulligans: [0; 2],
@@ -322,6 +329,8 @@ impl Game {
                 self.seats[1].graveyard.clone(),
             ],
             combat: self.combat.clone(),
+            first_damage_step: self.first_damage_step,
+            early_participants: self.early_participants.clone(),
             mulligans: self.mulligans,
             mulligan_declarations: self.declarations,
             kept_hands: self.kept,
@@ -375,30 +384,58 @@ impl Game {
             None
         }
     }
+    fn deals_damage(&self, p: &Permanent) -> bool {
+        p.card.keywords().deals_in_step(
+            self.first_damage_step,
+            self.early_participants.contains(&p.id),
+        )
+    }
     fn pending_damage(&self) -> Option<usize> {
         let mut i = 0;
         while i < self.combat.len() {
             let c = self.combat[i].clone();
-            let mut assigned = 0;
+            let mut assigned = c.assigned_player;
             let mut j = 0;
             while j < c.assigned.len() {
                 assigned += c.assigned[j];
                 j += 1;
             }
-            if !c.blockers.is_empty()
-                && assigned
-                    < self
-                        .permanent(self.active, c.attacker)
-                        .unwrap()
-                        .card
-                        .facts()
-                        .power
-            {
-                return Some(i);
+            if let Some(p) = self.permanent(self.active, c.attacker) {
+                if self.deals_damage(&p)
+                    && !c.blockers.is_empty()
+                    && assigned < p.card.facts().power
+                {
+                    return Some(i);
+                }
             }
             i += 1;
         }
         None
+    }
+    fn can_assign_player(&self, c: &Combat) -> bool {
+        let Some(a) = self.permanent(self.active, c.attacker) else {
+            return false;
+        };
+        if !a.card.keywords().trample {
+            return false;
+        }
+        let mut j = 0;
+        let mut legal = true;
+        while j < c.blockers.len() {
+            match self.permanent(self.active.other(), c.blockers[j]) {
+                Some(b) => {
+                    legal = legal
+                        && a.card.keywords().lethal_assignment(
+                            b.card.facts().toughness,
+                            b.damage,
+                            c.assigned[j],
+                        );
+                }
+                None => legal = false,
+            }
+            j += 1;
+        }
+        legal
     }
     fn flying_block_legal(&self, blocker: Card, attacker: u8) -> bool {
         match self.permanent(self.active, attacker) {
@@ -507,6 +544,11 @@ impl Game {
             Phase::Damage => {
                 if let Some(index) = self.pending_damage() {
                     let c = &self.combat[index];
+                    if self.can_assign_player(c) {
+                        actions.push(Action::AssignPlayer {
+                            attacker: c.attacker,
+                        });
+                    }
                     let mut j = 0;
                     while j < c.blockers.len() {
                         actions.push(Action::Assign {
@@ -625,6 +667,7 @@ impl Game {
                     blockers: vec![],
                     blocked: false,
                     assigned: vec![],
+                    assigned_player: 0,
                 });
             }
             Action::FinishAttacks => {
@@ -645,6 +688,7 @@ impl Game {
             Action::FinishBlocks => {
                 self.phase = Phase::Damage;
                 self.actor = self.active;
+                self.begin_damage();
                 self.advance_damage();
             }
             Action::Assign { attacker, blocker } => {
@@ -655,6 +699,11 @@ impl Game {
                     n += 1;
                 }
                 c.assigned[n] += 1;
+                self.advance_damage();
+            }
+            Action::AssignPlayer { attacker } => {
+                let index = self.combat_index(attacker);
+                self.combat[index].assigned_player += 1;
                 self.advance_damage();
             }
             Action::Discard(index) => {
@@ -713,52 +762,139 @@ impl Game {
             self.actor = self.active;
         }
     }
-    fn advance_damage(&mut self) {
-        if self.pending_damage().is_some() {
-            return;
-        }
-        let mut damage = [0u16; 80];
-        let mut face = 0;
-        let mut c_index = 0;
-        while c_index < self.combat.len() {
-            let c = self.combat[c_index].clone();
-            let power = self
-                .permanent(self.active, c.attacker)
-                .unwrap()
-                .card
-                .facts()
-                .power;
-            if !c.blocked {
-                face += power;
+    fn begin_damage(&mut self) {
+        self.early_participants = Vec::new();
+        let mut i = 0;
+        while i < self.combat.len() {
+            let c = self.combat[i].clone();
+            if let Some(p) = self.permanent(self.active, c.attacker) {
+                if p.card.keywords().early_damage() {
+                    self.early_participants.push(p.id);
+                }
             }
             let mut j = 0;
             while j < c.blockers.len() {
-                let b = &c.blockers[j];
-                damage[*b as usize] += c.assigned[j];
-                damage[c.attacker as usize] += self
-                    .permanent(self.active.other(), *b)
-                    .unwrap()
-                    .card
-                    .facts()
-                    .power;
+                if let Some(p) = self.permanent(self.active.other(), c.blockers[j]) {
+                    if p.card.keywords().early_damage() {
+                        self.early_participants.push(p.id);
+                    }
+                }
                 j += 1;
+            }
+            i += 1;
+        }
+        self.first_damage_step = !self.early_participants.is_empty();
+    }
+    // Remove dead participants between steps, but retain the historical blocked
+    // flag. A double-striker whose last blocker dies remains blocked (CR 509.1h).
+    fn surviving_combat(&mut self) {
+        let mut combat = Vec::new();
+        let mut i = 0;
+        while i < self.combat.len() {
+            let mut c = self.combat[i].clone();
+            if self.permanent(self.active, c.attacker).is_some() {
+                let mut blockers = Vec::new();
+                let mut assigned = Vec::new();
+                let mut j = 0;
+                while j < c.blockers.len() {
+                    if self.permanent(self.active.other(), c.blockers[j]).is_some() {
+                        blockers.push(c.blockers[j]);
+                        assigned.push(0);
+                    }
+                    j += 1;
+                }
+                c.blockers = blockers;
+                c.assigned = assigned;
+                c.assigned_player = 0;
+                combat.push(c);
+            }
+            i += 1;
+        }
+        self.combat = combat;
+    }
+    fn resolve_damage_step(&mut self) {
+        let mut damage = [0u16; 80];
+        let mut deathtouch = [false; 80];
+        let mut gain = [0u16; 2];
+        let mut face = 0;
+        let active = self.active.index();
+        let defender = self.active.other().index();
+        let mut c_index = 0;
+        while c_index < self.combat.len() {
+            let c = self.combat[c_index].clone();
+            if let Some(a) = self.permanent(self.active, c.attacker) {
+                let ak = a.card.keywords();
+                let a_deals = self.deals_damage(&a);
+                if a_deals {
+                    let player_damage = if c.blockers.is_empty() {
+                        if !c.blocked || ak.trample {
+                            a.card.facts().power
+                        } else {
+                            0
+                        }
+                    } else {
+                        c.assigned_player
+                    };
+                    face += player_damage;
+                    gain[active] += ak.lifelink_gain(player_damage);
+                }
+                let mut j = 0;
+                while j < c.blockers.len() {
+                    if let Some(b) = self.permanent(self.active.other(), c.blockers[j]) {
+                        if a_deals {
+                            let amount = c.assigned[j];
+                            damage[b.id as usize] += amount;
+                            if ak.deathtouch_hit(amount) {
+                                deathtouch[b.id as usize] = true;
+                            }
+                            gain[active] += ak.lifelink_gain(amount);
+                        }
+                        if self.deals_damage(&b) {
+                            let amount = b.card.facts().power;
+                            damage[a.id as usize] += amount;
+                            if b.card.keywords().deathtouch_hit(amount) {
+                                deathtouch[a.id as usize] = true;
+                            }
+                            gain[defender] += b.card.keywords().lifelink_gain(amount);
+                        }
+                    }
+                    j += 1;
+                }
             }
             c_index += 1;
         }
-        let defender = self.active.other().index();
-        self.seats[defender].life = lose_life(self.seats[defender].life, face);
-        // Compute all damage before any death; no death triggers in this pool.
+        // Lifelink is a damage result, not a trigger or generic life-loss result.
+        // Apply simultaneous gains before truncating terminal negative life:
+        // max(0, life + gain - damage), never max(0, life - damage) + gain.
+        self.seats[active].life += gain[active];
+        self.seats[defender].life = lose_life(self.seats[defender].life + gain[defender], face);
         self.seats[0].mark_damage(&damage);
         self.seats[1].mark_damage(&damage);
-        self.seats[0].remove_lethal();
-        self.seats[1].remove_lethal();
+        self.seats[0].remove_lethal(&deathtouch);
+        self.seats[1].remove_lethal(&deathtouch);
         if self.seats[defender].life == 0 {
             self.outcome = Some(Outcome {
                 winner: self.active,
                 reason: Loss::Life,
             });
         }
+    }
+    fn advance_damage(&mut self) {
+        if self.pending_damage().is_some() {
+            return;
+        }
+        self.resolve_damage_step();
+        if self.first_damage_step && self.outcome.is_none() {
+            self.first_damage_step = false;
+            self.surviving_combat();
+            if self.pending_damage().is_some() {
+                return;
+            }
+            self.resolve_damage_step();
+        }
         self.combat = Vec::new();
+        self.early_participants = Vec::new();
+        self.first_damage_step = false;
         self.phase = Phase::Main2;
     }
     fn cleanup(&mut self) {
@@ -791,6 +927,11 @@ impl Game {
         if self.next_id > 80 || self.turn > 83 {
             return Err(InvariantError::Capacity);
         }
+        // Each side has at most 40 creatures of power <=5, with at most two
+        // damage steps per turn. The finite library bounds the game to 83 turns.
+        if self.seats[0].life > 20 + self.turn * 400 || self.seats[1].life > 20 + self.turn * 400 {
+            return Err(InvariantError::LifeBound);
+        }
         Ok(())
     }
 }
@@ -812,6 +953,12 @@ pub fn bot(observation: &Observation) -> Option<Action> {
         return Some(a.clone());
     }
     if o.phase == Phase::Damage {
+        if let Some(a) = actions
+            .iter()
+            .find(|a| matches!(a, Action::AssignPlayer { .. }))
+        {
+            return Some(a.clone());
+        }
         for a in actions {
             if let Action::Assign { attacker, blocker } = a {
                 let c = o.combat.iter().find(|c| c.attacker == *attacker).unwrap();
@@ -820,7 +967,15 @@ pub fn bot(observation: &Observation) -> Option<Action> {
                     .iter()
                     .find(|p| p.id == *blocker)
                     .unwrap();
-                if c.assigned[n] + p.damage < p.card.facts().toughness {
+                let source = o.boards[o.active.index()]
+                    .iter()
+                    .find(|p| p.id == *attacker)
+                    .unwrap();
+                if !source.card.keywords().lethal_assignment(
+                    p.card.facts().toughness,
+                    p.damage,
+                    c.assigned[n],
+                ) {
                     return Some(a.clone());
                 }
             }

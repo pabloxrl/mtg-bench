@@ -1,0 +1,196 @@
+REPLAY v2 3c6cbd9e770ed37d6a37f4a76593a53300c71dab3b4da442e79d51dda81b7b2c 1 flying reach
+CHOICE 1
+One: Keep this hand
+CHOICE 1
+Two: Keep this hand
+CHOICE 1
+One: Play Plains
+CHOICE 1
+One: Cast Savannah Lions (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Forest
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 3
+One: Play Plains
+CHOICE 1
+One: Cast Silvercoat Lion (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Savannah Lions #1
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Forest
+CHOICE 1
+Two: Cast Grizzly Bears (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 3
+One: Play Plains
+CHOICE 1
+One: Cast Elite Vanguard (automatically pay with untapped lands)
+CHOICE 1
+One: Cast Elite Vanguard (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Savannah Lions #1
+CHOICE 1
+One: Attack with Silvercoat Lion #4
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Savannah Lions #1 with Grizzly Bears #6
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Savannah Lions #1 to Grizzly Bears #6
+CHOICE 1
+One: Assign 1 damage from Savannah Lions #1 to Grizzly Bears #6
+CHOICE 1
+One: Finish this main phase
+CHOICE 2
+Two: Play Forest
+CHOICE 1
+Two: Cast Canopy Spider (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Play Plains
+CHOICE 1
+One: Cast Abbey Griffin (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Silvercoat Lion #4
+CHOICE 1
+One: Attack with Elite Vanguard #8
+CHOICE 1
+One: Attack with Elite Vanguard #9
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Silvercoat Lion #4 with Canopy Spider #11
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Silvercoat Lion #4 to Canopy Spider #11
+CHOICE 1
+One: Assign 1 damage from Silvercoat Lion #4 to Canopy Spider #11
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Forest
+CHOICE 1
+Two: Cast Giant Spider (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Attack with Canopy Spider #11
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Block Canopy Spider #11 with Abbey Griffin #13
+CHOICE 1
+One: Finish blockers (blocking with none is legal)
+CHOICE 1
+Two: Assign 1 damage from Canopy Spider #11 to Abbey Griffin #13
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Cast Abbey Griffin (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Silvercoat Lion #4
+CHOICE 1
+One: Attack with Elite Vanguard #8
+CHOICE 1
+One: Attack with Elite Vanguard #9
+CHOICE 1
+One: Attack with Abbey Griffin #13
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Silvercoat Lion #4 with Giant Spider #15
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Silvercoat Lion #4 to Giant Spider #15
+CHOICE 1
+One: Assign 1 damage from Silvercoat Lion #4 to Giant Spider #15
+CHOICE 1
+One: Finish this main phase
+CHOICE 3
+Two: Play Forest
+CHOICE 1
+Two: Cast Nessian Courser (automatically pay with untapped lands)
+CHOICE 1
+Two: Cast Canopy Spider (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Attack with Canopy Spider #11
+CHOICE 1
+Two: Attack with Giant Spider #15
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Block Canopy Spider #11 with Abbey Griffin #13
+CHOICE 1
+One: Block Canopy Spider #11 with Abbey Griffin #16
+CHOICE 1
+One: Finish blockers (blocking with none is legal)
+CHOICE 1
+Two: Assign 1 damage from Canopy Spider #11 to Abbey Griffin #13
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Cast Silvercoat Lion (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Elite Vanguard #8
+CHOICE 1
+One: Attack with Elite Vanguard #9
+CHOICE 1
+One: Attack with Abbey Griffin #13
+CHOICE 1
+One: Attack with Abbey Griffin #16
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Elite Vanguard #8 with Nessian Courser #18
+CHOICE 1
+Two: Block Elite Vanguard #8 with Canopy Spider #19
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Elite Vanguard #8 to Nessian Courser #18
+CHOICE 1
+One: Assign 1 damage from Elite Vanguard #8 to Nessian Courser #18
+Game over: One wins (Life)

@@ -66,16 +66,21 @@ for index, choice in enumerate(review['cards']):
     if len(identity) != 1 or identity[0] not in ('G', 'W', 'R'):
         raise SystemExit('unsupported composition color')
     color = identity[0]
-    allowed_keywords = ['Flying', 'Reach', 'Vigilance', 'Haste']
+    allowed_keywords = ['Flying', 'Reach', 'Vigilance', 'Haste', 'First strike', 'Double strike', 'Trample', 'Deathtouch', 'Lifelink']
     keywords = game.get('keywords')
     if not isinstance(keywords, list) or len(set(keywords)) != len(keywords) or any(k not in allowed_keywords for k in keywords):
         raise SystemExit('unsupported keywords')
-    operation = ','.join(k.lower() for k in allowed_keywords if k in keywords) or 'vanilla'
+    operation = ','.join(k.lower().replace(' ', '_') for k in allowed_keywords if k in keywords) or 'vanilla'
     # Strip only the exact Oracle reminder strings for these supported keywords.
     # Any remaining prose, condition or additional instruction is rejected.
     oracle = game.get('oracle_text', '')
     for reminder in [
         '(This creature can block creatures with flying.)',
+        '(This creature deals combat damage before creatures without first strike.)',
+        '(This creature deals both first-strike and regular combat damage.)',
+        "(This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+        '(Any amount of damage this deals to a creature is enough to destroy it.)',
+        '(Damage dealt by this creature also causes you to gain that much life.)',
         "(Attacking doesn't cause this creature to tap.)",
         '(This creature can attack and {T} as soon as it comes under your control.)',
         "(This creature can't be blocked except by creatures with flying or reach.)",
@@ -122,9 +127,9 @@ for row in lines[1:]:
     if land and operation != 'mana:'+color:
         raise SystemExit('unsupported operation')
     keyword_names = [] if operation == 'vanilla' or land else operation.split(',')
-    if not land and operation != 'vanilla' and (not keyword_names or keyword_names != [k for k in ['flying','reach','vigilance','haste'] if k in keyword_names]):
+    if not land and operation != 'vanilla' and (not keyword_names or keyword_names != [k for k in ['flying', 'reach', 'vigilance', 'haste', 'first_strike', 'double_strike', 'trample', 'deathtouch', 'lifelink'] if k in keyword_names]):
         raise SystemExit('unsupported operation')
-    ability = 'Ability::Vanilla' if not keyword_names else 'Ability::Keywords(crate::keywords::Keywords { '+', '.join(k+': '+str(k in keyword_names).lower() for k in ['flying','reach','vigilance','haste'])+' })'
+    ability = 'Ability::Vanilla' if not keyword_names else 'Ability::Keywords(crate::keywords::Keywords { '+', '.join(k+': '+str(k in keyword_names).lower() for k in ['flying','reach','vigilance','haste','first_strike','double_strike','trample','deathtouch','lifelink'])+' })'
     p,t = (0,0) if land else (int(power),int(toughness))
     if not land and (cost=='-' or not 0<=p<=5 or not 1<=t<=6):
         raise SystemExit('unsupported creature cost/stat range')

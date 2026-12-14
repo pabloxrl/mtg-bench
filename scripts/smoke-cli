@@ -127,3 +127,11 @@ with tempfile.TemporaryDirectory() as d:
     path.write_text(old_header.replace('fixture white', 'haste white')+'\n')
     assert run('replay', str(path)).returncode == 2
 print('GH-31 recording and keyword fixture replays passed')
+
+# Recorded by the actual GH-32 executable, before the advanced-combat edit.
+combat_legacy = root / 'tests/fixtures/combat-basic-v2-replay.txt'
+combat_replayed = run('replay', str(combat_legacy))
+assert combat_replayed.returncode == 0 and 'finished' in combat_replayed.stdout, combat_replayed.stderr
+combat_current = run('demo', '1', 'flying', 'reach')
+assert [l for l in combat_current.stdout.splitlines() if l.startswith('CHOICE ')] == [l for l in combat_legacy.read_text().splitlines() if l.startswith('CHOICE ')]
+print('GH-32 recording remains compatible')

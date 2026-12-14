@@ -545,6 +545,307 @@
         "observed_at": "2026-12-14T19:05:55.460295+00:00",
         "response_sha256": "b94b58f3efe706c9bd9d9100c765a33f78e7a580d7b83aa8d769d6a64ffb0afe"
       }
+    },
+    {
+      "oracle_id": "ef2a24f5-ce5e-4054-843a-2cae0c66318a",
+      "card_version": "729f0e66bbba7fdd32e211f64b5bce1cc2b211093d8123389b509c881f13d16c",
+      "gameplay": {
+        "name": "Youthful Knight",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature \u2014 Human Knight",
+        "oracle_text": "First strike",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "First strike"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Youthful+Knight",
+        "printing_id": "3d1a3fec-39de-4223-9da2-22749a58cd62",
+        "observed_at": "2026-12-14T23:35:59.143733+00:00",
+        "response_sha256": "9dd6d8472c43de8c8432dfafe4f72c81a61602f0dbd5f98a90784bf4f11ccf99"
+      },
+      "engine_id": 22
+    },
+    {
+      "oracle_id": "2155864e-5788-4e72-a800-e2cf25cf59a7",
+      "card_version": "3562a879c50ed98070ea5a061f5d2812f13602daea66982d781c1dc943bd18c9",
+      "gameplay": {
+        "name": "Tundra Wolves",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Creature \u2014 Wolf",
+        "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "First strike"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Tundra+Wolves",
+        "printing_id": "15f573db-f4f8-4311-ba47-234e5171da3d",
+        "observed_at": "2026-12-14T23:35:59.471691+00:00",
+        "response_sha256": "cc43708d7fab6499fa0789cf5d377633110e80745f46a19c6c426f4082873f17"
+      },
+      "engine_id": 23
+    },
+    {
+      "oracle_id": "2f810936-2ba6-4c2b-84a0-ff4c1deb026b",
+      "card_version": "0111b022a0a1ec0cd2a921f8c51b0d8555187ea1a0f103ca060058a0d06b8bc4",
+      "gameplay": {
+        "name": "Fencing Ace",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature \u2014 Human Soldier",
+        "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Double strike"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Fencing+Ace",
+        "printing_id": "1ddc3ccf-797d-45b2-a791-83d22481920c",
+        "observed_at": "2026-12-14T23:35:59.797341+00:00",
+        "response_sha256": "2cc4e0ffc601d6bf7fab7c29da58d276be97b3271aac56f70e19bf70cbfb3bf3"
+      },
+      "engine_id": 24
+    },
+    {
+      "oracle_id": "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8",
+      "card_version": "cca0535200580d20c7b3caf8cd37032ae3a946a935a8137934c1122b188e8325",
+      "gameplay": {
+        "name": "Ridgetop Raptor",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature \u2014 Dinosaur Beast",
+        "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Double strike"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Ridgetop+Raptor",
+        "printing_id": "720a0e44-0675-488e-bfa5-ae557337e9c4",
+        "observed_at": "2026-12-14T23:36:00.135605+00:00",
+        "response_sha256": "e44e2debae1e7d6fc42ff1197232c72be4e089b2ed42f6c7c183285e1e059e7a"
+      },
+      "engine_id": 25
+    },
+    {
+      "oracle_id": "8e4dc1fc-e412-4aa3-8793-5c4abc598521",
+      "card_version": "36149e687ca1687ad7210aca31dd03aeb78d0a2a46b69953a7fc722cc324a282",
+      "gameplay": {
+        "name": "Stampeding Rhino",
+        "layout": "normal",
+        "mana_cost": "{4}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature \u2014 Rhino",
+        "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Trample"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Stampeding+Rhino",
+        "printing_id": "cd02ae80-4af6-4da1-ba3b-b56068c49785",
+        "observed_at": "2026-12-14T23:36:00.472189+00:00",
+        "response_sha256": "03f8cadb2003710d1e2bfc375b1cb3bb2366b8a38d8ba9a94e7d57c4b71c787f"
+      },
+      "engine_id": 26
+    },
+    {
+      "oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59",
+      "card_version": "84ef715e432193ec64888ddf30aa4557823fb0ce493114f4a495708d13486c80",
+      "gameplay": {
+        "name": "Charging Monstrosaur",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Creature \u2014 Dinosaur",
+        "oracle_text": "Trample, haste",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Haste",
+          "Trample"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Charging+Monstrosaur",
+        "printing_id": "d5222448-95d1-4b63-ab76-d5060febcf38",
+        "observed_at": "2026-12-14T23:36:00.794303+00:00",
+        "response_sha256": "aa0cd898a9b62d39c065753b9bbfc9165e32ec5d58bcf63929c865e67df82325"
+      },
+      "engine_id": 27
+    },
+    {
+      "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56",
+      "card_version": "6b6637dec2fd56888e52a27ff6a536566f94466cdba2b673ec6e6d8fd224458a",
+      "gameplay": {
+        "name": "Sedge Scorpion",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature \u2014 Scorpion",
+        "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Sedge+Scorpion",
+        "printing_id": "9864f811-db2e-4d6d-ad59-a491a790bdd4",
+        "observed_at": "2026-12-14T23:36:01.146255+00:00",
+        "response_sha256": "b0e2b33da4c07836bccccb905b9c98bc8285aaa436bf18eb1ad0ade651fb2855"
+      },
+      "engine_id": 28
+    },
+    {
+      "oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
+      "card_version": "334af2c41f01f65e94a608cf64e85e94cc027187eec23a37c34b6c017f9db0a2",
+      "gameplay": {
+        "name": "Moss Viper",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature \u2014 Snake",
+        "oracle_text": "Deathtouch",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Moss+Viper",
+        "printing_id": "a4d35ec4-0e0d-4611-8ad9-39d2c8a2ad6e",
+        "observed_at": "2026-12-14T23:36:01.473535+00:00",
+        "response_sha256": "ba7366035ec90cbe5c2abf568511155404c2941069cbb084cb34ef4e29e12a75"
+      },
+      "engine_id": 29
+    },
+    {
+      "oracle_id": "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b",
+      "card_version": "5de05b5a900c13a12e4b2e66d44f9a5e810c601a5c382745a620250936110563",
+      "gameplay": {
+        "name": "Daybreak Chaplain",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature \u2014 Human Cleric",
+        "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Lifelink"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Daybreak+Chaplain",
+        "printing_id": "ab4065f4-e33e-4834-9813-5e9518d9f410",
+        "observed_at": "2026-12-14T23:36:01.816607+00:00",
+        "response_sha256": "839d9c717dea673163f4718bad11b40c90ed2bb01db3e980ccd4175edf7554c1"
+      },
+      "engine_id": 30
+    },
+    {
+      "oracle_id": "a939f01b-afce-4d92-a897-1a6dc3d788c6",
+      "card_version": "f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d",
+      "gameplay": {
+        "name": "Trained Caracal",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Creature \u2014 Cat",
+        "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Lifelink"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Trained+Caracal",
+        "printing_id": "797e45d1-d17d-40c0-bfdf-ec533784e676",
+        "observed_at": "2026-12-14T23:36:02.140845+00:00",
+        "response_sha256": "e595e827ff8c74a4940e1568e5f162ed798a487edd0749ecc24b419c0a2c6c42"
+      },
+      "engine_id": 31
     }
   ],
   "fixture_source": {

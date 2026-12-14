@@ -42,7 +42,8 @@ fn constructors_reject_missing_or_changed_definitions() {
         HASTE_FIXTURE_DECK,
     ];
     assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
-    assert!(!valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT - 1));
+    let last_required = decks.iter().flatten().map(|card| card.0).max().unwrap();
+    assert!(!valid_decks(DECK_ARTIFACT, &decks, last_required));
     for changed in [
         DECK_ARTIFACT.replacen("green", "unknown", 1),
         DECK_ARTIFACT.replacen("0,", "999,", 1),
@@ -142,11 +143,56 @@ fn keywords_are_canonical_and_fail_closed() {
         "flying,",
         "haste,flying",
         "flying, ward",
-        "trample",
+        "trample_over_planeswalkers",
         "conditional:haste",
         "vanilla,haste",
         "tap:draw",
     ] {
         assert_eq!(parse_ability(text), Err(RegistryError::Operation));
+    }
+}
+
+#[test]
+fn advanced_keyword_flags_are_part_of_the_compiled_boundary() {
+    let registry = Registry::<DEFINITION_COUNT>::load(ARTIFACT, "teaching-v1").unwrap();
+    let index = CATALOG
+        .iter()
+        .position(|c| c.name == "Serra Angel")
+        .unwrap();
+    for flag in 0..5 {
+        let mut table = CATALOG;
+        let Ability::Keywords(mut k) = table[index].ability else {
+            panic!("keyword fixture")
+        };
+        match flag {
+            0 => k.first_strike = true,
+            1 => k.double_strike = true,
+            2 => k.trample = true,
+            3 => k.deathtouch = true,
+            _ => k.lifelink = true,
+        }
+        table[index].ability = Ability::Keywords(k);
+        assert!(!compiled_matches(&registry, &table));
+    }
+    for text in [
+        "first_strike",
+        "double_strike",
+        "trample",
+        "deathtouch",
+        "lifelink",
+        "first_strike,double_strike,trample,deathtouch,lifelink",
+    ] {
+        assert!(parse_ability(text).is_ok(), "{text}");
+    }
+    for text in [
+        "first strike",
+        "firststrike",
+        "trample,trample",
+        "deathtouch,trample",
+        "lifelink,",
+        "trample_over_planeswalkers",
+        "conditional:lifelink",
+    ] {
+        assert_eq!(parse_ability(text), Err(RegistryError::Operation), "{text}");
     }
 }

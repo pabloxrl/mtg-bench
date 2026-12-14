@@ -2,8 +2,9 @@
 #![forbid(unsafe_code)]
 
 /// Life is represented as remaining positive life; zero means loss.
-/// In this closed pool life never increases and negative life is unobservable
-/// after the immediate state-based loss.
+/// The caller aggregates simultaneous life gain before calling this function.
+/// Negative life is unobservable after the immediate state-based loss.
+/// This is loss of life, not a damage event, and never creates lifelink gain.
 pub fn lose_life(life: u16, damage: u16) -> u16 {
     life.saturating_sub(damage)
 }

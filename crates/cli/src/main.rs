@@ -33,6 +33,10 @@ fn describe(a: &Action, o: &Observation) -> String {
             permanent(*attacker),
             permanent(*blocker)
         ),
+        Action::AssignPlayer { attacker } => format!(
+            "Assign 1 trample damage from {} #{attacker} to the defending player",
+            permanent(*attacker)
+        ),
         Action::Discard(i) => format!("Discard {}", hand(*i)),
         Action::Concede => "Concede".into(),
     }
@@ -141,7 +145,7 @@ fn show(o: &Observation) {
         Phase::Main1|Phase::Main2 => "Play at most one land this turn, cast creatures you can pay for, or finish the phase.",
         Phase::Attack => "Choose attackers one at a time, then finish. Tapped or summoning-sick creatures cannot attack.",
         Phase::Block => "Assign untapped creatures to attackers, then finish. Several creatures may block one attacker.",
-        Phase::Damage => "Allocate every point of this attacker's power among its blockers. No damage order or lethal-first restriction applies.",
+        Phase::Damage => "Allocate this step's damage among blockers in any order. Trample can hit the player once every blocker has lethal damage assigned.",
         Phase::Cleanup => "Discard to seven before damage is removed and the next turn begins.",
     };
     println!("Next decision: {explanation}");
@@ -312,7 +316,16 @@ fn run() -> Result<(), String> {
                             == "22c74a89682506c8af0e6cd1b37fe70a884c08ca95c070fb6952e240b78fbda6"
                             && ["green", "white", "fixture"].contains(&parts[3])
                             && ["green", "white", "fixture"].contains(&parts[4]);
-                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT && !legacy {
+                        let legacy_combat = parts[1]
+                            == "3c6cbd9e770ed37d6a37f4a76593a53300c71dab3b4da442e79d51dda81b7b2c"
+                            && ["green", "white", "fixture", "flying", "reach", "haste"]
+                                .contains(&parts[3])
+                            && ["green", "white", "fixture", "flying", "reach", "haste"]
+                                .contains(&parts[4]);
+                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT
+                            && !legacy
+                            && !legacy_combat
+                        {
                             return Err(
                                 "replay registry revision differs from this executable".into()
                             );

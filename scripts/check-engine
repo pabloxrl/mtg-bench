@@ -16,6 +16,7 @@ lake env bash -c '
   root="$1"
   export LEAN_PATH="$root/proofs:$root/proofs/.lake/build/lib/lean:$LEAN_PATH"
   lean --root="$root/proofs" -o "$root/proofs/generated/MtgEngine.olean" "$root/proofs/generated/MtgEngine.lean"
+  lean --root="$root/proofs" -o "$root/proofs/AdvancedKeywords.olean" "$root/proofs/AdvancedKeywords.lean"
   lean --root="$root/proofs" -o "$root/proofs/StateSpec.olean" "$root/proofs/StateSpec.lean"
   lean --root="$root/proofs" -o "$root/proofs/Refinement.olean" "$root/proofs/Refinement.lean"
   lean --root="$root/proofs" -o "$root/proofs/Foundation.olean" "$root/proofs/Foundation.lean"

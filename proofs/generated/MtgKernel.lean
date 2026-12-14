@@ -21,13 +21,13 @@ set_option maxRecDepth 2048
 namespace mtg_kernel
 
 /-- [mtg_kernel::lose_life]:
-    Source: 'crates/kernel/src/lib.rs', lines 7:0-9:1
+    Source: 'crates/kernel/src/lib.rs', lines 8:0-10:1
     Visibility: public -/
 def lose_life (life : Std.U16) (damage : Std.U16) : Result Std.U16 := do
   ok (core.num.U16.saturating_sub life damage)
 
 /-- [mtg_kernel::lethal]:
-    Source: 'crates/kernel/src/lib.rs', lines 11:0-13:1
+    Source: 'crates/kernel/src/lib.rs', lines 12:0-14:1
     Visibility: public -/
 def lethal (toughness : Std.U16) (marked : Std.U16) : Result Bool := do
   ok (marked >= toughness)
