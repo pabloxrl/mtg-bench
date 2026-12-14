@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Provision pinned optional rules-engine sources and local build tools."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -130,6 +131,9 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with (CACHE / 'execution.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            main()
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         raise SystemExit(f'reference setup failed: {error}')

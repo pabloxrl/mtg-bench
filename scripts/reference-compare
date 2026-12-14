@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run optional live references. Any discrepancy or unsupported comparison exits nonzero."""
 import argparse
+import fcntl
 import json
 from pathlib import Path
 import platform
@@ -150,6 +151,10 @@ def main():
 
 if __name__ == '__main__':
     try:
-        raise SystemExit(main())
+        cache = ROOT / '.tools/references'
+        cache.mkdir(parents=True, exist_ok=True)
+        with (cache / 'execution.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            raise SystemExit(main())
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         raise SystemExit(f'reference comparison failed: {error}')
