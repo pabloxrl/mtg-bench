@@ -3,6 +3,7 @@ from copy import deepcopy
 import unittest
 from references.live import compare_live
 from references.compare import ComparisonFailure
+from references.receipts import receipt
 
 
 class LiveComparisonTests(unittest.TestCase):
@@ -31,6 +32,21 @@ class LiveComparisonTests(unittest.TestCase):
         self.raw['raw_checkpoints'][0]['seats'][0]['life'] = 20
         self.raw['winner'] = 1
         self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['first_divergence']['differences'][0]['field'], '$.outcome.winner')
+
+    def test_outcome_mutation_survives_existing_state_divergence_and_receipt(self):
+        self.raw['terminal']['combat'] = [{'attacker': 'a', 'blockers': [], 'blocked': False}]
+        baseline = compare_live(self.scenario, self.raw, 'xmage')
+        self.scenario['checkpoints'][-1]['outcome'] = {'winner': 1, 'reason': 'EmptyLibrary'}
+        mutated = compare_live(self.scenario, self.raw, 'xmage')
+        self.assertEqual(baseline['first_divergence'], mutated['first_divergence'])
+        self.assertEqual(baseline['outcome_differences'], [])
+        self.assertEqual({d['field'] for d in mutated['outcome_differences']},
+                         {'$.outcome.winner', '$.outcome.reason'})
+        report = {'scenario': 'synthetic', 'kind': 'unit', 'actions': 1, 'coverage': [],
+                  'engines': {'xmage': baseline}}
+        before = receipt(report)
+        report['engines']['xmage'] = mutated
+        self.assertNotEqual(before, receipt(report))
 
     def test_required_main_checkpoint_and_completion(self):
         self.raw['raw_checkpoints'] = []

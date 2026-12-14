@@ -10,7 +10,7 @@ def digest(value):
 def receipt(report):
     engines = {}
     for engine, result in report['engines'].items():
-        entry = {k: result[k] for k in ('status', 'winner', 'reason', 'sampled_checkpoints', 'reference_error') if k in result}
+        entry = {k: result[k] for k in ('status', 'winner', 'reason', 'sampled_checkpoints', 'reference_error', 'outcome_differences') if k in result}
         divergence = result.get('first_divergence')
         if divergence:
             entry['first_divergence'] = {'checkpoint': divergence['checkpoint'],

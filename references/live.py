@@ -68,4 +68,5 @@ def compare_live(scenario, raw, engine):
     return {'status': 'diverged' if divergent else 'matched',
                                  'winner': raw['winner'], 'reason': raw['reason'],
                                  'sampled_checkpoints': len(raw['raw_checkpoints'])+1,
-                                 'first_divergence': divergent}
+                                 'first_divergence': divergent,
+                                 'outcome_differences': outcome_diff}

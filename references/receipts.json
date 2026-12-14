@@ -71,7 +71,8 @@
                 "actual": 4
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -128,7 +129,8 @@
                 "actual": 4
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -291,7 +293,8 @@
                 "actual": "p0c04"
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -438,7 +441,8 @@
                 "actual": "p0c04"
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -581,7 +585,8 @@
                 "actual": 3
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -708,7 +713,8 @@
                 "actual": 3
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -742,7 +748,8 @@
                 "actual": 4
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -759,7 +766,8 @@
                 "actual": 4
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -924,7 +932,8 @@
                 "actual": "p0c04"
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -1071,7 +1080,8 @@
                 "actual": "p0c04"
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -1105,7 +1115,8 @@
                 "actual": 5
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -1122,7 +1133,8 @@
                 "actual": 5
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -1139,13 +1151,15 @@
           "status": "matched",
           "winner": 0,
           "reason": "EmptyLibrary",
-          "sampled_checkpoints": 136
+          "sampled_checkpoints": 136,
+          "outcome_differences": []
         },
         "forge": {
           "status": "matched",
           "winner": 0,
           "reason": "Milled",
-          "sampled_checkpoints": 136
+          "sampled_checkpoints": 136,
+          "outcome_differences": []
         }
       }
     },
@@ -1182,7 +1196,8 @@
                 "actual": 3
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -1199,7 +1214,8 @@
                 "actual": 3
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     },
@@ -1249,7 +1265,8 @@
                 "actual": "p0c24"
               }
             ]
-          }
+          },
+          "outcome_differences": []
         },
         "forge": {
           "status": "diverged",
@@ -1281,7 +1298,8 @@
                 "actual": "p0c24"
               }
             ]
-          }
+          },
+          "outcome_differences": []
         }
       }
     }

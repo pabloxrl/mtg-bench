@@ -108,6 +108,8 @@ hand/library/graveyard identity and count, battlefield identities, tapped flags,
 creature summoning eligibility, marked damage, attacker/blocker relationships,
 blocked status and terminal winner/reason. Full fields are compared before the
 first reported difference; full raw snapshots remain available afterward.
+Winner/reason differences are retained independently in every result and receipt,
+so a state discrepancy cannot mask a changed terminal outcome.
 
 - Library order is exact, top first. Hand and graveyard IDs are sorted because
   their ordering has no rules effect in this closed vanilla pool; choices refer
