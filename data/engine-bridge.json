@@ -352,7 +352,7 @@
     "crates/engine/src/registry.tsv": "71f52544644dd0d46da94d18c2e68dd6cdb2654b4cbfc3c4f790ce0c6a226b0e",
     "crates/engine/src/registry_data.rs": "af57771e4e9800a51dc133d58c63a19482a064f9c3f99b5222db1e27950ec495",
     "crates/engine/src/registry_tests.rs": "ff47cad86926033d8b25d3d5f5825e1acadb3b38d0e3dbb4e9ae53e96b31c6a1",
-    "crates/engine/src/tests.rs": "fd3c93e1532b8d96622388b9408a17f30828f352d9484e1f9d6150864e4a08d4",
+    "crates/engine/src/tests.rs": "052d203ddfbc638f9f6fdc755f24120618ecdf7ab75da1eda76f2b2e774e3631",
     "crates/kernel/Cargo.toml": "fd4910da812e8531635a32876904ecc2eae001a841b1d03846ab52b107c93ebd",
     "crates/kernel/src/lib.rs": "6b1390cabd8ef95a0bc4edc23bdb274cc4cd8f3d276bb3baa161957c0678c93d",
     "data/cards.json": "345eb58e154a09c6d237ba0ae6eb429c1af704ee50f35eacd0afcb2c5bb9612f",
