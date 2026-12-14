@@ -197,3 +197,5 @@ ManaExpanded.initialized_available
 PrioritySpell.initialized
 AllocationMatrix.initialized_finish
 Ruleset.checked
+Catalog.registry_well_formed
+Catalog.deck_data

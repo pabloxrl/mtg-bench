@@ -148,3 +148,6 @@ state, and [local integration](docs/local-integration.md) for Symphony delivery.
 This independent fan and research project is not affiliated with or endorsed by
 Wizards of the Coast. Magic: The Gathering and card names belong to their
 respective owners. No card art is included.
+
+The [shared registry guide](docs/shared-registry.md) describes reviewed data definitions,
+the external Bear Cub forty-card regression fixture, and replay revision compatibility.

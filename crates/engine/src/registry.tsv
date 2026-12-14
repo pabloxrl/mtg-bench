@@ -1,0 +1,16 @@
+mtg-registry-v1	teaching-v1	2026-12-13
+0	Forest	b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6	1dfbaeb445e930ac7ada8143937343d98310ede2c1ba24913732f41c97cd4bb3	normal	0	land	-	-	-	G	mana:G
+1	Grizzly Bears	14c8f55d-d177-4c25-a931-ebeb9e6062a0	1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9	normal	0	creature	{1}{G}	2	2	G	vanilla
+2	Runeclaw Bear	ec49dfcf-d16d-4621-af4b-4a6f09043221	3b7e97282ae98b1569d3171ac342efa4e68753833f156f42c47af686de3b1f29	normal	0	creature	{1}{G}	2	2	G	vanilla
+3	Centaur Courser	2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e	be4b4fa582ef10c5787828432ebd69a886bf896cf3b813ea315eea1ee6c5875a	normal	0	creature	{2}{G}	3	3	G	vanilla
+4	Nessian Courser	e876d1fc-3acd-41a3-a34b-2bfa83204393	512c28c990413f1a728cf67615299704e8f3447d3a1956ecde27f3e69e9ba724	normal	0	creature	{2}{G}	3	3	G	vanilla
+5	Rumbling Baloth	3191c6ca-4d25-4ba3-bfe1-4aeab1295573	b847f11d7c7bd620dfb80afc98e54543ea563bac20c3755cc190bb6c932c94b9	normal	0	creature	{2}{G}{G}	4	4	G	vanilla
+6	Vastwood Gorger	a17a86a3-9f9c-4e09-93e6-e543a70733bc	417147a9e8a0b2fa796337762c6f221abf27f49e23df2589880b9ace73cf89eb	normal	0	creature	{5}{G}	5	6	G	vanilla
+7	Plains	bc71ebf6-2056-41f7-be35-b2e5c34afa99	179befea47c0c439d429049b3fc74d38193fdd085ca96a30f9188cba6ea38385	normal	0	land	-	-	-	W	mana:W
+8	Savannah Lions	60ba93eb-39e6-4af2-9c66-cd38f72daff2	4b7a953fa73ffaadbb2b53fdd9ed62c62839175c23359875c32b183ea06063ef	normal	0	creature	{W}	2	1	W	vanilla
+9	Elite Vanguard	b3b9a87d-cb95-435c-90b6-037406cab32e	6100ab6f6dfdbd01e6c949f6de4d6b48d89b7b45dc45886b6ff4aa740c3da3dd	normal	0	creature	{W}	2	1	W	vanilla
+10	Silvercoat Lion	e3c0b11e-7340-4e0a-98b7-91b38439d4f9	0523712f9ac0d880a035fb62ab8536777e856110f5e373f2e72ef740d9c2e67b	normal	0	creature	{1}{W}	2	2	W	vanilla
+11	Traveling Philosopher	1adc4691-20cf-4f55-af85-3132fe1ff2a8	85ad31d6a80dcdaea0438a1282cc6311b05b13b981bf6a3754e511b22bdf685a	normal	0	creature	{1}{W}	2	2	W	vanilla
+12	Pillarfield Ox	0f7c70c4-9795-4c76-8b27-043942a963c6	964051381aa631c51505bc96e47fe6823608ef4621e9ca1eb6d7a9ddf4e2e367	normal	0	creature	{3}{W}	2	4	W	vanilla
+13	Siege Mastodon	b4c404d8-9f2d-4429-ac36-449ae319abb7	d3b85b9f9043b923e439153916fb3360b4adcfc6d99d7e14436f78125245a6cb	normal	0	creature	{4}{W}	3	5	W	vanilla
+14	Bear Cub	ed206651-3d9b-4546-8d45-0682817192fd	8ee528432acd053b752a7a000bbbe64b16322f8a92503edf7f3e22da15c5338d	normal	0	creature	{1}{G}	2	2	G	vanilla

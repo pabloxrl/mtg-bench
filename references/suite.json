@@ -1,15 +1,93 @@
 {
   "version": 1,
   "scenarios": [
-    {"pairing": "green-green", "seed": 1, "strategy": "bot"},
-    {"pairing": "green-white", "seed": 1, "strategy": "bot"},
-    {"pairing": "white-green", "seed": 1, "strategy": "bot"},
-    {"pairing": "white-white", "seed": 1, "strategy": "bot"},
-    {"pairing": "green-white", "seed": 1, "strategy": "probes"},
-    {"pairing": "green-white", "seed": 1, "strategy": "spread"},
-    {"pairing": "green-white", "seed": 1, "strategy": "passive"},
-    {"pairing": "green-white", "seed": 1, "strategy": "mulligan"},
-    {"pairing": "green-white", "seed": 1, "strategy": "mulligan-twice"}
+    {
+      "pairing": "green-green",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "green-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-green",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "green-white",
+      "seed": 1,
+      "strategy": "probes"
+    },
+    {
+      "pairing": "green-white",
+      "seed": 1,
+      "strategy": "spread"
+    },
+    {
+      "pairing": "green-white",
+      "seed": 1,
+      "strategy": "passive"
+    },
+    {
+      "pairing": "green-white",
+      "seed": 1,
+      "strategy": "mulligan"
+    },
+    {
+      "pairing": "green-white",
+      "seed": 1,
+      "strategy": "mulligan-twice"
+    },
+    {
+      "pairing": "green-fixture",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-fixture",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "fixture-green",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "fixture-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "fixture-fixture",
+      "seed": 1,
+      "strategy": "bot"
+    }
   ],
-  "required_coverage": ["mulligan-declaration", "explicit-mulligan-permutations", "mulligan-bottom", "successive-mulligans", "explicit-colored-payment", "land-limit-rejection", "unaffordable-cast-rejection", "cleanup-discard", "multiple-blockers", "distributed-combat-damage", "simultaneous-creature-deaths", "untap", "summoning-eligibility", "cleanup-damage", "lethal", "deck-out"]
+  "required_coverage": [
+    "mulligan-declaration",
+    "explicit-mulligan-permutations",
+    "mulligan-bottom",
+    "successive-mulligans",
+    "explicit-colored-payment",
+    "land-limit-rejection",
+    "unaffordable-cast-rejection",
+    "cleanup-discard",
+    "multiple-blockers",
+    "distributed-combat-damage",
+    "simultaneous-creature-deaths",
+    "untap",
+    "summoning-eligibility",
+    "cleanup-damage",
+    "lethal",
+    "deck-out"
+  ]
 }

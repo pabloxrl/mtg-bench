@@ -77,7 +77,7 @@ for human in ['green', 'white']:
         assert 'Your deck [' not in explicit.stdout
         assert picked.stdout.count('Choose 1 (green)') == 3
         assert '16 x Forest' in picked.stdout and '16 x Plains' in picked.stdout
-        assert picked.stdout[picked.stdout.index('REPLAY v1'):] == explicit.stdout
+        assert picked.stdout[picked.stdout.index('REPLAY v2'):] == explicit.stdout
         assert 'Game over:' in picked.stdout and 'Next decision:' in picked.stdout
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'picked.txt'
@@ -85,5 +85,26 @@ for human in ['green', 'white']:
             assert 'finished' in run('replay', str(path)).stdout
         assert run('bench', '1', '42', human, opponent).returncode == 0
 p = run('play', '7', input='2\n1\n3\n')
-assert p.returncode == 0 and 'REPLAY v1 7 white green' in p.stdout and 'Concession' in p.stdout
+assert p.returncode == 0 and 'REPLAY v2 ' in p.stdout and ' 7 white green' in p.stdout and 'Concession' in p.stdout
 print('Deck inspection, picker help/errors/EOF, explicit paths and all four complete pairings passed')
+
+# A complete recording made by the pre-registry bcd2af3 executable must retain
+# its outcome and choice sequence, independent of newly emitted v2 headers.
+legacy = root / 'tests/fixtures/teaching-v1-replay.txt'
+replayed = run('replay', str(legacy))
+assert replayed.returncode == 0 and 'winner: One, reason: Life' in replayed.stdout and 'finished' in replayed.stdout, replayed.stderr
+current = run('demo', '1', 'green', 'white')
+assert [l for l in current.stdout.splitlines() if l.startswith('CHOICE ')] == [l for l in legacy.read_text().splitlines() if l.startswith('CHOICE ')]
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / 'fixture.txt'
+    fixture = run('demo', '1', 'fixture', 'white')
+    assert fixture.returncode == 0 and 'Bear Cub' in fixture.stdout and 'Game over:' in fixture.stdout
+    path.write_text(fixture.stdout)
+    assert 'finished' in run('replay', str(path)).stdout
+    header = next(l for l in fixture.stdout.splitlines() if l.startswith('REPLAY '))
+    fingerprint = header.split()[2]
+    path.write_text(fixture.stdout.replace(fingerprint, '0'*64, 1))
+    assert run('replay', str(path)).returncode == 2
+    path.write_text('REPLAY v1 1 fixture white\n')
+    assert run('replay', str(path)).returncode == 2
+print('Historical v1 compatibility, fixture v2 replay, and revision rejection passed')

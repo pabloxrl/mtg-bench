@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "two teaching decks, all four ordered pairings",
+  "scope": "original green/white teaching decks and external Bear Cub forty-card fixture; all nine ordered pairings",
   "trust": [
     "Lean kernel",
     "pinned Charon/Aeneas translation",
@@ -23,6 +23,10 @@
     {
       "rust": "allocator, compiler, operating system",
       "reason": "toolchain/resource boundary"
+    },
+    {
+      "rust": "Registry::load; load_reviewed; scripts/compile-registry",
+      "reason": "Tested/compile-time validated ingestion outside transitions; exact generated immutable registry is genuinely extracted and checked. Arbitrary parsed registries cannot construct Card handles or games. Not a universal parser correctness proof."
     }
   ],
   "symbols": [
@@ -1046,6 +1050,104 @@
       "specs": [],
       "theorems": [],
       "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::CardType",
+      "generated": [
+        "mtg_engine.registry.CardType"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::Layout",
+      "generated": [
+        "mtg_engine.registry.Layout"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::Ability",
+      "generated": [
+        "mtg_engine.registry.Ability"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::ManaCost",
+      "generated": [
+        "mtg_engine.registry.ManaCost"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::GREEN_DECK",
+      "generated": [
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::WHITE_DECK",
+      "generated": [
+        "mtg_engine.cards.WHITE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::REGISTRY_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
     }
   ],
   "rules": [
@@ -1062,7 +1164,14 @@
         "mtg_engine::cards::Facts",
         "mtg_engine::cards::CATALOG",
         "mtg_engine::cards::{mtg_engine::cards::Card}::facts",
-        "mtg_engine::cards::{mtg_engine::cards::Card}::is_land"
+        "mtg_engine::cards::{mtg_engine::cards::Card}::is_land",
+        "mtg_engine::registry::CardType",
+        "mtg_engine::registry::Layout",
+        "mtg_engine::registry::Ability",
+        "mtg_engine::registry::ManaCost",
+        "mtg_engine::cards::GREEN_DECK",
+        "mtg_engine::cards::WHITE_DECK",
+        "mtg_engine::cards::REGISTRY_FIXTURE_DECK"
       ],
       "generated": [
         "mtg_engine.cards.Color",
@@ -1075,7 +1184,14 @@
         "mtg_engine.cards.Facts",
         "mtg_engine.cards.CATALOG",
         "mtg_engine.cards.Card.facts",
-        "mtg_engine.cards.Card.is_land"
+        "mtg_engine.cards.Card.is_land",
+        "mtg_engine.registry.CardType",
+        "mtg_engine.registry.Layout",
+        "mtg_engine.registry.Ability",
+        "mtg_engine.registry.ManaCost",
+        "mtg_engine.cards.GREEN_DECK",
+        "mtg_engine.cards.WHITE_DECK",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -1092,11 +1208,13 @@
         "Catalog.card_clone",
         "Catalog.table",
         "Catalog.card",
-        "Catalog.deck"
+        "Catalog.deck",
+        "Catalog.registry_well_formed",
+        "Catalog.deck_data"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "remaining": "Closed supported catalog and both deck constructors checked. Parsing unsupported names remains explicitly excluded from extraction and tested by the CLI/catalog gate."
+      "remaining": "Exact fifteen-definition registry and all three forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
     },
     {
       "rule": "Players and representation",
@@ -2032,7 +2150,7 @@
         "Foundation.numericFacts"
       ],
       "assumptions": [
-        "Card index < 14, represented by the quantified Fin 14 argument"
+        "Card index < 14, represented by the quantified Fin 15 argument"
       ],
       "status": "proved-refinement",
       "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
@@ -2046,7 +2164,7 @@
         "Foundation.cardNames"
       ],
       "assumptions": [
-        "Card index < 14, represented by the quantified Fin 14 argument"
+        "Card index < 14, represented by the quantified Fin 15 argument"
       ],
       "status": "proved-refinement",
       "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
@@ -2060,7 +2178,7 @@
         "TwoDeck.land"
       ],
       "assumptions": [
-        "Card index < 14, represented by the quantified Fin 14 argument"
+        "Card index < 14, represented by the quantified Fin 15 argument"
       ],
       "status": "proved-refinement",
       "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
@@ -2253,7 +2371,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exported constructor establishes foundation validity and both opening seats for all seeds and all four deck pairings"
+      "scope": "Exported constructor establishes foundation validity and both opening seats for all seeds and all nine deck pairings"
     },
     {
       "theorem": "OpeningInvariant.initialized",
@@ -3528,7 +3646,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All seeds and all four ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
+      "scope": "All seeds and all nine ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
     },
     {
       "theorem": "TurnOpening.first_draw_skip",
@@ -3797,7 +3915,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All seeds and four deck pairings initialize the combined opening/public/draw-budget interface invariant."
+      "scope": "All seeds and nine deck pairings initialize the combined opening/public/draw-budget interface invariant."
     },
     {
       "theorem": "InterfaceMenu.total",
@@ -4154,7 +4272,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact comparison for both supported deck constructors."
+      "scope": "Exact comparison for all three supported deck constructors."
     },
     {
       "theorem": "Catalog.card_clone",
@@ -4182,7 +4300,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact fourteen-entry extracted numeric catalog constant."
+      "scope": "Exact fifteen-entry extracted numeric catalog constant."
     },
     {
       "theorem": "Catalog.card",
@@ -4196,7 +4314,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every supported index in Fin 14 has exact numeric facts, name, color and land classification."
+      "scope": "Every supported index in Fin 15 has exact numeric facts, name, color and land classification."
     },
     {
       "theorem": "Catalog.deck",
@@ -4751,7 +4869,38 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Final composition over every finite typed history, all seeds and all four ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
+      "scope": "Final composition over every finite typed history, all seeds and all nine ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
+    },
+    {
+      "theorem": "Catalog.registry_well_formed",
+      "rust_declarations": [
+        "mtg_engine.cards.CATALOG",
+        "mtg_engine.cards.Facts",
+        "mtg_engine.registry.CardType",
+        "mtg_engine.registry.Layout",
+        "mtg_engine.registry.Ability",
+        "mtg_engine.registry.ManaCost"
+      ],
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Actual extracted registry has explicit types, optional characteristics, bounded costs/stats and supported typed operations."
+    },
+    {
+      "theorem": "Catalog.deck_data",
+      "rust_declarations": [
+        "mtg_engine.cards.GREEN_DECK",
+        "mtg_engine.cards.WHITE_DECK",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All three actual data arrays equal independently specified ordered forty-card recipes."
     }
   ],
   "upstream_identifiers": [

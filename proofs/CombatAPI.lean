@@ -12,7 +12,7 @@ structure AttackDomain (g : Game) : Prop where
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 14
+    p.card.val < 15
 
 def attackMenu (g : Game) :=
   attacks (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
@@ -97,7 +97,7 @@ structure BlockDomain (g : Game) : Prop where
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 14
+    p.card.val < 15
   combat_bound : g.combat.length ≤ 40
   blockers_bound : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length ≤ 40
 

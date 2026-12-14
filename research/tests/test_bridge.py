@@ -2,6 +2,8 @@ import contextlib
 import copy
 import io
 import json
+import runpy
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -26,15 +28,26 @@ class Bridge(unittest.TestCase):
         path.write_text(''.join(json.dumps(r) + '\n' for r in (self.rows if rows is None else rows)))
         return Path(e.fixture_catalog(path, self.root / 'fixture')['directory'])
 
+    def test_catalog_compiles_to_the_reviewed_runtime_artifact(self):
+        cat = self.catalog()
+        compiler = ROOT / 'scripts/compile-registry'
+        with patch.object(sys, 'argv', [str(compiler), '--catalog', str(cat), '--artifact-only', '--check']):
+            with self.assertRaises(SystemExit) as result:
+                runpy.run_path(str(compiler), run_name='__main__')
+            self.assertEqual(result.exception.code, 0)
+
     def test_exact_export_reproducibility_and_status_separation(self):
         cat = self.catalog()
         first = b.build(cat, ROOT)
         self.assertEqual(first, b.build(cat, ROOT))
-        self.assertEqual([x['engine_id'] for x in first['cards']], list(range(14)))
-        self.assertEqual(len({x['oracle_id'] for x in first['cards']}), 14)
+        self.assertEqual([x['engine_id'] for x in first['cards']], list(range(15)))
+        self.assertEqual(len({x['oracle_id'] for x in first['cards']}), 15)
         bear = b.inspect_card(cat, ROOT, 'Grizzly Bears', True)
         self.assertEqual(bear['implementation_status'], 'supported_two_deck')
         self.assertEqual(bear['proof_status'], 'registered_refinement')
+        cub = b.inspect_card(cat, ROOT, 'Bear Cub', True)
+        self.assertEqual(cub['implementation_status'], 'supported_registry_fixture')
+        self.assertEqual(cub['proof_status'], 'registered_refinement')
         self.assertTrue(any(x['status'] == 'not_legal' for x in bear['standard_legality']))
         self.assertTrue(any(x['rule'] == 'Catalog and decks' and 'Catalog.table' in x['theorems'] for x in first['proof']['rules']))
         self.assertNotIn('image', json.dumps(first).lower())
@@ -96,7 +109,7 @@ class Bridge(unittest.TestCase):
 
     def test_fixture_matches_pinned_source_projection_and_no_artwork(self):
         pin, _ = b.contract(ROOT)
-        self.assertEqual(len(self.rows), 15)
+        self.assertEqual(len(self.rows), 16)
         self.assertEqual(self.rows, c.scrub(self.rows))
         for entry in pin['cards']:
             row = next(r for r in self.rows if r['oracle_id'] == entry['oracle_id'])

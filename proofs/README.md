@@ -171,3 +171,17 @@ independent theorem/declaration inventories and regenerated source hashes reject
 coverage regressions. The default completion gate requires every rule row, then
 the exact clean candidate must pass nv-symphony verification and fresh independent
 review. Structural-only checking is never a release or integration receipt.
+
+## Shared registry (GH-31)
+
+The runtime catalog is now generated data compiled from a reviewed executable
+overlay and a portable artifact; see [shared registry](../docs/shared-registry.md).
+`Catalog.registry_well_formed` checks the actual extracted table's explicit
+characteristics, costs and operations. The state specification now distinguishes
+three constructors, including the forty-card Bear Cub fixture, and preserves the
+same 80-card/resource bounds. The original constructor order remains unchanged.
+Ingestion is tested and validated at Rust compile time, with exact reviewed-byte
+checks at the public loader; this is not a universal proof of string parsing or
+arbitrary executable registries. The production generated table and all game
+transitions still undergo genuine Charon/Aeneas extraction. Final release claims
+require the unchanged full verification and independent review gates.

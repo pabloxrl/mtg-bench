@@ -21,6 +21,7 @@
           "winner": 0,
           "reason": "Life",
           "sampled_checkpoints": 88,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
             "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
@@ -71,14 +72,14 @@
                 "actual": 4
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 88,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
             "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
@@ -129,8 +130,7 @@
                 "actual": 4
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -153,6 +153,7 @@
           "winner": 0,
           "reason": "Life",
           "sampled_checkpoints": 92,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 130,
             "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
@@ -293,14 +294,14 @@
                 "actual": "p0c04"
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 92,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 130,
             "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
@@ -441,8 +442,7 @@
                 "actual": "p0c04"
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -465,6 +465,7 @@
           "winner": 1,
           "reason": "Life",
           "sampled_checkpoints": 104,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 148,
             "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
@@ -585,14 +586,14 @@
                 "actual": 3
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 104,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 148,
             "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
@@ -713,8 +714,7 @@
                 "actual": 3
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -738,6 +738,7 @@
           "winner": 0,
           "reason": "Life",
           "sampled_checkpoints": 133,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 182,
             "action_prefix_sha256": "79821733dc4a72c1fae3ea661fa47ae73607aec62f1fd2eaa0fcf4a1286ddd4b",
@@ -748,14 +749,14 @@
                 "actual": 4
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 133,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 182,
             "action_prefix_sha256": "79821733dc4a72c1fae3ea661fa47ae73607aec62f1fd2eaa0fcf4a1286ddd4b",
@@ -766,8 +767,7 @@
                 "actual": 4
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -792,6 +792,7 @@
           "winner": 0,
           "reason": "Life",
           "sampled_checkpoints": 94,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 132,
             "action_prefix_sha256": "9bef94b61b38d38c0d42af8718bb0dd72c742fa309ce56a52887d9b8f3317e2a",
@@ -932,14 +933,14 @@
                 "actual": "p0c04"
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 94,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 132,
             "action_prefix_sha256": "9bef94b61b38d38c0d42af8718bb0dd72c742fa309ce56a52887d9b8f3317e2a",
@@ -1080,8 +1081,7 @@
                 "actual": "p0c04"
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -1105,6 +1105,7 @@
           "winner": 0,
           "reason": "Life",
           "sampled_checkpoints": 80,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 114,
             "action_prefix_sha256": "23292ca15d7983430636812b673d46628ac97daa6cfbcdf1c6103e0ab35bfe0f",
@@ -1115,14 +1116,14 @@
                 "actual": 5
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 80,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 114,
             "action_prefix_sha256": "23292ca15d7983430636812b673d46628ac97daa6cfbcdf1c6103e0ab35bfe0f",
@@ -1133,8 +1134,7 @@
                 "actual": 5
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -1186,6 +1186,7 @@
           "winner": 0,
           "reason": "Life",
           "sampled_checkpoints": 111,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 156,
             "action_prefix_sha256": "a4cb5c0ffe5c3e8a18400b30fc5ac4e31578642146af6ffc807d166a5cfa2a78",
@@ -1196,14 +1197,14 @@
                 "actual": 3
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 111,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 156,
             "action_prefix_sha256": "a4cb5c0ffe5c3e8a18400b30fc5ac4e31578642146af6ffc807d166a5cfa2a78",
@@ -1214,8 +1215,7 @@
                 "actual": 3
               }
             ]
-          },
-          "outcome_differences": []
+          }
         }
       }
     },
@@ -1240,6 +1240,7 @@
           "winner": 1,
           "reason": "Life",
           "sampled_checkpoints": 75,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 112,
             "action_prefix_sha256": "51f33cebd2412050ee47549dbbf6d789bf7cd0f8196606d5b88f9a4e371ba387",
@@ -1265,14 +1266,14 @@
                 "actual": "p0c24"
               }
             ]
-          },
-          "outcome_differences": []
+          }
         },
         "forge": {
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
           "sampled_checkpoints": 75,
+          "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 112,
             "action_prefix_sha256": "51f33cebd2412050ee47549dbbf6d789bf7cd0f8196606d5b88f9a4e371ba387",
@@ -1298,8 +1299,987 @@
                 "actual": "p0c24"
               }
             ]
-          },
-          "outcome_differences": []
+          }
+        }
+      }
+    },
+    {
+      "scenario": "green-fixture-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 124,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 124,
+            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 124,
+            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "white-fixture-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 148,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 104,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 148,
+            "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Bear Cub",
+                "actual": "Nessian Courser"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c08",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Forest",
+                "actual": "Bear Cub"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 104,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 148,
+            "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Bear Cub",
+                "actual": "Nessian Courser"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c08",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Forest",
+                "actual": "Bear Cub"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "fixture-green-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 124,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 124,
+            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 124,
+            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "fixture-white-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 130,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 92,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 130,
+            "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 10,
+                "actual": 11
+              },
+              {
+                "field": "$.players[0].board[0].card",
+                "expected": "Forest",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[0].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[0].id",
+                "expected": "p0c02",
+                "actual": "p0c00"
+              },
+              {
+                "field": "$.players[0].board[1].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[1].id",
+                "expected": "p0c03",
+                "actual": "p0c02"
+              },
+              {
+                "field": "$.players[0].board[1].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[1].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[2].card",
+                "expected": "Bear Cub",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[0].board[2].id",
+                "expected": "p0c05",
+                "actual": "p0c03"
+              },
+              {
+                "field": "$.players[0].board[2].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[2].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[3].card",
+                "expected": "Forest",
+                "actual": "Bear Cub"
+              },
+              {
+                "field": "$.players[0].board[3].id",
+                "expected": "p0c07",
+                "actual": "p0c05"
+              },
+              {
+                "field": "$.players[0].board[4].id",
+                "expected": "p0c08",
+                "actual": "p0c07"
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c09",
+                "actual": "p0c08"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Centaur Courser",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c10",
+                "actual": "p0c09"
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[8].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[8].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[9].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].graveyard[0]",
+                "expected": "p0c00",
+                "actual": "p0c01"
+              },
+              {
+                "field": "$.players[0].graveyard[1]",
+                "expected": "p0c01",
+                "actual": "p0c04"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 92,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 130,
+            "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 10,
+                "actual": 11
+              },
+              {
+                "field": "$.players[0].board[0].card",
+                "expected": "Forest",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[0].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[0].id",
+                "expected": "p0c02",
+                "actual": "p0c00"
+              },
+              {
+                "field": "$.players[0].board[1].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[1].id",
+                "expected": "p0c03",
+                "actual": "p0c02"
+              },
+              {
+                "field": "$.players[0].board[1].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[1].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[2].card",
+                "expected": "Bear Cub",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[0].board[2].id",
+                "expected": "p0c05",
+                "actual": "p0c03"
+              },
+              {
+                "field": "$.players[0].board[2].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[2].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[3].card",
+                "expected": "Forest",
+                "actual": "Bear Cub"
+              },
+              {
+                "field": "$.players[0].board[3].id",
+                "expected": "p0c07",
+                "actual": "p0c05"
+              },
+              {
+                "field": "$.players[0].board[4].id",
+                "expected": "p0c08",
+                "actual": "p0c07"
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c09",
+                "actual": "p0c08"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Centaur Courser",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c10",
+                "actual": "p0c09"
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[8].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[8].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[9].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].graveyard[0]",
+                "expected": "p0c00",
+                "actual": "p0c01"
+              },
+              {
+                "field": "$.players[0].graveyard[1]",
+                "expected": "p0c01",
+                "actual": "p0c04"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "fixture-fixture-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 124,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 124,
+            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 124,
+            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
         }
       }
     }

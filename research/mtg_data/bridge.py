@@ -1,4 +1,4 @@
-"""Offline, fail-closed link to the unchanged two-deck Rust catalog.
+"""Offline, fail-closed link to the approved executable registry and compositions.
 
 This is tested ingestion, not a new formally verified boundary or code generator.
 A registry reference is not evidence that Lean was run by this command.
@@ -10,13 +10,14 @@ import re
 
 from . import catalog as c, experiments as e, snapshots as s
 
-VERSION = "two-deck-bridge-v1"
+VERSION = "reviewed-registry-bridge-v2"
 PIN = "data/engine-bridge.json"
-PATTERNS = ("crates/engine/src/*.rs", "crates/kernel/src/*.rs", "crates/*/Cargo.toml",
+PATTERNS = ("crates/engine/src/*.rs", "crates/engine/src/*.tsv", "crates/kernel/src/*.rs", "crates/*/Cargo.toml",
             "proofs/*.lean", "proofs/*.json", "proofs/*.sha256", "proofs/generated/*.lean",
             "proofs/generated/*.llbc")
 FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "data/cards.json",
          "proofs/tool-pins.env", "proofs/lean-toolchain", "proofs/lakefile.toml",
+         "data/registry-source.json", "data/registry-reviewed.json", "scripts/compile-registry",
          "scripts/check-engine", "scripts/check-refinement", "scripts/check-coverage",
          "scripts/coverage_lib.py", "scripts/extract-engine", "scripts/extract-kernel",
          "scripts/check-proof-axioms.py", "scripts/check-proof-dependencies.py",
@@ -38,23 +39,23 @@ def contract(root):
         raise s.SnapshotError("Engine/proof revision changed; review bridge pins and rerun the complete refinement gate.")
     cards = pin["cards"]
     facts = json.loads((root / "data/cards.json").read_text())
-    source = (root / "crates/engine/src/cards.rs").read_text()
-    runtime = re.findall(r'Facts\s*\{\s*name:\s*"([^"]+)",\s*color:\s*Color::(Green|White),\s*generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+),\s*\}', source)
-    if len(cards) != 14 or len(runtime) != 14 or len(facts) != 14 or len({x["oracle_id"] for x in cards}) != 14:
-        raise s.SnapshotError("Bridge requires exactly the existing 14 unique supported identities.")
+    source = (root / "crates/engine/src/registry_data.rs").read_text()
+    runtime = re.findall(r'Facts\s*\{\s*name:\s*"([^\"]+)".*?color:\s*Color::(Green|White),\s*generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
+    if not cards or len(cards) != len(runtime) or len(cards) != len(facts) or len({x["oracle_id"] for x in cards}) != len(cards):
+        raise s.SnapshotError("Bridge requires every unique supported registry identity.")
     for i, (entry, fact, actual) in enumerate(zip(cards, facts, runtime)):
         game = entry["gameplay"]
-        color = "G" if i < 7 else "W"
+        color = game["color_identity"][0]
         cost = fact["mana_cost"]
         generic = sum(int(n) for n in re.findall(r'\{(\d+)\}', cost))
-        expected = (fact["name"], "Green" if i < 7 else "White", str(generic),
+        expected = (fact["name"], "Green" if color == "G" else "White", str(generic),
                     str(cost.count("{" + color + "}")), fact["power"] or "0", fact["toughness"] or "0")
         if actual != expected or entry["engine_id"] != i or entry["card_version"] != s.digest(game):
             raise s.SnapshotError(f"Runtime catalog mismatch for {fact['name']}; review required.")
         for field in ("name", "mana_cost", "type_line", "power", "toughness", "oracle_text"):
             if game.get(field) != fact[field]:
                 raise s.SnapshotError(f"Pinned source {field} changed for {fact['name']}; review required.")
-        land = i in (0, 7)
+        land = game["type_line"].startswith("Basic Land — ")
         if (game.get("layout") != "normal" or game.get("card_faces") or game.get("keywords") != []
                 or game.get("colors") != ([] if land else [color]) or game.get("color_identity") != [color]
                 or game.get("cmc") != generic + int(expected[3])
@@ -68,11 +69,14 @@ def contract(root):
 
 
 def build(directory, root):
-    """Export all 14 or fail; extra catalog cards never enter the export."""
+    """Export every approved definition or fail; other catalog cards remain unsupported."""
     pin, coverage = contract(root)
     meta = e.provenance(directory)
     if meta["status"] != "complete":
         raise s.SnapshotError("Bridge requires a complete catalog without quarantined records.")
+    reviewed = json.loads((Path(root) / "data/registry-reviewed.json").read_text())
+    teaching = {component["oracle_id"] for deck in ("green", "white")
+                for component in reviewed["decks"][deck]}
     output = []
     with c.connect() as db:
         c.attach(db, Path(directory))
@@ -85,7 +89,8 @@ def build(directory, root):
             legality = e.rows(db, "SELECT DISTINCT platform,status,observed_at,source_updated_at FROM standard_legality WHERE oracle_id=? AND card_version=? ORDER BY platform,status,observed_at,source_updated_at", [entry["oracle_id"], entry["card_version"]])
             output.append({"engine_id": entry["engine_id"], "name": entry["gameplay"]["name"],
                            "oracle_id": entry["oracle_id"], "card_version": entry["card_version"],
-                           "implementation_status": "supported_two_deck", "standard_legality": legality,
+                           "implementation_status": "supported_two_deck" if entry["oracle_id"] in teaching else "supported_registry_fixture",
+                           "standard_legality": legality,
                            "proof_status": "registered_refinement", "proof_reference": "proofs/coverage.json"})
     result = {"bridge_version": VERSION, "catalog": meta, "pin_hash": s.digest(pin),
               "runtime_proof_revision": s.digest(pin["revision_files"]),

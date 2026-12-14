@@ -3,11 +3,13 @@
 import json
 from pathlib import Path
 import re
+import subprocess
+subprocess.run([str(Path(__file__).resolve().parent / "compile-registry"), "--check"], check=True)
 root = Path(__file__).resolve().parent.parent
 cards = json.loads((root / 'data/cards.json').read_text())
-source = (root / 'crates/engine/src/cards.rs').read_text()
+source = (root / 'crates/engine/src/registry_data.rs').read_text()
 rows = re.findall(r'Facts\s*\{\s*name:\s*"([^"]+)".*?generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
-assert len(rows) == len(cards) == 14
+assert len(rows) == len(cards) and len(rows) > 0
 for (name, generic, colored, power, toughness), card in zip(rows, cards):
     cost = card['mana_cost']
     digits = re.findall(r'\{(\d+)\}', cost)
@@ -16,4 +18,4 @@ for (name, generic, colored, power, toughness), card in zip(rows, cards):
     assert card['scryfall_uri'].startswith('https://scryfall.com/card/')
     if card['power'] is not None:
         assert card['oracle_text'] == '', name
-print('14 source-backed card facts match the Rust catalog')
+print(f'{len(rows)} source-backed card facts match the Rust catalog')

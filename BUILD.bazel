@@ -10,6 +10,7 @@ rust_test(name = "kernel_test", crate = ":mtg_kernel")
 rust_library(
     name = "mtg_engine",
     srcs = glob(["crates/engine/src/*.rs"]),
+    compile_data = glob(["crates/engine/src/*.tsv"]),
     crate_root = "crates/engine/src/lib.rs",
     edition = "2021",
     deps = [":mtg_kernel"],
@@ -27,11 +28,11 @@ rust_test(name = "cli_test", crate = ":mtg_cli")
 filegroup(
     name = "bridge_inputs",
     srcs = glob([
-        "crates/engine/src/*.rs", "crates/kernel/src/*.rs", "crates/*/Cargo.toml",
+        "crates/engine/src/*.rs", "crates/engine/src/*.tsv", "crates/kernel/src/*.rs", "crates/*/Cargo.toml",
         "proofs/*.lean", "proofs/*.json", "proofs/*.sha256", "proofs/generated/*.lean",
         "proofs/generated/*.llbc", "proofs/tool-pins.env", "proofs/lean-toolchain",
         "proofs/lakefile.toml", "scripts/*",
-    ]) + ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "data/cards.json", "data/engine-bridge.json"],
+    ]) + ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "data/cards.json", "data/engine-bridge.json", "data/registry-source.json", "data/registry-reviewed.json"],
     visibility = ["//research:__pkg__"],
 )
 

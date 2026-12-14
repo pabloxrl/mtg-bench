@@ -20,6 +20,10 @@ def validate(scenario):
     allowed = []
     for base in (0, 7):
         allowed.append(Counter({NAMES[base]: 16, **{NAMES[base+n]: 4 for n in range(1, 7)}}))
+    fixture = allowed[0].copy()
+    del fixture[NAMES[2]]
+    fixture[NAMES[14]] = 4
+    allowed.append(fixture)
     for pile in libraries:
         if Counter(cards[c] for c in pile) not in allowed:
             raise ValueError('Unsupported deck multiset; research catalog presence does not imply support')

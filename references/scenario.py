@@ -2,9 +2,15 @@
 from collections import defaultdict, deque
 from copy import deepcopy
 
-NAMES = ['Forest', 'Grizzly Bears', 'Runeclaw Bear', 'Centaur Courser', 'Nessian Courser',
-         'Rumbling Baloth', 'Vastwood Gorger', 'Plains', 'Savannah Lions', 'Elite Vanguard',
-         'Silvercoat Lion', 'Traveling Philosopher', 'Pillarfield Ox', 'Siege Mastodon']
+import json
+from pathlib import Path
+
+# Stable indexes come from the same reviewed source used by the executable.
+SOURCE = Path(__file__).resolve().parents[1] / 'data/registry-source.json'
+REVIEW = SOURCE.with_name('registry-reviewed.json')
+_source_names = {row['oracle_id']: row['gameplay']['name'] for row in json.loads(SOURCE.read_text())['cards']}
+NAMES = [_source_names[row['oracle_id']] for row in sorted(
+    json.loads(REVIEW.read_text())['cards'], key=lambda row: row['engine_id'])]
 
 
 def number(card):

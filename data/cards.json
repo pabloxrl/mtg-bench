@@ -124,5 +124,14 @@
     "oracle_text": "",
     "type_line": "Creature \u2014 Elephant",
     "scryfall_uri": "https://scryfall.com/card/m20/312/siege-mastodon?utm_source=api"
+  },
+  {
+    "name": "Bear Cub",
+    "mana_cost": "{1}{G}",
+    "power": "2",
+    "toughness": "2",
+    "oracle_text": "",
+    "type_line": "Creature \u2014 Bear",
+    "scryfall_uri": "https://scryfall.com/card/fdn/552/bear-cub?utm_source=api"
   }
 ]

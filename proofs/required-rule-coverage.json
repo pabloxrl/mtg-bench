@@ -10,7 +10,14 @@
     "mtg_engine.cards.Facts",
     "mtg_engine.cards.CATALOG",
     "mtg_engine.cards.Card.facts",
-    "mtg_engine.cards.Card.is_land"
+    "mtg_engine.cards.Card.is_land",
+    "mtg_engine.registry.CardType",
+    "mtg_engine.registry.Layout",
+    "mtg_engine.registry.Ability",
+    "mtg_engine.registry.ManaCost",
+    "mtg_engine.cards.GREEN_DECK",
+    "mtg_engine.cards.WHITE_DECK",
+    "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
   ],
   "Players and representation": [
     "mtg_engine.Player.Insts.CoreCloneClone.clone",

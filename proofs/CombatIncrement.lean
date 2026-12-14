@@ -11,7 +11,7 @@ theorem domain_update {g : Game} (h : Domain g) (i : Usize) (c : Combat)
     (hsum : total assigned.val ≤ CombatPending.attackPower g c.attacker) :
     Domain {g with combat := g.combat.set i {c with assigned}} := by
   have hatt : ∀ d ∈ (g.combat.set i {c with assigned}).val,
-      ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 14 ∧
+      ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 15 ∧
         total d.assigned.val ≤ TwoDeck.power p.card.val := by
     intro d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd

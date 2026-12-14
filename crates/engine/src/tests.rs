@@ -24,7 +24,7 @@ fn put(g: &mut Game, p: Player, n: &str) -> u8 {
 fn catalog_and_decks() {
     assert!(Card::named("Black Lotus").is_err());
     assert!(Deck::parse("blue").is_err());
-    for d in [Deck::Green, Deck::White] {
+    for d in [Deck::Green, Deck::White, Deck::RegistryFixture] {
         let cs = d.cards();
         assert_eq!(cs.len(), 40);
         assert_eq!(cs.iter().filter(|c| c.is_land()).count(), 16);
@@ -261,12 +261,11 @@ fn observations_hide_opponent_hand_library_and_rng() {
 #[test]
 fn seeded_games_atomicity_replay_and_bounds() {
     for seed in 0..512 {
-        let decks = match seed % 4 {
-            0 => [Deck::Green, Deck::White],
-            1 => [Deck::White, Deck::Green],
-            2 => [Deck::Green, Deck::Green],
-            _ => [Deck::White, Deck::White],
-        };
+        let choices = [Deck::Green, Deck::White, Deck::RegistryFixture];
+        let decks = [
+            choices[(seed % 3) as usize],
+            choices[((seed / 3) % 3) as usize],
+        ];
         let mut g = Game::new(seed, decks);
         let mut replay = Game::new(seed, decks);
         let mut policy_rng = seed;
@@ -468,7 +467,7 @@ fn mulligan_declarations_are_public_but_hands_remain_private() {
 
 #[test]
 fn extraction_vector_helpers_preserve_order_and_empty_behavior() {
-    for deck in [Deck::Green, Deck::White] {
+    for deck in [Deck::Green, Deck::White, Deck::RegistryFixture] {
         let original = deck.cards();
         for index in 0..original.len() {
             let mut expected = original.clone();
@@ -522,8 +521,8 @@ fn typed_rejections_preserve_state_and_human_messages() {
 #[test]
 fn reachable_information_boundaries_and_clone_isolation() {
     let mut phases = [false; 8];
-    for first in [Deck::Green, Deck::White] {
-        for second in [Deck::Green, Deck::White] {
+    for first in [Deck::Green, Deck::White, Deck::RegistryFixture] {
+        for second in [Deck::Green, Deck::White, Deck::RegistryFixture] {
             for seed in 0..16 {
                 let mut game = Game::new(seed, [first, second]);
                 let mut policy_rng = seed + 100;

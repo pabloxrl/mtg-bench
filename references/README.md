@@ -193,3 +193,29 @@ Future decks must extend relevant scenarios, mapping/normalization and live
 regressions alongside Rust tests and actual Rust-to-Lean proofs required by
 AGENTS.md. Differential testing supplements formal refinement. Even unanimous
 agreement is evidence, not proof of compliance with every official rule.
+
+## Shared-registry fixture (GH-31)
+
+The suite adds the five ordered pairings involving `fixture`, the forty-card
+green regression deck whose four Runeclaw Bears become four externally sourced
+Bear Cubs. All nine ordered pairings of green, white and fixture are exercised.
+The original nine scenario receipts are byte-for-byte unchanged as JSON values.
+The five added games complete in both real pinned engines, with no reference
+errors or winner/reason disagreement. Every sampled pre-terminal checkpoint
+agrees. The same terminal-debug-state discrepancy described above remains:
+references retain combat relationships and a lethally damaged creature while
+Rust has already removed it. These are retained discrepancies, not matching-game
+claims; `reference-compare` exits nonzero for them.
+
+| Pairing | Actions | Sampled checkpoints per reference | Winner |
+| --- | ---: | ---: | --- |
+| green–fixture | 124 | 88 | first player |
+| white–fixture | 148 | 104 | second player |
+| fixture–green | 124 | 88 | first player |
+| fixture–white | 130 | 92 | first player |
+| fixture–fixture | 124 | 88 | first player |
+
+All use seed 1 and the existing explicit semantic-choice relay. The extended
+fourteen-scenario validation still repeats executions and deliberately mutates
+an otherwise matching passive game. This adds a data-reuse regression; it does
+not replace the stronger mechanic/pool audit planned for the final expansion.

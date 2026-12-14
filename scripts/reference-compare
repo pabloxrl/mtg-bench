@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--mutate', choices=['xmage', 'forge'], help='deliberately mutate the first observed life total')
     parser.add_argument('--strategy', choices=['bot', 'passive', 'mulligan', 'mulligan-twice', 'spread', 'probes'], default='bot')
-    parser.add_argument('--pairing', choices=['green-green', 'green-white', 'white-green', 'white-white'])
+    parser.add_argument('--pairing', choices=[a+'-'+b for a in ('green','white','fixture') for b in ('green','white','fixture')])
     args = parser.parse_args()
     cache = ROOT / '.tools/references'
     pins = json.loads((ROOT / 'references/pins.json').read_text())

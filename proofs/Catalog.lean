@@ -1,8 +1,44 @@
-import Foundation
+import Mana
 
 open Aeneas Aeneas.Std mtg_engine
 
 namespace Catalog
+
+
+def DefinitionWF (f : cards.Facts) : Prop :=
+  f.generic.val + f.colored.val ≤ 6 ∧ f.power.val ≤ 5 ∧ f.toughness.val ≤ 6 ∧
+  f.cost.generic = f.generic ∧
+  f.cost.symbols.val = (if f.color = .Green then
+    [0#u16,0#u16,0#u16,0#u16,f.colored] else [f.colored,0#u16,0#u16,0#u16,0#u16]) ∧
+  f.face.val = 0 ∧ f.registry_revision = toStr "teaching-v1" ∧
+  f.rules_date = toStr "2026-12-13" ∧
+  (match f.card_type with
+    | .BasicLand => f.stats = none ∧ f.generic.val = 0 ∧ f.colored.val = 0 ∧
+        match f.ability with | .BasicMana c => c = f.color | .Vanilla => False
+    | .Creature => f.stats = some (f.power,f.toughness) ∧ 0 < f.toughness.val ∧
+        match f.ability with | .Vanilla => True | .BasicMana _ => False)
+
+/-- The approved registry boundary is finite and revision-bound, not an axiom
+about arbitrary parsed data. This checks the actual extracted executable table. -/
+theorem registry_well_formed :
+    (cards.CATALOG.val.map (·.oracle_id)).Nodup ∧
+    (cards.CATALOG.val.map (·.name)).Nodup ∧
+    ∀ i : Fin 15, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
+      DefinitionWF f ∧ ∃ (kind : registry.CardType) (layout : registry.Layout)
+        (ability : registry.Ability) (cost : registry.ManaCost),
+        f.card_type = kind ∧ f.layout = layout ∧ f.ability = ability ∧ f.cost = cost := by
+  refine ⟨?_, ?_, ?_⟩
+  · apply List.Nodup.of_map (fun s : Str => (s.val.take 3).map (·.val))
+    simp only [cards.CATALOG]
+    decide +kernel
+  · apply List.Nodup.of_map (fun s : Str => (s.val.take 3).map (·.val))
+    simp only [cards.CATALOG]
+    decide +kernel
+  intro i
+  constructor
+  · fin_cases i <;> simp [DefinitionWF, cards.CATALOG]
+  · exact ⟨_, _, _, _, rfl, rfl, rfl, rfl⟩
+
 
 
 /-- Derived comparisons are exact equality on the two closed enums. -/
@@ -23,20 +59,20 @@ theorem card_clone (c : cards.Card) : cards.Card.Insts.CoreCloneClone.clone c = 
 
 /-- Audit the actual extracted constant as well as its lookup function. -/
 theorem table :
-    cards.CATALOG.val.length = 14 ∧
+    cards.CATALOG.val.length = 15 ∧
     cards.CATALOG.val.map (fun (f : cards.Facts) =>
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val)) = Foundation.numericFacts := by
   decide +kernel
 
 /-- Closed-index facts and land classification, with exact numeric facts, names
-and colors. Fin 14 is the public supported card domain, not a per-move premise. -/
-theorem card (id : Fin 14) :
+and colors. Fin 15 is the public supported card domain, not a per-move premise. -/
+theorem card (id : Fin 15) :
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val) = Foundation.numericFacts[id.val]!) ∧
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       f.name = toStr Foundation.cardNames[id.val]!
         (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
-      f.color = (if id.val < 7 then .Green else .White)) ∧
+      f.color = (if (id.val < 7 || id.val = 14) then .Green else .White)) ∧
     cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) = .ok (id.val = 0 || id.val = 7) := by
   exact ⟨Foundation.catalog_refines id,Foundation.catalog_identity_refines id,Foundation.land_refines id⟩
 
@@ -52,5 +88,12 @@ theorem deck (d : cards.Deck) :
   have hwv : w = v := by rw [hv] at hw; exact (Result.ok_injective hw).symm
   subst w
   exact ⟨v,hv,he,hsize⟩
+
+/-- The actual data arrays agree with independently specified ordered recipes. -/
+theorem deck_data :
+    cards.GREEN_DECK.val = Foundation.deckList .Green ∧
+    cards.WHITE_DECK.val = Foundation.deckList .White ∧
+    cards.REGISTRY_FIXTURE_DECK.val = Foundation.deckList .RegistryFixture := by
+  simp [cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, Foundation.deckList]
 
 end Catalog

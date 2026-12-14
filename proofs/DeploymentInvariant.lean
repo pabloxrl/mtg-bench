@@ -7,7 +7,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace DeploymentInvariant
 open DeploymentAPI Deployment Opening OpeningRound OpeningActions OpeningInvariant OpeningTransition
 
-structure Inv (decks : TwoDeck.Player → Bool) (g : Game) : Prop where
+structure Inv (decks : TwoDeck.Player → cards.Deck) (g : Game) : Prop where
   valid : TwoDeck.Valid decks (TwoDeck.abstract g)
   budget : DeploymentState.Budget (TwoDeck.abstract g)
 
@@ -140,16 +140,16 @@ theorem cast_valid {decks g} (h : Inv decks g)
   rintro ⟨result, g'⟩ ⟨hr, ids, hpay, he⟩
   exact ⟨hr, preserves h d i false ids g' hi he, ids, hpay, he⟩
 
-theorem deck_color (white : Bool) (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
-    (Mana.facts c).color = if white then .White else .Green := by
+theorem deck_color (white : mtg_engine.cards.Deck) (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
+    (Mana.facts c).color = if white = .White then .White else .Green := by
   have hbound := DeploymentState.deck_supported white c.val hc
-  have hfinite : ∀ i : Fin 14, i.val ∈ TwoDeck.deck white →
-      (cards.CATALOG.val[i.val]!).color = (if white then cards.Color.White else .Green) := by
-    cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, cards.CATALOG] <;> omega
+  have hfinite : ∀ i : Fin 15, i.val ∈ TwoDeck.deck white →
+      (cards.CATALOG.val[i.val]!).color = (if white = .White then cards.Color.White else .Green) := by
+    cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, cards.CATALOG, List.range_succ]
   exact hfinite ⟨c.val, hbound⟩ hc
 
-theorem seat_monocolor (white : Bool) (s : Seat) (h : TwoDeck.seatValid white (TwoDeck.seat s)) :
-    ManaChoices.Monocolor s.board.val (if white then .White else .Green) := by
+theorem seat_monocolor (white : mtg_engine.cards.Deck) (s : Seat) (h : TwoDeck.seatValid white (TwoDeck.seat s)) :
+    ManaChoices.Monocolor s.board.val (if white = .White then .White else .Green) := by
   intro p hp _
   apply deck_color white p.card
   apply h.1.mem_iff.mp
@@ -159,7 +159,7 @@ theorem seat_monocolor (white : Bool) (s : Seat) (h : TwoDeck.seatValid white (T
 
 theorem monocolor {decks g} (h : Inv decks g) :
     ManaChoices.Monocolor (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val
-      (if decks (TwoDeck.player g.active) then .White else .Green) := by
+      (if decks (TwoDeck.player g.active) = .White then .White else .Green) := by
   apply seat_monocolor
   exact h.valid.1 (TwoDeck.player g.active)
 
@@ -167,7 +167,7 @@ theorem choices_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (seat g).hand.val) :
     Game.payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
-      (if decks (TwoDeck.player g.active) then .White else .Green) r ⦄ := by
+      (if decks (TwoDeck.player g.active) = .White then .White else .Green) r ⦄ := by
   have d := domain h hp ho
   apply ManaChoices.payment_choice_refines g c (d.hand_cards c hc)
   · simpa [← d.actor] using d.board_bound

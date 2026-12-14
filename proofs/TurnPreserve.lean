@@ -48,7 +48,7 @@ theorem opening_budget {decks g} (h : DeploymentInvariant.Inv decks g) (ht : g.t
   simp only [TurnState.DrawBudget,TwoDeck.abstract,ht]
   split <;> omega
 
-structure Inv (decks : TwoDeck.Player → Bool) (g : Game) : Prop extends DeploymentInvariant.Inv decks g where
+structure Inv (decks : TwoDeck.Player → cards.Deck) (g : Game) : Prop extends DeploymentInvariant.Inv decks g where
   draws : TurnState.DrawBudget (TwoDeck.abstract g)
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :

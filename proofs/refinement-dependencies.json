@@ -5,8 +5,8 @@
     "proofs/AttackBatch.lean": "d4c1eff474b97495cbad2ef4607e5e58496d4b50be5db84db4cf4fb0f43bcf04",
     "proofs/BlockBatch.lean": "66e3996d2151a3cf5b634b3ae28090a01a77cc63cdb5a0744d47b18c19ed53aa",
     "proofs/CardMoves.lean": "7e15f3f71dadda1e0c3221d4500f3166b82318b5a13b3f818ca3f7b9d62dd078",
-    "proofs/Catalog.lean": "abe853ae7d85b89a8f847a22153dd37c5e2c49f5486a624d0907f04d70ca9675",
-    "proofs/CombatAPI.lean": "6121131e8936df12bdf1386afad3f254195e26fd078c84e5fecdbc1e09e8fc09",
+    "proofs/Catalog.lean": "857637b95651156e79cec1ba6129ab8b5e01aa8da9ff37b4cc783105f4226902",
+    "proofs/CombatAPI.lean": "0dd44090401a6458492248d0c6c272a3ffaf71b8a5ab93bd914a847f81920032",
     "proofs/CombatAccumulate.lean": "9b832f8d7764022a2e5efdc51ca8e2dc927257ac3dbda45f94d04db57fbd1c5a",
     "proofs/CombatAfterState.lean": "1d1f13ac43dde2060956f40dd3e9b7a652fca46158c3ae89dd981c86d6bf47cb",
     "proofs/CombatAllocation.lean": "775a961a7806ad799e2b5b9c170d9e36f3ed5ecfeb49329cd3c186b53367b5ba",
@@ -22,35 +22,35 @@
     "proofs/CombatBlockInvariant.lean": "7fa77010f87ea93485c0305e42c06198500d7841f616a343e6ba175101d9ec4e",
     "proofs/CombatBlocks.lean": "ecea6f45b283f00f572debdd5ed69a664100a29e381700ae0a031754fb61102d",
     "proofs/CombatConservation.lean": "2c9961fe3ffc83bbc5fdcca43d5bfbe430518d1abded19d25873d7a2a0b826d7",
-    "proofs/CombatDeaths.lean": "09c215fe1d296f42c14efc6915434dc56fbae0481c8c3fd4acbdd6e4d2d51cdb",
+    "proofs/CombatDeaths.lean": "ca4f34ff19b7eeb0097f15e4fc7cde08689cf887540208c6e331f1e3d0ed231c",
     "proofs/CombatEntry.lean": "c4f0b655b80c6ae6c92237851ba0dfff06ec9d91b05a0d1885fc49101d97ce38",
     "proofs/CombatFinish.lean": "0f11f3430edc7fb0ae8f5d97ce73df72c96b2e015bfea310f0d7a4b1885482d1",
     "proofs/CombatFinishInvariant.lean": "27befc9524cd211b192dbdfce9271f103ea170ebfe46c5ce6066410513764ef9",
-    "proofs/CombatIncrement.lean": "296c1aa33a3b5514276d16e5490e39d6cdd6c90c707d472c6c25ec28cbbd646f",
+    "proofs/CombatIncrement.lean": "5a201ee48359e3c8f55547dfc5fff97ae63eb2e7a80d323309349ec9ddfee1a0",
     "proofs/CombatInvariant.lean": "d47366f280dc387a38b30ad4b791bea2a5f850fb5fedad1a6332768ec7adab0c",
     "proofs/CombatLandDamage.lean": "0725561e781af9d01512db1ad88d55e946c522b735d7ae03b00c9219b86b95b3",
     "proofs/CombatLedger.lean": "db6f8fee0145427e6a5774ea6f73b4a59c19de5bacd310b42efedb04923ade54",
     "proofs/CombatLookup.lean": "626100f821f3f6ac69a3be5995cbcb36c59ce7895adbcb928b3a4e95a07f68e7",
     "proofs/CombatMark.lean": "9e88b55e95e3ddacb7d31a70d8da2a650aa6dd095159151a991e8eb5cd39e391",
-    "proofs/CombatMenus.lean": "dac8e047dc7136cbcd676120a12e45b5a4af7e051b64cf79870ecb16257d3c96",
-    "proofs/CombatPending.lean": "fa98a98e1f462ee48982f981999210711c9b89ca2336c5236dc2e7da4e7fc941",
+    "proofs/CombatMenus.lean": "cf930b3a8e52e62aa414933b315b363b5a05c863ad210224b01028545b30799c",
+    "proofs/CombatPending.lean": "e6e57c5f22ddb4f4fef48357f49f35f9f36052855263d0ce0264e104bd17d971",
     "proofs/CombatPost.lean": "2e6233e339d91e11a1169c15969ac61bddf399ea66e75db07af9b7f06943c761",
-    "proofs/CombatPostSeat.lean": "caa0de380d3e5f78b7fd3403232599efb7899174ba83451d847649d31149854e",
+    "proofs/CombatPostSeat.lean": "53ef55fc175c8b53794df1fab4d01845bf01cee4dd3df14bd3bbcf17894a339e",
     "proofs/CombatReach.lean": "aa03fd2244930792a535c47f7cb0e3e1aea7b28860273178765f579054b3819f",
     "proofs/CombatReadyState.lean": "cd3bfd146dd4039cf104338819375e19d150a24c4acad2db935896fbd0c7ce53",
-    "proofs/CombatResolution.lean": "f712d089bae5d405f7320e10e0fb0721f31e1a23c40857761d6245ea34a1912f",
+    "proofs/CombatResolution.lean": "0cee8d15ecc7afb937d7897472e7cbcacffd437d33604815717992166696e5bd",
     "proofs/CombatResolutionInvariant.lean": "b9306f57e3cbdcc561deb8420ddb8163e0a2b7b5862adf0305f23e177762dc59",
-    "proofs/CombatSnapshot.lean": "7295477b85fba7bce9e017fc0e91ec47584daed24e50abb0aaadb3a5afd429f7",
+    "proofs/CombatSnapshot.lean": "7976f444f51caefcd61832b5e0aefa21ed4d3a781bc099ce3bfed5db04d52e01",
     "proofs/CombatState.lean": "6d2369994dfdfe2d919cee4c546eaadafceac0e430050d2a6a386db514d7a23b",
     "proofs/Composition.lean": "1b9a9de96d3cb873724cf9208d7a3a36696b47a3d292d1876eae9dcaa5d38e96",
     "proofs/DecisionTrace.lean": "4515320484285f359400ec3686c8b3d629b763b2ccd6d73807c6d8039a41e690",
     "proofs/Deployment.lean": "cd29c0b4e4e01550ba9424c4ec4a414e4540c493ed1280324dda92a1e26c6a10",
-    "proofs/DeploymentAPI.lean": "f14320a2c9ee16036a094249bc04a28e826a9288f6c19a0495f07ccf5386a91d",
-    "proofs/DeploymentInvariant.lean": "4bb2303733c572b297ba81a7b08627d1417c4f05bc0240c6a7638a8ce34dadc2",
-    "proofs/DeploymentMenus.lean": "ac88461d34b9782fe65c7b6b85610bd5deaf8f5ced92161cea4a0bfe9e87e15a",
-    "proofs/DeploymentState.lean": "14584fbf45852b603764c82d0df2392012f3863e6fc825228656698e670f4a8c",
-    "proofs/Diagnostics.lean": "ffb3783190430fb604e6e62011b53863b424bcc9df233e0aa088f7f0aac654ba",
-    "proofs/Foundation.lean": "54607c53559a87c6b49a0f5a9dbfd1612fd255c88b28070f0d85ce0a7b9e84bb",
+    "proofs/DeploymentAPI.lean": "cd48f99faec53ed9a42d848b2c67a4cdfa384df5d1c4cd48e6fc42fc92dd801d",
+    "proofs/DeploymentInvariant.lean": "26077fe82e1f1828ef272af845e23dfbb08984fa9fa22de761184cd86aeaf7e7",
+    "proofs/DeploymentMenus.lean": "baf01bccdd0be5c5ec7b6679fffb649ce59e62c575c38e7241c0c5b4abf9a144",
+    "proofs/DeploymentState.lean": "8e365f457c2931d9f53461d747736768bea61bdf914b1566424beb239946c0c8",
+    "proofs/Diagnostics.lean": "ba53f7e8029b0829aafa7e026b1488b5529e769df80e8df1e3d3523b41f0242f",
+    "proofs/Foundation.lean": "a088b7b2b15c0d40a3bdab30a57fb3e6776162cf47ccdfc2bfa7d318c4879738",
     "proofs/InterfaceAPI.lean": "5e84eef5a339a9e293fa60784b053b582063368f74925e25e096b365ff3d128e",
     "proofs/InterfaceClone.lean": "3d28aa54eb5afce0aecdca1abad70448c9daa254f882f8826841ad2998cae267",
     "proofs/InterfaceClosed.lean": "713449d6465bd01cae7cbdebd755bc64a10b5719e9d3a4bd093a514fe8319825",
@@ -61,10 +61,10 @@
     "proofs/InterfacePreserve.lean": "f291a6b7b8e94d6c021d2b441f0c04315306ec49be6e22e8e6790464b1c25b61",
     "proofs/InterfaceReplay.lean": "e2fe774463e1f5bed39c7810f3380a290e35ec73e7f29cbb974424904df75d06",
     "proofs/InterfaceSafety.lean": "2671bbceb79aca98887ca7322f23063bd9e1384a99ee8a48550414c6854d6d43",
-    "proofs/Mana.lean": "787fe36b39905c415deb63cb481abfc30e6b724b4ca9a6e7d0089fa6192980c3",
+    "proofs/Mana.lean": "f0a803d734f64cf981f0864b5b3a2e8a81eacdad93706edb4a6a6ef7b3437c47",
     "proofs/ManaBisim.lean": "e9e0fff328dd9ab140ba998d6bf9a278a4ea97c11531f67c65814814417afe4b",
     "proofs/ManaBoundary.lean": "88904c9a2217335c6e603f82a540de1a3d6cd99419acf1c89c34a380ff98da91",
-    "proofs/ManaChoices.lean": "65320a6cce82e50b75d587189ea3f5728608e5900ceb0abcdc9dad4774b90480",
+    "proofs/ManaChoices.lean": "c21faee08adef948ef12f1afdfe2ac429cb9d6745db1077f2dcd95bb1be1c982",
     "proofs/ManaCleanup.lean": "71e0a5ad1ff1c0f959fdec92b60aca0d0316dbfc32e3ebb3460c27548c45a052",
     "proofs/ManaCompact.lean": "3783d572519642b12e6ec4b6e7b9bfda29aa7ffbde9d78c4d210f3d56eaf2b78",
     "proofs/ManaDecisions.lean": "7926c329e7ce9884f32d89a1be7f8870a3c56b0a730cdf9ef95bea2713b4ac3c",
@@ -81,13 +81,13 @@
     "proofs/ManaOrderTrace.lean": "475b86f0b58ea9e23a6ab931cdabc46ed34994fbba4e5ca86d62c4dcbf9bdb09",
     "proofs/ManaOrderTransport.lean": "17c4d0ecc3b668d8342315c9c6416720cae922712c032a4a1c323c1a4c022882",
     "proofs/ManaResolution.lean": "81f127a5a3cf493f516d1938b4d8596a30a1cf3a860426fcb655887156504a5e",
-    "proofs/ManaTrace.lean": "95200ee049d0d9092ae69368dbc65f18c3c7d2b6c0c519b70263ec98c8158eb4",
+    "proofs/ManaTrace.lean": "7a6ce0078877da58493bb6184ee5a6964ec0aadc79b350f2d1caa295f988cc07",
     "proofs/ManaTransport.lean": "d7c476cab6c62336e616b032f36b740615a2465071ffadc5b7d7b149ea5a2843",
-    "proofs/ManaView.lean": "548c19cc4b8615a4b62895438f0bf756106b03a77fd48a73a6f3e80ac06eee28",
+    "proofs/ManaView.lean": "5ed35a19bfd4d1e05eaf3cc29f65b2e050ea041b6ecc42f312106cf7e2f94b1f",
     "proofs/ManaWaste.lean": "4e512cc0f505158a1eafbc35cb6f6fa01b5efa2b03577602d47bd691a86033d3",
     "proofs/MtgSpec.lean": "5a3f977ffc2cc0679edd410166c4df341f22d9b8ae687648431a32c620a85c49",
     "proofs/Mulligan.lean": "8680c57c4c8449d803feb69bf59314e021735ffb670df03bdb067842338ec9ed",
-    "proofs/Opening.lean": "755275c755c7d718c652f260fa654f10766728c2f79e0f308e2c0045573a883d",
+    "proofs/Opening.lean": "0c549afcfd93cdb474750ff4e8652f238d796c48739308f81919b262dabdf07d",
     "proofs/OpeningAPI.lean": "fb21baebce03ede6421d4bca96aec8eb9eb2997eb73f03180b762d4911880fc3",
     "proofs/OpeningActions.lean": "52380fc0134312041724226556f3797088f829b76f4be66f32271c2de449b75f",
     "proofs/OpeningExact.lean": "23db338cbb2b33ec0cc5a29e5ab4e91d3138ce1ac8b2fdd6ee3d9f57cfd7428b",
@@ -102,7 +102,7 @@
     "proofs/Ruleset.lean": "d561656363189c9f183cccb85aa669410dce3c84e0b7320ac6d97a59ee34914f",
     "proofs/ShuffleBits.lean": "0be29dd2f9f70f97bfa0713c1ed2aaf6973728fc518ab3e0748caeffb83d9885",
     "proofs/ShuffleExact.lean": "5e91e1441885fbe3c336e402543b9619c17a541902c023bf7c2e4509bd046548",
-    "proofs/StateSpec.lean": "5eee55179cd0e06c9d3ca23089a89b750a2ea5cb036e7c49b28248e812625bbb",
+    "proofs/StateSpec.lean": "034127f8b7ab814b21e351b657e4f48ae5f5f3f80d3df72512d229f38e8f4675",
     "proofs/Substeps.lean": "101c2d2795ec6d0b747b0d4d07a69c0a08c9c3206091f0424baa3b0b2bf2422e",
     "proofs/TerminalLife.lean": "8a57b23b97b1fb691914aefd926386bba2e50a4626ff4778542c0492d4695fc5",
     "proofs/TurnAPI.lean": "a32ea3454bd485322a7475ac6c0ca3b3280c13f00ea6966bc14e0a5c7f3fbb85",
@@ -117,10 +117,10 @@
     "proofs/TurnOpening.lean": "f507c6576c55d3f3e58b81afe4125b83c87f68bfbd43a5eacd942b5a4acbae90",
     "proofs/TurnOutcomes.lean": "83c57d3254653816a67ac8da04fef9c24c3dd00b578fed637b3e5bcaf1d6ef3f",
     "proofs/TurnPass.lean": "9013b02e973f7e4cf9c9bb327b8f9414dc67db76ff73e2917e7f98e28f5d6669",
-    "proofs/TurnPreserve.lean": "d0c1664bae416fab4e15e1584e737fdde834097558e603184ae5708c5e1cfe7a",
+    "proofs/TurnPreserve.lean": "db673b1e73047561a1f581910c435854d706e7964646f05c57e34cff79311acc",
     "proofs/TurnSeats.lean": "875d22b49d8e43fd68f144be836f600ce44473d6ac7a7702be49298c340c997c",
     "proofs/TurnState.lean": "23d23f1e80ada7060ee416aede603fe36b9f0e1d2e24888fb17c280f3145be1a",
-    "proofs/generated/MtgEngine.lean": "6dbd930f205cee63e8b645d3875c479fe951b91243a025cdc9b2dc9108a1b4b3",
+    "proofs/generated/MtgEngine.lean": "731aab8aeafda3bb5b027bcba5b4efcfcc487bb98d185a2b3d2dc8015f09580e",
     "proofs/generated/MtgKernel.lean": "0c1cc0f2b2d65c98ccfc6aabfef401142e64d097b6e9a2b65aa0b56ec8bb5f0a",
     "proofs/lake-manifest.json": "1efd469fa03f31d7acc47b61739d52a473f027acd5d2c816185227cdeb4c8c5a",
     "proofs/tool-pins.env": "60a47f097e14c9acd3be239ea266aca840d1181dc771c6d32e453ede9be1ea8c",
@@ -1335,16 +1335,6 @@
         "AllocationBatch.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "AllocationBatch.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "AllocationBatch.initialized",
         "Composition.initialized_history",
@@ -1366,6 +1356,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "AllocationBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "AllocationBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "AllocationBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "AllocationBatch.initialized",
@@ -1464,6 +1484,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "AllocationBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "AllocationBatch.initialized",
@@ -2753,16 +2787,6 @@
         "AllocationMatrix.initialized_finish",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "AllocationMatrix.initialized_finish",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "AllocationMatrix.initialized_finish",
         "Composition.initialized_history",
@@ -2784,6 +2808,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "AllocationMatrix.initialized_finish",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "AllocationMatrix.initialized_finish",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "AllocationMatrix.initialized_finish",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "AllocationMatrix.initialized_finish",
@@ -2880,6 +2934,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "AllocationMatrix.initialized_finish",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "AllocationMatrix.initialized_finish",
@@ -4171,16 +4239,6 @@
         "AttackBatch.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "AttackBatch.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "AttackBatch.initialized",
         "Composition.initialized_history",
@@ -4202,6 +4260,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "AttackBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "AttackBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "AttackBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "AttackBatch.initialized",
@@ -4300,6 +4388,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "AttackBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "AttackBatch.initialized",
@@ -5591,16 +5693,6 @@
         "BlockBatch.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "BlockBatch.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "BlockBatch.initialized",
         "Composition.initialized_history",
@@ -5622,6 +5714,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "BlockBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "BlockBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "BlockBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "BlockBatch.initialized",
@@ -5720,6 +5842,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "BlockBatch.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "BlockBatch.initialized",
@@ -7024,16 +7160,6 @@
         "Composition.initialized_api",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Composition.initialized_api",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Composition.initialized_api",
         "Composition.initialized_history",
@@ -7055,6 +7181,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Composition.initialized_api",
@@ -7151,6 +7307,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Composition.initialized_api",
@@ -8349,15 +8519,6 @@
         "Composition.initialized_history",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Composition.initialized_history",
         "Composition.initial_refines",
@@ -8377,6 +8538,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Composition.initialized_history",
@@ -8466,6 +8654,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Composition.initialized_history",
@@ -9664,15 +9865,6 @@
         "Composition.initialized_information",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Composition.initialized_information",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Composition.initialized_information",
         "Composition.initial_refines",
@@ -9692,6 +9884,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Composition.initialized_information",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Composition.initialized_information",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Composition.initialized_information",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Composition.initialized_information",
@@ -9781,6 +10000,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Composition.initialized_information",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Composition.initialized_information",
@@ -10991,15 +11223,6 @@
         "Composition.initialized_isolation",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Composition.initialized_isolation",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Composition.initialized_isolation",
         "Composition.initial_refines",
@@ -11019,6 +11242,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Composition.initialized_isolation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Composition.initialized_isolation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Composition.initialized_isolation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.core.option.Option.Insts.CoreCloneClone.clone": [
         "Composition.initialized_isolation",
@@ -11113,6 +11363,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Composition.initialized_isolation",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Composition.initialized_isolation",
@@ -12401,16 +12664,6 @@
         "DecisionTrace.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "DecisionTrace.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "DecisionTrace.initialized",
         "Composition.initialized_history",
@@ -12432,6 +12685,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "DecisionTrace.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "DecisionTrace.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "DecisionTrace.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "DecisionTrace.initialized",
@@ -12530,6 +12813,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "DecisionTrace.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "DecisionTrace.initialized",
@@ -13750,15 +14047,6 @@
         "Diagnostics.initialized_checked",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Diagnostics.initialized_checked",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Diagnostics.initialized_checked",
         "Composition.initial_refines",
@@ -13778,6 +14066,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Diagnostics.initialized_checked",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Diagnostics.initialized_checked",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Diagnostics.initialized_checked",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Diagnostics.initialized_checked",
@@ -13871,6 +14186,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Diagnostics.initialized_checked",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Diagnostics.initialized_checked",
@@ -15066,15 +15394,6 @@
         "ManaBisim.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaBisim.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaBisim.initialized",
         "Composition.initial_refines",
@@ -15094,6 +15413,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaBisim.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaBisim.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaBisim.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaBisim.initialized",
@@ -15183,6 +15529,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaBisim.initialized",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaBisim.initialized",
@@ -16467,16 +16826,6 @@
         "ManaBisim.payment_futures",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaBisim.payment_futures",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaBisim.payment_futures",
         "Composition.initialized_history",
@@ -16498,6 +16847,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaBisim.payment_futures",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaBisim.payment_futures",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaBisim.payment_futures",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaBisim.payment_futures",
@@ -16594,6 +16973,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaBisim.payment_futures",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaBisim.payment_futures",
@@ -17800,15 +18193,6 @@
         "ManaCompact.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaCompact.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaCompact.initialized",
         "Composition.initial_refines",
@@ -17828,6 +18212,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaCompact.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaCompact.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaCompact.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaCompact.initialized",
@@ -17917,6 +18328,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaCompact.initialized",
+        "ManaCompact.history",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaCompact.initialized",
@@ -19201,16 +19625,6 @@
         "ManaDeployment.initialized_complete",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaDeployment.initialized_complete",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaDeployment.initialized_complete",
         "Composition.initialized_history",
@@ -19232,6 +19646,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaDeployment.initialized_complete",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaDeployment.initialized_complete",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaDeployment.initialized_complete",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaDeployment.initialized_complete",
@@ -19328,6 +19772,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaDeployment.initialized_complete",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaDeployment.initialized_complete",
@@ -20623,15 +21081,6 @@
         "ManaExpanded.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaExpanded.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaExpanded.initialized",
         "Composition.initial_refines",
@@ -20652,6 +21101,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaExpanded.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaExpanded.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaExpanded.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaExpanded.initialized",
@@ -20743,6 +21219,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaExpanded.initialized",
+        "ManaExpanded.history",
+        "ManaExpanded.preserves",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaExpanded.initialized",
@@ -22025,15 +22515,6 @@
         "ManaExpanded.initialized_available",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaExpanded.initialized_available",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaExpanded.initialized_available",
         "Composition.initial_refines",
@@ -22054,6 +22535,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaExpanded.initialized_available",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaExpanded.initialized_available",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaExpanded.initialized_available",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaExpanded.initialized_available",
@@ -22148,6 +22656,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaExpanded.initialized_available",
+        "ManaExpanded.history",
+        "ManaExpanded.preserves",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaExpanded.initialized_available",
@@ -23339,15 +23861,6 @@
         "ManaExpanded.initialized_complete",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaExpanded.initialized_complete",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaExpanded.initialized_complete",
         "Composition.initial_refines",
@@ -23367,6 +23880,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaExpanded.initialized_complete",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaExpanded.initialized_complete",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaExpanded.initialized_complete",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaExpanded.initialized_complete",
@@ -23457,6 +23997,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaExpanded.initialized_complete",
+        "ManaExpanded.expand_execution",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaExpanded.initialized_complete",
@@ -24741,16 +25294,6 @@
         "ManaGame.initialized_deployment",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaGame.initialized_deployment",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaGame.initialized_deployment",
         "Composition.initialized_history",
@@ -24772,6 +25315,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaGame.initialized_deployment",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaGame.initialized_deployment",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaGame.initialized_deployment",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaGame.initialized_deployment",
@@ -24868,6 +25441,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaGame.initialized_deployment",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaGame.initialized_deployment",
@@ -26066,15 +26653,6 @@
         "ManaHistory.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaHistory.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaHistory.initialized",
         "Composition.initial_refines",
@@ -26094,6 +26672,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaHistory.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaHistory.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaHistory.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaHistory.initialized",
@@ -26183,6 +26788,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaHistory.initialized",
+        "ManaHistory.history",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaHistory.initialized",
@@ -27381,15 +27999,6 @@
         "ManaHistory.initialized_observation",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaHistory.initialized_observation",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaHistory.initialized_observation",
         "Composition.initial_refines",
@@ -27409,6 +28018,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaHistory.initialized_observation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaHistory.initialized_observation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaHistory.initialized_observation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaHistory.initialized_observation",
@@ -27498,6 +28134,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaHistory.initialized_observation",
+        "ManaHistory.history",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaHistory.initialized_observation",
@@ -28770,16 +29419,6 @@
         "ManaObservation.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaObservation.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaObservation.initialized",
         "Composition.initialized_history",
@@ -28801,6 +29440,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaObservation.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaObservation.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaObservation.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaObservation.initialized",
@@ -28899,6 +29568,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaObservation.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaObservation.initialized",
@@ -30102,15 +30785,6 @@
         "ManaView.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaView.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaView.initialized",
         "Composition.initial_refines",
@@ -30130,6 +30804,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaView.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaView.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaView.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaView.initialized",
@@ -30219,6 +30920,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaView.initialized",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaView.initialized",
@@ -31499,16 +32213,6 @@
         "ManaWaste.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ManaWaste.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ManaWaste.initialized",
         "Composition.initialized_history",
@@ -31530,6 +32234,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ManaWaste.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ManaWaste.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ManaWaste.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ManaWaste.initialized",
@@ -31626,6 +32360,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ManaWaste.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ManaWaste.initialized",
@@ -32921,16 +33669,6 @@
         "Priority.initialized_windows",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Priority.initialized_windows",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Priority.initialized_windows",
         "Composition.initialized_history",
@@ -32952,6 +33690,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Priority.initialized_windows",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Priority.initialized_windows",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Priority.initialized_windows",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Priority.initialized_windows",
@@ -33048,6 +33816,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Priority.initialized_windows",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Priority.initialized_windows",
@@ -34343,15 +35125,6 @@
         "PrioritySpell.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "PrioritySpell.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "PrioritySpell.initialized",
         "Composition.initial_refines",
@@ -34372,6 +35145,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "PrioritySpell.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "PrioritySpell.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "PrioritySpell.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "PrioritySpell.initialized",
@@ -34463,6 +35263,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "PrioritySpell.initialized",
+        "ManaExpanded.history",
+        "ManaExpanded.preserves",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "PrioritySpell.initialized",
@@ -35744,16 +36558,6 @@
         "ReachableDecisions.allocations",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ReachableDecisions.allocations",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ReachableDecisions.allocations",
         "Composition.initialized_history",
@@ -35775,6 +36579,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ReachableDecisions.allocations",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ReachableDecisions.allocations",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ReachableDecisions.allocations",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ReachableDecisions.allocations",
@@ -35873,6 +36707,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ReachableDecisions.allocations",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ReachableDecisions.allocations",
@@ -37162,16 +38010,6 @@
         "ReachableDecisions.attacks",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ReachableDecisions.attacks",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ReachableDecisions.attacks",
         "Composition.initialized_history",
@@ -37193,6 +38031,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ReachableDecisions.attacks",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ReachableDecisions.attacks",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ReachableDecisions.attacks",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ReachableDecisions.attacks",
@@ -37291,6 +38159,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ReachableDecisions.attacks",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ReachableDecisions.attacks",
@@ -38577,16 +39459,6 @@
         "ReachableDecisions.blocks",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "ReachableDecisions.blocks",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "ReachableDecisions.blocks",
         "Composition.initialized_history",
@@ -38608,6 +39480,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "ReachableDecisions.blocks",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "ReachableDecisions.blocks",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "ReachableDecisions.blocks",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "ReachableDecisions.blocks",
@@ -38706,6 +39608,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "ReachableDecisions.blocks",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "ReachableDecisions.blocks",
@@ -40027,16 +40943,6 @@
         "Ruleset.checked",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Ruleset.checked",
-        "Composition.initialized_observation",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Ruleset.checked",
         "Composition.initialized_observation",
@@ -40058,6 +40964,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Ruleset.checked",
+        "Composition.initialized_observation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Ruleset.checked",
+        "Composition.initialized_observation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Ruleset.checked",
+        "Composition.initialized_observation",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Ruleset.checked",
@@ -40158,6 +41094,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Ruleset.checked",
+        "Composition.initialized_observation",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Ruleset.checked",
@@ -41355,15 +42305,6 @@
         "Substeps.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "Substeps.initialized",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "Substeps.initialized",
         "Composition.initial_refines",
@@ -41383,6 +42324,33 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "Substeps.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "Substeps.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "Substeps.initialized",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "Substeps.initialized",
@@ -41471,6 +42439,19 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "Substeps.initialized",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "Substeps.initialized",
@@ -42747,16 +43728,6 @@
         "TerminalLife.initialized",
         "mtg_engine.cards.Deck"
       ],
-      "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq": [
-        "TerminalLife.initialized",
-        "Composition.initialized_history",
-        "Composition.initial_refines",
-        "OpeningExact.initial_exact",
-        "OpeningExact.seat_exact",
-        "Opening.deck_spec",
-        "Foundation.deck_refines",
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
       "mtg_engine.cards.Deck.cards": [
         "TerminalLife.initialized",
         "Composition.initialized_history",
@@ -42778,6 +43749,36 @@
         "Mana.land_refines",
         "Foundation.land_refines",
         "mtg_engine.cards.Facts"
+      ],
+      "mtg_engine.cards.GREEN_DECK": [
+        "TerminalLife.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "mtg_engine.cards.REGISTRY_FIXTURE_DECK": [
+        "TerminalLife.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "mtg_engine.cards.WHITE_DECK": [
+        "TerminalLife.initialized",
+        "Composition.initialized_history",
+        "Composition.initial_refines",
+        "OpeningExact.initial_exact",
+        "OpeningExact.seat_exact",
+        "Opening.deck_spec",
+        "Foundation.deck_refines",
+        "mtg_engine.cards.WHITE_DECK"
       ],
       "mtg_engine.draw_seven": [
         "TerminalLife.initialized",
@@ -42876,6 +43877,20 @@
         "Opening.rejection_spec",
         "Opening.rejection_refines",
         "mtg_engine.random"
+      ],
+      "mtg_engine.registry.CardType": [
+        "TerminalLife.initialized",
+        "Composition.initialized_history",
+        "Composition.history_refines",
+        "Composition.step_refines",
+        "InterfaceAPI.apply_exact",
+        "InterfaceMenu.total",
+        "DeploymentAPI.domain_menu",
+        "DeploymentMenus.main_menu",
+        "DeploymentMenus.menu_loop1",
+        "Mana.land_refines",
+        "Foundation.land_refines",
+        "mtg_engine.registry.CardType"
       ],
       "mtg_engine.remove_card": [
         "TerminalLife.initialized",

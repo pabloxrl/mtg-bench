@@ -25,12 +25,15 @@ def deckList (d : cards.Deck) : List cards.Card :=
   | .White => List.replicate 16 7#usize ++
       ([8#usize,9#usize,10#usize,11#usize,12#usize,13#usize].flatMap (List.replicate 4))
 
+  | .RegistryFixture => List.replicate 16 0#usize ++
+      ([1#usize,14#usize,3#usize,4#usize,5#usize,6#usize].flatMap (List.replicate 4))
+
 /-- Finite closed catalog, independently specified as natural-number facts. -/
 def numericFacts : List (Nat × Nat × Nat × Nat) :=
   [(0,0,0,0), (1,1,2,2), (1,1,2,2), (2,1,3,3), (2,1,3,3), (2,2,4,4), (5,1,5,6),
-   (0,0,0,0), (0,1,2,1), (0,1,2,1), (1,1,2,2), (1,1,2,2), (3,1,2,4), (4,1,3,5)]
+   (0,0,0,0), (0,1,2,1), (0,1,2,1), (1,1,2,2), (1,1,2,2), (3,1,2,4), (4,1,3,5), (1,1,2,2)]
 
-theorem catalog_refines (id : Fin 14) :
+theorem catalog_refines (id : Fin 15) :
     ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val, f.colored.val, f.power.val, f.toughness.val) = numericFacts[id.val]! := by
   fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, numericFacts]
@@ -38,12 +41,12 @@ theorem catalog_refines (id : Fin 14) :
 def cardNames : List String :=
   ["Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser", "Nessian Courser",
    "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions", "Elite Vanguard",
-   "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon"]
+   "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub"]
 
-theorem catalog_identity_refines (id : Fin 14) :
+theorem catalog_identity_refines (id : Fin 15) :
     ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       f.name = toStr cardNames[id.val]! (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
-      f.color = (if id.val < 7 then .Green else .White) := by
+      f.color = (if (id.val < 7 || id.val = 14) then .Green else .White) := by
   fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, cardNames]
 
 /-- The primitives reached through the actual engine extraction retain the
@@ -65,7 +68,7 @@ set_option maxRecDepth 4096 in
 theorem deck_refines (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val = deckList d := by
   cases d <;> rcases System.Platform.numBits_eq with hbits | hbits <;>
-    simp [cards.Deck.cards, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
+    simp [cards.Deck.cards, cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
       cards.Deck.read_discriminant, alloc.vec.FromVecArray.from, deckList,
       add_eval, UScalar.tryMk, UScalar.tryMkOpt, UScalar.check_bounds,
       Result.ofOption, hbits]
@@ -74,7 +77,7 @@ theorem player_index_refines (p : Player) :
     Player.index p = .ok (match p with | .One => 0#usize | .Two => 1#usize) := by
   cases p <;> simp [Player.index, Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
 
-theorem land_refines (id : Fin 14) :
+theorem land_refines (id : Fin 15) :
     cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) =
       .ok (id.val = 0 || id.val = 7) := by
   fin_cases id <;> simp [cards.Card.is_land, cards.Card.facts, cards.CATALOG, Array.index_usize]
@@ -90,7 +93,7 @@ theorem deck_size_and_lands (d : cards.Deck) :
 
 theorem deck_composition (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧
-      v.val.map (·.val) = TwoDeck.deck (match d with | .Green => false | .White => true) := by
+      v.val.map (·.val) = TwoDeck.deck d := by
   obtain ⟨v, hv, hl⟩ := deck_refines d
   refine ⟨v, hv, ?_⟩
   rw [hl]

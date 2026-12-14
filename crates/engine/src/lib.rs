@@ -1,6 +1,7 @@
 //! Deterministic two-deck rules. Game internals are private; policies consume Observation.
 #![forbid(unsafe_code)]
 pub mod cards;
+pub mod registry;
 pub use cards::{Card, Color, Deck};
 mod errors;
 pub use errors::{ActionError, InvariantError};

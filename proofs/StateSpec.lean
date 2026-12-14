@@ -2,6 +2,8 @@ import generated.MtgEngine
 
 open Aeneas Aeneas.Std
 
+deriving instance DecidableEq for mtg_engine.cards.Deck
+
 /- Independent mathematical state vocabulary for the two-deck model. Naturals
     describe counters without importing Rust overflow or memory behavior. -/
 namespace TwoDeck
@@ -44,23 +46,23 @@ structure State where
   outcome : Option (Player × Loss)
 
 def other : Player → Player | .one => .two | .two => .one
-def deck (white : Bool) : List Nat :=
-  let base := if white then 7 else 0
-  List.replicate 16 base ++ (List.range 6).flatMap (fun n => List.replicate 4 (base + n + 1))
+def deck (white : mtg_engine.cards.Deck) : List Nat :=
+  let base := if white = .White then 7 else 0
+  List.replicate 16 base ++ (List.range 6).flatMap (fun n => List.replicate 4 (if white = .RegistryFixture ∧ n = 1 then 14 else base + n + 1))
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
 def land (c : Nat) : Prop := c = 0 ∨ c = 7
-def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3] : List Nat)[c]!
-def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5] : List Nat)[c]!
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2] : List Nat)[c]!
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
-def seatValid (white : Bool) (s : Seat) : Prop :=
+def seatValid (white : mtg_engine.cards.Deck) (s : Seat) : Prop :=
   (allCards s).Perm (deck white) ∧ s.life ≤ 20 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
-  ∀ p ∈ s.board, p.card < 14 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
+  ∀ p ∈ s.board, p.card < 15 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/
-def Valid (decks : Player → Bool) (s : State) : Prop :=
+def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
   (∀ p, seatValid (decks p) (s.seats p)) ∧
   (boardIds s).Nodup ∧ (∀ id ∈ boardIds s, id < s.nextId) ∧ s.nextId ≤ 80 ∧
   1 ≤ s.turn ∧ s.turn ≤ 83 ∧ s.rng < 2^64 ∧

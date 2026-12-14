@@ -1,4 +1,5 @@
-//! Closed factual catalog; arbitrary cards cannot enter a game.
+//! Definition handles into one immutable, data-loaded registry.
+use crate::registry::{Ability, CardType, Layout, ManaCost};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Color {
     Green,
@@ -8,67 +9,40 @@ pub enum Color {
 pub enum Deck {
     Green,
     White,
+    RegistryFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
         match s {
             "green" => Ok(Self::Green),
             "white" => Ok(Self::White),
+            "fixture" => Ok(Self::RegistryFixture),
             _ => Err(format!("unsupported deck: {s}; choose green or white")),
         }
     }
     pub fn cards(self) -> Vec<Card> {
-        let base = if self == Self::Green { 0 } else { 7 };
-        // A fixed teaching deck: sixteen basics and four of each creature.
-        // The literal is the production deck, also checked by the extracted proof.
-        Vec::from([
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base),
-            Card(base + 1),
-            Card(base + 1),
-            Card(base + 1),
-            Card(base + 1),
-            Card(base + 2),
-            Card(base + 2),
-            Card(base + 2),
-            Card(base + 2),
-            Card(base + 3),
-            Card(base + 3),
-            Card(base + 3),
-            Card(base + 3),
-            Card(base + 4),
-            Card(base + 4),
-            Card(base + 4),
-            Card(base + 4),
-            Card(base + 5),
-            Card(base + 5),
-            Card(base + 5),
-            Card(base + 5),
-            Card(base + 6),
-            Card(base + 6),
-            Card(base + 6),
-            Card(base + 6),
-        ])
+        let definitions = match self {
+            Self::Green => GREEN_DECK,
+            Self::White => WHITE_DECK,
+            Self::RegistryFixture => REGISTRY_FIXTURE_DECK,
+        };
+        Vec::from(definitions)
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Card(pub(crate) usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Facts {
+    pub oracle_id: &'static str,
+    pub card_revision: &'static str,
+    pub registry_revision: &'static str,
+    pub rules_date: &'static str,
+    pub layout: Layout,
+    pub face: u8,
+    pub card_type: CardType,
+    pub cost: ManaCost,
+    pub stats: Option<(u16, u16)>,
+    pub ability: Ability,
     pub name: &'static str,
     pub color: Color,
     pub generic: u16,
@@ -76,6 +50,9 @@ pub struct Facts {
     pub power: u16,
     pub toughness: u16,
 }
+/// Executable immutable definition; Card is its private-index handle.
+pub type CardDefinition = Facts;
+
 impl Card {
     pub fn named(name: &str) -> Result<Self, String> {
         CATALOG
@@ -88,120 +65,50 @@ impl Card {
         CATALOG[self.0]
     }
     pub fn is_land(self) -> bool {
-        self.facts().toughness == 0
+        matches!(self.facts().card_type, CardType::BasicLand)
     }
 }
-pub const CATALOG: [Facts; 14] = [
-    Facts {
-        name: "Forest",
+pub const DECK_ARTIFACT: &str = include_str!("decks.tsv");
+pub const ARTIFACT: &str = include_str!("registry.tsv");
+pub const DEFINITION_COUNT: usize = crate::registry::row_count(ARTIFACT);
+// Generated data only; regenerated and checked against the portable artifact.
+include!("registry_data.rs");
+
+impl Facts {
+    // Used only while filling a validated registry; never exposed by the loader.
+    pub(crate) const EMPTY: Self = Self {
+        name: "",
+        oracle_id: "",
+        card_revision: "",
+        registry_revision: "",
+        rules_date: "",
+        layout: Layout::Normal,
+        face: 0,
+        card_type: CardType::Creature,
+        cost: ManaCost {
+            generic: 0,
+            symbols: [0; 5],
+        },
+        stats: None,
+        ability: Ability::Vanilla,
         color: Color::Green,
         generic: 0,
         colored: 0,
         power: 0,
         toughness: 0,
-    },
-    Facts {
-        name: "Grizzly Bears",
-        color: Color::Green,
-        generic: 1,
-        colored: 1,
-        power: 2,
-        toughness: 2,
-    },
-    Facts {
-        name: "Runeclaw Bear",
-        color: Color::Green,
-        generic: 1,
-        colored: 1,
-        power: 2,
-        toughness: 2,
-    },
-    Facts {
-        name: "Centaur Courser",
-        color: Color::Green,
-        generic: 2,
-        colored: 1,
-        power: 3,
-        toughness: 3,
-    },
-    Facts {
-        name: "Nessian Courser",
-        color: Color::Green,
-        generic: 2,
-        colored: 1,
-        power: 3,
-        toughness: 3,
-    },
-    Facts {
-        name: "Rumbling Baloth",
-        color: Color::Green,
-        generic: 2,
-        colored: 2,
-        power: 4,
-        toughness: 4,
-    },
-    Facts {
-        name: "Vastwood Gorger",
-        color: Color::Green,
-        generic: 5,
-        colored: 1,
-        power: 5,
-        toughness: 6,
-    },
-    Facts {
-        name: "Plains",
-        color: Color::White,
-        generic: 0,
-        colored: 0,
-        power: 0,
-        toughness: 0,
-    },
-    Facts {
-        name: "Savannah Lions",
-        color: Color::White,
-        generic: 0,
-        colored: 1,
-        power: 2,
-        toughness: 1,
-    },
-    Facts {
-        name: "Elite Vanguard",
-        color: Color::White,
-        generic: 0,
-        colored: 1,
-        power: 2,
-        toughness: 1,
-    },
-    Facts {
-        name: "Silvercoat Lion",
-        color: Color::White,
-        generic: 1,
-        colored: 1,
-        power: 2,
-        toughness: 2,
-    },
-    Facts {
-        name: "Traveling Philosopher",
-        color: Color::White,
-        generic: 1,
-        colored: 1,
-        power: 2,
-        toughness: 2,
-    },
-    Facts {
-        name: "Pillarfield Ox",
-        color: Color::White,
-        generic: 3,
-        colored: 1,
-        power: 2,
-        toughness: 4,
-    },
-    Facts {
-        name: "Siege Mastodon",
-        color: Color::White,
-        generic: 4,
-        colored: 1,
-        power: 3,
-        toughness: 5,
-    },
-];
+    };
+}
+
+// Rust itself validates the shipped artifact and its complete generated table.
+// This constant is not a game transition: the extracted boundary is the resulting
+// immutable table, with a finite checked identity and well-formedness proof.
+const _: () = match crate::registry::load_reviewed(ARTIFACT) {
+    Ok(_) => (),
+    Err(_) => panic!("shipped registry is invalid or generated definitions drifted"),
+};
+
+const _: () = assert!(crate::registry::valid_decks(
+    DECK_ARTIFACT,
+    &[GREEN_DECK, WHITE_DECK, REGISTRY_FIXTURE_DECK],
+    DEFINITION_COUNT,
+));

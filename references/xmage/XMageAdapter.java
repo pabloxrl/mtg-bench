@@ -49,10 +49,10 @@ public final class XMageAdapter {
     static final String[] CLASSES = {"basiclands.Forest", "g.GrizzlyBears", "r.RuneclawBear",
         "c.CentaurCourser", "n.NessianCourser", "r.RumblingBaloth", "v.VastwoodGorger",
         "basiclands.Plains", "s.SavannahLions", "e.EliteVanguard", "s.SilvercoatLion",
-        "t.TravelingPhilosopher", "p.PillarfieldOx", "s.SiegeMastodon"};
+        "t.TravelingPhilosopher", "p.PillarfieldOx", "s.SiegeMastodon", "b.BearCub"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
-        "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon"};
+        "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");

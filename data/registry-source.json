@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "original_catalog": {
+    "catalog_id": "ae09135f6dc81520bcc3e46ac67d485f7d3735a11706e8cc420817748ad14756",
+    "snapshot_id": "71fe44e1c19ba97ed86f712df56bea7d0f8738c68ca6cf364751790fefca081a",
+    "observed_at": "2026-12-13T16:18:01.824858+00:00",
+    "dataset_hash": "d17b6ab54c069e2549165b868fa4cfe8859881a4d9786d04a6080b097a67b1f9",
+    "status": "complete",
+    "quarantined_records": 0
+  },
+  "cards": [
+    {
+      "engine_id": 0,
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "card_version": "1dfbaeb445e930ac7ada8143937343d98310ede2c1ba24913732f41c97cd4bb3",
+      "gameplay": {
+        "cmc": 0.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "",
+        "name": "Forest",
+        "oracle_text": "({T}: Add {G}.)",
+        "produced_mana": [
+          "G"
+        ],
+        "type_line": "Basic Land \u2014 Forest"
+      }
+    },
+    {
+      "engine_id": 1,
+      "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+      "card_version": "1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "name": "Grizzly Bears",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Bear"
+      }
+    },
+    {
+      "engine_id": 2,
+      "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221",
+      "card_version": "3b7e97282ae98b1569d3171ac342efa4e68753833f156f42c47af686de3b1f29",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "name": "Runeclaw Bear",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Bear"
+      }
+    },
+    {
+      "engine_id": 3,
+      "oracle_id": "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e",
+      "card_version": "be4b4fa582ef10c5787828432ebd69a886bf896cf3b813ea315eea1ee6c5875a",
+      "gameplay": {
+        "cmc": 3.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "name": "Centaur Courser",
+        "oracle_text": "",
+        "power": "3",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Centaur Warrior"
+      }
+    },
+    {
+      "engine_id": 4,
+      "oracle_id": "e876d1fc-3acd-41a3-a34b-2bfa83204393",
+      "card_version": "512c28c990413f1a728cf67615299704e8f3447d3a1956ecde27f3e69e9ba724",
+      "gameplay": {
+        "cmc": 3.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "name": "Nessian Courser",
+        "oracle_text": "",
+        "power": "3",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Centaur Warrior"
+      }
+    },
+    {
+      "engine_id": 5,
+      "oracle_id": "3191c6ca-4d25-4ba3-bfe1-4aeab1295573",
+      "card_version": "b847f11d7c7bd620dfb80afc98e54543ea563bac20c3755cc190bb6c932c94b9",
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{2}{G}{G}",
+        "name": "Rumbling Baloth",
+        "oracle_text": "",
+        "power": "4",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Beast"
+      }
+    },
+    {
+      "engine_id": 6,
+      "oracle_id": "a17a86a3-9f9c-4e09-93e6-e543a70733bc",
+      "card_version": "417147a9e8a0b2fa796337762c6f221abf27f49e23df2589880b9ace73cf89eb",
+      "gameplay": {
+        "cmc": 6.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{5}{G}",
+        "name": "Vastwood Gorger",
+        "oracle_text": "",
+        "power": "5",
+        "toughness": "6",
+        "type_line": "Creature \u2014 Wurm"
+      }
+    },
+    {
+      "engine_id": 7,
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "card_version": "179befea47c0c439d429049b3fc74d38193fdd085ca96a30f9188cba6ea38385",
+      "gameplay": {
+        "cmc": 0.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "",
+        "name": "Plains",
+        "oracle_text": "({T}: Add {W}.)",
+        "produced_mana": [
+          "W"
+        ],
+        "type_line": "Basic Land \u2014 Plains"
+      }
+    },
+    {
+      "engine_id": 8,
+      "oracle_id": "60ba93eb-39e6-4af2-9c66-cd38f72daff2",
+      "card_version": "4b7a953fa73ffaadbb2b53fdd9ed62c62839175c23359875c32b183ea06063ef",
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "name": "Savannah Lions",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Cat"
+      }
+    },
+    {
+      "engine_id": 9,
+      "oracle_id": "b3b9a87d-cb95-435c-90b6-037406cab32e",
+      "card_version": "6100ab6f6dfdbd01e6c949f6de4d6b48d89b7b45dc45886b6ff4aa740c3da3dd",
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "name": "Elite Vanguard",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Human Soldier"
+      }
+    },
+    {
+      "engine_id": 10,
+      "oracle_id": "e3c0b11e-7340-4e0a-98b7-91b38439d4f9",
+      "card_version": "0523712f9ac0d880a035fb62ab8536777e856110f5e373f2e72ef740d9c2e67b",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Silvercoat Lion",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Cat"
+      }
+    },
+    {
+      "engine_id": 11,
+      "oracle_id": "1adc4691-20cf-4f55-af85-3132fe1ff2a8",
+      "card_version": "85ad31d6a80dcdaea0438a1282cc6311b05b13b981bf6a3754e511b22bdf685a",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Traveling Philosopher",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Human Advisor"
+      }
+    },
+    {
+      "engine_id": 12,
+      "oracle_id": "0f7c70c4-9795-4c76-8b27-043942a963c6",
+      "card_version": "964051381aa631c51505bc96e47fe6823608ef4621e9ca1eb6d7a9ddf4e2e367",
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "name": "Pillarfield Ox",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Ox"
+      }
+    },
+    {
+      "engine_id": 13,
+      "oracle_id": "b4c404d8-9f2d-4429-ac36-449ae319abb7",
+      "card_version": "d3b85b9f9043b923e439153916fb3360b4adcfc6d99d7e14436f78125245a6cb",
+      "gameplay": {
+        "cmc": 5.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "{4}{W}",
+        "name": "Siege Mastodon",
+        "oracle_text": "",
+        "power": "3",
+        "toughness": "5",
+        "type_line": "Creature \u2014 Elephant"
+      }
+    },
+    {
+      "engine_id": 14,
+      "oracle_id": "ed206651-3d9b-4546-8d45-0682817192fd",
+      "card_version": "8ee528432acd053b752a7a000bbbe64b16322f8a92503edf7f3e22da15c5338d",
+      "gameplay": {
+        "name": "Bear Cub",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature \u2014 Bear",
+        "oracle_text": "",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": []
+      }
+    }
+  ],
+  "fixture_source": {
+    "uri": "https://api.scryfall.com/cards/d8662ebb-068b-41d2-b504-4b5854e4d4aa",
+    "scryfall_uri": "https://scryfall.com/card/fdn/552/bear-cub?utm_source=api",
+    "observed_date": "2026-12-14",
+    "printing_id": "d8662ebb-068b-41d2-b504-4b5854e4d4aa"
+  }
+}

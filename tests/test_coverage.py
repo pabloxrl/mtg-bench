@@ -17,7 +17,7 @@ class CoverageGate(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        for directory in ['proofs', 'crates', 'docs', 'scripts']:
+        for directory in ['proofs', 'crates', 'docs', 'scripts', 'data']:
             shutil.copytree(ROOT / directory, self.root / directory,
                             ignore=shutil.ignore_patterns('.lake', '*.olean*', '*.ilean', '*.ir*', '__pycache__'))
         for name in ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml']:

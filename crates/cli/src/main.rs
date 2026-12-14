@@ -164,6 +164,7 @@ fn deck_name(deck: Deck) -> &'static str {
     match deck {
         Deck::Green => "green",
         Deck::White => "white",
+        Deck::RegistryFixture => "fixture",
     }
 }
 fn list_decks() {
@@ -284,17 +285,38 @@ fn run() -> Result<(), String> {
         let mut game = None;
         let mut count = 0;
         for line in text.lines() {
-            if let Some(header) = line.strip_prefix("REPLAY v1 ") {
+            if let Some(header) = line.strip_prefix("REPLAY ") {
                 if game.is_some() {
                     return Err("duplicate replay header".into());
                 }
                 let parts: Vec<_> = header.split_whitespace().collect();
-                if parts.len() != 3 {
-                    return Err("invalid replay header".into());
-                }
+                let offset = match parts.first().copied() {
+                    Some("v1") if parts.len() == 4 => {
+                        if !["green", "white"].contains(&parts[2])
+                            || !["green", "white"].contains(&parts[3])
+                        {
+                            return Err(
+                                "legacy v1 replays support only the original teaching decks".into(),
+                            );
+                        }
+                        1
+                    }
+                    Some("v2") if parts.len() == 5 => {
+                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT {
+                            return Err(
+                                "replay registry revision differs from this executable".into()
+                            );
+                        }
+                        2
+                    }
+                    _ => return Err("unsupported or malformed replay header".into()),
+                };
                 game = Some(Game::new(
-                    parts[0].parse().map_err(|_| "invalid seed")?,
-                    [Deck::parse(parts[1])?, Deck::parse(parts[2])?],
+                    parts[offset].parse().map_err(|_| "invalid seed")?,
+                    [
+                        Deck::parse(parts[offset + 1])?,
+                        Deck::parse(parts[offset + 2])?,
+                    ],
                 ));
             } else if let Some(choice) = line.strip_prefix("CHOICE ") {
                 let g = game.as_mut().ok_or("choice before replay header")?;
@@ -305,7 +327,7 @@ fn run() -> Result<(), String> {
                 count += 1;
             }
         }
-        let g = game.ok_or("missing REPLAY v1 header")?;
+        let g = game.ok_or("missing REPLAY header")?;
         println!(
             "Replayed {count} actions; outcome {:?}; {}",
             g.outcome(),
@@ -347,7 +369,12 @@ fn run() -> Result<(), String> {
     for s in seed..=last_seed {
         let mut g = Game::new(s, decks);
         if mode != "bench" {
-            println!("REPLAY v1 {s} {} {}", args[2 + offset], args[3 + offset]);
+            println!(
+                "REPLAY v2 {} {s} {} {}",
+                mtg_engine::cards::REGISTRY_FINGERPRINT,
+                args[2 + offset],
+                args[3 + offset]
+            );
         }
         let mut steps = 0u64;
         while g.outcome().is_none() && steps < 10000 {

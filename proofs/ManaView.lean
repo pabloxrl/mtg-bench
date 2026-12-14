@@ -32,7 +32,7 @@ theorem hand_color {decks g} (h : DeploymentInvariant.Inv decks g)
     ManaChoices.Monocolor (ManaGame.boardAt g g.active) (Mana.facts c).color := by
   have d := DeploymentInvariant.domain h hp ho
   have hcolor : (Mana.facts c).color =
-      if decks (TwoDeck.player g.active) then .White else .Green := by
+      if decks (TwoDeck.player g.active) = .White then .White else .Green := by
     apply DeploymentInvariant.deck_color
     apply (h.valid.1 (TwoDeck.player g.active)).1.mem_iff.mp
     simp only [TwoDeck.abstract,TwoDeck.allCards,TwoDeck.seat,List.mem_append]

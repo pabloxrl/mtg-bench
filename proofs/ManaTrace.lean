@@ -117,10 +117,10 @@ theorem language (l r : Nat) (es : List Event) :
 
 /-- Connect the resource cost to the actual extracted payment decision for a
 monocolored supported board, without assuming that payment succeeds. -/
-theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 14)
+theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 15)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
-      p.card.val < 14)
+      p.card.val < 15)
     (hm : ManaChoices.Monocolor
       (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (Mana.facts c).color) :
     Game.payment g c ⦃ result => result.isSome = true ↔
@@ -168,7 +168,7 @@ theorem payment_trace {decks g} (h : DeploymentInvariant.Inv decks g)
     Game.payment g c ⦃ r => Payment g c r ⦄ := by
   have d := DeploymentInvariant.domain h hp ho
   have hcolor : (Mana.facts c).color =
-      if decks (TwoDeck.player g.active) then .White else .Green := by
+      if decks (TwoDeck.player g.active) = .White then .White else .Green := by
     apply DeploymentInvariant.deck_color
     apply (h.valid.1 (TwoDeck.player g.active)).1.mem_iff.mp
     simp only [TwoDeck.abstract,TwoDeck.allCards,TwoDeck.seat,List.mem_append]

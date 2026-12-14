@@ -20,7 +20,7 @@ applies it. The same seed, decks and action history reproduce the state.
 | Area | Entry points and responsibility |
 | --- | --- |
 | Kernel | [kernel/src/lib.rs](../crates/kernel/src/lib.rs): small pure life-loss and lethal-damage primitives. |
-| Engine | [engine/src/lib.rs](../crates/engine/src/lib.rs): `Game`, `Observation`, `Action`, deterministic shuffle, transitions and observation-only example bot. [cards.rs](../crates/engine/src/cards.rs) owns the closed card/deck definitions; [errors.rs](../crates/engine/src/errors.rs) owns typed rejection errors. |
+| Engine | [engine/src/lib.rs](../crates/engine/src/lib.rs): `Game`, `Observation`, `Action`, deterministic shuffle, transitions and observation-only example bot. [cards.rs](../crates/engine/src/cards.rs) provides definition handles and deck constructors; [registry.rs](../crates/engine/src/registry.rs) validates the [shared data definitions](shared-registry.md); [errors.rs](../crates/engine/src/errors.rs) owns typed rejection errors. |
 | CLI | [cli/src/main.rs](../crates/cli/src/main.rs): argument parsing, deck listing/picker, observation rendering, human input, replay files, bot loop and benchmark clock. |
 | Research | [research](../research) and its [walkthrough](research-walkthrough.md): Python snapshot/catalog/feature/embedding tools. [engine-bridge.json](../data/engine-bridge.json) explicitly maps the supported cards. Research never executes in a game transition. |
 | References | [references](../references/README.md): optional pinned Java engines in separate subprocesses, privileged production Rust trace generation, explicit choices and full-state differential diagnostics. Never a policy interface or gameplay dependency. |

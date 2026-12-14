@@ -248,7 +248,7 @@ def SeatOpening (d : cards.Deck) (s : Seat) : Prop :=
       exact (List.perm_append_comm).trans
         (List.Perm.append_left _ (List.reverse_perm _).symm)
 
-def deckWhite : cards.Deck → Bool | .Green => false | .White => true
+def deckWhite (d : cards.Deck) : cards.Deck := d
 
 theorem seat_opening_valid (d : cards.Deck) (s : Seat) (h : SeatOpening d s) :
     TwoDeck.seatValid (deckWhite d) (TwoDeck.seat s) := by

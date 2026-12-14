@@ -1,0 +1,114 @@
+use super::*;
+use crate::cards::{ARTIFACT, CATALOG, DEFINITION_COUNT};
+
+#[test]
+fn shipped_table_is_exactly_the_validated_artifact() {
+    let registry = Registry::<DEFINITION_COUNT>::load(ARTIFACT, "teaching-v1").unwrap();
+    assert_eq!(registry.definitions(), &CATALOG);
+    assert!(Registry::<DEFINITION_COUNT>::load(ARTIFACT, "another-revision").is_err());
+    assert!(Registry::<13>::load(ARTIFACT, "teaching-v1").is_err());
+    assert!(Registry::<16>::load(ARTIFACT, "teaching-v1").is_err());
+}
+
+#[test]
+fn reviewed_loader_rejects_relabelled_semantic_drift() {
+    let input = String::from(ARTIFACT);
+    assert_eq!(load_reviewed(&input).unwrap().definitions(), &CATALOG);
+    // Same IDs and claimed revisions, different executable semantics.
+    for (old, new) in [
+        ("{1}{G}\t2\t2", "{1}{G}\t3\t2"),
+        ("teaching-v1", "teaching-v2"),
+        ("2026-12-13", "2026-12-14"),
+    ] {
+        assert_eq!(
+            load_reviewed(&input.replacen(old, new, 1)),
+            Err(RegistryError::Revision)
+        );
+    }
+}
+
+#[test]
+fn constructors_reject_missing_or_changed_definitions() {
+    use crate::cards::{DECK_ARTIFACT, GREEN_DECK, REGISTRY_FIXTURE_DECK, WHITE_DECK};
+    let decks = [GREEN_DECK, WHITE_DECK, REGISTRY_FIXTURE_DECK];
+    assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
+    assert!(!valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT - 1));
+    for changed in [
+        DECK_ARTIFACT.replacen("green", "unknown", 1),
+        DECK_ARTIFACT.replacen("0,", "999,", 1),
+        DECK_ARTIFACT.replacen("0,", "1,", 1),
+        DECK_ARTIFACT.replacen("0,", "", 1),
+    ] {
+        assert!(!valid_decks(&changed, &decks, DEFINITION_COUNT));
+    }
+}
+
+#[test]
+fn symbols_and_cost_syntax_fail_closed() {
+    assert_eq!(parse_cost("{W}{U}{B}{R}{G}").unwrap().symbols, [1; 5]);
+    for malformed in [
+        "",
+        "G",
+        "{}",
+        "{X}",
+        "{S}",
+        "{C}",
+        "{W/U}",
+        "{G/P}",
+        "{1}{1}{G}",
+        "{G}{1}",
+        "{01}{G}",
+        "{7}",
+        "{65536}",
+        "{G}junk",
+        "{G",
+        "{2}}",
+        "{6}{G}",
+    ] {
+        assert!(parse_cost(malformed).is_err(), "{malformed}");
+    }
+}
+
+fn reject_change(from: &str, to: &str) {
+    // Tests allocate a bounded immutable input, just as include_str supplies
+    // the shipped artifact; production parsing itself performs no allocation.
+    let changed = Box::leak(ARTIFACT.replacen(from, to, 1).into_boxed_str());
+    assert_ne!(changed, ARTIFACT, "mutation must alter its input");
+    assert!(
+        Registry::<DEFINITION_COUNT>::load(changed, "teaching-v1").is_err(),
+        "{from} -> {to}"
+    );
+}
+
+#[test]
+fn malformed_definitions_are_rejected() {
+    for (from, to) in [
+        ("mtg-registry-v1", "mtg-registry-v9"),
+        ("teaching-v1", "unreviewed-v1"),
+        ("\n1\t", "\n0\t"),
+        ("normal", "transform"),
+        ("2026-12-13", "2026-02-30"),
+        ("normal\t0", "normal\t1"),
+        ("\tcreature\t", "\tinstant\t"),
+        ("\tvanilla\n", "\tdraw:1\n"),
+        ("\tmana:G\n", "\tdraw:1\n"),
+        ("{1}{G}", "{1}{U}"),
+        ("{1}{G}", "{1}{X}"),
+        ("{1}{G}\t2\t2", "{1}{G}\t-1\t2"),
+        ("{1}{G}\t2\t2", "{1}{G}\t2\t0"),
+        ("{1}{G}\t2\t2", "{1}{G}\t2\t*"),
+        ("\tland\t-\t-\t-", "\tland\t-\t0\t0"),
+        ("Grizzly Bears", "Forest"),
+        (
+            "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+            "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+        ),
+    ] {
+        reject_change(from, to);
+    }
+    let oversized = Box::leak("x".repeat(MAX_REGISTRY_BYTES + 1).into_boxed_str());
+    assert_eq!(
+        Registry::<DEFINITION_COUNT>::load(oversized, "teaching-v1"),
+        Err(RegistryError::Size)
+    );
+}
