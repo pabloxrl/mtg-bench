@@ -8,9 +8,10 @@ this stage does not introduce zone-change triggers or last-known information.
 
 `data/registry-source.json` retains the source gameplay projections and provenance.
 `data/registry-reviewed.json` assigns executable operations to exact Oracle IDs and
-content revisions, plus ordered forty-card deck recipes referencing those IDs. The original source catalog is identified there; Bear Cub's
-separate fetched printing is identified explicitly. The overlay supports only
-vanilla creatures and intrinsic basic-land mana, never arbitrary Oracle prose.
+content revisions, plus ordered forty-card deck recipes referencing those IDs.
+The original source catalog and separately fetched printings are identified
+explicitly. The overlay supports vanilla creatures, the four intrinsic combat
+keywords described below, and intrinsic basic-land mana, never arbitrary Oracle prose.
 
 Run `./scripts/compile-registry` to compile the overlay into
 `crates/engine/src/registry.tsv`, `decks.tsv` and `registry_data.rs`. The latter contains data
@@ -28,14 +29,14 @@ at compile time. `registry::load_reviewed(&text)` also accepts a file's contents
 at runtime and rejects any byte/revision drift from the approved artifact.
 `Registry::load` exposes structural parsing for static artifacts; structural
 success does not permit constructing games from an arbitrary registry. No external
-loader can construct a Card handle. Adding a reviewed vanilla definition changes
+loader can construct a Card handle. Adding a reviewed definition changes
 data and checked composition evidence, never runtime card-name dispatch.
 
 The schema has explicit basic-land/creature types, normal layout and face zero,
 optional power/toughness, Oracle identity and revision, registry revision and a
 rules date. Costs have five WUBRG counters and a generic amount. Symbols such as
 X, hybrid, Phyrexian, snow and colorless requirements are rejected. This stage's
-executable compositions remain green or white and mono-color: blue/black/red or
+executable compositions are green, white or red and mono-color: blue/black or
 mixed requirements are represented by the cost parser but rejected at registry
 validation. Costs total at most six, power at most five and toughness at most six;
 zero-toughness creatures are rejected, never interpreted as lands. Registry bytes,
@@ -68,9 +69,9 @@ No handwritten replacement for generated Lean is used.
 
 The supported registry is deliberately finite and revision-bound. Catalog proofs
 check exact facts/identities and explicit well-formedness of the extracted table.
-The composition specification distinguishes all three constructors and constrains
+The composition specification distinguishes all six constructors and constrains
 reachable card IDs to that table. Initialization, conservation, bounded resources,
-observations and whole-game composition must pass for the fixture as well as both
+observations and whole-game composition must pass for every fixture as well as both
 original decks. This is not a theorem about arbitrary loaded registries, arbitrary
 40-card lists, future ability programs or the entire research catalog.
 
@@ -79,7 +80,7 @@ this candidate can be advertised as refined or integrated. Differential evidence
 supplements these proofs; existing terminal-state discrepancies remain visible.
 
 The research bridge is versioned as `reviewed-registry-bridge-v2`. Original cards
-retain `supported_two_deck`; Bear Cub is marked `supported_registry_fixture`.
+retain `supported_two_deck`; Bear Cub and the combat additions are marked `supported_registry_fixture`.
 Both remain distinct from dated format legality and arbitrary catalog presence.
 
 ## Intrinsic combat keywords (GH-32)

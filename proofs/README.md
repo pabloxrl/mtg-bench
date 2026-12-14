@@ -177,7 +177,7 @@ review. Structural-only checking is never a release or integration receipt.
 The runtime catalog is now generated data compiled from a reviewed executable
 overlay and a portable artifact; see [shared registry](../docs/shared-registry.md).
 `Catalog.registry_well_formed` checks the actual extracted table's explicit
-characteristics, costs and operations. The state specification now distinguishes
+characteristics, costs and operations. At this milestone the state specification distinguished
 three constructors, including the forty-card Bear Cub fixture, and preserves the
 same 80-card/resource bounds. The original constructor order remains unchanged.
 Ingestion is tested and validated at Rust compile time, with exact reviewed-byte
@@ -185,3 +185,17 @@ checks at the public loader; this is not a universal proof of string parsing or
 arbitrary executable registries. The production generated table and all game
 transitions still undergo genuine Charon/Aeneas extraction. Final release claims
 require the unchanged full verification and independent review gates.
+
+## Intrinsic combat (GH-32)
+
+The current domain has 22 exact definitions and six fixed forty-card constructors,
+covering all 36 ordered pairings. `Keywords`, `AttackEligibility` and
+`FlyingLegality` refine the actual extracted intrinsic abilities and lookup
+helpers. The initialized composition derives their conditions and preserves
+vigilance-dependent tapping, haste control eligibility and declaration history.
+The [composition extension](../docs/proof-composition.md#intrinsic-combat-extension-gh-32)
+and [registry scope](../docs/shared-registry.md#intrinsic-combat-keywords-gh-32)
+distinguish these supported forms from future effects and arbitrary card data.
+The tap-symbol predicate is refined; no creature activated action is supplied
+by this stage. All prior proof, freshness, dependency and exact-candidate delivery
+gates remain mandatory.
