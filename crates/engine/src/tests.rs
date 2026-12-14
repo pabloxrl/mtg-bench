@@ -296,7 +296,7 @@ fn check_seeded_game(seed: u64, decks: [Deck; 2]) {
         assert!(g.apply(g.actor().other(), Action::Keep).is_err());
         assert_eq!(g, before);
         let o = g.observe(g.actor());
-        let a = if seed % 2 == 0 {
+        let a = if seed.is_multiple_of(2) {
             bot(&o).unwrap()
         } else {
             let legal: Vec<_> = o
