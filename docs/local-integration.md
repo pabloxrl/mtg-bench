@@ -138,6 +138,8 @@ checksum-checked JDK/Maven locally; it does not depend on the worker's Java or
 Maven cache. Network access is required on a fresh setup. Normal Rust play still
 needs neither source checkout nor Java. No controller policy or acceptance gate
 is bypassed. See [the comparison contract](../references/README.md): the live gate
-reproduces explicit known discrepancies and the XMage mulligan-version mismatch,
-without labeling those games as matching. Changed receipts require investigation
-and independent review, while operational errors always fail.
+reproduces explicit terminal-state discrepancies without labeling those games as
+matching. A checksum-pinned XMage source patch aligns London-mulligan timing
+with the documented rules date; all required scenarios must complete in both
+references. Changed receipts require investigation and independent review, while
+unsupported comparisons and operational errors always fail.
