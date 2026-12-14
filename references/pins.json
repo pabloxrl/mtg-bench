@@ -4,7 +4,14 @@
     "xmage": {
       "url": "https://github.com/magefree/mage.git",
       "commit": "51fb7aa9ae357806f3d56caa496e3053b1155853",
-      "license": "MIT"
+      "license": "MIT",
+      "patches": [
+        {
+          "path": "references/xmage/patches/london-bottom-after-redraw.patch",
+          "sha256": "16ee9cca582127e856929d9330dd1ddf291a60abf4f327e4b1f2f1c4fe655cd6",
+          "source": "Mage/src/main/java/mage/game/mulligan/LondonMulligan.java"
+        }
+      ]
     },
     "forge": {
       "url": "https://github.com/Card-Forge/forge.git",

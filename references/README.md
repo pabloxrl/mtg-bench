@@ -23,9 +23,8 @@ a deliberate comparison mutation:
 ```
 
 This gate checks that live executions reproduce the explicitly recorded
-[receipts](receipts.json), including the **known discrepancies and unsupported
-XMage mulligan comparison** below. It does not relabel those results as matches.
-Operational errors, changed discrepancies, missing checkpoints/coverage and
+[receipts](receipts.json), including the **known terminal discrepancies** below. It does not relabel those results as matches.
+Unsupported comparisons, operational errors, changed discrepancies, missing checkpoints/coverage and
 nonreproducible results fail. There is no automatic baseline-update option.
 The ordinary comparison command remains nonzero on any divergence or unsupported
 comparison. Full `scripts/verify` invokes the live gate, so Cargo/unit tests alone
@@ -37,7 +36,8 @@ pinned optional tools/sources through the same setup command.
 Source pins, tool URLs/checksums and licenses are in [pins.json](pins.json) and
 [third_party/README.md](../third_party/README.md). Java sources live separately
 under `xmage/` (MIT) and `forge/` (GPL-3.0-or-later). Each runs in a separate JVM.
-No upstream source edits or patches are required. Generated classes, Maven
+XMage uses an explicit [rules-date patch](xmage/patches/README.md) with a pinned
+hash, compiled from a temporary source copy; the submodule stays clean. Generated classes, Maven
 artifacts, histories and diagnostic traces stay untracked. Sparse checkouts omit
 media. No GUI, artwork fetch, screenshot or image model is used.
 
@@ -64,7 +64,7 @@ top-first library permutations, a map of stable copy IDs to supported card names
 and semantic actions. The current Rust constructor supports player 0 starting,
 20 life and the existing 40-card teaching decks. Unsupported constructor values,
 cards, deck multisets, duplicate/unknown IDs, payments and permutations fail
-validation. All eight suite entries are **complete-game action traces** generated
+validation. All nine suite entries are **complete-game action traces** generated
 from the initialized production Rust engine; none are injected-state fixtures.
 
 Every copy receives `p<seat>c<ordinal>` once at the opening. The wrapper carries
@@ -97,7 +97,10 @@ choices; the next stable state after damage/cleanup; and terminal state. The
 runner requires every such checkpoint from each completed reference. Incremental
 menu selections are buffered into native declaration/allocation callbacks, not
 invented priority windows. Single-blocker allocation is forced by native rules;
-multiple-blocker amounts are relayed exactly. Native spell resolution and empty
+multiple-blocker amounts are relayed exactly. Bottom actions list the deepest
+card first, as the Rust menu does. Native repeated append-to-bottom callbacks
+receive that batch in reverse, preserving the identical chosen final library
+order; completed bottom batches are compared, not partial ordering menus. Native spell resolution and empty
 priority passes complete before main-phase snapshots.
 
 Compared fields: turn, phase, active/deciding player, both life totals, every
@@ -128,14 +131,14 @@ Forge performs a prescribed player's redraw/bottom during its declaration loop;
 Rust batches both declarations before redraws. We compare the completed opening,
 not reference-only transient declaration order, while relaying the predetermined
 choices. This does not claim policy-information equivalence for arbitrary live
-mulligan strategies. XMage's different *bottom-versus-next-declaration decision*
-is not an equivalent transient and is explicitly unsupported below.
+mulligan strategies. The pinned upstream XMage bottom timing is a semantic difference, addressed by
+the explicit rules-date patch below.
 
 ## Scenarios and observed differences
 
 [suite.json](suite.json) defines four ordered seed-1 bot games plus targeted
 complete green/white games: rejection probes, distributed damage, passive
-cleanup/deck-out, and mulligans. Coverage is measured from actual Rust transitions,
+cleanup/deck-out, and one/two successive mulligans. Coverage is measured from actual Rust transitions,
 not inferred from names. Receipts cover explicit colored payment, land-limit and
 unaffordable-cast rejection, sickness/untap, multiple blockers/distributed damage,
 simultaneous creature deaths, damage cleanup, discards, lethal and deck-out.
@@ -148,12 +151,13 @@ is captured before `leave()` clears the loser's zones; Forge is captured at nati
 game termination. No state is rewritten to conceal the difference.
 
 The repository's [November 6, 2026 rules contract](../docs/rules-scope.md) follows
-CR 103.5's redraw-then-bottom-before-the-next-declaration sequence. Pinned
+CR 103.5's redraw-then-bottom-before-the-next-declaration sequence. Pinned upstream
 XMage's `LondonMulligan.java` explicitly documents bottoming only when keeping
-to follow digital-product practice. The mulligan scenario invokes its real
-mulligan/shuffle code, then stops as `unsupported-version` at the incompatible
-next decision. It is not a completed or matching XMage game. Forge and Rust
-complete that scenario. This discrepancy must be revisited on any source upgrade.
+to follow digital-product practice. The [MIT rules-date patch](xmage/patches/README.md)
+moves its native bottoming operation after each redraw. Both reference engines
+now execute the complete one- and two-mulligan scenarios; every report includes
+the patch identity. This is patched-XMage evidence, not a claim that unmodified
+upstream follows this rules date. Revisit the patch on any source upgrade.
 
 For combat revision reconciliation, CR 510.1c allows arbitrary division among
 multiple blockers. Pinned XMage `CombatGroup.blockerDamage` uses per-blocker
@@ -180,7 +184,7 @@ results. The mutation is never applied to expected data or upstream engine state
 Small portable receipts are checked in; large raw traces/build outputs are not.
 A changed receipt requires investigation, explicit source changes and independent
 review; it is not automatically accepted. Passing the regression gate means
-**the live evidence was reproduced**, not that unsupported/divergent games match.
+**the live evidence was reproduced**, not that divergent games match. Unsupported comparisons fail this gate.
 Formal Rust-to-Lean extraction and proofs remain separate mandatory gates.
 
 Future decks must extend relevant scenarios, mapping/normalization and live

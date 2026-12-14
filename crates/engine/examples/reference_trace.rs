@@ -5,13 +5,22 @@ fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !(3..=4).contains(&args.len()) {
         return Err(
-            "usage: reference_trace SEED green|white green|white [bot|passive|mulligan|spread|probes]".into(),
+            "usage: reference_trace SEED green|white green|white [bot|passive|mulligan|mulligan-twice|spread|probes]".into(),
         );
     }
     let seed: u64 = args[0].parse().map_err(|_| "invalid seed")?;
     let decks = [Deck::parse(&args[1])?, Deck::parse(&args[2])?];
     let strategy = args.get(3).map(String::as_str).unwrap_or("bot");
-    if !["bot", "passive", "mulligan", "spread", "probes"].contains(&strategy) {
+    if ![
+        "bot",
+        "passive",
+        "mulligan",
+        "mulligan-twice",
+        "spread",
+        "probes",
+    ]
+    .contains(&strategy)
+    {
         return Err("unsupported trace strategy".into());
     }
     let mut game = Game::new(seed, decks);
@@ -63,9 +72,10 @@ fn run() -> Result<(), String> {
                 .min_by_key(|(assigned, _)| *assigned)
                 .map(|(_, action)| action)
                 .ok_or("missing damage allocation")?
-        } else if strategy == "mulligan"
+        } else if matches!(strategy, "mulligan" | "mulligan-twice")
             && observation.phase == Phase::Mulligan
-            && observation.mulligans[actor.index()] == 0
+            && observation.mulligans[actor.index()]
+                < if strategy == "mulligan-twice" { 2 } else { 1 }
         {
             Action::Mulligan
         } else if strategy == "passive" {

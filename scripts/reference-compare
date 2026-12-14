@@ -10,6 +10,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from references.live import compare_live
+from references.patches import patched_classes
 from references.rust_trace import read_trace
 from references.scenario import compile_trace
 from references.coverage import coverage
@@ -17,22 +19,12 @@ from references.protocol import validate
 from references.compare import ComparisonFailure, differences, execute, source_identity
 
 
-def canonical(seat):
-    board = [dict(p) for p in seat['board']]
-    for p in board:
-        # Sickness affects creature attack/tap eligibility only in this closed pool.
-        if p['card'] in ('Forest', 'Plains'):
-            p['summoning_sick'] = False
-    return {'life': max(0, seat['life']), 'hand': sorted(seat['hand']),
-            'library': seat['library'], 'graveyard': sorted(seat['graveyard']),
-            'board': sorted(board, key=lambda p: p['id'])}
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--mutate', choices=['xmage', 'forge'], help='deliberately mutate the first observed life total')
-    parser.add_argument('--strategy', choices=['bot', 'passive', 'mulligan', 'spread', 'probes'], default='bot')
+    parser.add_argument('--strategy', choices=['bot', 'passive', 'mulligan', 'mulligan-twice', 'spread', 'probes'], default='bot')
     parser.add_argument('--pairing', choices=['green-green', 'green-white', 'white-green', 'white-white'])
     args = parser.parse_args()
     cache = ROOT / '.tools/references'
@@ -47,8 +39,13 @@ def main():
         if actual != pin['commit'] or subprocess.check_output(['git', 'status', '--porcelain'], cwd=checkout, text=True).strip():
             raise ComparisonFailure(f'{engine}: source pin mismatch or dirty checkout')
         identities[engine] = dict(pin, adapters={p.name: source_identity(p) for p in sorted((ROOT / 'references' / engine).glob('*.java'))})
+    classpaths = {}
     for engine in ('xmage', 'forge'):
         cp = (cache / f'{engine}-adapter.classpath').read_text()
+        if engine == 'xmage':
+            overlay = patched_classes(ROOT, cache, pins['sources'][engine], java.with_name('javac'), cp)
+            cp = str(overlay) + ':' + cp
+        classpaths[engine] = cp
         subprocess.run([str(java.with_name('javac')), '-cp', cp, '-d', str(cache / f'{engine}-adapter'),
                         *map(str, sorted((ROOT / 'references' / engine).glob('*.java')))], check=True)
     subprocess.run(['cargo', 'build', '--locked', '-p', 'mtg-engine', '--example', 'reference_trace'], cwd=ROOT, check=True)
@@ -68,7 +65,7 @@ def main():
         scenario_path.write_text(json.dumps(inputs, indent=2)+'\n')
         report = {'scenario': name, 'kind': scenario['kind'], 'coverage': coverage(scenario), 'actions': len(scenario['actions']), 'identities': identities, 'status': 'compared', 'engines': {}}
         for engine, entry in [('xmage', 'XMageAdapter'), ('forge', 'ForgeAdapter')]:
-            cp = str(cache / f'{engine}-adapter') + ':' + (cache / f'{engine}-adapter.classpath').read_text()
+            cp = str(cache / f'{engine}-adapter') + ':' + classpaths[engine]
             command = [str(java), '-cp', cp, entry]
             # Forge's two additional paths are local pinned text data, never media.
             if engine == 'forge':
@@ -78,70 +75,17 @@ def main():
                 input_argument = scenario_path
             try:
                 raw = execute(command, input_argument, artifacts, engine)
-                if raw.get('status') != 'executed' or raw['action_prefix_length'] != len(scenario['actions']):
-                    raise ComparisonFailure(f'{engine}: incomplete execution')
-                required = {0, len(scenario['actions'])}
-                for index, state in enumerate(scenario['checkpoints']):
-                    if state['phase'] in ('Main1', 'Main2'):
-                        required.add(index)
-                    elif index and scenario['actions'][index-1]['kind'] in ('FinishAttacks', 'FinishBlocks'):
-                        if state['phase'] in ('Block', 'Damage'):
-                            required.add(index)
-                observed_indices = {s['action_prefix_length'] for s in raw['raw_checkpoints']} | {raw['terminal']['action_prefix_length']}
-                if required - observed_indices:
-                    raise ComparisonFailure(f'{engine}: missing synchronized checkpoints {sorted(required-observed_indices)}')
                 if args.mutate == engine:
                     raw['raw_checkpoints'][0]['seats'][0]['life'] += 1
                     report['mutation'] = {'engine': engine, 'field': 'first checkpoint player 0 life', 'delta': 1}
-                divergent = None
-                for observed in raw['raw_checkpoints'] + [raw['terminal']]:
-                    index = observed['action_prefix_length']
-                    expected = scenario['checkpoints'][index]
-                    want = [canonical(dict(expected['zones'][p], board=expected['boards'][p], life=expected['life'][p])) for p in range(2)]
-                    got = [canonical(seat) for seat in observed['seats']]
-                    native_phase = observed.get('step', observed.get('phase'))
-                    phase = {None: 'Mulligan', 'PRECOMBAT_MAIN': 'Main1', 'MAIN1': 'Main1',
-                             'POSTCOMBAT_MAIN': 'Main2', 'MAIN2': 'Main2',
-                             'DECLARE_ATTACKERS': 'Block', 'COMBAT_DECLARE_ATTACKERS': 'Block',
-                             'DECLARE_BLOCKERS': 'Damage', 'COMBAT_DECLARE_BLOCKERS': 'Damage',
-                             'COMBAT_DAMAGE': 'Main2', 'DRAW': 'Main1'}.get(native_phase)
-                    if phase is None:
-                        raise ComparisonFailure(f'{engine}: unsupported checkpoint phase {native_phase}')
-                    def combat(values):
-                        return sorted([{'attacker': c['attacker'], 'blockers': sorted(c['blockers']),
-                                        'blocked': c['blocked']} for c in values], key=lambda c: c['attacker'])
-                    want = {'players': want, 'turn': expected['turn'], 'phase': expected['phase'],
-                            'active': expected['active'], 'actor': expected['actor'],
-                            'combat': combat(expected['combat'])}
-                    got = {'players': got, 'turn': observed['turn'] or 1, 'phase': phase,
-                           'active': observed['active'],
-                           'actor': 1-observed['active'] if phase == 'Block' else observed['active'],
-                           'combat': combat(observed['combat'])}
-                    diff = differences(want, got)
-                    if diff:
-                        divergent = {'checkpoint': index, 'action_prefix': scenario['actions'][:index], 'differences': diff}
-                        break
-                reason = raw['reason']
-                if engine == 'forge':
-                    reason = {'LifeReachedZero': 'Life', 'Milled': 'EmptyLibrary'}.get(reason)
-                if reason is None or raw['winner'] not in (0, 1):
-                    raise ComparisonFailure(f'{engine}: unsupported terminal outcome')
-                outcome_diff = differences(scenario['checkpoints'][-1]['outcome'],
-                                           {'winner': raw['winner'], 'reason': reason}, '$.outcome')
-                if outcome_diff and divergent is None:
-                    divergent = {'checkpoint': len(scenario['actions']), 'action_prefix': scenario['actions'],
-                                 'differences': outcome_diff}
-                report['engines'][engine] = {'status': 'diverged' if divergent else 'matched',
-                                             'winner': raw['winner'], 'reason': raw['reason'],
-                                             'sampled_checkpoints': len(raw['raw_checkpoints'])+1,
-                                             'first_divergence': divergent}
+                report['engines'][engine] = compare_live(scenario, raw, engine)
             except ComparisonFailure as error:
                 detail = None
                 try:
                     detail = json.loads((artifacts / f'{engine}.stdout.json').read_text())
                 except (OSError, ValueError):
                     pass
-                status = 'unsupported-version' if detail and detail.get('code') == 'london-bottom-timing' else 'error'
+                status = 'error'
                 report['engines'][engine] = {'status': status, 'error': str(error), 'reference_error': detail.get('error') if detail else None}
         (artifacts / 'report.json').write_text(json.dumps(report, indent=2)+'\n')
         reports.append(report)

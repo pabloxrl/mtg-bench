@@ -10,8 +10,12 @@ import platform
 import subprocess
 import tarfile
 import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from references.patches import patched_classes
+
 CACHE = ROOT / '.tools/references'
 PINS = json.loads((ROOT / 'references/pins.json').read_text())
 # Sparse source trees exclude media; upstream licenses remain at their original paths.
@@ -122,6 +126,9 @@ def main():
         }
         for name, (dependencies, classes) in classpaths.items():
             cp = os.pathsep.join([dependencies.read_text().strip(), *map(str, classes)])
+            if name == 'xmage':
+                overlay = patched_classes(ROOT, CACHE, PINS['sources'][name], java_home / 'bin/javac', cp)
+                cp = str(overlay) + os.pathsep + cp
             (CACHE / f'{name}-adapter.classpath').write_text(cp)
             target = CACHE / f'{name}-adapter'
             target.mkdir(exist_ok=True)

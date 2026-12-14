@@ -33,11 +33,16 @@ public final class ForgeAdapter {
         consumed.set(index); while (consumed.get(cursor)) cursor++;
     }
     static int bottomChoice(int seat) {
+        // Protocol lists deepest-bottom first; native repeated append-to-bottom
+        // operations require the reverse order within this one bottom batch.
+        int chosen=-1;
         for (int i=cursor;i<scenario.getAsJsonArray("actions").size();i++) {
             JsonObject a=scenario.getAsJsonArray("actions").get(i).getAsJsonObject();
-            if (!consumed.get(i) && a.get("kind").getAsString().equals("Bottom") && a.get("player").getAsInt()==seat) return i;
+            if (chosen>=0 && !a.get("kind").getAsString().equals("Bottom")) break;
+            if (!consumed.get(i) && a.get("kind").getAsString().equals("Bottom") && a.get("player").getAsInt()==seat) chosen=i;
         }
-        throw new UnsupportedOperationException("Missing bottom choice");
+        if (chosen<0) throw new UnsupportedOperationException("Missing bottom choice");
+        return chosen;
     }
     static final Map<String,Integer> ids = new LinkedHashMap<>();
     static final Map<Integer,String> copies = new HashMap<>();

@@ -8,7 +8,8 @@
     {"pairing": "green-white", "seed": 1, "strategy": "probes"},
     {"pairing": "green-white", "seed": 1, "strategy": "spread"},
     {"pairing": "green-white", "seed": 1, "strategy": "passive"},
-    {"pairing": "green-white", "seed": 1, "strategy": "mulligan"}
+    {"pairing": "green-white", "seed": 1, "strategy": "mulligan"},
+    {"pairing": "green-white", "seed": 1, "strategy": "mulligan-twice"}
   ],
-  "required_coverage": ["mulligan-declaration", "explicit-mulligan-permutations", "mulligan-bottom", "explicit-colored-payment", "land-limit-rejection", "unaffordable-cast-rejection", "cleanup-discard", "multiple-blockers", "distributed-combat-damage", "simultaneous-creature-deaths", "untap", "summoning-eligibility", "cleanup-damage", "lethal", "deck-out"]
+  "required_coverage": ["mulligan-declaration", "explicit-mulligan-permutations", "mulligan-bottom", "successive-mulligans", "explicit-colored-payment", "land-limit-rejection", "unaffordable-cast-rejection", "cleanup-discard", "multiple-blockers", "distributed-combat-damage", "simultaneous-creature-deaths", "untap", "summoning-eligibility", "cleanup-damage", "lethal", "deck-out"]
 }

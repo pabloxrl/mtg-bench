@@ -1168,8 +1168,21 @@
       ],
       "engines": {
         "xmage": {
-          "status": "unsupported-version",
-          "reference_error": "java.lang.UnsupportedOperationException: Pinned XMage London mulligan bottoms only on Keep; protocol requires bottom after each redraw. Rules-version mismatch, not agreement."
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 111,
+          "first_divergence": {
+            "checkpoint": 156,
+            "action_prefix_sha256": "a4cb5c0ffe5c3e8a18400b30fc5ac4e31578642146af6ffc807d166a5cfa2a78",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
         },
         "forge": {
           "status": "diverged",
@@ -1184,6 +1197,88 @@
                 "field": "$.combat.length",
                 "expected": 0,
                 "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "green-white-seed-1-mulligan-twice",
+      "kind": "complete-game",
+      "actions": 112,
+      "coverage": [
+        "explicit-colored-payment",
+        "explicit-mulligan-permutations",
+        "lethal",
+        "mulligan-bottom",
+        "mulligan-declaration",
+        "simultaneous-creature-deaths",
+        "successive-mulligans",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 75,
+          "first_divergence": {
+            "checkpoint": 112,
+            "action_prefix_sha256": "51f33cebd2412050ee47549dbbf6d789bf7cd0f8196606d5b88f9a4e371ba387",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 3,
+                "actual": 4
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].graveyard[2]",
+                "expected": "p0c22",
+                "actual": "p0c24"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 75,
+          "first_divergence": {
+            "checkpoint": 112,
+            "action_prefix_sha256": "51f33cebd2412050ee47549dbbf6d789bf7cd0f8196606d5b88f9a4e371ba387",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 3,
+                "actual": 4
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].graveyard[2]",
+                "expected": "p0c22",
+                "actual": "p0c24"
               }
             ]
           }

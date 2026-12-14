@@ -28,6 +28,8 @@ sparse patterns omit media files. Build outputs and caches are not committed.
 Our harnesses belong under `references/`, outside these upstream trees. Any
 required upstream patch must be stored with provenance and a hash, then applied
 reproducibly in a build copy; never deliver unexplained dirty submodule edits.
+The XMage [London timing patch](../references/xmage/patches/README.md) is
+checksum-pinned and compiled outside the clean submodule; reports identify it.
 Engine agreement supplements the existing Rust-to-Lean refinement evidence; it
 is not proof of compliance with every official rule. Rules-version differences
 and disagreements must be retained for triage, never resolved by majority vote.

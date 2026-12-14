@@ -31,11 +31,16 @@ public final class XMageAdapter {
         consumed.set(index); while (consumed.get(cursor)) cursor++;
     }
     static int bottomChoice(int seat) {
+        // Protocol lists deepest-bottom first; native repeated append-to-bottom
+        // operations require the reverse order within this one bottom batch.
+        int chosen=-1;
         for (int i=cursor;i<scenario.getAsJsonArray("actions").size();i++) {
             JsonObject a=scenario.getAsJsonArray("actions").get(i).getAsJsonObject();
-            if (!consumed.get(i) && a.get("kind").getAsString().equals("Bottom") && a.get("player").getAsInt()==seat) return i;
+            if (chosen>=0 && !a.get("kind").getAsString().equals("Bottom")) break;
+            if (!consumed.get(i) && a.get("kind").getAsString().equals("Bottom") && a.get("player").getAsInt()==seat) chosen=i;
         }
-        throw new UnsupportedOperationException("Missing bottom choice");
+        if (chosen<0) throw new UnsupportedOperationException("Missing bottom choice");
+        return chosen;
     }
     static Map<String,Object> terminal;
     static int callbacks;
@@ -135,8 +140,6 @@ public final class XMageAdapter {
                 getLibrary().putOnBottom(game.getCard(ids.get(id.getAsString())), game);
         }
         @Override public boolean chooseMulligan(Game game) {
-            if (kind().equals("Bottom"))
-                throw new UnsupportedOperationException("Pinned XMage London mulligan bottoms only on Keep; protocol requires bottom after each redraw. Rules-version mismatch, not agreement.");
             if (next().get("player").getAsInt() != seat || !List.of("Keep","Mulligan").contains(kind()))
                 throw new IllegalStateException("Unexpected mulligan declaration or player");
             if (cursor==0) checkpoints.add(rawState(game));
@@ -149,7 +152,7 @@ public final class XMageAdapter {
                 target.getFilter().getMessage().contains("to put on the bottom of your library")) {
                 int index=bottomChoice(seat);
                 UUID card=ids.get(scenario.getAsJsonArray("actions").get(index).getAsJsonObject().get("card").getAsString());
-                if (!target.canTarget(card,source,game)) throw new IllegalStateException("Illegal bottom choice");
+                if (!getHand().contains(card) || !target.canTarget(getId(),card,source,game)) throw new IllegalStateException("Illegal bottom choice");
                 target.add(card,game); consume(index); return true;
             }
             return super.chooseTarget(outcome,target,source,game);
@@ -327,7 +330,6 @@ public final class XMageAdapter {
         } catch (RuntimeException error) {
             Map<String,Object> result = new LinkedHashMap<>();
             result.put("status", "unsupported"); result.put("error", error.toString());
-            if (error.getMessage()!=null && error.getMessage().contains("Rules-version mismatch")) result.put("code","london-bottom-timing");
             result.put("action_prefix_length", cursor); result.put("raw_checkpoints", checkpoints);
             protocol.println(JSON.toJson(result));
             error.printStackTrace(System.err);

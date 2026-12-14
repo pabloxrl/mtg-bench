@@ -27,7 +27,7 @@ def invoke(case, mutate=False):
     if set(report['engines']) != {'xmage', 'forge'}:
         raise ValueError('Missing reference engine result')
     statuses = {r['status'] for r in report['engines'].values()}
-    if not statuses <= {'matched', 'diverged', 'unsupported-version'}:
+    if not statuses <= {'matched', 'diverged'}:
         raise ValueError(f'{name}: operational failure; inspect {path}')
     expected_exit = int(statuses != {'matched'})
     if result.returncode != expected_exit:
@@ -83,7 +83,7 @@ def main():
     if restored != next(r for r in first if r['scenario'] == restored['scenario']):
         raise ValueError('Rerun after mutation differs')
     print('Live reference validation reproduced the reviewed results and detected mutation.')
-    print('Known terminal discrepancies and XMage mulligan-version incompatibility remain; these are NOT matching games.')
+    print('Known terminal discrepancies remain; these are NOT matching games.')
 
 
 if __name__ == '__main__':

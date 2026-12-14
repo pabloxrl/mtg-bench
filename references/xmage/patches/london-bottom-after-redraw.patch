@@ -1,0 +1,33 @@
+--- a/Mage/src/main/java/mage/game/mulligan/LondonMulligan.java
++++ b/Mage/src/main/java/mage/game/mulligan/LondonMulligan.java
+@@ -43,11 +43,9 @@
+          * take any further mulligans. This process is then repeated until no player takes a mulligan. A
+          * player can’t take a number of mulligans greater their starting hand size.
+          *
+-         * Note: this implementation resolves the mulligan the way sanctioned digital products (paper play,
+-         * MTGO and MTGA) do: after mulliganning, the player looks at the full newly drawn hand and decides
+-         * whether to keep it or mulligan again; the cards owed to the bottom of the library are put there
+-         * only once the player keeps (see endMulligan). The quoted 2019 wording places that bottoming at
+-         * mulligan time; we intentionally diverge from it to match that practice.
++         * mtg-bench rules-date patch: CR 103.5 (2026-11-06) bottoms after each
++         * redraw, before the next round of declarations. Keep upstream's native
++         * bottom-choice and zone-move implementation at that rules boundary.
+          *
+          * https://magic.wizards.com/en/articles/archive/competitive-gaming/mythic-championship-ii-format-and-london-test-2019-02-21
+          */
+@@ -114,10 +112,15 @@
+                     (newHandSize == 1 ? " card" : " cards"));
+         }
+         drawHand(numCards, player, game);
++        bottomMulliganHand(game, playerId);
+     }
+ 
+     @Override
+     public void endMulligan(Game game, UUID playerId) {
++        // Already bottomed as part of each mulligan, including the final one.
++    }
++
++    private void bottomMulliganHand(Game game, UUID playerId) {
+         Player player = game.getPlayer(playerId);
+         // The debt is the number of paid mulligans taken (free mulligans do not reduce
+         // openingHandSize, so they add nothing to it): startingHandSize - openingHandSize.

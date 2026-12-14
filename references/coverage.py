@@ -4,6 +4,7 @@
 def coverage(scenario):
     seen = set()
     assigned_to = {}
+    mulligans = [0, 0]
     states = scenario['checkpoints']
     for index, action in enumerate(scenario['actions']):
         before, after = states[index:index+2]
@@ -14,6 +15,9 @@ def coverage(scenario):
                 seen.add('distributed-combat-damage')
         if action['kind'] == 'Mulligan':
             seen.add('mulligan-declaration')
+            mulligans[action['player']] += 1
+            if mulligans[action['player']] > 1:
+                seen.add('successive-mulligans')
         if action.get('shuffles'):
             seen.add('explicit-mulligan-permutations')
         if action['kind'] == 'Bottom':
