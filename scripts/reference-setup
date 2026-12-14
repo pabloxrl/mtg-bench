@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Provision pinned optional rules-engine sources and local build tools."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / '.tools/references'
+PINS = json.loads((ROOT / 'references/pins.json').read_text())
+# Sparse source trees exclude media; upstream licenses remain at their original paths.
+EXCLUDE = ['!*.png', '!*.jpg', '!*.jpeg', '!*.gif', '!*.svg', '!*.ico',
+           '!*.mp3', '!*.wav', '!*.ogg', '!*.mp4', '!*.ttf', '!*.otf', '!*.zip']
+SPARSE = {
+    'xmage': ['/*', *EXCLUDE],
+    'forge': ['/pom.xml', '/LICENSE', '/README.md', '/checkstyle.xml', '/.mvn/', '**/pom.xml',
+              '/forge-core/', '/forge-game/', '/forge-ai/', '/forge-gui/', *EXCLUDE],
+}
+
+
+def run(args, cwd=ROOT, **kwargs):
+    subprocess.run([str(x) for x in args], cwd=cwd, check=True, **kwargs)
+
+
+def output(args, cwd=ROOT):
+    return subprocess.check_output(args, cwd=cwd, text=True).strip()
+
+
+def source(name, pin):
+    path = ROOT / 'third_party' / name
+    entry = output(['git', 'ls-files', '--stage', '--', f'third_party/{name}']).split()
+    if entry[:2] != ['160000', pin['commit']]:
+        raise ValueError(f'{name}: gitlink differs from pins.json')
+    if not (path / '.git').exists():
+        if path.exists() and any(path.iterdir()):
+            raise ValueError(f'{name}: refusing to overwrite a nonempty directory')
+        run(['git', 'clone', '--filter=blob:none', '--no-checkout', '--depth=1',
+             pin['url'], path])
+    if output(['git', 'remote', 'get-url', 'origin'], path) != pin['url']:
+        raise ValueError(f'{name}: unexpected upstream URL')
+    # A fresh --no-checkout clone has deletions in the index, but no working files.
+    checked_out = (path / 'pom.xml').exists()
+    if checked_out and output(['git', 'status', '--porcelain'], path):
+        raise ValueError(f'{name}: preserve dirty checkout; inspect it before setup')
+    if output(['git', 'rev-parse', 'HEAD'], path) != pin['commit']:
+        run(['git', 'fetch', '--depth=1', 'origin', pin['commit']], path)
+    run(['git', 'sparse-checkout', 'set', '--no-cone', *SPARSE[name]], path)
+    run(['git', 'checkout', '--detach', pin['commit']], path)
+    if output(['git', 'status', '--porcelain'], path):
+        raise ValueError(f'{name}: source checkout is not clean')
+
+
+def archive(pin, destination):
+    algorithm = 'sha256' if 'sha256' in pin else 'sha512'
+    archive_path = CACHE / (destination.name + '.tar.gz')
+    if not archive_path.exists():
+        partial = archive_path.with_suffix('.partial')
+        run(['curl', '--fail', '--location', '--retry', '3', pin['url'], '-o', partial])
+        partial.replace(archive_path)
+    digest = hashlib.new(algorithm, archive_path.read_bytes()).hexdigest()
+    if digest != pin[algorithm]:
+        raise ValueError(f'Checksum mismatch: {archive_path}; remove and retry')
+    if destination.exists():
+        return
+    with tempfile.TemporaryDirectory(dir=CACHE) as temporary:
+        with tarfile.open(archive_path) as bundle:
+            bundle.extractall(temporary, filter='data')
+        roots = list(Path(temporary).iterdir())
+        if len(roots) != 1 or not roots[0].is_dir():
+            raise ValueError('Expected one archive root directory')
+        roots[0].rename(destination)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--sources-only', action='store_true')
+    parser.add_argument('--build', action='store_true', help='also compile upstream engine modules')
+    args = parser.parse_args()
+    for name, pin in PINS['sources'].items():
+        source(name, pin)
+    if args.sources_only:
+        return
+    CACHE.mkdir(parents=True, exist_ok=True)
+    machine = {'aarch64': 'arm64', 'AMD64': 'x86_64'}.get(platform.machine(), platform.machine())
+    key = f'{platform.system().lower()}-{machine}'
+    if key not in PINS['jdk']['platforms']:
+        raise ValueError(f'No pinned JDK for {key}')
+    jdk = CACHE / ('jdk-' + PINS['jdk']['version'])
+    archive(PINS['jdk']['platforms'][key], jdk)
+    maven = CACHE / ('apache-maven-' + PINS['maven']['version'])
+    archive(PINS['maven'], maven)
+    java_home = jdk / 'Contents/Home' if platform.system() == 'Darwin' else jdk
+    env = dict(os.environ, JAVA_HOME=str(java_home))
+    run([java_home / 'bin/java', '-version'], env=env)
+    run([maven / 'bin/mvn', '-version'], env=env)
+    if args.build:
+        for name, modules in [('xmage', 'Mage.Sets,Mage.Server.Plugins/Mage.Game.TwoPlayerDuel'),
+                              ('forge', 'forge-game')]:
+            run([maven / 'bin/mvn', '-B', '-pl', modules, '-am', '-DskipTests',
+                 f'-Dmaven.repo.local={CACHE / "m2"}', 'install'],
+                ROOT / 'third_party' / name, env=env)
+            module = 'Mage.Sets/pom.xml' if name == 'xmage' else 'pom.xml'
+            selection = [] if name == 'xmage' else ['-pl', 'forge-game', '-am']
+            run([maven / 'bin/mvn', '-B', '-f', module, *selection,
+                 f'-Dmaven.repo.local={CACHE / "m2"}',
+                 'org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath',
+                 '-Dmdep.outputFile=target/reference.classpath'],
+                ROOT / 'third_party' / name, env=env)
+        classpaths = {
+            'xmage': (ROOT / 'third_party/xmage/Mage.Sets/target/reference.classpath',
+                      [ROOT / 'third_party/xmage/Mage.Sets/target/classes',
+                       ROOT / 'third_party/xmage/Mage.Server.Plugins/Mage.Game.TwoPlayerDuel/target/classes']),
+            'forge': (ROOT / 'third_party/forge/forge-game/target/reference.classpath',
+                      [ROOT / 'third_party/forge/forge-game/target/classes',
+                       CACHE / 'm2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar']),
+        }
+        for name, (dependencies, classes) in classpaths.items():
+            cp = os.pathsep.join([dependencies.read_text().strip(), *map(str, classes)])
+            (CACHE / f'{name}-adapter.classpath').write_text(cp)
+            target = CACHE / f'{name}-adapter'
+            target.mkdir(exist_ok=True)
+            run([java_home / 'bin/javac', '-cp', cp, '-d', target,
+                 *sorted((ROOT / 'references' / name).glob('*.java'))], env=env)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        raise SystemExit(f'reference setup failed: {error}')

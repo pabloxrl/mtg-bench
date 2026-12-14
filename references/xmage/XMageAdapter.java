@@ -1,0 +1,337 @@
+// SPDX-License-Identifier: MIT
+// Harness against pinned XMage public engine APIs; no copied game-rule implementation.
+import com.google.gson.*;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import mage.abilities.Ability;
+import mage.abilities.costs.mana.ManaCost;
+import mage.cards.Card;
+import mage.cards.CardSetInfo;
+import mage.cards.decks.Deck;
+import mage.constants.*;
+import mage.game.*;
+import mage.game.mulligan.MulliganType;
+import mage.game.permanent.Permanent;
+import mage.players.*;
+
+public final class XMageAdapter {
+    static final Gson JSON = new GsonBuilder().serializeNulls().create();
+    static JsonObject scenario;
+    static final Map<String, UUID> ids = new LinkedHashMap<>();
+    static final Map<UUID, String> copies = new HashMap<>();
+    static final ControlledPlayer[] players = new ControlledPlayer[2];
+    static final List<Object> checkpoints = new ArrayList<>();
+    static final List<String> engineErrors=new ArrayList<>();
+    static int cursor;
+    static final BitSet consumed = new BitSet();
+    static final Map<Integer,Deque<JsonArray>> permutations = new HashMap<>();
+    static void consume(int index) {
+        if (consumed.get(index)) throw new IllegalStateException("Choice consumed twice");
+        consumed.set(index); while (consumed.get(cursor)) cursor++;
+    }
+    static int bottomChoice(int seat) {
+        for (int i=cursor;i<scenario.getAsJsonArray("actions").size();i++) {
+            JsonObject a=scenario.getAsJsonArray("actions").get(i).getAsJsonObject();
+            if (!consumed.get(i) && a.get("kind").getAsString().equals("Bottom") && a.get("player").getAsInt()==seat) return i;
+        }
+        throw new UnsupportedOperationException("Missing bottom choice");
+    }
+    static Map<String,Object> terminal;
+    static int callbacks;
+    static int blockPrefix=-1;
+    static final Deque<List<Integer>> damageChoices = new ArrayDeque<>();
+    static final String[] CLASSES = {"basiclands.Forest", "g.GrizzlyBears", "r.RuneclawBear",
+        "c.CentaurCourser", "n.NessianCourser", "r.RumblingBaloth", "v.VastwoodGorger",
+        "basiclands.Plains", "s.SavannahLions", "e.EliteVanguard", "s.SilvercoatLion",
+        "t.TravelingPhilosopher", "p.PillarfieldOx", "s.SiegeMastodon"};
+    static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
+        "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
+        "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon"};
+
+    static JsonObject next() {
+        JsonArray actions = scenario.getAsJsonArray("actions");
+        if (cursor >= actions.size()) throw new IllegalStateException("Reference requested action beyond trace");
+        return actions.get(cursor).getAsJsonObject();
+    }
+    static String kind() { return next().get("kind").getAsString(); }
+    static String stable(UUID id) {
+        String result = copies.get(id);
+        if (result == null) throw new IllegalStateException("Unmapped XMage object " + id);
+        return result;
+    }
+    static List<String> pile(Collection<UUID> objects) {
+        List<String> result = new ArrayList<>();
+        for (UUID id : objects) result.add(stable(id));
+        return result;
+    }
+    static Map<String,Object> rawState(Game game) {
+        Map<String,Object> state = new LinkedHashMap<>();
+        state.put("action_prefix_length", cursor);
+        state.put("active", game.getActivePlayerId() == null ? 0 : (game.getActivePlayerId().equals(players[0].getId()) ? 0 : 1));
+        state.put("turn", game.getTurnNum());
+        state.put("step", game.getStep() == null ? null : game.getStep().getType().name());
+        List<Object> seats = new ArrayList<>();
+        for (ControlledPlayer original : players) {
+            Player p = game.getPlayer(original.getId());
+            Map<String,Object> seat = new LinkedHashMap<>();
+            seat.put("life", p.getLife());
+            seat.put("hand", pile(p.getHand()));
+            seat.put("library", pile(p.getLibrary().getCardList()));
+            seat.put("graveyard", pile(p.getGraveyard()));
+            List<Object> board = new ArrayList<>();
+            for (Permanent permanent : game.getBattlefield().getAllActivePermanents(p.getId())) {
+                Map<String,Object> card = new LinkedHashMap<>();
+                card.put("id", stable(permanent.getId()));
+                card.put("card", permanent.getName());
+                card.put("tapped", permanent.isTapped());
+                card.put("summoning_sick", permanent.hasSummoningSickness());
+                card.put("damage", permanent.getDamage());
+                board.add(card);
+            }
+            seat.put("board", board);
+            seats.add(seat);
+        }
+        state.put("seats", seats);
+        List<Object> combat = new ArrayList<>();
+        for (mage.game.combat.CombatGroup group:game.getCombat().getGroups()) {
+            for (UUID attacker:group.getAttackers()) {
+                Map<String,Object> relation=new LinkedHashMap<>();
+                relation.put("attacker",stable(attacker)); relation.put("blockers",pile(group.getBlockers()));
+                relation.put("blocked",group.getBlocked()); combat.add(relation);
+            }
+        }
+        state.put("combat",combat);
+        return state;
+    }
+
+    static class ControlledPlayer extends StubPlayer {
+        private final int seat;
+        ControlledPlayer(int seat) {
+            super("p" + seat, RangeOfInfluence.ONE); this.seat = seat;
+            setUserData(mage.players.net.UserData.getDefaultUserDataView());
+            // Automatic spending from the monocolored pool; playMana below still relays exact land IDs.
+        }
+        // XMage snapshots players. Deep-copy the actual serializable engine state;
+        // harness schedule/identity maps are static and not game-rule state.
+        @Override public Player copy() {
+            try {
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                try (ObjectOutputStream out = new ObjectOutputStream(bytes)) { out.writeObject(this); }
+                try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+                    return (Player) in.readObject();
+                }
+            } catch (IOException | ClassNotFoundException e) { throw new IllegalStateException(e); }
+        }
+        @Override public void shuffleLibrary(Ability source, Game game) {
+            JsonArray permutation = cursor==0 ? scenario.getAsJsonArray("libraries").get(seat).getAsJsonArray()
+                : permutations.get(seat).removeFirst();
+            Set<UUID> before = new HashSet<>(getLibrary().getCardList());
+            Set<UUID> prescribed = new HashSet<>();
+            for (JsonElement id:permutation) prescribed.add(ids.get(id.getAsString()));
+            if (!before.equals(prescribed) || permutation.size()!=before.size()) throw new IllegalStateException("Invalid shuffle permutation");
+            getLibrary().clear();
+            for (JsonElement id : permutation)
+                getLibrary().putOnBottom(game.getCard(ids.get(id.getAsString())), game);
+        }
+        @Override public boolean chooseMulligan(Game game) {
+            if (kind().equals("Bottom"))
+                throw new UnsupportedOperationException("Pinned XMage London mulligan bottoms only on Keep; protocol requires bottom after each redraw. Rules-version mismatch, not agreement.");
+            if (next().get("player").getAsInt() != seat || !List.of("Keep","Mulligan").contains(kind()))
+                throw new IllegalStateException("Unexpected mulligan declaration or player");
+            if (cursor==0) checkpoints.add(rawState(game));
+            boolean mulligan=kind().equals("Mulligan");
+            consume(cursor);
+            return mulligan;
+        }
+        @Override public boolean chooseTarget(Outcome outcome, mage.target.Target target, Ability source, Game game) {
+            if (target instanceof mage.target.common.TargetCardInHand &&
+                target.getFilter().getMessage().contains("to put on the bottom of your library")) {
+                int index=bottomChoice(seat);
+                UUID card=ids.get(scenario.getAsJsonArray("actions").get(index).getAsJsonObject().get("card").getAsString());
+                if (!target.canTarget(card,source,game)) throw new IllegalStateException("Illegal bottom choice");
+                target.add(card,game); consume(index); return true;
+            }
+            return super.chooseTarget(outcome,target,source,game);
+        }
+        @Override public boolean priority(Game game) {
+            if (++callbacks > 10000) throw new IllegalStateException("Priority callback limit exceeded");
+            if (game.getStack().isEmpty() && game.getStep().getType()==PhaseStep.DECLARE_BLOCKERS && blockPrefix>=0) {
+                Map<String,Object> state=rawState(game); state.put("action_prefix_length",blockPrefix); checkpoints.add(state);
+            }
+            if (game.getStack().isEmpty() && game.getStep().getType()==PhaseStep.DECLARE_ATTACKERS &&
+                !game.getCombat().getGroups().isEmpty()) checkpoints.add(rawState(game));
+            if (game.getStack().isEmpty() && game.getActivePlayerId().equals(getId()) &&
+                (game.getStep().getType() == PhaseStep.PRECOMBAT_MAIN ||
+                 game.getStep().getType() == PhaseStep.POSTCOMBAT_MAIN)) {
+                if (game.getStep().getType() == PhaseStep.POSTCOMBAT_MAIN && kind().equals("FinishAttacks")
+                    && game.getCombat().getGroups().isEmpty()) consume(cursor);
+                checkpoints.add(rawState(game));
+                if (next().get("player").getAsInt() != seat) throw new IllegalStateException("Wrong deciding player");
+                if (next().has("expect")) {
+                    Map<String,Object> before=rawState(game);
+                    Card card=game.getCard(ids.get(next().get("card").getAsString()));
+                    boolean accepted=kind().equals("PlayLand") ? playLand(card,game,false)
+                        : cast(card.getSpellAbility(),game,false,null);
+                    if (accepted || !before.equals(rawState(game))) throw new IllegalStateException("Rejection probe accepted or changed state");
+                    consume(cursor); return true;
+                }
+                if (kind().equals("PlayLand")) {
+                    Card card = game.getCard(ids.get(next().get("card").getAsString()));
+                    if (!playLand(card, game, false)) throw new IllegalStateException("XMage rejected land");
+                    consume(cursor);
+                    return true;
+                }
+                if (kind().equals("Cast")) {
+                    Card card = game.getCard(ids.get(next().get("card").getAsString()));
+                    if (!cast(card.getSpellAbility(), game, false, null))
+                        throw new IllegalStateException("XMage rejected cast");
+                    consume(cursor);
+                    return true;
+                }
+                if (!kind().equals("Pass")) throw new UnsupportedOperationException("Unexpected main action " + kind());
+                consume(cursor);
+            }
+            pass(game);
+            return false;
+        }
+        @Override public boolean playMana(Ability ability, ManaCost unpaid, String prompt, Game game) {
+            for (JsonElement id : next().getAsJsonArray("payment")) {
+                Permanent land = game.getPermanent(ids.get(id.getAsString()));
+                if (!land.isTapped()) {
+                    for (mage.abilities.mana.ActivatedManaAbilityImpl mana : land.getAbilities().getActivatedManaAbilities(Zone.BATTLEFIELD))
+                        if (activateAbility(mana, game)) return true;
+                }
+            }
+            if (next().has("expect")) return false;
+            throw new IllegalStateException("Explicit payment exhausted");
+        }
+        @Override public void selectAttackers(Game game, UUID attackingPlayerId) {
+            blockPrefix=-1;
+            while (kind().equals("Attack")) {
+                if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong attacking player");
+                declareAttacker(ids.get(next().get("card").getAsString()), players[1-seat].getId(), game, false);
+                consume(cursor);
+            }
+            if (!kind().equals("FinishAttacks")) throw new IllegalStateException("Missing FinishAttacks");
+            consume(cursor);
+        }
+        @Override public void selectBlockers(Ability source, Game game, UUID defendingPlayerId) {
+            while (kind().equals("Block")) {
+                if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong blocking player");
+                declareBlocker(getId(), ids.get(next().get("blocker").getAsString()),
+                    ids.get(next().get("attacker").getAsString()), game, false);
+                consume(cursor);
+            }
+            if (!kind().equals("FinishBlocks")) throw new IllegalStateException("Missing FinishBlocks");
+            consume(cursor);
+            blockPrefix=cursor<scenario.getAsJsonArray("actions").size() && kind().equals("Assign") ? cursor : -1;
+            Map<String,Map<String,Integer>> allocations = new LinkedHashMap<>();
+            while (cursor < scenario.getAsJsonArray("actions").size() && kind().equals("Assign")) {
+                if (next().get("player").getAsInt()!=1-seat) throw new IllegalStateException("Wrong allocating player");
+                allocations.computeIfAbsent(next().get("attacker").getAsString(), k -> new HashMap<>())
+                    .merge(next().get("blocker").getAsString(), 1, Integer::sum);
+                consume(cursor);
+            }
+            for (mage.game.combat.CombatGroup group : game.getCombat().getGroups()) {
+                if (group.getBlockers().size() > 1) {
+                    Map<String,Integer> assigned = allocations.get(stable(group.getAttackers().get(0)));
+                    if (assigned == null) throw new IllegalStateException("Missing allocation");
+                    List<Integer> values = new ArrayList<>();
+                    for (UUID blocker : group.getBlockers()) values.add(assigned.getOrDefault(stable(blocker), 0));
+                    damageChoices.add(values);
+                }
+            }
+        }
+        @Override public List<Integer> getMultiAmountWithIndividualConstraints(Outcome outcome,
+                List<mage.util.MultiAmountMessage> messages, int min, int max,
+                MultiAmountType type, Game game) {
+            List<Integer> choice = damageChoices.removeFirst();
+            if (choice.size() != messages.size()) throw new IllegalStateException("Damage choices differ");
+            return choice;
+        }
+        @Override public void discardToMax(Game game) {
+            while (cursor < scenario.getAsJsonArray("actions").size() && kind().equals("Discard")) {
+                Card card = game.getCard(ids.get(next().get("card").getAsString()));
+                if (!discard(card, false, null, game)) throw new IllegalStateException("Discard rejected");
+                consume(cursor);
+            }
+            super.discardToMax(game);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        PrintStream protocol = System.out;
+        System.setOut(System.err); // Upstream informational output cannot corrupt the protocol.
+        org.apache.log4j.BasicConfigurator.configure();
+        org.apache.log4j.Logger.getRootLogger().setLevel(org.apache.log4j.Level.WARN);
+        org.apache.log4j.Logger.getRootLogger().addAppender(new org.apache.log4j.AppenderSkeleton() {
+            @Override protected void append(org.apache.log4j.spi.LoggingEvent event) {
+                if (event.getLevel().isGreaterOrEqual(org.apache.log4j.Level.ERROR)) engineErrors.add(event.getRenderedMessage());
+            }
+            @Override public void close() { }
+            @Override public boolean requiresLayout() { return false; }
+        });
+        scenario = JsonParser.parseString(Files.readString(Path.of(args[0]))).getAsJsonObject();
+        if (scenario.get("version").getAsInt() != 1) throw new IllegalArgumentException("Protocol version");
+        for (int p=0;p<2;p++) {
+            Deque<JsonArray> queue=new ArrayDeque<>();
+            for (JsonElement element:scenario.getAsJsonArray("actions")) {
+                JsonObject a=element.getAsJsonObject();
+                if (a.has("shuffles") && a.getAsJsonObject("shuffles").has(Integer.toString(p)))
+                    queue.add(a.getAsJsonObject("shuffles").getAsJsonArray(Integer.toString(p)));
+            }
+            permutations.put(p,queue);
+        }
+        Game game = new TwoPlayerDuel(MultiplayerAttackOption.LEFT, RangeOfInfluence.ONE,
+            MulliganType.LONDON.getMulligan(0), 40, 20, 7) {
+                @Override protected void leave(UUID playerId) {
+                    if (terminal == null) terminal = rawState(this);
+                    super.leave(playerId);
+                }
+            };
+        game.setGameOptions(new GameOptions());
+        for (int p = 0; p < 2; p++) {
+            players[p] = new ControlledPlayer(p);
+            Deck deck = new Deck();
+            for (JsonElement element : scenario.getAsJsonArray("libraries").get(p).getAsJsonArray()) {
+                String id = element.getAsString();
+                String name = scenario.getAsJsonObject("cards").get(id).getAsString();
+                int index = Arrays.asList(NAMES).indexOf(name);
+                if (index < 0) throw new IllegalArgumentException("Unsupported card " + name);
+                Card card = (Card) Class.forName("mage.cards." + CLASSES[index])
+                    .getConstructor(UUID.class, CardSetInfo.class).newInstance(players[p].getId(),
+                        new CardSetInfo(name, "TEST", "1", Rarity.COMMON));
+                ids.put(id, card.getId()); copies.put(card.getId(), id); deck.getCards().add(card);
+            }
+            game.loadCards(deck.getCards(), players[p].getId());
+            game.addPlayer(players[p], deck);
+        }
+        try {
+            game.start(players[scenario.get("initial_player").getAsInt()].getId());
+            if (!engineErrors.isEmpty()) throw new IllegalStateException("XMage reported engine errors: " + engineErrors);
+            Map<String,Object> diagnostic = new LinkedHashMap<>();
+            if (cursor != scenario.getAsJsonArray("actions").size() || terminal == null ||
+                !game.getPlayer(players[0].getId()).hasWon() && !game.getPlayer(players[1].getId()).hasWon())
+                throw new IllegalStateException("Reference ended prematurely");
+            diagnostic.put("status", "executed");
+            diagnostic.put("action_prefix_length", cursor);
+            diagnostic.put("raw_checkpoints", checkpoints);
+            diagnostic.put("terminal", terminal);
+            int winner = game.getPlayer(players[0].getId()).hasWon() ? 0 : 1;
+            diagnostic.put("winner", winner);
+            if (game.getPlayer(players[1-winner].getId()).getLife() <= 0) diagnostic.put("reason", "Life");
+            else if (game.getPlayer(players[1-winner].getId()).getLibrary().isEmptyDraw()) diagnostic.put("reason", "EmptyLibrary");
+            else throw new UnsupportedOperationException("Loss reason mapping missing");
+            protocol.println(JSON.toJson(diagnostic));
+        } catch (RuntimeException error) {
+            Map<String,Object> result = new LinkedHashMap<>();
+            result.put("status", "unsupported"); result.put("error", error.toString());
+            if (error.getMessage()!=null && error.getMessage().contains("Rules-version mismatch")) result.put("code","london-bottom-timing");
+            result.put("action_prefix_length", cursor); result.put("raw_checkpoints", checkpoints);
+            protocol.println(JSON.toJson(result));
+            error.printStackTrace(System.err);
+            System.exit(2);
+        }
+    }
+}

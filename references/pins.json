@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sources": {
+    "xmage": {
+      "url": "https://github.com/magefree/mage.git",
+      "commit": "51fb7aa9ae357806f3d56caa496e3053b1155853",
+      "license": "MIT"
+    },
+    "forge": {
+      "url": "https://github.com/Card-Forge/forge.git",
+      "commit": "9d1e21ce79daa7bae7c27d2b5f24376a1ac91198",
+      "license": "GPL-3.0"
+    }
+  },
+  "jdk": {
+    "version": "17.0.21.1+2",
+    "platforms": {
+      "darwin-arm64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.21.1_2.tar.gz",
+        "sha256": "2a88ccb044a8fb00957be93245da6357c11b55717511509d147cbcc5d93b2109"
+      },
+      "linux-x86_64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz",
+        "sha256": "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_aarch64_linux_hotspot_17.0.21.1_2.tar.gz",
+        "sha256": "1d808f4b558e9de63d8ba3ead21ffc8b9de204894eff3c19d52c1480aa17cc58"
+      },
+      "darwin-x86_64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_mac_hotspot_17.0.21.1_2.tar.gz",
+        "sha256": "63a1469b52a8063a9f70e539f815093f3a33ef71e6f901b5f43545dbe4e72858"
+      }
+    }
+  },
+  "maven": {
+    "version": "3.9.9",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz",
+    "sha512": "a555254d6b53d267965a3404ecb14e53c3827c09c3b94b5678835887ab404556bfaf78dcfe03ba76fa2508649dca8531c74bca4d5846513522404d48e8c4ac8b"
+  }
+}

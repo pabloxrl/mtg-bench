@@ -129,3 +129,15 @@ That label pauses release, continuation, stale-delivery repair, and integration.
 Removing it allows the existing acceptance to continue. A failed implementation
 or unproved theorem alone is not a reason to use it. Changed acceptance still
 requires the documented reviewed restart instead of silently adopting new work.
+
+## Optional reference engines in the full gate
+
+`./scripts/verify` now ends with `./scripts/reference-validation --setup`.
+The isolated clone provisions the pinned public XMage/Forge source gitlinks and
+checksum-checked JDK/Maven locally; it does not depend on the worker's Java or
+Maven cache. Network access is required on a fresh setup. Normal Rust play still
+needs neither source checkout nor Java. No controller policy or acceptance gate
+is bypassed. See [the comparison contract](../references/README.md): the live gate
+reproduces explicit known discrepancies and the XMage mulligan-version mismatch,
+without labeling those games as matching. Changed receipts require investigation
+and independent review, while operational errors always fail.

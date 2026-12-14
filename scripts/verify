@@ -11,3 +11,6 @@ cargo build -p mtg-cli --locked
 ./scripts/smoke-cli
 ./scripts/bazel test //...
 ./scripts/check-engine
+
+# Live optional reference engines: reproduce explicit matches/discrepancies, never unit substitutes.
+./scripts/reference-validation --setup

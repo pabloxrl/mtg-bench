@@ -1,0 +1,6 @@
+[submodule "third_party/xmage"]
+	path = third_party/xmage
+	url = https://github.com/magefree/mage.git
+[submodule "third_party/forge"]
+	path = third_party/forge
+	url = https://github.com/Card-Forge/forge.git

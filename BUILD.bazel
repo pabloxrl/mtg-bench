@@ -34,3 +34,11 @@ filegroup(
     ]) + ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "data/cards.json", "data/engine-bridge.json"],
     visibility = ["//research:__pkg__"],
 )
+
+# Optional privileged debug trace producer, using the same production engine.
+rust_binary(
+    name = "reference_trace",
+    srcs = ["crates/engine/examples/reference_trace.rs"],
+    edition = "2021",
+    deps = [":mtg_engine"],
+)

@@ -33,7 +33,10 @@ CLI behavior, real Bazel targets, genuine Rust extraction, Lean refinement proof
 required coverage/freshness and transitive axiom/dependency audits. Install the
 [proof prerequisites](proofs/README.md#regenerate-and-check) and
 [research prerequisites](docs/research-walkthrough.md) first. Full validation also
-needs Python 3 and Lean via elan. The [Bazel wrapper](scripts/bazel) downloads the
+needs Python 3.12 or newer and Lean via elan. The final live reference gate
+provisions pinned XMage/Forge sources, JDK and Maven; see
+[reference comparisons](references/README.md) for observed discrepancies and
+the distinction between reproducing evidence and matching games. The [Bazel wrapper](scripts/bazel) downloads the
 pinned, checksum-checked Bazel on first use; Cargo and Bazel build the same Rust
 sources. Downloads need network access initially; ordinary verification does
 not fetch live card data or models. Generated caches are ignored.

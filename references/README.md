@@ -1,0 +1,189 @@
+# Controlled games against pinned reference engines
+
+Normal play remains `cargo run -p mtg-cli`; it does not need Java or submodules.
+For optional differential research, use Git, curl and Python 3.12 or newer:
+
+```sh
+./scripts/reference-setup --build
+./scripts/reference-compare
+```
+
+The second command runs production Rust, XMage and Forge for all four ordered
+teaching-deck pairings. **It currently exits 1 because the engines disagree on
+terminal debug state.** This is a result, not a matching-game claim. Full inputs,
+stdout, stderr and first-divergence reports are in ignored `.artifacts/references/`.
+Every report includes source commits, upstream URLs and adapter source hashes.
+Reference inputs contain choices, never expected states.
+
+To rerun the complete regression gate, including targeted games, twice and test
+a deliberate comparison mutation:
+
+```sh
+./scripts/reference-validation --setup
+```
+
+This gate checks that live executions reproduce the explicitly recorded
+[receipts](receipts.json), including the **known discrepancies and unsupported
+XMage mulligan comparison** below. It does not relabel those results as matches.
+Operational errors, changed discrepancies, missing checkpoints/coverage and
+nonreproducible results fail. There is no automatic baseline-update option.
+The ordinary comparison command remains nonzero on any divergence or unsupported
+comparison. Full `scripts/verify` invokes the live gate, so Cargo/unit tests alone
+cannot qualify a delivery. An isolated integration clone provisions its own
+pinned optional tools/sources through the same setup command.
+
+## Real execution and licensing
+
+Source pins, tool URLs/checksums and licenses are in [pins.json](pins.json) and
+[third_party/README.md](../third_party/README.md). Java sources live separately
+under `xmage/` (MIT) and `forge/` (GPL-3.0-or-later). Each runs in a separate JVM.
+No upstream source edits or patches are required. Generated classes, Maven
+artifacts, histories and diagnostic traces stay untracked. Sparse checkouts omit
+media. No GUI, artwork fetch, screenshot or image model is used.
+
+XMage uses `TwoPlayerDuel`, its normal turn loop, `PlayerImpl.playLand/cast`, mana
+activation and combat declarations. Its `StubPlayer` supplies scripted choices;
+serializable player copies preserve native rollback behavior. Synthetic default
+`UserData` enables rollback; it contains no local user/account data. Automatic
+spending from its monocolored mana pool does not select payment lands: our
+`playMana` callback activates precisely the prescribed IDs. Critical engine logs
+are failures, including XMage's technical/random-winner error recovery.
+
+Forge uses `GameAction.startGame`, the native phase loop, `PlaySpellAbility`,
+native costs/mana pools and `Combat`. Its controller rejects unhandled choices.
+`cheatShuffle`, an existing test seam, returns the exact prescribed permutation
+before native shuffle triggers and drawing. The normal upstream shuffle output
+is replaced only at that explicit randomness boundary, never to repair a
+comparison. Card definitions come from pinned upstream text scripts; types and
+localization use pinned text resources. No AI policy chooses reference actions.
+
+## Version-one protocol and identities
+
+Each JSON scenario specifies version, name/kind, initial player/life, two complete
+top-first library permutations, a map of stable copy IDs to supported card names,
+and semantic actions. The current Rust constructor supports player 0 starting,
+20 life and the existing 40-card teaching decks. Unsupported constructor values,
+cards, deck multisets, duplicate/unknown IDs, payments and permutations fail
+validation. All eight suite entries are **complete-game action traces** generated
+from the initialized production Rust engine; none are injected-state fixtures.
+
+Every copy receives `p<seat>c<ordinal>` once at the opening. The wrapper carries
+IDs through observed moves; it never rematches battlefield objects by name.
+Rust's private piles store indistinguishable `Card` values, so duplicate copies
+are initially labeled deterministically, then tracked through zone changes.
+At a shuffle, identical Rust values admit multiple equivalent physical-copy
+permutations; one deterministic bijection is explicitly supplied to both
+references. XMage UUIDs and Forge integer IDs map back to those stable IDs.
+Unknown native objects fail. Library order is never inferred from a shared seed.
+
+Actions relay Keep/Mulligan/Bottom, PlayLand/Cast, Pass, incremental
+Attack/FinishAttacks, Block/FinishBlocks, per-point Assign and Discard. Casts
+carry exact payment-land IDs observed from the actual Rust transition. Negative
+probes carry `expect: rejected` and require unchanged observed state. Reference
+engines perform casting, payment, damage, death, untap, cleanup and winning;
+adapters do not implement those rules. The production example bot (or documented
+targeted choice strategy) creates one stream that both references replay.
+
+The Rust example calls `Game::new`, `Game::apply`, observations and invariant
+checks. Its privileged `Debug` snapshots are parsed strictly: representation
+changes fail. Neither this producer nor the full-state protocol is a policy or
+player interface. Normal CLI observations remain unchanged.
+
+## Synchronized checkpoints and normalization
+
+Compare the opening; every stable main-phase state after land/spell/rejection;
+complete attacker declarations; complete blocker declarations before damage
+choices; the next stable state after damage/cleanup; and terminal state. The
+runner requires every such checkpoint from each completed reference. Incremental
+menu selections are buffered into native declaration/allocation callbacks, not
+invented priority windows. Single-blocker allocation is forced by native rules;
+multiple-blocker amounts are relayed exactly. Native spell resolution and empty
+priority passes complete before main-phase snapshots.
+
+Compared fields: turn, phase, active/deciding player, both life totals, every
+hand/library/graveyard identity and count, battlefield identities, tapped flags,
+creature summoning eligibility, marked damage, attacker/blocker relationships,
+blocked status and terminal winner/reason. Full fields are compared before the
+first reported difference; full raw snapshots remain available afterward.
+
+- Library order is exact, top first. Hand and graveyard IDs are sorted because
+  their ordering has no rules effect in this closed vanilla pool; choices refer
+  to copies, not display indices. Future graveyard-order mechanics require a
+  new normalization contract. Battlefield/combat presentation order is similarly
+  canonicalized, preserving all identities and relationships.
+- Basic lands' creature-sickness flag is false: they never become creatures here
+  and their mana abilities have no creature summoning restriction. Creature
+  eligibility remains compared. Raw flags are retained.
+- Signed reference life totals saturate at zero under the existing documented
+  Rust terminal-life abstraction. Raw signed totals remain in diagnostics.
+- Native first/second main map to Main1/Main2; post-attack choice to Block;
+  post-block choice to Damage. The deciding player is the defender in Block and
+  the active player in Damage/main, under the documented collapsed priority
+  abstraction. Opening native turn zero maps to Rust's initialized turn one.
+  A terminal damage/draw maps to the Rust atomic transition's Main2/Main1;
+  native phase names remain in raw output. **Terminal zones/combat are not erased
+  to make them agree.**
+
+Forge performs a prescribed player's redraw/bottom during its declaration loop;
+Rust batches both declarations before redraws. We compare the completed opening,
+not reference-only transient declaration order, while relaying the predetermined
+choices. This does not claim policy-information equivalence for arbitrary live
+mulligan strategies. XMage's different *bottom-versus-next-declaration decision*
+is not an equivalent transient and is explicitly unsupported below.
+
+## Scenarios and observed differences
+
+[suite.json](suite.json) defines four ordered seed-1 bot games plus targeted
+complete green/white games: rejection probes, distributed damage, passive
+cleanup/deck-out, and mulligans. Coverage is measured from actual Rust transitions,
+not inferred from names. Receipts cover explicit colored payment, land-limit and
+unaffordable-cast rejection, sickness/untap, multiple blockers/distributed damage,
+simultaneous creature deaths, damage cleanup, discards, lethal and deck-out.
+
+The passive game matches all synchronized fields and terminal outcome. The
+combat games reach the same winner but differ in terminal debug state: references
+retain combat relationships and, where lethal player damage coincides with lethal
+creature damage, a creature that Rust has already moved to its graveyard. XMage
+is captured before `leave()` clears the loser's zones; Forge is captured at native
+game termination. No state is rewritten to conceal the difference.
+
+The repository's [November 6, 2026 rules contract](../docs/rules-scope.md) follows
+CR 103.5's redraw-then-bottom-before-the-next-declaration sequence. Pinned
+XMage's `LondonMulligan.java` explicitly documents bottoming only when keeping
+to follow digital-product practice. The mulligan scenario invokes its real
+mulligan/shuffle code, then stops as `unsupported-version` at the incompatible
+next decision. It is not a completed or matching XMage game. Forge and Rust
+complete that scenario. This discrepancy must be revisited on any source upgrade.
+
+For combat revision reconciliation, CR 510.1c allows arbitrary division among
+multiple blockers. Pinned XMage `CombatGroup.blockerDamage` uses per-blocker
+minimum zero; Forge's current non-legacy assignment path accepts the same supplied
+split. The targeted `spread` game actually allocates to multiple blockers without
+requiring the first to receive lethal damage. The old lethal-first rule is not
+silently imposed. Fixed names resolve to pinned upstream vanilla definitions;
+source upgrades require rerunning catalog checks and this complete suite.
+
+The terminal difference concerns the boundary between immediate game termination
+(CR 104.1) and simultaneous state-based actions (CR 704.3), plus retained debug
+combat data. It is preserved for triage, not resolved by majority vote or a claim
+that the reference engines prove Rust wrong. Official dated rules source:
+[Wizards Comprehensive Rules](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
+
+## Evidence and future decks
+
+`reference-compare --pairing green-white --strategy passive --mutate forge`
+executes all engines, then deliberately alters the first observed Forge life
+total. It exits nonzero and reports scenario, action prefix, checkpoint, differing
+field and all engine/adapter identities. Validation reruns restore ordinary
+results. The mutation is never applied to expected data or upstream engine state.
+
+Small portable receipts are checked in; large raw traces/build outputs are not.
+A changed receipt requires investigation, explicit source changes and independent
+review; it is not automatically accepted. Passing the regression gate means
+**the live evidence was reproduced**, not that unsupported/divergent games match.
+Formal Rust-to-Lean extraction and proofs remain separate mandatory gates.
+
+Future decks must extend relevant scenarios, mapping/normalization and live
+regressions alongside Rust tests and actual Rust-to-Lean proofs required by
+AGENTS.md. Differential testing supplements formal refinement. Even unanimous
+agreement is evidence, not proof of compliance with every official rule.
