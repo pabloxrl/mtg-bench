@@ -32,3 +32,15 @@ Only genuinely missing user information, authentication/access or a permission t
 Before adding a playable card or deck, inventory its mechanics and interactions against current support and proof coverage. Missing rules are implementation work: extend the actual Rust rules, Lean specifications and genuine Charon/Aeneas refinement proofs, including initialization, preserved invariants, observations and whole-game composition as affected. Update the coverage registry and fail closed on unsupported cards or incomplete required proofs. Existing two-deck proofs do not automatically cover new cards, deck constructors or compositions. Research catalog presence and format legality do not establish playable or verified support.
 
 Extend tests alongside every new deck: focused card/mechanic and interaction regressions, deck construction and rejection checks, seeded complete games against the supported decks and mirrors, deterministic replay, rejection atomicity and player-information boundaries. Use a documented coverage strategy if the pairing space becomes large; distinguish test coverage from formal proof. Preserve previous deck regressions. Run full local verification and fresh independent review before integration, and expose new decks as supported only when their required rules and proofs pass. This is a standing expansion requirement, not authorization to expand a milestone whose scope is onboarding or research only.
+
+## Authorized forty-card expansion
+
+The active follow-on milestone is docs/forty-card-expansion-plan.md and its
+docs/tasks/expansion-*.md tasks: shared database-loaded definitions, combat
+mechanics, stack/spells, activated/triggered abilities, five additional 40-card
+decks and a strong Forge/XMage differential audit. The original two decks
+remain regressions. Read the assigned task and the common acceptance. Historical
+no-new-mechanics restrictions above applied to the completed proof/data/onboarding
+milestones, not this explicitly authorized expansion. Keep gameplay in Rust,
+reuse typed ability semantics, and prove new definitions/compositions through
+actual extraction. No 60-card Standard decks, training/search, GUI or images.

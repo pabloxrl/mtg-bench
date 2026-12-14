@@ -5,7 +5,7 @@ base_branch = "main"
 required_tools = ["git", "codex", "cargo", "python3", "gh"]
 setup_commands = ["git config user.name pabloxrl", "git config user.email 3399745+pabloxrl@users.noreply.github.com", "python3 scripts/symphony/provision.py"]
 verify_commands = ["./scripts/verify"]
-notes = "Read AGENTS.md and the assigned milestone plan. Rules proofs cover the two existing decks; the dependent card-data milestone is research infrastructure and must preserve that verified runtime scope. Local validation is authoritative; do not wait for CI. Use pabloxrl for every commit. Deliver a verified PR with independent review; a separate repo-local integration controller will merge it. Never claim formal refinement without genuine extraction and checked proofs."
+notes = "Read AGENTS.md and the assigned task. The active milestone is docs/forty-card-expansion-plan.md: data-loaded shared card definitions, stages 1–4 mechanics, five additional 40-card decks and a strong Forge/XMage audit. Preserve original decks and extend actual Rust-to-Lean proofs for every new supported composition. No 60-card expansion, training/search, GUI or images. Local validation is authoritative; do not wait for CI. Use pabloxrl for every commit. Deliver a verified PR with independent review; a separate repo-local integration controller will merge it. Never claim formal refinement without genuine extraction and checked proofs."
 
 [tracker]
 kind = "github"
