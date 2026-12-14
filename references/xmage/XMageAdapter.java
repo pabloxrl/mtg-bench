@@ -49,10 +49,12 @@ public final class XMageAdapter {
     static final String[] CLASSES = {"basiclands.Forest", "g.GrizzlyBears", "r.RuneclawBear",
         "c.CentaurCourser", "n.NessianCourser", "r.RumblingBaloth", "v.VastwoodGorger",
         "basiclands.Plains", "s.SavannahLions", "e.EliteVanguard", "s.SilvercoatLion",
-        "t.TravelingPhilosopher", "p.PillarfieldOx", "s.SiegeMastodon", "b.BearCub"};
+        "t.TravelingPhilosopher", "p.PillarfieldOx", "s.SiegeMastodon", "b.BearCub", "s.SerraAngel", "a.AbbeyGriffin", "c.CanopySpider", "g.GiantSpider",
+        "basiclands.Mountain", "r.RagingGoblin", "g.GoblinChariot"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
-        "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub"};
+        "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider",
+        "Mountain", "Raging Goblin", "Goblin Chariot"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");
@@ -90,7 +92,7 @@ public final class XMageAdapter {
                 card.put("id", stable(permanent.getId()));
                 card.put("card", permanent.getName());
                 card.put("tapped", permanent.isTapped());
-                card.put("summoning_sick", permanent.hasSummoningSickness());
+                card.put("summoning_sick", !permanent.wasControlledFromStartOfControllerTurn());
                 card.put("damage", permanent.getDamage());
                 board.add(card);
             }
@@ -158,6 +160,18 @@ public final class XMageAdapter {
             return super.chooseTarget(outcome,target,source,game);
         }
         @Override public boolean priority(Game game) {
+            // XMage skips the attacker-selection callback when no creature can
+            // attack. Still execute the scripted native eligibility probe before
+            // synchronizing the empty declaration to the postcombat checkpoint.
+            if (game.getStack().isEmpty() && game.getActivePlayerId().equals(getId()) &&
+                game.getStep().getType() == PhaseStep.POSTCOMBAT_MAIN &&
+                kind().equals("Attack") && next().has("expect")) {
+                Map<String,Object> before=rawState(game);
+                Permanent attacker=game.getPermanent(ids.get(next().get("card").getAsString()));
+                if (attacker.canAttack(players[1-seat].getId(),game) || !before.equals(rawState(game)))
+                    throw new IllegalStateException("Skipped-step attack rejection probe accepted or changed state");
+                consume(cursor);
+            }
             if (++callbacks > 10000) throw new IllegalStateException("Priority callback limit exceeded");
             if (game.getStack().isEmpty() && game.getStep().getType()==PhaseStep.DECLARE_BLOCKERS && blockPrefix>=0) {
                 Map<String,Object> state=rawState(game); state.put("action_prefix_length",blockPrefix); checkpoints.add(state);
@@ -213,6 +227,13 @@ public final class XMageAdapter {
             blockPrefix=-1;
             while (kind().equals("Attack")) {
                 if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong attacking player");
+                if (next().has("expect")) {
+                    Map<String,Object> before=rawState(game);
+                    Permanent attacker=game.getPermanent(ids.get(next().get("card").getAsString()));
+                    if (attacker.canAttack(players[1-seat].getId(),game) || !before.equals(rawState(game)))
+                        throw new IllegalStateException("Attack rejection probe accepted or changed state");
+                    consume(cursor); continue;
+                }
                 declareAttacker(ids.get(next().get("card").getAsString()), players[1-seat].getId(), game, false);
                 consume(cursor);
             }
@@ -222,6 +243,13 @@ public final class XMageAdapter {
         @Override public void selectBlockers(Ability source, Game game, UUID defendingPlayerId) {
             while (kind().equals("Block")) {
                 if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong blocking player");
+                if (next().has("expect")) {
+                    Map<String,Object> before=rawState(game);
+                    Permanent blocker=game.getPermanent(ids.get(next().get("blocker").getAsString()));
+                    if (blocker.canBlock(ids.get(next().get("attacker").getAsString()),game) || !before.equals(rawState(game)))
+                        throw new IllegalStateException("Block rejection probe accepted or changed state");
+                    consume(cursor); continue;
+                }
                 declareBlocker(getId(), ids.get(next().get("blocker").getAsString()),
                     ids.get(next().get("attacker").getAsString()), game, false);
                 consume(cursor);

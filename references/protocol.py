@@ -1,6 +1,7 @@
 """Version-one supported-pool input validation, independent of engine execution."""
 from collections import Counter
-from references.scenario import NAMES
+import json
+from references.scenario import NAMES, REVIEW, SOURCE
 
 KINDS = {'Keep', 'Mulligan', 'Bottom', 'PlayLand', 'Cast', 'Pass', 'Attack',
          'FinishAttacks', 'Block', 'FinishBlocks', 'Assign', 'Discard', 'Concede'}
@@ -17,13 +18,13 @@ def validate(scenario):
     copies = libraries[0] + libraries[1]
     if len(set(copies)) != 80 or set(copies) != set(cards):
         raise ValueError('Card IDs must be unique and fully partitioned into the libraries')
-    allowed = []
-    for base in (0, 7):
-        allowed.append(Counter({NAMES[base]: 16, **{NAMES[base+n]: 4 for n in range(1, 7)}}))
-    fixture = allowed[0].copy()
-    del fixture[NAMES[2]]
-    fixture[NAMES[14]] = 4
-    allowed.append(fixture)
+    reviewed = json.loads(REVIEW.read_text())
+    source = json.loads(SOURCE.read_text())['cards']
+    names = {row['oracle_id']: row['gameplay']['name'] for row in source}
+    lands = {row['gameplay']['name'] for row in source
+             if row['gameplay']['type_line'].startswith('Basic Land — ')}
+    allowed = [Counter({names[c['oracle_id']]: c['count'] for c in recipe})
+               for recipe in reviewed['decks'].values()]
     for pile in libraries:
         if Counter(cards[c] for c in pile) not in allowed:
             raise ValueError('Unsupported deck multiset; research catalog presence does not imply support')
@@ -37,10 +38,10 @@ def validate(scenario):
         if 'card' in action and owner[action['card']] != action['player']:
             raise ValueError('Action refers to another player’s copy')
         payment = action.get('payment', [])
-        if len(set(payment)) != len(payment) or any(c not in cards or owner[c] != action['player'] or cards[c] not in ('Forest', 'Plains') for c in payment):
+        if len(set(payment)) != len(payment) or any(c not in cards or owner[c] != action['player'] or cards[c] not in lands for c in payment):
             raise ValueError('Invalid explicit mana-payment IDs')
         for player, permutation in action.get('shuffles', {}).items():
             if player not in ('0', '1') or len(permutation) != 40 or set(permutation) != set(libraries[int(player)]):
                 raise ValueError('Shuffle must specify an exact owned 40-copy permutation')
-        if 'expect' in action and (action['expect'] != 'rejected' or action['kind'] not in ('PlayLand', 'Cast')):
+        if 'expect' in action and (action['expect'] != 'rejected' or action['kind'] not in ('PlayLand', 'Cast', 'Attack', 'Block')):
             raise ValueError('Unsupported rejection probe')

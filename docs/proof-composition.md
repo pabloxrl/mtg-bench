@@ -188,3 +188,30 @@ negative-check evidence and the final candidate SHA are recorded in the
 [issue workpad](https://github.com/pabloxrl/mtg-bench/issues/9#issuecomment-7667621967)
 and delivered PR. Integration remains a separate controller check; no gate is
 waived by registry status or by earlier evidence.
+
+## Intrinsic-combat extension (GH-32)
+
+The extension's exact domain is the reviewed 22 definitions and six fixed
+forty-card recipes, including all 36 ordered pairings. `Keywords` relates the
+actual extracted data lookup and shared predicates to the independent intrinsic
+keyword interpretation. `AttackEligibility` relates declaration-history lookup;
+`FlyingLegality` relates pairwise evasion checks to actual permanent lookup.
+`CombatInvariant` derives their board, ID and attacker-existence conditions from
+the initialized invariant. These are not new assumptions supplied by callers.
+
+Vigilance requires a separate not-yet-declared condition: an untapped permanent
+can already be an attacker. The attack specification writes the complement of
+vigilance to the selected permanent's tapped field and preserves its control
+history. Haste permits a sick attacker but does not erase sickness. The combat
+invariant records the corresponding tap and control-eligibility conditions.
+Block menus additionally filter flying attackers by the blocker's flying/reach.
+The existing ordered frames, rejection atomicity, public observations, resource
+bounds and complete-declaration composition remain required proof obligations.
+
+The tap-symbol predicate has an extracted refinement and distinguishes creatures
+from noncreatures; this does not establish a playable creature activated ability.
+No continuous effects, keyword grants/removals or control-change transitions are
+in this stage. No theorem for these fixed definitions authorizes arbitrary
+research rows or other ability programs. The GH-9 evidence above is historical;
+GH-32 requires its own full verification and independent review of the final
+committed revision before integration.

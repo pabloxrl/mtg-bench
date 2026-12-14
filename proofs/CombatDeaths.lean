@@ -6,7 +6,7 @@ namespace CombatDeaths
 open Mana
 
 def dead (p : Permanent) : Bool :=
-  !(p.card.val == 0 || p.card.val == 7) && decide ((facts p.card).toughness.val ≤ p.damage.val)
+  !(p.card.val == 0 || p.card.val == 7 || p.card.val == 19) && decide ((facts p.card).toughness.val ≤ p.damage.val)
 
 def survivors (ps : List Permanent) := ps.filter (fun p => !(dead p))
 def deaths (ps : List Permanent) := (ps.filter dead).map Permanent.card
@@ -34,7 +34,7 @@ theorem deaths_length (ps : List Permanent) : (deaths ps).length ≤ ps.length :
   simp only [deaths, List.length_map]; exact List.length_filter_le _ _
 
 @[step] theorem remove_loop (s : Seat) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 15) :
+    (hc : ∀ p ∈ s.board.val, p.card.val < 22) :
     Seat.remove_lethal_loop s (alloc.vec.Vec.new Permanent) 0#usize ⦃ r =>
       r.1 = s.life ∧ r.2.1 = s.hand ∧ r.2.2.1 = s.library ∧
       r.2.2.2.1.val = s.graveyard.val ++ deaths s.board.val ∧ r.2.2.2.2.val = survivors s.board.val ⦄ := by
@@ -68,7 +68,7 @@ theorem deaths_length (ps : List Permanent) : (deaths ps).length ≤ ps.length :
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
       have hp' : p = s.board.val[i.val] := by simpa [hboard] using hp
-      have hcard : p.card.val < 15 := hc p (by rw [hp']; exact List.getElem_mem _)
+      have hcard : p.card.val < 22 := hc p (by rw [hp']; exact List.getElem_mem _)
       simp only [clone_permanent, bind_ok]
       rw [land_refines p.card hcard]
       simp only [bind_ok]
@@ -89,7 +89,7 @@ theorem deaths_length (ps : List Permanent) : (deaths ps).length ≤ ps.length :
   · simp [survivors, deaths]
 
 @[step] theorem remove_checked (s : Seat) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 15) :
+    (hc : ∀ p ∈ s.board.val, p.card.val < 22) :
     Seat.remove_lethal s ⦃ r => r.life = s.life ∧ r.hand = s.hand ∧ r.library = s.library ∧
       r.graveyard.val = s.graveyard.val ++ deaths s.board.val ∧ r.board.val = survivors s.board.val ⦄ := by
   unfold Seat.remove_lethal

@@ -108,3 +108,22 @@ with tempfile.TemporaryDirectory() as d:
     path.write_text('REPLAY v1 1 fixture white\n')
     assert run('replay', str(path)).returncode == 2
 print('Historical v1 compatibility, fixture v2 replay, and revision rejection passed')
+
+# Recorded by the actual GH-31 executable at 3718c1b, before keyword expansion.
+registry_legacy = root / 'tests/fixtures/registry-v2-replay.txt'
+registry_replayed = run('replay', str(registry_legacy))
+assert registry_replayed.returncode == 0 and 'finished' in registry_replayed.stdout, registry_replayed.stderr
+registry_current = run('demo', '1', 'fixture', 'white')
+assert [l for l in registry_current.stdout.splitlines() if l.startswith('CHOICE ')] == [l for l in registry_legacy.read_text().splitlines() if l.startswith('CHOICE ')]
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / 'combat.txt'
+    for first, second in [('flying', 'reach'), ('reach', 'flying'), ('haste', 'white'), ('haste', 'haste')]:
+        demo = run('demo', '1', first, second)
+        assert demo.returncode == 0 and 'Game over:' in demo.stdout, demo.stderr
+        path.write_text(demo.stdout)
+        assert 'finished' in run('replay', str(path)).stdout
+    # An old identity may never authorize a new composition.
+    old_header = registry_legacy.read_text().splitlines()[0]
+    path.write_text(old_header.replace('fixture white', 'haste white')+'\n')
+    assert run('replay', str(path)).returncode == 2
+print('GH-31 recording and keyword fixture replays passed')

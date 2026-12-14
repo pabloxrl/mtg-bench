@@ -9,7 +9,7 @@ open Mana Deployment
 IDs are retained in the game state but contribute no mana capacity. -/
 def ready (board : List Permanent) : Nat := (board.filter available).length
 
-def land (p : Permanent) : Bool := p.card.val == 0 || p.card.val == 7
+def land (p : Permanent) : Bool := p.card.val == 0 || p.card.val == 7 || p.card.val == 19
 
 def lands (board : List Permanent) : Nat := (board.filter land).length
 
@@ -95,12 +95,12 @@ theorem marked {a b damage} (h : CombatResolution.Marked a b damage) :
     lands b.board.val = lands a.board.val ∧ ready b.board.val = ready a.board.val := by
   constructor
   · apply lands_flags
-    have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent => p.card == 0 || p.card == 7)) h.board
+    have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent => p.card == 0 || p.card == 7 || p.card == 19)) h.board
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
   · apply ready_flags
     have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent =>
-      (p.card == 0 || p.card == 7) && !p.tapped)) h.board
+      (p.card == 0 || p.card == 7 || p.card == 19) && !p.tapped)) h.board
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
 
@@ -110,7 +110,7 @@ theorem lands_survivors (board : List Permanent) : lands (CombatDeaths.survivors
   apply List.filter_congr
   intro p hp
   simp only [land,CombatDeaths.dead]
-  cases hl : p.card.val == 0 || p.card.val == 7 <;> simp [hl]
+  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 <;> simp [hl]
 
 theorem ready_survivors (board : List Permanent) : ready (CombatDeaths.survivors board) = ready board := by
   simp only [ready,CombatDeaths.survivors,List.filter_filter]
@@ -118,7 +118,7 @@ theorem ready_survivors (board : List Permanent) : ready (CombatDeaths.survivors
   apply List.filter_congr
   intro p hp
   simp only [available,CombatDeaths.dead]
-  cases hl : p.card.val == 0 || p.card.val == 7 <;> simp [hl]
+  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 <;> simp [hl]
 
 /-- State-based creature deaths cannot remove or tap a basic land. -/
 theorem killed {a b} (h : CombatResolution.Killed a b) :
@@ -192,7 +192,8 @@ def boardAt (g : Game) (p : Player) := (TurnCleanup.seatAt g p).board.val
 /-- Land entry gives precisely one new untapped source to the acting player. -/
 theorem land_deployed {g i after} (h : DeploymentAPI.Effect g i true [] after)
     (hl : (DeploymentAPI.seat g).hand.val[i.val]!.val = 0 ∨
-      (DeploymentAPI.seat g).hand.val[i.val]!.val = 7) (p : Player) :
+      (DeploymentAPI.seat g).hand.val[i.val]!.val = 7 ∨
+      (DeploymentAPI.seat g).hand.val[i.val]!.val = 19) (p : Player) :
     lands (boardAt after p) = lands (boardAt g p) + (if p = g.actor then 1 else 0) ∧
     ready (boardAt after p) = ready (boardAt g p) + (if p = g.actor then 1 else 0) := by
   unfold boardAt
@@ -204,8 +205,8 @@ theorem land_deployed {g i after} (h : DeploymentAPI.Effect g i true [] after)
       unfold TurnCleanup.seatAt; rw [DeploymentAPI.seat_at]
     rw [hb]
     have hland : land (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) = true := by
-      change ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 7) = true
-      rcases hl with hl | hl <;> simp only [hl] <;> decide
+      change ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 7 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 19) = true
+      rcases hl with hl | hl | hl <;> simp only [hl] <;> decide
     have havail : available (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) = true := by
       change (_ && !false) = true
       change (land (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) && !false) = true
@@ -220,7 +221,8 @@ theorem land_deployed {g i after} (h : DeploymentAPI.Effect g i true [] after)
 /-- A creature consumes exactly its printed cost; combat creatures add no source. -/
 theorem cast_deployed {g i ids after} (h : DeploymentAPI.Effect g i false ids after)
     (hl : ¬((DeploymentAPI.seat g).hand.val[i.val]!.val = 0 ∨
-      (DeploymentAPI.seat g).hand.val[i.val]!.val = 7))
+      (DeploymentAPI.seat g).hand.val[i.val]!.val = 7 ∨
+      (DeploymentAPI.seat g).hand.val[i.val]!.val = 19))
     (hpay : paymentSpec (DeploymentAPI.seat g).board.val
       (DeploymentAPI.seat g).hand.val[i.val]! = some ids) (p : Player) :
     lands (boardAt after p) = lands (boardAt g p) ∧
@@ -236,12 +238,14 @@ theorem cast_deployed {g i ids after} (h : DeploymentAPI.Effect g i false ids af
       unfold TurnCleanup.seatAt; rw [DeploymentAPI.seat_at]
     rw [hb,hs.2.1]
     have hland : land (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) = false := by
-      change ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 7) = false
+      change ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 7 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 19) = false
       have h0 : ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0) = false := by
         apply beq_eq_false_iff_ne.mpr; exact (not_or.mp hl).1
       have h7 : ((DeploymentAPI.seat g).hand.val[i.val]!.val == 7) = false := by
-        apply beq_eq_false_iff_ne.mpr; exact (not_or.mp hl).2
-      rw [h0,h7]; rfl
+        apply beq_eq_false_iff_ne.mpr; exact (not_or.mp (not_or.mp hl).2).1
+      have h19 : ((DeploymentAPI.seat g).hand.val[i.val]!.val == 19) = false := by
+        apply beq_eq_false_iff_ne.mpr; exact (not_or.mp (not_or.mp hl).2).2
+      rw [h0,h7,h19]; rfl
     have havail : available (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) = false := by
       change (land (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) && !false) = false
       rw [hland]; rfl
@@ -318,18 +322,16 @@ theorem land_step {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player
 theorem attacked {decks g id after} (h : CombatInvariant.Inv decks g)
     (hm : Action.Attack id ∈ CombatAPI.attackMenu g)
     (he : Composition.Effect g (.Attack id) after) : Counts g after := by
-  have hm' : Action.Attack id ∈ CombatMenus.attacks (DeploymentAPI.seat g).board.val := by
+  have hm' : Action.Attack id ∈ CombatMenus.attacks g.combat.val (DeploymentAPI.seat g).board.val := by
     simpa [CombatAPI.attackMenu] using hm
-  obtain ⟨a,ham,haid,hal,hat,has⟩ := (CombatMenus.attack_mem _ _).mp hm'
+  obtain ⟨a,ham,haid,hal,hat,has⟩ := (CombatMenus.attack_mem _ _ _).mp hm'
   obtain ⟨n,q,board,combat,hn,hnq,hqid,hboard,hcombat,rfl⟩ := he
   have hqa : q = a := CombatInvariant.board_id_unique h g.actor q a
     (by simpa using List.mem_of_getElem? hnq) (by simpa using ham) (hqid.trans haid.symm)
-  have hf : available {q with tapped := true} = available q := by
+  have hf : available {q with tapped := !Keywords.vigilance q.card.val} = available q := by
     subst q
-    have hl : (a.card.val == 0 || a.card.val == 7) = false := by
-      have h0 := beq_eq_false_iff_ne.mpr (not_or.mp hal).1
-      have h7 := beq_eq_false_iff_ne.mpr (not_or.mp hal).2
-      rw [h0,h7]; rfl
+    have hl : (a.card.val == 0 || a.card.val == 7 || a.card.val == 19) = false := by
+      simpa only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, not_or, and_assoc] using hal
     simp only [available,hl,Bool.false_and]
   have hb : lands board.val = lands (DeploymentAPI.seat g).board.val ∧
       ready board.val = ready (DeploymentAPI.seat g).board.val := by

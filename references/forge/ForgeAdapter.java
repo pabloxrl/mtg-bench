@@ -79,7 +79,7 @@ public final class ForgeAdapter {
             for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
                 Map<String,Object> permanent = new LinkedHashMap<>();
                 permanent.put("id",stable(c)); permanent.put("card",c.getName());
-                permanent.put("tapped",c.isTapped()); permanent.put("summoning_sick",c.isSick());
+                permanent.put("tapped",c.isTapped()); permanent.put("summoning_sick",c.isFirstTurnControlled());
                 permanent.put("damage",c.getDamage()); board.add(permanent);
             }
             seat.put("board",board); seats.add(seat);
@@ -136,6 +136,16 @@ public final class ForgeAdapter {
             return result;
         }
         @Override public List<SpellAbility> chooseSpellAbilityToPlay() {
+            // Native empty combat can skip declareAttackers entirely. Probe its
+            // eligibility API before advancing the explicit empty declaration.
+            if (game.getStack().isEmpty() && game.getPhaseHandler().getPlayerTurn()==player &&
+                game.getPhaseHandler().is(PhaseType.MAIN2) && kind().equals("Attack") && next().has("expect")) {
+                Map<String,Object> before=rawState();
+                Card attacker=card(next().get("card").getAsString());
+                if (CombatUtil.canAttack(attacker,game.getPlayers().get(1-seat)) || !before.equals(rawState()))
+                    throw new IllegalStateException("Skipped-step attack rejection probe accepted or changed state");
+                consume(cursor);
+            }
             if (++callbacks>10000) throw new IllegalStateException("Priority callback limit");
             if (cursor<scenario.getAsJsonArray("actions").size() &&
                 game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS) && kind().equals("FinishBlocks")) {
@@ -216,6 +226,12 @@ public final class ForgeAdapter {
                 if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong attacking player");
                 Card c=card(next().get("card").getAsString());
                 Player defender=game.getPlayers().get(1-seat);
+                if (next().has("expect")) {
+                    Map<String,Object> before=rawState();
+                    if (CombatUtil.canAttack(c,defender) || !before.equals(rawState()))
+                        throw new IllegalStateException("Attack rejection probe accepted or changed state");
+                    consume(cursor); continue;
+                }
                 if (!CombatUtil.canAttack(c,defender)) throw new IllegalStateException("Illegal attacker");
                 combat.addAttacker(c,defender); consume(cursor);
             }
@@ -225,6 +241,12 @@ public final class ForgeAdapter {
             while (kind().equals("Block")) {
                 if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong blocking player");
                 Card blocker=card(next().get("blocker").getAsString()), attacker=card(next().get("attacker").getAsString());
+                if (next().has("expect")) {
+                    Map<String,Object> before=rawState();
+                    if (CombatUtil.canBlock(attacker,blocker,combat) || !before.equals(rawState()))
+                        throw new IllegalStateException("Block rejection probe accepted or changed state");
+                    consume(cursor); continue;
+                }
                 if (!CombatUtil.canBlock(attacker,blocker,combat)) throw new IllegalStateException("Illegal blocker");
                 combat.addBlocker(attacker,blocker); consume(cursor);
             }

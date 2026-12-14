@@ -17,6 +17,7 @@ pub enum Layout {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ability {
     Vanilla,
+    Keywords(crate::keywords::Keywords),
     BasicMana(Color),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,6 +93,8 @@ const fn color(s: &str) -> Result<Color, RegistryError> {
         Ok(Color::Green)
     } else if same(s, "W") {
         Ok(Color::White)
+    } else if same(s, "R") {
+        Ok(Color::Red)
     } else {
         Err(RegistryError::UnsupportedComposition)
     }
@@ -341,6 +344,7 @@ impl<const N: usize> Registry<N> {
             let ci = match c {
                 Color::Green => 4,
                 Color::White => 0,
+                Color::Red => 3,
             };
             j = 0;
             while j < 5 {
@@ -355,7 +359,8 @@ impl<const N: usize> Registry<N> {
                         return Err(RegistryError::Stats);
                     }
                     if !(same(fields[11], "mana:G") && ci == 4
-                        || same(fields[11], "mana:W") && ci == 0)
+                        || same(fields[11], "mana:W") && ci == 0
+                        || same(fields[11], "mana:R") && ci == 3)
                     {
                         return Err(RegistryError::Operation);
                     }
@@ -376,10 +381,11 @@ impl<const N: usize> Registry<N> {
                     if t == 0 {
                         return Err(RegistryError::Stats);
                     }
-                    if !same(fields[11], "vanilla") {
-                        return Err(RegistryError::Operation);
-                    }
-                    (Some((p, t)), p, t, Ability::Vanilla)
+                    let ability = match parse_ability(fields[11]) {
+                        Ok(a) => a,
+                        Err(e) => return Err(e),
+                    };
+                    (Some((p, t)), p, t, ability)
                 }
             };
             definitions[row] = Facts {
@@ -464,6 +470,15 @@ pub(crate) const fn compiled_matches<const N: usize>(
         }
         match (a.ability, b.ability) {
             (Ability::Vanilla, Ability::Vanilla) => {}
+            (Ability::Keywords(a), Ability::Keywords(b)) => {
+                if a.flying != b.flying
+                    || a.reach != b.reach
+                    || a.vigilance != b.vigilance
+                    || a.haste != b.haste
+                {
+                    return false;
+                }
+            }
             (Ability::BasicMana(ac), Ability::BasicMana(bc)) => {
                 if ac as u8 != bc as u8 {
                     return false;
@@ -486,16 +501,16 @@ pub(crate) const fn compiled_matches<const N: usize>(
 /// Validate every generated constructor against the portable reviewed recipes.
 pub(crate) const fn valid_decks(
     text: &str,
-    decks: &[[crate::cards::Card; 40]; 3],
+    decks: &[[crate::cards::Card; 40]; 6],
     definitions: usize,
 ) -> bool {
     if text.len() > 4096 {
         return false;
     }
-    let names = ["green", "white", "fixture"];
+    let names = ["green", "white", "fixture", "reach", "flying", "haste"];
     let mut rest = text;
     let mut d = 0;
-    while d < 3 {
+    while d < 6 {
         let (line, tail, newline) = split(rest, b'\n');
         if !newline {
             return false;
@@ -532,3 +547,41 @@ pub(crate) const fn valid_decks(
 #[cfg(test)]
 #[path = "registry_tests.rs"]
 mod tests;
+
+/// Canonical comma-separated intrinsic keywords, in flying/reach/vigilance/haste
+/// order. Unknown, repeated, empty and reordered operations fail closed.
+pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
+    if same(text, "vanilla") {
+        return Ok(Ability::Vanilla);
+    }
+    let mut keywords = crate::keywords::Keywords::NONE;
+    let mut rest = text;
+    let mut last = 0;
+    loop {
+        let (word, tail, more) = split(rest, b',');
+        let order = if same(word, "flying") {
+            keywords.flying = true;
+            1
+        } else if same(word, "reach") {
+            keywords.reach = true;
+            2
+        } else if same(word, "vigilance") {
+            keywords.vigilance = true;
+            3
+        } else if same(word, "haste") {
+            keywords.haste = true;
+            4
+        } else {
+            return Err(RegistryError::Operation);
+        };
+        if order <= last {
+            return Err(RegistryError::Operation);
+        }
+        last = order;
+        if !more {
+            break;
+        }
+        rest = tail;
+    }
+    Ok(Ability::Keywords(keywords))
+}

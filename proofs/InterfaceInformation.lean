@@ -112,8 +112,8 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
   · simpa [e.mulligans,ha] using hm
   · simpa [hhand] using hm
   · simpa [DeploymentMenus.menu,DeploymentMenus.menuPrefix,hchoice,hhand] using hm
-  · simpa [CombatAPI.attackMenu,ha,hb] using hm
-  · simpa [CombatAPI.blockMenu,e.combat,ha,hb] using hm
+  · simpa [CombatAPI.attackMenu,e.combat,ha,hb] using hm
+  · simpa [CombatAPI.blockMenu,e.combat,e.active,ha,hb] using hm
   · rcases hm with ⟨hi,he⟩ | ⟨i,c,hi,hc,he⟩
     · exact Or.inl ⟨next none hi,he⟩
     · exact Or.inr ⟨i,c,next (some i) hi,by simpa [e.combat] using hc,he⟩

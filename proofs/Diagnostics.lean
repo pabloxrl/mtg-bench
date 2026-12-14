@@ -24,8 +24,8 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
 @[step] theorem loop_checked (board : alloc.vec.Vec Permanent) (initial : alloc.vec.Vec U8)
     (hb : board.length ≤ 40) (hsize : initial.length + board.length ≤ 80)
     (hn : (initial.val ++ board.val.map Permanent.id).Nodup)
-    (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 15 ∧
-      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.damage.val < (facts p.card).toughness.val)) :
+    (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 22 ∧
+      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val)) :
     Seat.check_invariants_loop board initial 0#usize ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = initial.val ++ board.val.map Permanent.id ⦄ := by
   unfold Seat.check_invariants_loop
@@ -55,7 +55,7 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
       step as ⟨next,hnext⟩
       rw [land_refines p.card hgood.2.1]
       simp only [bind_ok]
-      by_cases hl : p.card.val = 0 ∨ p.card.val = 7
+      by_cases hl : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19
       · simp only [hl,decide_true,↓reduceIte]
         step as ⟨j,hj⟩
         refine ⟨by scalar_tac,?_,by scalar_tac⟩
@@ -82,8 +82,8 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
     (hc : s.hand.length + s.library.length + s.board.length + s.graveyard.length = 40)
     (hl : s.life.val ≤ 20) (hsize : ids.length + s.board.length ≤ 80)
     (hn : (ids.val ++ s.board.val.map Permanent.id).Nodup)
-    (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 15 ∧
-      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.damage.val < (facts p.card).toughness.val)) :
+    (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 22 ∧
+      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val)) :
     Seat.check_invariants s ids ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = ids.val ++ s.board.val.map Permanent.id ⦄ := by
   have hh : s.hand.length ≤ 40 := by omega
@@ -104,8 +104,8 @@ theorem seat_properties {decks g} (h : DeploymentInvariant.Inv decks g) (player 
     let s := seatAt g player
     (s.hand.length + s.library.length + s.board.length + s.graveyard.length = 40) ∧
     s.life.val ≤ 20 ∧
-    ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 15 ∧
-      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.damage.val < (facts p.card).toughness.val) := by
+    ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 22 ∧
+      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val) := by
   have hs := h.valid.1 (TwoDeck.player player)
   have hc := hs.1.length_eq
   rw [DeploymentState.deck_length] at hc

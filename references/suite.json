@@ -70,6 +70,51 @@
       "pairing": "fixture-fixture",
       "seed": 1,
       "strategy": "bot"
+    },
+    {
+      "pairing": "flying-reach",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "flying-reach",
+      "seed": 2,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "flying-reach",
+      "seed": 6,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "flying-flying",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "haste-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-haste",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "haste-haste",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "reach-flying",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "flying-reach",
+      "seed": 6,
+      "strategy": "combat-probes"
     }
   ],
   "required_coverage": [
@@ -88,6 +133,14 @@
     "summoning-eligibility",
     "cleanup-damage",
     "lethal",
-    "deck-out"
+    "deck-out",
+    "flying-attack",
+    "vigilance-untapped-attack",
+    "haste-sick-attack",
+    "reach-blocks-flying",
+    "flying-blocks-flying",
+    "reach-is-not-evasion",
+    "sick-attack-rejection",
+    "flying-block-rejection"
   ]
 }

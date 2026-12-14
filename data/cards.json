@@ -133,5 +133,68 @@
     "oracle_text": "",
     "type_line": "Creature \u2014 Bear",
     "scryfall_uri": "https://scryfall.com/card/fdn/552/bear-cub?utm_source=api"
+  },
+  {
+    "name": "Serra Angel",
+    "mana_cost": "{3}{W}{W}",
+    "power": "4",
+    "toughness": "4",
+    "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+    "type_line": "Creature \u2014 Angel",
+    "scryfall_uri": "https://scryfall.com/card/fdn/740/serra-angel?utm_source=api"
+  },
+  {
+    "name": "Abbey Griffin",
+    "mana_cost": "{3}{W}",
+    "power": "2",
+    "toughness": "2",
+    "oracle_text": "Flying, vigilance",
+    "type_line": "Creature \u2014 Griffin",
+    "scryfall_uri": "https://scryfall.com/card/isd/1/abbey-griffin?utm_source=api"
+  },
+  {
+    "name": "Canopy Spider",
+    "mana_cost": "{1}{G}",
+    "power": "1",
+    "toughness": "3",
+    "oracle_text": "Reach (This creature can block creatures with flying.)",
+    "type_line": "Creature \u2014 Spider",
+    "scryfall_uri": "https://scryfall.com/card/m20/339/canopy-spider?utm_source=api"
+  },
+  {
+    "name": "Giant Spider",
+    "mana_cost": "{3}{G}",
+    "power": "2",
+    "toughness": "4",
+    "oracle_text": "Reach (This creature can block creatures with flying.)",
+    "type_line": "Creature \u2014 Spider",
+    "scryfall_uri": "https://scryfall.com/card/dmr/163/giant-spider?utm_source=api"
+  },
+  {
+    "name": "Mountain",
+    "mana_cost": "",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "({T}: Add {R}.)",
+    "type_line": "Basic Land \u2014 Mountain",
+    "scryfall_uri": "https://scryfall.com/card/mdd/298/mountain?utm_source=api"
+  },
+  {
+    "name": "Raging Goblin",
+    "mana_cost": "{R}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
+    "type_line": "Creature \u2014 Goblin Berserker",
+    "scryfall_uri": "https://scryfall.com/card/oana/43/raging-goblin?utm_source=api"
+  },
+  {
+    "name": "Goblin Chariot",
+    "mana_cost": "{2}{R}",
+    "power": "2",
+    "toughness": "2",
+    "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
+    "type_line": "Creature \u2014 Goblin Warrior",
+    "scryfall_uri": "https://scryfall.com/card/9ed/191/goblin-chariot?utm_source=api"
   }
 ]

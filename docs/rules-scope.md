@@ -2,8 +2,10 @@
 
 This is a closed two-player teaching game, not a general Magic engine or a
 Constructed format. Player One starts by agreement (CR 103.1). Each chosen deck
-has 40 cards: 16 of its basic land and four of each of six vanilla creatures.
-Mirror matches work. There are no sideboards, tokens, keywords, instants,
+has 40 cards: 16 of its basic land and 24 creatures. Exact recipes are listed
+in the [shared registry guide](shared-registry.md). Mirror matches work.
+Intrinsic flying, reach, vigilance and haste are supported. There are no
+sideboards, tokens, other keywords, instants,
 non-mana activated abilities, triggers, planeswalkers, or multiplayer.
 
 ## Sources
@@ -11,8 +13,9 @@ non-mana activated abilities, triggers, planeswalkers, or multiplayer.
 Rules pinned to **November 6, 2026**, retrieved December 12, 2026:
 [Wizards Comprehensive Rules](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt),
 linked from [the official rules page](https://magic.wizards.com/en/rules).
-Card names, mana costs, power/toughness and empty creature Oracle text were
-queried from Scryfall's exact-name API on December 12, 2026. The small factual
+Original card facts were queried from Scryfall's exact-name API on December 12, 2026.
+Added definitions retain per-record source identities, retrieval timestamps and
+Oracle-content hashes in `data/registry-source.json`. The small factual
 [catalog](../data/cards.json) includes a source URL for every card, without art.
 The Rust catalog has the same facts; `scripts/check-catalog` checks their parity.
 
@@ -31,9 +34,16 @@ The Rust catalog has the same facts; `scripts/check-catalog` checks their parity
 - Main phases (505): one land per turn (305.2), colored and generic costs
   (107.4, 601.2f–h), creature spells resolve (608). Unsupported card names are
   explicitly rejected; there is no public constructor for arbitrary cards.
-- Summoning sickness (302.6), attacking taps (508.1f), untapped creatures may
-  block regardless of sickness (509.1a). Attack and block declarations are
-  optional. Multiple blockers are allowed. A creature blocks only one attacker.
+- Summoning sickness (302.6) prevents attacking unless the creature has haste.
+  Haste changes this eligibility, not stored control history or other timing
+  restrictions. Attacking taps (508.1f) unless the creature has vigilance; every
+  creature may be declared only once per combat even if it stays untapped.
+  Untapped creatures may block regardless of sickness (509.1a). Flying attackers
+  require flying or reach blockers; reach itself does not restrict blockers.
+  Attack and block declarations are optional. Multiple blockers are allowed.
+  A creature blocks only one attacker. Keyword grants/removal and control-changing
+  effects are unsupported. Shared tap-symbol eligibility is tested, but no creature
+  activated action is exposed in this stage.
 - Combat damage (510.1a–e, 510.2): attacker allocates all power, one point at a
   time, among its blockers, with no blocker order and no lethal-first rule.
   Overassignment is legal. Blockers each assign their full power to their sole

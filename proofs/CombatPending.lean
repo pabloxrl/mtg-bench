@@ -23,9 +23,9 @@ def Next (g : Game) (r : Option Usize) : Prop :=
       ∃ c, g.combat.val[i.val]? = some c ∧ Pending g c ∧
         ∀ j < i.val, ∀ d, g.combat.val[j]? = some d → ¬Pending g d
 
-theorem power_facts (c : cards.Card) (hc : c.val < 15) :
+theorem power_facts (c : cards.Card) (hc : c.val < 22) :
     (facts c).power.val = TwoDeck.power c.val ∧ TwoDeck.power c.val ≤ 5 := by
-  have hf : ∀ i : Fin 15,
+  have hf : ∀ i : Fin 22,
       (cards.CATALOG.val[i.val]!).power.val = TwoDeck.power i.val ∧ TwoDeck.power i.val ≤ 5 := by
     intro i; fin_cases i <;> decide +kernel
   exact hf ⟨c.val, hc⟩
@@ -44,7 +44,7 @@ theorem power_lookup {decks g} (h : Inv decks g) (p : Permanent) (hp : p ∈ boa
     simp [he]
 
 theorem attacker {decks g} (h : Inv decks g) (c : Combat) (hc : c ∈ g.combat.val) :
-    ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 15 ∧
+    ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 22 ∧
       total c.assigned.val ≤ TwoDeck.power p.card.val := by
   have he := (CombatState.entries h.valid (TwoDeck.combat c) (List.mem_map.mpr ⟨c, hc, rfl⟩)).1
   obtain ⟨a, ha, hid, hland, ht, hs, hsum⟩ := he
@@ -73,7 +73,7 @@ structure Domain (g : Game) : Prop where
   combat_bound : g.combat.length ≤ 40
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40
   unique : ∀ p ∈ board g, ∀ q ∈ board g, p.id = q.id → p = q
-  attackers : ∀ c ∈ g.combat.val, ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 15 ∧
+  attackers : ∀ c ∈ g.combat.val, ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 22 ∧
     total c.assigned.val ≤ TwoDeck.power p.card.val
   assignments : ∀ c ∈ g.combat.val, c.assigned.length ≤ 40 ∧ total c.assigned.val ≤ 5
 

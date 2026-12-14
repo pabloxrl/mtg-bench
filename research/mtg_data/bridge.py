@@ -40,7 +40,7 @@ def contract(root):
     cards = pin["cards"]
     facts = json.loads((root / "data/cards.json").read_text())
     source = (root / "crates/engine/src/registry_data.rs").read_text()
-    runtime = re.findall(r'Facts\s*\{\s*name:\s*"([^\"]+)".*?color:\s*Color::(Green|White),\s*generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
+    runtime = re.findall(r'Facts\s*\{\s*name:\s*"([^\"]+)".*?color:\s*Color::(Green|White|Red),\s*generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
     if not cards or len(cards) != len(runtime) or len(cards) != len(facts) or len({x["oracle_id"] for x in cards}) != len(cards):
         raise s.SnapshotError("Bridge requires every unique supported registry identity.")
     for i, (entry, fact, actual) in enumerate(zip(cards, facts, runtime)):
@@ -48,7 +48,7 @@ def contract(root):
         color = game["color_identity"][0]
         cost = fact["mana_cost"]
         generic = sum(int(n) for n in re.findall(r'\{(\d+)\}', cost))
-        expected = (fact["name"], "Green" if color == "G" else "White", str(generic),
+        expected = (fact["name"], {"G": "Green", "W": "White", "R": "Red"}.get(color, "unsupported"), str(generic),
                     str(cost.count("{" + color + "}")), fact["power"] or "0", fact["toughness"] or "0")
         if actual != expected or entry["engine_id"] != i or entry["card_version"] != s.digest(game):
             raise s.SnapshotError(f"Runtime catalog mismatch for {fact['name']}; review required.")
@@ -56,7 +56,7 @@ def contract(root):
             if game.get(field) != fact[field]:
                 raise s.SnapshotError(f"Pinned source {field} changed for {fact['name']}; review required.")
         land = game["type_line"].startswith("Basic Land — ")
-        if (game.get("layout") != "normal" or game.get("card_faces") or game.get("keywords") != []
+        if (game.get("layout") != "normal" or game.get("card_faces") or any(k not in ("Flying", "Reach", "Vigilance", "Haste") for k in game.get("keywords", []))
                 or game.get("colors") != ([] if land else [color]) or game.get("color_identity") != [color]
                 or game.get("cmc") != generic + int(expected[3])
                 or (land and game.get("produced_mana") != [color])

@@ -6,7 +6,7 @@ open ManaObservation ManaOrder ManaOrderCleanup
 
 /-- The same land projection on the independent natural-valued state vocabulary. -/
 def abstractPermanent (p : TwoDeck.Permanent) : TwoDeck.Permanent :=
-  if p.card == 0 || p.card == 7 then {p with tapped := false} else p
+  if p.card == 0 || p.card == 7 || p.card == 19 then {p with tapped := false} else p
 
 theorem abstract_project (p : Permanent) :
     abstractPermanent (TwoDeck.permanent p) = TwoDeck.permanent (permanent p) := by

@@ -10,12 +10,12 @@ cards = json.loads((root / 'data/cards.json').read_text())
 source = (root / 'crates/engine/src/registry_data.rs').read_text()
 rows = re.findall(r'Facts\s*\{\s*name:\s*"([^"]+)".*?generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
 assert len(rows) == len(cards) and len(rows) > 0
-for (name, generic, colored, power, toughness), card in zip(rows, cards):
+registry_source = json.loads((root / 'data/registry-source.json').read_text())['cards']
+for index, ((name, generic, colored, power, toughness), card) in enumerate(zip(rows, cards)):
     cost = card['mana_cost']
     digits = re.findall(r'\{(\d+)\}', cost)
-    expected = (card['name'], digits[0] if digits else '0', str(cost.count('{G}') + cost.count('{W}')), card['power'] or '0', card['toughness'] or '0')
+    expected = (card['name'], digits[0] if digits else '0', str(sum(cost.count('{'+c+'}') for c in 'WUBRG')), card['power'] or '0', card['toughness'] or '0')
     assert (name, generic, colored, power, toughness) == expected, name
     assert card['scryfall_uri'].startswith('https://scryfall.com/card/')
-    if card['power'] is not None:
-        assert card['oracle_text'] == '', name
+    assert card['oracle_text'] == registry_source[index]['gameplay']['oracle_text'], name
 print(f'{len(rows)} source-backed card facts match the Rust catalog')

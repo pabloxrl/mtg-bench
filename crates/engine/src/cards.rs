@@ -4,12 +4,16 @@ use crate::registry::{Ability, CardType, Layout, ManaCost};
 pub enum Color {
     Green,
     White,
+    Red,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Deck {
     Green,
     White,
     RegistryFixture,
+    ReachFixture,
+    FlyingFixture,
+    HasteFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
@@ -17,6 +21,9 @@ impl Deck {
             "green" => Ok(Self::Green),
             "white" => Ok(Self::White),
             "fixture" => Ok(Self::RegistryFixture),
+            "reach" => Ok(Self::ReachFixture),
+            "flying" => Ok(Self::FlyingFixture),
+            "haste" => Ok(Self::HasteFixture),
             _ => Err(format!("unsupported deck: {s}; choose green or white")),
         }
     }
@@ -25,6 +32,9 @@ impl Deck {
             Self::Green => GREEN_DECK,
             Self::White => WHITE_DECK,
             Self::RegistryFixture => REGISTRY_FIXTURE_DECK,
+            Self::ReachFixture => REACH_FIXTURE_DECK,
+            Self::FlyingFixture => FLYING_FIXTURE_DECK,
+            Self::HasteFixture => HASTE_FIXTURE_DECK,
         };
         Vec::from(definitions)
     }
@@ -63,6 +73,12 @@ impl Card {
     }
     pub fn facts(self) -> Facts {
         CATALOG[self.0]
+    }
+    pub fn keywords(self) -> crate::keywords::Keywords {
+        match self.facts().ability {
+            Ability::Keywords(value) => value,
+            _ => crate::keywords::Keywords::NONE,
+        }
     }
     pub fn is_land(self) -> bool {
         matches!(self.facts().card_type, CardType::BasicLand)
@@ -109,6 +125,13 @@ const _: () = match crate::registry::load_reviewed(ARTIFACT) {
 
 const _: () = assert!(crate::registry::valid_decks(
     DECK_ARTIFACT,
-    &[GREEN_DECK, WHITE_DECK, REGISTRY_FIXTURE_DECK],
+    &[
+        GREEN_DECK,
+        WHITE_DECK,
+        REGISTRY_FIXTURE_DECK,
+        REACH_FIXTURE_DECK,
+        FLYING_FIXTURE_DECK,
+        HASTE_FIXTURE_DECK
+    ],
     DEFINITION_COUNT,
 ));

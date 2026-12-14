@@ -22,7 +22,7 @@ def Legal (g : Game) (pools : Pools) (actor : Player) (a : Action) : Prop :=
   | .Cast i => g.outcome = none ∧ actor = g.actor ∧
       (g.phase = .Main1 ∨ g.phase = .Main2) ∧
       ∃ c, (DeploymentAPI.seat g).hand.val[i.val]? = some c ∧
-        ¬(c.val = 0 ∨ c.val = 7) ∧ ManaTrace.cost c ≤
+        ¬(c.val = 0 ∨ c.val = 7 ∨ c.val = 19) ∧ ManaTrace.cost c ≤
           (pools g.active).ready + (pools g.active).floating
   | _ => InterfaceAPI.Legal g actor a
 

@@ -9,21 +9,21 @@ def DefinitionWF (f : cards.Facts) : Prop :=
   f.generic.val + f.colored.val ≤ 6 ∧ f.power.val ≤ 5 ∧ f.toughness.val ≤ 6 ∧
   f.cost.generic = f.generic ∧
   f.cost.symbols.val = (if f.color = .Green then
-    [0#u16,0#u16,0#u16,0#u16,f.colored] else [f.colored,0#u16,0#u16,0#u16,0#u16]) ∧
+    [0#u16,0#u16,0#u16,0#u16,f.colored] else if f.color = .Red then [0#u16,0#u16,0#u16,f.colored,0#u16] else [f.colored,0#u16,0#u16,0#u16,0#u16]) ∧
   f.face.val = 0 ∧ f.registry_revision = toStr "teaching-v1" ∧
   f.rules_date = toStr "2026-12-13" ∧
   (match f.card_type with
     | .BasicLand => f.stats = none ∧ f.generic.val = 0 ∧ f.colored.val = 0 ∧
-        match f.ability with | .BasicMana c => c = f.color | .Vanilla => False
+        match f.ability with | .BasicMana c => c = f.color | .Vanilla | .Keywords _ => False
     | .Creature => f.stats = some (f.power,f.toughness) ∧ 0 < f.toughness.val ∧
-        match f.ability with | .Vanilla => True | .BasicMana _ => False)
+        match f.ability with | .Vanilla | .Keywords _ => True | .BasicMana _ => False)
 
 /-- The approved registry boundary is finite and revision-bound, not an axiom
 about arbitrary parsed data. This checks the actual extracted executable table. -/
 theorem registry_well_formed :
     (cards.CATALOG.val.map (·.oracle_id)).Nodup ∧
     (cards.CATALOG.val.map (·.name)).Nodup ∧
-    ∀ i : Fin 15, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
+    ∀ i : Fin 22, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
       DefinitionWF f ∧ ∃ (kind : registry.CardType) (layout : registry.Layout)
         (ability : registry.Ability) (cost : registry.ManaCost),
         f.card_type = kind ∧ f.layout = layout ∧ f.ability = ability ∧ f.cost = cost := by
@@ -59,21 +59,21 @@ theorem card_clone (c : cards.Card) : cards.Card.Insts.CoreCloneClone.clone c = 
 
 /-- Audit the actual extracted constant as well as its lookup function. -/
 theorem table :
-    cards.CATALOG.val.length = 15 ∧
+    cards.CATALOG.val.length = 22 ∧
     cards.CATALOG.val.map (fun (f : cards.Facts) =>
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val)) = Foundation.numericFacts := by
   decide +kernel
 
 /-- Closed-index facts and land classification, with exact numeric facts, names
-and colors. Fin 15 is the public supported card domain, not a per-move premise. -/
-theorem card (id : Fin 15) :
+and colors. Fin 22 is the public supported card domain, not a per-move premise. -/
+theorem card (id : Fin 22) :
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val) = Foundation.numericFacts[id.val]!) ∧
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       f.name = toStr Foundation.cardNames[id.val]!
         (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
-      f.color = (if (id.val < 7 || id.val = 14) then .Green else .White)) ∧
-    cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) = .ok (id.val = 0 || id.val = 7) := by
+      f.color = (if id.val ≥ 19 then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18) then .Green else .White)) ∧
+    cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) = .ok (id.val = 0 || id.val = 7 || id.val = 19) := by
   exact ⟨Foundation.catalog_refines id,Foundation.catalog_identity_refines id,Foundation.land_refines id⟩
 
 /-- All supported deck constructors return the exact 40-card ordered multiset,
@@ -81,8 +81,8 @@ with sixteen lands and twenty-four creatures. -/
 theorem deck (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val = Foundation.deckList d ∧
       v.val.length = 40 ∧
-      (v.val.filter (fun c => c.val = 0 || c.val = 7)).length = 16 ∧
-      (v.val.filter (fun c => !(c.val = 0 || c.val = 7))).length = 24 := by
+      (v.val.filter (fun c => c.val = 0 || c.val = 7 || c.val = 19)).length = 16 ∧
+      (v.val.filter (fun c => !(c.val = 0 || c.val = 7 || c.val = 19))).length = 24 := by
   obtain ⟨v,hv,he⟩ := Foundation.deck_refines d
   obtain ⟨w,hw,hsize⟩ := Foundation.deck_size_and_lands d
   have hwv : w = v := by rw [hv] at hw; exact (Result.ok_injective hw).symm
@@ -93,7 +93,10 @@ theorem deck (d : cards.Deck) :
 theorem deck_data :
     cards.GREEN_DECK.val = Foundation.deckList .Green ∧
     cards.WHITE_DECK.val = Foundation.deckList .White ∧
-    cards.REGISTRY_FIXTURE_DECK.val = Foundation.deckList .RegistryFixture := by
-  simp [cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, Foundation.deckList]
+    cards.REGISTRY_FIXTURE_DECK.val = Foundation.deckList .RegistryFixture ∧
+    cards.REACH_FIXTURE_DECK.val = Foundation.deckList .ReachFixture ∧
+    cards.FLYING_FIXTURE_DECK.val = Foundation.deckList .FlyingFixture ∧
+    cards.HASTE_FIXTURE_DECK.val = Foundation.deckList .HasteFixture := by
+  simp [cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, Foundation.deckList]
 
 end Catalog

@@ -48,24 +48,24 @@ theorem choices {ps : List Permanent} {a b : List Nat}
     ready_tapped ps a ha hsa,ready_tapped ps b hb hsb,hlen]
   exact ⟨rfl,rfl⟩
 
-@[simp] theorem attack_eligible (p : Permanent) : CombatMenus.eligible (permanent p) = CombatMenus.eligible p := by
+@[simp] theorem attack_eligible (cs : List Combat) (p : Permanent) : CombatMenus.eligible cs (permanent p) = CombatMenus.eligible cs p := by
   by_cases hl : land p = true
-  · have hc : p.card.val = 0 ∨ p.card.val = 7 := by simpa [land] using hl
-    rcases hc with hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc]
+  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 := by simpa [land, or_assoc] using hl
+    rcases hc with hc | hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc]
   · simp [permanent,hl]
 
-@[simp] theorem block_choices (cs : List Combat) (p : Permanent) :
-    CombatMenus.blockChoices cs (permanent p) = CombatMenus.blockChoices cs p := by
+@[simp] theorem block_choices (ab : List Permanent) (cs : List Combat) (p : Permanent) :
+    CombatMenus.blockChoices ab cs (permanent p) = CombatMenus.blockChoices ab cs p := by
   by_cases hl : land p = true
-  · have hc : p.card.val = 0 ∨ p.card.val = 7 := by simpa [land] using hl
+  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 := by simpa [land, or_assoc] using hl
     simp [permanent,hl,CombatMenus.blockChoices,hc]
   · simp [permanent,hl]
 
 /-- Every attack and block menu survives the projection, including ordered IDs.
 This is stronger than preserving only future creature affordability. -/
-theorem combat_menus (ps : List Permanent) (cs : List Combat) :
-    CombatMenus.attacks (board ps) = CombatMenus.attacks ps ∧
-      CombatMenus.blocks cs (board ps) = CombatMenus.blocks cs ps := by
+theorem combat_menus (ps : List Permanent) (ab : List Permanent) (cs : List Combat) :
+    CombatMenus.attacks cs (board ps) = CombatMenus.attacks cs ps ∧
+      CombatMenus.blocks ab cs (board ps) = CombatMenus.blocks ab cs ps := by
   constructor
   · induction ps with
     | nil => rfl
@@ -76,14 +76,33 @@ theorem combat_menus (ps : List Permanent) (cs : List Combat) :
   · simp only [CombatMenus.blocks,board,List.flatMap_map]
     congr 1
     funext p
-    exact block_choices cs p
+    exact block_choices ab cs p
+
+@[simp] theorem allowed_board (ps : List Permanent) (card : cards.Card) (id : U8) :
+    FlyingLegality.allowed (board ps) card id = FlyingLegality.allowed ps card id := by
+  simp only [FlyingLegality.allowed, board, List.any_map]
+  congr 1
+  funext p
+  simp [Function.comp_def, permanent]
+  split <;> rfl
+
+theorem blocks_attackers {a b : List Permanent} (he : board a = board b)
+    (cs : List Combat) (ps : List Permanent) :
+    CombatMenus.blocks a cs ps = CombatMenus.blocks b cs ps := by
+  have allowed : ∀ card id, FlyingLegality.allowed a card id = FlyingLegality.allowed b card id := by
+    intro card id
+    rw [← allowed_board a, ← allowed_board b, he]
+  unfold CombatMenus.blocks
+  congr 1
+  funext p
+  simp only [CombatMenus.blockChoices, CombatMenus.targets, allowed]
 
 def Equivalent (a b : List Permanent) : Prop := board a = board b ∧ ready a = ready b
 
-theorem menus {a b} (h : Equivalent a b) (cs : List Combat) :
-    CombatMenus.attacks a = CombatMenus.attacks b ∧ CombatMenus.blocks cs a = CombatMenus.blocks cs b := by
-  have ha := combat_menus a cs
-  have hb := combat_menus b cs
+theorem menus {a b} (h : Equivalent a b) (ab : List Permanent) (cs : List Combat) :
+    CombatMenus.attacks cs a = CombatMenus.attacks cs b ∧ CombatMenus.blocks ab cs a = CombatMenus.blocks ab cs b := by
+  have ha := combat_menus a ab cs
+  have hb := combat_menus b ab cs
   rw [← ha.1,← hb.1,← ha.2,← hb.2,h.1]
   exact ⟨rfl,rfl⟩
 
@@ -196,7 +215,7 @@ theorem payable_equal {a b} (h : Equivalent a b) (c : cards.Card)
 This remains a local relation; full game-step simulation remains a separate obligation. -/
 def Stable (a b : List Permanent) : Prop :=
   Equivalent a b ∧
-  (∀ cs, CombatMenus.attacks a = CombatMenus.attacks b ∧ CombatMenus.blocks cs a = CombatMenus.blocks cs b) ∧
+  (∀ ab cs, CombatMenus.attacks cs a = CombatMenus.attacks cs b ∧ CombatMenus.blocks ab cs a = CombatMenus.blocks ab cs b) ∧
   (∀ target, power a target = power b target) ∧
   Equivalent (a.map TurnSeats.cleared) (b.map TurnSeats.cleared) ∧
   Equivalent (a.map TurnSeats.ready) (b.map TurnSeats.ready) ∧

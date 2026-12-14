@@ -43,7 +43,20 @@ class RegistryCompiler(unittest.TestCase):
     def test_external_definition_reproduces_without_dispatch(self):
         result = self.compile('--check')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.source['cards'][-1]['gameplay']['name'], 'Bear Cub')
+        self.assertEqual(self.source['cards'][14]['gameplay']['name'], 'Bear Cub')
+
+    def test_keyword_definitions_reject_extra_or_conditional_instructions(self):
+        for text in ['Haste\nWhen this creature enters, draw a card.',
+                     'This creature has haste as long as you control a Mountain.',
+                     'Haste, haste', 'Haste (Pay {R} to activate.)']:
+            with self.subTest(text=text):
+                game = self.source['cards'][20]['gameplay']
+                game['oracle_text'] = text
+                revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+                    separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+                self.source['cards'][20]['card_version'] = revision
+                self.review['cards'][20]['card_revision'] = revision
+                self.rejected()
 
     def test_revision_drift_and_missing_records(self):
         self.source['cards'][1]['gameplay']['power'] = '3'

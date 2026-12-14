@@ -74,9 +74,15 @@ def compile_trace(name, states, actions):
         kind = raw if isinstance(raw, str) else raw['type']
         action = {'kind': kind, 'player': player}
         if rejected:
-            if kind not in ('PlayLand', 'Cast') or before != after:
+            if kind not in ('PlayLand', 'Cast', 'Attack', 'Block') or before != after:
                 raise ValueError('Invalid rejection probe')
-            action.update(card=zones[player]['hand'][raw['value']], payment=[], expect='rejected')
+            action['expect'] = 'rejected'
+            if kind in ('PlayLand', 'Cast'):
+                action.update(card=zones[player]['hand'][raw['value']], payment=[])
+            elif kind == 'Attack':
+                action['card'] = permanent_ids[raw['value']]
+            else:
+                action.update({key: permanent_ids[raw[key]] for key in ('attacker', 'blocker')})
             scenario['actions'].append(action)
             scenario['checkpoints'].append(snapshot(after))
             continue

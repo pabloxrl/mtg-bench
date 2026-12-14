@@ -8,18 +8,19 @@ namespace CombatAPI
 open CombatMenus OpeningActions OpeningRound OpeningTransition DeploymentAPI
 
 structure AttackDomain (g : Game) : Prop where
+  combat_bound : g.combat.length ≤ 40
   phase : g.phase = .Attack
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 15
+    p.card.val < 22
 
 def attackMenu (g : Game) :=
-  attacks (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
+  attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
 
 @[step] theorem attack_domain_menu (g : Game) (h : AttackDomain g) :
     Game.legal_actions g ⦃ r => r.val = attackMenu g ⦄ :=
-  attack_menu g h.outcome h.phase h.board_bound h.board_cards
+  attack_menu g h.outcome h.phase h.combat_bound h.board_bound h.board_cards
 
 /-- Finishing immediately is permitted, and nonempty declarations transfer the actor. -/
 theorem finish_attacks (g : Game) (h : AttackDomain g) :
@@ -52,19 +53,19 @@ def newCombat (id : U8) : Combat :=
   { attacker := id, blockers := alloc.vec.Vec.new U8, blocked := false,
     assigned := alloc.vec.Vec.new U16 }
 
-/-- The selected permanent is tapped and one fresh empty combat record appended.
+/-- The selected permanent taps unless vigilant; one fresh empty combat record is appended.
     Exact ordered frame includes every seat, zone and non-combat game field. -/
 theorem attack (g : Game) (h : AttackDomain g) (id : U8)
     (hc : g.combat.length ≤ 40) (hm : Action.Attack id ∈ attackMenu g) :
     Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧
       ∃ (n : Usize) (p : Permanent) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat),
         n.val < (seat g).board.val.length ∧ (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
-        board.val = (seat g).board.val.set n.val {p with tapped := true} ∧
+        board.val = (seat g).board.val.set n.val {p with tapped := !Keywords.vigilance p.card.val} ∧
         combat.val = g.combat.val ++ [newCombat id] ∧
         r.2 = {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ⦄ := by
   have hex : ∃ p ∈ (seat g).board.val, p.id = id := by
-    have hm' : Action.Attack id ∈ attacks (seat g).board.val := by simpa [attackMenu] using hm
-    obtain ⟨p, hp, hid, _⟩ := (attack_mem _ _).mp hm'
+    have hm' : Action.Attack id ∈ attacks g.combat.val (seat g).board.val := by simpa [attackMenu] using hm
+    obtain ⟨p, hp, hid, _⟩ := (attack_mem _ _ _).mp hm'
     exact ⟨p, hp, hid⟩
   unfold Game.apply
   simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
@@ -81,32 +82,44 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
     (by simpa [seat, OpeningRound.get, actorFin] using hb)
     (by simpa [seat, OpeningRound.get, actorFin] using hex)
   step with hscan as ⟨n, hn, hnid⟩
+  step as ⟨readSeat, hreadSeat⟩
+  step as ⟨readPermanent, hreadPermanent⟩
+  have hreadMem : readPermanent ∈ readSeat.board.val := by
+    rw [hreadPermanent]
+    exact List.getElem_mem _
+  have hcard : readPermanent.card.val < 22 := h.board_cards readPermanent (by
+    cases ha : g.actor <;>
+      simpa [hreadSeat, ha, actorIndex, TwoDeck.player, TwoDeck.atPlayer] using hreadMem)
+  rw [Keywords.characteristics_refines readPermanent.card hcard]
+  simp only [bind_ok, Keywords.tapping_refines, Keywords.characteristics]
   step as ⟨s1, back, hs1, hback⟩
   have hidx : n.val < s1.board.val.length := by simpa [hs1] using hn
   step as ⟨p, back1, hp, hback1⟩
+  have hsame : readPermanent = p := by simp only [hreadPermanent, hp, hreadSeat, hs1]
   step
-  refine ⟨n, p, back1 {p with tapped := true}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
+  refine ⟨n, p, back1 {p with tapped := !Keywords.vigilance p.card.val}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
   · simpa [seat, OpeningRound.get, actorFin] using hn
   · simp [seat, OpeningRound.get, actorFin, hp, hs1, hn]
   · simpa [← hs1, List.getElem?_eq_getElem hidx, hp] using hnid
   · simp [hback1, hp, hs1, seat, OpeningRound.get, actorFin]
-  · simp [hback, hs1, seat, OpeningRound.get, actorFin]
+  · simp [hback, hs1, seat, OpeningRound.get, actorFin, hsame]
 
 structure BlockDomain (g : Game) : Prop where
+  flying : FlyingLegality.Domain g
   phase : g.phase = .Block
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 15
+    p.card.val < 22
   combat_bound : g.combat.length ≤ 40
   blockers_bound : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length ≤ 40
 
 def blockMenu (g : Game) :=
-  blocks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishBlocks, .Concede]
+  blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishBlocks, .Concede]
 
 @[step] theorem block_domain_menu (g : Game) (h : BlockDomain g) :
     Game.legal_actions g ⦃ r => r.val = blockMenu g ⦄ :=
-  block_menu g h.outcome h.phase h.combat_bound h.board_bound h.board_cards
+  block_menu g h.flying h.outcome h.phase h.combat_bound h.board_bound h.board_cards
 
 /-- Multiple blockers append to the same attacker, each with a fresh zero allocation. -/
 theorem block (g : Game) (h : BlockDomain g) (blocker attacker : U8)
@@ -119,9 +132,9 @@ theorem block (g : Game) (h : BlockDomain g) (blocker attacker : U8)
         combat.val = g.combat.val.set n.val {c with blockers, assigned, blocked := true} ∧
         r.2 = {g with combat} ⦄ := by
   have hex : ∃ c ∈ g.combat.val, c.attacker = attacker := by
-    have hm' : Action.Block blocker attacker ∈ blocks g.combat.val (seat g).board.val := by
+    have hm' : Action.Block blocker attacker ∈ blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (seat g).board.val := by
       simpa [blockMenu] using hm
-    exact ((block_mem _ _ _ _).mp hm').2.2
+    exact ((block_mem _ _ _ _ _).mp hm').2.2
   unfold Game.apply
   simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]

@@ -7,7 +7,7 @@ open Mana Deployment
 
 /-- The deck-derived restriction that makes generic payment choices equivalent. -/
 def Monocolor (board : List Permanent) (color : cards.Color) : Prop :=
-  ∀ p ∈ board, (p.card.val = 0 ∨ p.card.val = 7) → (facts p.card).color = color
+  ∀ p ∈ board, (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) → (facts p.card).color = color
 
 theorem matching_mono (board : List Permanent) (color : cards.Color)
     (hm : Monocolor board color) (i : Nat) : matchingAt board color i = availableAt board i := by
@@ -18,7 +18,7 @@ theorem matching_mono (board : List Permanent) (color : cards.Color)
     have hp : p ∈ board := List.mem_of_getElem? he
     have hc := hm p hp
     simp only [Option.any_some, matching, available]
-    by_cases hl : p.card.val = 0 ∨ p.card.val = 7
+    by_cases hl : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19
     · simp [hc hl]
     · simp_all
 
@@ -81,9 +81,9 @@ def ChoiceEquivalence (g : Game) (c : cards.Card) (color : cards.Color)
         Payable (tapped (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (selected.val.map UScalar.val)) future)
 
 /-- Connect choice equivalence directly to the production selection result. -/
-theorem payment_choice_refines (g : Game) (c : cards.Card) (hc : c.val < 15)
+theorem payment_choice_refines (g : Game) (c : cards.Card) (hc : c.val < 22)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
-    (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 15)
+    (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 22)
     (color : cards.Color)
     (hm : Monocolor (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val color) :
     Game.payment g c ⦃ r => ChoiceEquivalence g c color r ⦄ := by

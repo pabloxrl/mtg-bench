@@ -108,10 +108,10 @@ fn show(o: &Observation) {
                 if c.is_land() {
                     return format!("{} (basic land)", f.name);
                 }
-                let symbol = if f.color == mtg_engine::Color::Green {
-                    "G"
-                } else {
-                    "W"
+                let symbol = match f.color {
+                    mtg_engine::Color::Green => "G",
+                    mtg_engine::Color::White => "W",
+                    mtg_engine::Color::Red => "R",
                 };
                 format!(
                     "{} [cost {}{}, {}/{}]",
@@ -165,6 +165,9 @@ fn deck_name(deck: Deck) -> &'static str {
         Deck::Green => "green",
         Deck::White => "white",
         Deck::RegistryFixture => "fixture",
+        Deck::ReachFixture => "reach",
+        Deck::FlyingFixture => "flying",
+        Deck::HasteFixture => "haste",
     }
 }
 fn list_decks() {
@@ -302,7 +305,14 @@ fn run() -> Result<(), String> {
                         1
                     }
                     Some("v2") if parts.len() == 5 => {
-                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT {
+                        // GH-31 recordings retain the exact original/registry-fixture
+                        // semantics and ordered menus. Never accept its fingerprint
+                        // for the newly introduced keyword decks.
+                        let legacy = parts[1]
+                            == "22c74a89682506c8af0e6cd1b37fe70a884c08ca95c070fb6952e240b78fbda6"
+                            && ["green", "white", "fixture"].contains(&parts[3])
+                            && ["green", "white", "fixture"].contains(&parts[4]);
+                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT && !legacy {
                             return Err(
                                 "replay registry revision differs from this executable".into()
                             );

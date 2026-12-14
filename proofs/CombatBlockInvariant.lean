@@ -24,9 +24,9 @@ theorem block_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Block) (ho : g.outcome = none) (blocker attacker : U8)
     (hm : Action.Block blocker attacker ∈ blockMenu g) :
     Game.apply g g.actor (.Block blocker attacker) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  have hm' : Action.Block blocker attacker ∈ CombatMenus.blocks g.combat.val (seat g).board.val := by
+  have hm' : Action.Block blocker attacker ∈ CombatMenus.blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (seat g).board.val := by
     simpa [blockMenu] using hm
-  obtain ⟨⟨b, hb, hid, hland, ht⟩, hfresh, _⟩ := (CombatMenus.block_mem _ _ _ _).mp hm'
+  obtain ⟨⟨b, hb, hid, hland, ht, hallowed⟩, hfresh, _⟩ := (CombatMenus.block_mem _ _ _ _ _).mp hm'
   have had := actor_defender h hp
   apply WP.spec_mono (CombatAPI.block g (block_domain h hp ho) blocker attacker hm)
   rintro ⟨result, g'⟩ ⟨hr, n, c, blockers, assigned, combat, hn, hnc, hcid, hbs, has, hcs, rfl⟩

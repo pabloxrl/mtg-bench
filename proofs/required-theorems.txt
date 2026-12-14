@@ -199,3 +199,12 @@ AllocationMatrix.initialized_finish
 Ruleset.checked
 Catalog.registry_well_formed
 Catalog.deck_data
+
+# Intrinsic combat keywords and revision-bound data interpretation
+Keywords.characteristics_refines
+Keywords.control_refines
+Keywords.block_refines
+Keywords.tapping_refines
+Keywords.tap_symbol_refines
+AttackEligibility.used
+FlyingLegality.refines

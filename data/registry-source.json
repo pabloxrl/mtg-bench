@@ -336,6 +336,215 @@
         ],
         "keywords": []
       }
+    },
+    {
+      "engine_id": 15,
+      "oracle_id": "4b7ac066-e5c7-43e6-9e7e-2739b24a905d",
+      "card_version": "a7b6294960a6d9e33c577366af3ddc5b16665a3cce4d0643e1eab67fa9c375e5",
+      "gameplay": {
+        "cmc": 5.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Vigilance"
+        ],
+        "layout": "normal",
+        "mana_cost": "{3}{W}{W}",
+        "name": "Serra Angel",
+        "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+        "power": "4",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Angel"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Serra+Angel",
+        "printing_id": "b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d",
+        "observed_at": "2026-12-14T19:05:53.460334+00:00",
+        "response_sha256": "879de207ba9d1a5b12fc8a2ad4e012313ed3b14532f8a377f695440eafead13a"
+      }
+    },
+    {
+      "engine_id": 16,
+      "oracle_id": "6eb74f6e-1c9d-4caf-a0d8-fa472d435346",
+      "card_version": "be4a2f97c9281c2fd6cd6f8c1b32d9aba82e54540108ba0a2de989a25af97d1e",
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Vigilance"
+        ],
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "name": "Abbey Griffin",
+        "oracle_text": "Flying, vigilance",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Griffin"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Abbey+Griffin",
+        "printing_id": "bf87803b-e7c6-4122-add4-72e596167b7e",
+        "observed_at": "2026-12-14T19:05:53.784712+00:00",
+        "response_sha256": "f43a95470e17f37bbd16f5772a53900893c2087f1052ae24e48af33632b23828"
+      }
+    },
+    {
+      "engine_id": 17,
+      "oracle_id": "37f3733e-cc4e-4d84-b29b-d474f6e254a2",
+      "card_version": "3da60f770a6d4bd43cc84c676dcdb0ac8a77eb87b28e0088799efe32874bd3f7",
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Reach"
+        ],
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "name": "Canopy Spider",
+        "oracle_text": "Reach (This creature can block creatures with flying.)",
+        "power": "1",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Spider"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Canopy+Spider",
+        "printing_id": "0ae7fabb-dcb6-4c21-87ee-2893b63814be",
+        "observed_at": "2026-12-14T19:05:54.127059+00:00",
+        "response_sha256": "b71275fdd18b65d8c03f0ff0dad2dad5fa3467380a84ca4b87e9bb283ca8de33"
+      }
+    },
+    {
+      "engine_id": 18,
+      "oracle_id": "e740ce2f-2134-473c-afa1-1b6d2d1e38ef",
+      "card_version": "973a434be4e52ebe528886640dac2e2045c9b3b04b2ee935cb49b24cf3d90416",
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Reach"
+        ],
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "name": "Giant Spider",
+        "oracle_text": "Reach (This creature can block creatures with flying.)",
+        "power": "2",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Spider"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Giant+Spider",
+        "printing_id": "213c9202-b6f4-43ab-b57f-b97a1da5e263",
+        "observed_at": "2026-12-14T19:05:54.458324+00:00",
+        "response_sha256": "4090748e7f283d67f40ec3fe1a4f6fc00581ae44d13efbdd3f1955e7ae3d00a8"
+      }
+    },
+    {
+      "engine_id": 19,
+      "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+      "card_version": "608a149f0a3ad3565bbb9924b2a77a4291dc4916e5859118ad96812176116b7d",
+      "gameplay": {
+        "cmc": 0.0,
+        "color_identity": [
+          "R"
+        ],
+        "colors": [],
+        "keywords": [],
+        "layout": "normal",
+        "mana_cost": "",
+        "name": "Mountain",
+        "oracle_text": "({T}: Add {R}.)",
+        "produced_mana": [
+          "R"
+        ],
+        "type_line": "Basic Land \u2014 Mountain"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Mountain",
+        "printing_id": "85177bd7-6c50-48da-b692-ae5fe7bd357c",
+        "observed_at": "2026-12-14T19:05:54.797079+00:00",
+        "response_sha256": "a7db1cca6ecb04ef62e96d031c53d9e161b4768b5b51186a11b6dcf762fcbbba"
+      }
+    },
+    {
+      "engine_id": 20,
+      "oracle_id": "30997b43-fc13-41d3-8064-1ccc2cb6fd2b",
+      "card_version": "514bb5e7953a49c61785dd1d72896014d3acef71e74617f82a57cb1bd3e1a9ae",
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "keywords": [
+          "Haste"
+        ],
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "name": "Raging Goblin",
+        "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Goblin Berserker"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Raging+Goblin",
+        "printing_id": "3480927c-10da-4817-9954-10aea2bc7100",
+        "observed_at": "2026-12-14T19:05:55.128120+00:00",
+        "response_sha256": "9dd22713df696eae59d0f124c15680e8449277a98b8c06e058ee1461f2519975"
+      }
+    },
+    {
+      "engine_id": 21,
+      "oracle_id": "6ef0dd51-31df-4fd3-8153-49a427a7fdcf",
+      "card_version": "fbab96cdb08e30e1f7a2e2cc8b44bc341a289f0004fe3151c6b74cb162df3ba4",
+      "gameplay": {
+        "cmc": 3.0,
+        "color_identity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "keywords": [
+          "Haste"
+        ],
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "name": "Goblin Chariot",
+        "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Creature \u2014 Goblin Warrior"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Goblin+Chariot",
+        "printing_id": "136a15cb-9591-4521-a142-af766dd7eeef",
+        "observed_at": "2026-12-14T19:05:55.460295+00:00",
+        "response_sha256": "b94b58f3efe706c9bd9d9100c765a33f78e7a580d7b83aa8d769d6a64ffb0afe"
+      }
     }
   ],
   "fixture_source": {

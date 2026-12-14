@@ -81,3 +81,53 @@ supplements these proofs; existing terminal-state discrepancies remain visible.
 The research bridge is versioned as `reviewed-registry-bridge-v2`. Original cards
 retain `supported_two_deck`; Bear Cub is marked `supported_registry_fixture`.
 Both remain distinct from dated format legality and arbitrary catalog presence.
+
+## Intrinsic combat keywords (GH-32)
+
+The combat expansion adds unconditional creature flying, reach, vigilance and
+haste. Portable operations are canonical comma-separated keywords in that order;
+repeated, unknown, conditional, triggered or activated instructions are rejected.
+The reviewed compiler checks both the source keyword list and complete Oracle
+text after stripping only known reminder strings. The runtime has shared typed
+keyword semantics, with no card-name dispatch. Red basic mana and monocolor costs
+are included for the haste fixture; blue, black and multicolor compositions remain
+unsupported. All earlier bounds and normal-layout restrictions remain.
+
+| Fixture command | Forty-card composition |
+| --- | --- |
+| `reach` | 16 Forest; four each Grizzly Bears, Canopy Spider, Giant Spider, Nessian Courser, Rumbling Baloth, Vastwood Gorger |
+| `flying` | 16 Plains; four each Savannah Lions, Elite Vanguard, Silvercoat Lion, Traveling Philosopher, Serra Angel, Abbey Griffin |
+| `haste` | 16 Mountain; 12 Raging Goblin; 12 Goblin Chariot |
+
+These are complete mechanic fixtures, not the five final expanded decks. The
+original `green`, `white` and Bear Cub `fixture` lists retain their exact order.
+The seven new source records include printing identities, observed timestamps and
+Oracle-content hashes. They use the bridge status `supported_registry_fixture`;
+research membership or format legality cannot grant that status. The selection is for small dependency closures, not a
+claim of current Standard legality or competitive balance.
+
+Flying attackers require flying or reach blockers. Reach does not make an
+attacker evasive. Blocking ignores sickness but still requires an untapped,
+unused creature. Vigilant attackers remain untapped and cannot be declared twice;
+declaration history is recorded separately from tapping. Haste bypasses only the
+continuous-control restriction: it does not clear the stored sickness flag or
+relax phases, actor selection, tapped status or one-declaration-per-combat rules.
+
+`Keywords::tap_symbol_eligible` exposes the same restriction for tap-symbol costs,
+including the distinction between creatures and noncreatures. It does not create
+an activated ability, supply priority or pay other costs. No shipped creature in
+this stage has an activated ability; those action forms belong to GH-36.
+Control-changing and ability-granting/removing effects are not supported here.
+Tests of changed characteristic inputs do not claim those effects are playable.
+
+New v2 replays bind the expanded definition/deck fingerprint. The historical GH-31
+fingerprint is accepted only with `green`, `white` and `fixture`; its complete
+fixture recording is retained as a compatibility regression. The original v1
+recording remains supported. A historical fingerprint cannot authorize keyword
+fixtures.
+
+The new regression set adds all 36 ordered pairings across six decks with 16 seeds
+each, alternating the existing deterministic bot and random legal-action policy.
+Every game must terminate without truncation, preserve invariants and rejected-call
+atomicity, and replay identically. These tests supplement the required extracted
+refinement and actual reference-engine gates; they do not substitute for them.

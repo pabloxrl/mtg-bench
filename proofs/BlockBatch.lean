@@ -34,11 +34,11 @@ theorem effect_back {g b a middle} (h : Composition.Effect g (.Block b a) middle
     have he : (g.combat.val.map Combat.attacker)[i.val]'(by simpa using hi) = c.attacker := by simp [hci]
     rw [← he]
     exact List.set_getElem_self _
-  have hm' : Action.Block x y ∈ CombatMenus.blocks combat.val (seat g).board.val := by
+  have hm' : Action.Block x y ∈ CombatMenus.blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val combat.val (seat g).board.val := by
     simpa [CombatAPI.blockMenu] using hm
-  obtain ⟨hel,hunused,htarget⟩ := (CombatMenus.block_mem _ _ _ _).mp hm'
+  obtain ⟨hel,hunused,htarget⟩ := (CombatMenus.block_mem _ _ _ _ _).mp hm'
   apply List.mem_append_left
-  apply (CombatMenus.block_mem _ _ _ _).mpr
+  apply (CombatMenus.block_mem _ _ _ _ _).mpr
   refine ⟨by simpa using hel,?_,?_⟩
   · intro d hd hdx
     have hb : x ∈ combat.val.flatMap (fun d => d.blockers.val) :=
@@ -130,11 +130,11 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
       refine ⟨hnd.2,?_⟩
       intro y hy
       have hyold := hl.2 y (by simp [hy])
-      have hyblocks : Action.Block y.1 y.2 ∈ CombatMenus.blocks g.combat.val (seat g).board.val := by
+      have hyblocks : Action.Block y.1 y.2 ∈ CombatMenus.blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (seat g).board.val := by
         simpa [CombatAPI.blockMenu] using hyold
-      obtain ⟨hel,hunused,htarget⟩ := (CombatMenus.block_mem _ _ _ _).mp hyblocks
+      obtain ⟨hel,hunused,htarget⟩ := (CombatMenus.block_mem _ _ _ _ _).mp hyblocks
       apply List.mem_append_left
-      apply (CombatMenus.block_mem _ _ _ _).mpr
+      apply (CombatMenus.block_mem _ _ _ _ _).mpr
       refine ⟨by simpa only [DeploymentAPI.seat_at] using hel,?_,?_⟩
       · intro d hd hdb
         have hm : y.1 ∈ combat.val.flatMap (fun d => d.blockers.val) := List.mem_flatMap.mpr ⟨d,hd,hdb⟩

@@ -60,7 +60,7 @@ theorem assign_frame {g r a b} (he : CombatAssign.Effect g a b r) : Frame g r :=
 theorem play_land {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7)
+    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19)
     (hland : g.land_played = false) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (DeploymentInvariant.play_valid h.toInv hp ho i hi hl hland)
@@ -70,7 +70,7 @@ theorem play_land {decks g} (h : Inv decks g)
 theorem cast {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7))
+    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19))
     (hm : Mana.Payable (seat g).board.val (seat g).hand.val[i.val]!) :
     Game.apply g g.actor (.Cast i) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (DeploymentInvariant.cast_valid h.toInv hp ho i hi hl hm)

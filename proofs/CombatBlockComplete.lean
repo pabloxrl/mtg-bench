@@ -47,11 +47,11 @@ theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho : g.out
       refine ⟨hnd.2,?_⟩
       intro y hy
       have hyold := hl.2 y (by simp [hy])
-      have hyblocks : Action.Block y.1 y.2 ∈ blocks g.combat.val (seat g).board.val := by
+      have hyblocks : Action.Block y.1 y.2 ∈ blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (seat g).board.val := by
         simpa [blockMenu] using hyold
-      obtain ⟨hel,hunused,htarget⟩ := (block_mem _ _ _ _).mp hyblocks
+      obtain ⟨hel,hunused,htarget⟩ := (block_mem _ _ _ _ _).mp hyblocks
       apply List.mem_append_left
-      apply (block_mem _ _ _ _).mpr
+      apply (block_mem _ _ _ _ _).mpr
       refine ⟨by simpa only [seat_at] using hel,?_,?_⟩
       · intro d hd hdb
         have hm : y.1 ∈ combat.val.flatMap (fun d => d.blockers.val) := List.mem_flatMap.mpr ⟨d,hd,hdb⟩

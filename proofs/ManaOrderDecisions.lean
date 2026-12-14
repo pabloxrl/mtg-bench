@@ -41,19 +41,22 @@ theorem board_index {decks g h} (e : State g h) (hg : CombatInvariant.Inv decks 
   exact ⟨hij,Option.some.inj (hai.symm.trans (hij ▸ hbj))⟩
 
 theorem tapped_permanent (p : Permanent) :
-    permanent {p with tapped := true} =
-      {permanent p with tapped := if ManaGame.land p then false else true} := by
+    permanent {p with tapped := !Keywords.vigilance p.card.val} =
+      {permanent p with tapped := if ManaGame.land p then false else !Keywords.vigilance p.card.val} := by
   unfold permanent
-  have he : ManaGame.land {p with tapped := true} = ManaGame.land p := rfl
+  have he : ManaGame.land {p with tapped := !Keywords.vigilance p.card.val} = ManaGame.land p := rfl
   rw [he]
   split <;> rfl
 
 theorem tapped_equal {p q : Permanent} (he : permanent p = permanent q) :
-    permanent {p with tapped := true} = permanent {q with tapped := true} := by
+    permanent {p with tapped := !Keywords.vigilance p.card.val} = permanent {q with tapped := !Keywords.vigilance q.card.val} := by
   have hc : ManaGame.land p = ManaGame.land q := by
     have hl := congrArg ManaGame.land he
     simpa only [land_flag] using hl
-  rw [tapped_permanent,tapped_permanent,he,hc]
+  have hcard : p.card = q.card := by
+    have hec := congrArg Permanent.card he
+    simpa only [ManaObservation.card] using hec
+  rw [tapped_permanent,tapped_permanent,he,hc,hcard]
 
 theorem next {g h} (e : State g h) (i : Option Usize) (hi : CombatPending.Next g i) :
     CombatPending.Next h i := by
@@ -195,7 +198,7 @@ theorem attack {decks decks' g h a b attacker} (e : State g h)
     · rw [hba,hbb]
       simp only [board,List.map_set]
       rw [tapped_equal hpq]
-      exact congrArg (fun xs => xs.set i.val (permanent {q with tapped := true})) hraw
+      exact congrArg (fun xs => xs.set i.val (permanent {q with tapped := !Keywords.vigilance q.card.val})) hraw
     · rw [hreadyg,hreadyh]
       exact (ManaOrderTransport.seat_boards e).2
   · apply alloc.vec.Vec.ext

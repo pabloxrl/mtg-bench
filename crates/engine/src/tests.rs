@@ -538,8 +538,22 @@ fn typed_rejections_preserve_state_and_human_messages() {
 #[test]
 fn reachable_information_boundaries_and_clone_isolation() {
     let mut phases = [false; 8];
-    for first in [Deck::Green, Deck::White, Deck::RegistryFixture] {
-        for second in [Deck::Green, Deck::White, Deck::RegistryFixture] {
+    for first in [
+        Deck::Green,
+        Deck::White,
+        Deck::RegistryFixture,
+        Deck::ReachFixture,
+        Deck::FlyingFixture,
+        Deck::HasteFixture,
+    ] {
+        for second in [
+            Deck::Green,
+            Deck::White,
+            Deck::RegistryFixture,
+            Deck::ReachFixture,
+            Deck::FlyingFixture,
+            Deck::HasteFixture,
+        ] {
             for seed in 0..16 {
                 let mut game = Game::new(seed, [first, second]);
                 let mut policy_rng = seed + 100;
@@ -597,4 +611,158 @@ fn reachable_information_boundaries_and_clone_isolation() {
         phases.into_iter().all(|seen| seen),
         "phase coverage: {phases:?}"
     );
+}
+
+#[test]
+fn keyword_attack_eligibility_and_vigilance_are_atomic() {
+    let mut g = ready();
+    let angel = put(&mut g, Player::One, "Serra Angel");
+    let goblin = put(&mut g, Player::One, "Raging Goblin");
+    let bear = put(&mut g, Player::One, "Grizzly Bears");
+    g.seats[0].board.iter_mut().for_each(|p| p.sick = true);
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Attack(goblin)).is_err());
+    assert_eq!(g, before); // haste does not bypass main-phase timing
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert!(g.legal_actions().contains(&Action::Attack(goblin)));
+    for id in [angel, bear] {
+        let before = g.clone();
+        assert!(g.apply(Player::One, Action::Attack(id)).is_err());
+        assert_eq!(g, before);
+    }
+    let before = g.clone();
+    assert!(g.apply(Player::Two, Action::Attack(goblin)).is_err());
+    assert_eq!(g, before);
+    g.apply(Player::One, Action::Attack(goblin)).unwrap();
+    assert!(g.permanent(Player::One, goblin).unwrap().sick);
+    assert!(g.permanent(Player::One, goblin).unwrap().tapped);
+    let n = g.seats[0].board.iter().position(|p| p.id == angel).unwrap();
+    g.seats[0].board[n].sick = false;
+    g.apply(Player::One, Action::Attack(angel)).unwrap();
+    assert!(!g.permanent(Player::One, angel).unwrap().tapped);
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Attack(angel)).is_err());
+    assert_eq!(g, before); // vigilance cannot redeclare the same attacker
+    assert!(!g
+        .observe(Player::One)
+        .actions
+        .contains(&Action::Attack(angel)));
+    assert_eq!(g.observe(Player::Two).boards[0], g.seats[0].board);
+}
+
+#[test]
+fn flying_reach_and_sick_blockers_use_pairwise_legality() {
+    for attacker_name in ["Serra Angel", "Abbey Griffin", "Grizzly Bears"] {
+        for blocker_name in [
+            "Serra Angel",
+            "Abbey Griffin",
+            "Giant Spider",
+            "Canopy Spider",
+            "Grizzly Bears",
+        ] {
+            for tapped in [false, true] {
+                let mut g = ready();
+                let attacker = put(&mut g, Player::One, attacker_name);
+                let blocker = put(&mut g, Player::Two, blocker_name);
+                g.seats[1].board[0].sick = true; // blocking ignores sickness
+                g.seats[1].board[0].tapped = tapped;
+                g.apply(Player::One, Action::Pass).unwrap();
+                g.apply(Player::One, Action::Attack(attacker)).unwrap();
+                g.apply(Player::One, Action::FinishAttacks).unwrap();
+                let action = Action::Block { blocker, attacker };
+                let allowed = !tapped
+                    && (attacker_name == "Grizzly Bears" || blocker_name != "Grizzly Bears");
+                assert_eq!(g.legal_actions().contains(&action), allowed);
+                let before = g.clone();
+                assert_eq!(g.apply(Player::Two, action.clone()).is_ok(), allowed);
+                if allowed {
+                    let after = g.clone();
+                    assert!(g.apply(Player::Two, action).is_err());
+                    assert_eq!(g, after);
+                } else {
+                    assert_eq!(g, before);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn keyword_eligibility_tracks_history_without_erasing_it() {
+    use crate::keywords::Keywords;
+    // These are characteristic-query tests, not a claim that the engine supports
+    // effects which grant/remove abilities or change a permanent's controller.
+    for sick in [false, true] {
+        for haste in [false, true] {
+            let k = Keywords {
+                haste,
+                ..Keywords::NONE
+            };
+            assert_eq!(k.control_eligible(sick), !sick || haste);
+            for tapped in [false, true] {
+                assert_eq!(
+                    k.tap_symbol_eligible(true, sick, tapped),
+                    !tapped && (!sick || haste)
+                );
+                assert_eq!(k.tap_symbol_eligible(false, sick, tapped), !tapped);
+            }
+            assert!(k.taps_to_attack());
+            assert!(!k.can_block_flying(Keywords {
+                flying: true,
+                ..Keywords::NONE
+            }));
+        }
+    }
+    let mut g = ready();
+    let goblin = put(&mut g, Player::One, "Raging Goblin");
+    g.seats[0].board[0].sick = true;
+    g.seats[0].board[0].tapped = true;
+    g.apply(Player::One, Action::Pass).unwrap();
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Attack(goblin)).is_err());
+    assert_eq!(g, before); // haste never ignores tapped status
+}
+
+#[test]
+fn combat_fixture_games_all_ordered_pairings() {
+    let decks = [
+        Deck::Green,
+        Deck::White,
+        Deck::RegistryFixture,
+        Deck::ReachFixture,
+        Deck::FlyingFixture,
+        Deck::HasteFixture,
+    ];
+    for first in decks {
+        assert_eq!(first.cards().len(), 40);
+        assert_eq!(first.cards().iter().filter(|c| c.is_land()).count(), 16);
+        for second in decks {
+            for seed in 0..16 {
+                check_seeded_game(seed, [first, second]);
+            }
+        }
+    }
+}
+
+#[test]
+fn data_defined_haste_tap_eligibility_does_not_grant_an_action() {
+    for name in [
+        "Raging Goblin",
+        "Goblin Chariot",
+        "Serra Angel",
+        "Canopy Spider",
+        "Mountain",
+    ] {
+        let c = card(name);
+        for sick in [false, true] {
+            for tapped in [false, true] {
+                let expected = !tapped
+                    && (c.is_land() || !sick || matches!(name, "Raging Goblin" | "Goblin Chariot"));
+                assert_eq!(
+                    c.keywords().tap_symbol_eligible(!c.is_land(), sick, tapped),
+                    expected
+                );
+            }
+        }
+    }
 }

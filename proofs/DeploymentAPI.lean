@@ -17,9 +17,9 @@ structure Domain (g : Game) : Prop where
   outcome : g.outcome = none
   actor : g.actor = g.active
   hand_bound : (seat g).hand.length ≤ 40
-  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 15
+  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 22
   board_bound : (seat g).board.length ≤ 40
-  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 15
+  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 22
 
 @[step] theorem domain_menu (g : Game) (h : Domain g) :
     Game.legal_actions g ⦃ r => r.val = menu g ⦄ := by
@@ -44,7 +44,7 @@ def Effect (g : Game) (i : Usize) (land : Bool) (ids : List Nat) (g' : Game) : P
 
 theorem play_land (g : Game) (h : Domain g) (i : Usize) (hid : g.next_id.val < 80)
     (hi : i.val < (seat g).hand.length)
-    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7)
+    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19)
     (hp : g.land_played = false) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ Effect g i true [] r.2 ⦄ := by
   unfold Game.apply
@@ -64,13 +64,13 @@ theorem play_land (g : Game) (h : Domain g) (i : Usize) (hid : g.next_id.val < 8
   dsimp only [seat, OpeningRound.get, actorFin] at hh hi_raw
   step
   step
-  have hc : c.val < 15 := h.hand_cards c (by simpa [seat, OpeningRound.get, actorFin, s1_post, c_post] using (List.getElem_mem (l := s1.hand.val) (i := i.val) (by scalar_tac)))
+  have hc : c.val < 22 := h.hand_cards c (by simpa [seat, OpeningRound.get, actorFin, s1_post, c_post] using (List.getElem_mem (l := s1.hand.val) (i := i.val) (by scalar_tac)))
   rw [land_refines c hc]
   have hec : c = (seat g).hand.val[i.val]! := by
     have hic : i.val < (seat g).hand.val.length := by simpa using hi
     rw [getElem!_pos (seat g).hand.val i.val hic]
     simpa only [seat, OpeningRound.get, actorFin, s1_post] using c_post
-  have hland : c.val = 0 ∨ c.val = 7 := by rw [hec]; exact hl
+  have hland : c.val = 0 ∨ c.val = 7 ∨ c.val = 19 := by rw [hec]; exact hl
   simp only [hland, decide_true, bind_ok, ↓reduceIte]
   step
   step with CardMoves.remove_spec as ⟨removed, v1, hremoved, hv1⟩
@@ -94,7 +94,7 @@ theorem vector_capacity : 40 < Usize.max := by scalar_tac
 
 theorem cast_creature (g : Game) (h : Domain g) (i : Usize) (hid : g.next_id.val < 80)
     (hi : i.val < (seat g).hand.length)
-    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7))
+    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19))
     (hm : Payable (seat g).board.val (seat g).hand.val[i.val]!) :
     Game.apply g g.actor (.Cast i) ⦃ r => r.1 = .Ok () ∧
       ∃ ids, paymentSpec (seat g).board.val (seat g).hand.val[i.val]! = some ids ∧
@@ -121,9 +121,9 @@ theorem cast_creature (g : Game) (h : Domain g) (i : Usize) (hid : g.next_id.val
     have hic : i.val < (seat g).hand.val.length := by simpa using hi
     rw [getElem!_pos (seat g).hand.val i.val hic]
     simpa only [seat, OpeningRound.get, actorFin, s1_post] using c_post
-  have hc : c.val < 15 := h.hand_cards c (by simp [seat, OpeningRound.get, actorFin, s1_post, c_post])
+  have hc : c.val < 22 := h.hand_cards c (by simp [seat, OpeningRound.get, actorFin, s1_post, c_post])
   rw [land_refines c hc]
-  have hland : ¬(c.val = 0 ∨ c.val = 7) := by rw [hec]; exact hl
+  have hland : ¬(c.val = 0 ∨ c.val = 7 ∨ c.val = 19) := by rw [hec]; exact hl
   simp only [hland, decide_false, bind_ok, Bool.false_eq_true, ↓reduceIte]
   step with payment_checked g c hc (by simpa [← h.actor] using h.board_bound)
     (by simpa [← h.actor] using h.board_cards) as ⟨pay, hpay, hpaySpec, hpaySound⟩
@@ -184,7 +184,7 @@ theorem illegal_unchanged (g : Game) (h : Domain g) (a : Action) (ha : a ∉ men
 
 theorem play_rejected (g : Game) (h : Domain g) (i : Usize)
     (hr : ¬(i.val < (seat g).hand.length ∧
-      (∃ c, (seat g).hand.val[i.val]? = some c ∧ (c.val = 0 ∨ c.val = 7)) ∧
+      (∃ c, (seat g).hand.val[i.val]? = some c ∧ (c.val = 0 ∨ c.val = 7 ∨ c.val = 19)) ∧
       g.land_played = false)) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Err (.IllegalAction (.PlayLand i) g.phase) ∧ r.2 = g ⦄ := by
   apply illegal_unchanged g h
@@ -192,7 +192,7 @@ theorem play_rejected (g : Game) (h : Domain g) (i : Usize)
 
 theorem cast_rejected (g : Game) (h : Domain g) (i : Usize)
     (hr : ¬(i.val < (seat g).hand.length ∧
-      ∃ c, (seat g).hand.val[i.val]? = some c ∧ ¬(c.val = 0 ∨ c.val = 7) ∧
+      ∃ c, (seat g).hand.val[i.val]? = some c ∧ ¬(c.val = 0 ∨ c.val = 7 ∨ c.val = 19) ∧
         Payable (seat g).board.val c)) :
     Game.apply g g.actor (.Cast i) ⦃ r => r.1 = .Err (.IllegalAction (.Cast i) g.phase) ∧ r.2 = g ⦄ := by
   apply illegal_unchanged g h

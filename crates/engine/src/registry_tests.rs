@@ -29,8 +29,18 @@ fn reviewed_loader_rejects_relabelled_semantic_drift() {
 
 #[test]
 fn constructors_reject_missing_or_changed_definitions() {
-    use crate::cards::{DECK_ARTIFACT, GREEN_DECK, REGISTRY_FIXTURE_DECK, WHITE_DECK};
-    let decks = [GREEN_DECK, WHITE_DECK, REGISTRY_FIXTURE_DECK];
+    use crate::cards::{
+        DECK_ARTIFACT, FLYING_FIXTURE_DECK, GREEN_DECK, HASTE_FIXTURE_DECK, REACH_FIXTURE_DECK,
+        REGISTRY_FIXTURE_DECK, WHITE_DECK,
+    };
+    let decks = [
+        GREEN_DECK,
+        WHITE_DECK,
+        REGISTRY_FIXTURE_DECK,
+        REACH_FIXTURE_DECK,
+        FLYING_FIXTURE_DECK,
+        HASTE_FIXTURE_DECK,
+    ];
     assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
     assert!(!valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT - 1));
     for changed in [
@@ -111,4 +121,32 @@ fn malformed_definitions_are_rejected() {
         Registry::<DEFINITION_COUNT>::load(oversized, "teaching-v1"),
         Err(RegistryError::Size)
     );
+}
+
+#[test]
+fn keywords_are_canonical_and_fail_closed() {
+    for text in [
+        "flying",
+        "reach",
+        "vigilance",
+        "haste",
+        "flying,vigilance",
+        "flying,reach,vigilance,haste",
+    ] {
+        assert!(matches!(parse_ability(text), Ok(Ability::Keywords(_))));
+    }
+    for text in [
+        "",
+        "Flying",
+        "flying,flying",
+        "flying,",
+        "haste,flying",
+        "flying, ward",
+        "trample",
+        "conditional:haste",
+        "vanilla,haste",
+        "tap:draw",
+    ] {
+        assert_eq!(parse_ability(text), Err(RegistryError::Operation));
+    }
 }

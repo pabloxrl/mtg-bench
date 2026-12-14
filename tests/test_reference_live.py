@@ -62,6 +62,24 @@ class LiveComparisonTests(unittest.TestCase):
         self.raw['raw_checkpoints'][0]['seats'][0]['library'] = ['d', 'c']
         self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'diverged')
 
+    def test_haste_control_history_survives_normalization(self):
+        board = [dict(id='mountain', card='Mountain', tapped=False, damage=0,
+                      summoning_sick=False),
+                 dict(id='goblin', card='Raging Goblin', tapped=False, damage=0,
+                      summoning_sick=True)]
+        for state in self.scenario['checkpoints']:
+            state['boards'][0] = deepcopy(board)
+        for state in self.raw['raw_checkpoints'] + [self.raw['terminal']]:
+            state['seats'][0]['board'] = deepcopy(board)
+            # Native lands also carry control history; it has no creature restriction.
+            state['seats'][0]['board'][0]['summoning_sick'] = True
+        self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
+        self.raw['raw_checkpoints'][0]['seats'][0]['board'][1]['summoning_sick'] = False
+        result = compare_live(self.scenario, self.raw, 'xmage')
+        self.assertEqual(result['first_divergence']['checkpoint'], 0)
+        self.assertTrue(any(d['field'].endswith('.summoning_sick')
+                            for d in result['first_divergence']['differences']))
+
     def test_terminal_combat_not_discarded(self):
         self.raw['terminal']['combat'] = [{'attacker': 'a', 'blockers': [], 'blocked': False}]
         self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['first_divergence']['checkpoint'], 1)

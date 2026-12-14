@@ -20,7 +20,7 @@ def Effect (g : Game) (a : Action) (after : Game) : Prop :=
       else TurnCleanup.Effect {g with phase := .Cleanup} after
   | .Attack id => ∃ (n : Usize) (p : Permanent) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat),
       n.val < (seat g).board.val.length ∧ (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
-      board.val = (seat g).board.val.set n.val {p with tapped := true} ∧
+      board.val = (seat g).board.val.set n.val {p with tapped := !Keywords.vigilance p.card.val} ∧
       combat.val = g.combat.val ++ [CombatAPI.newCombat id] ∧
       after = {g with seats := g.seats.set (OpeningTransition.actorIndex g.actor) {seat g with board}, combat}
   | .FinishAttacks => after = if g.combat.val = [] then {g with phase := .Main2}

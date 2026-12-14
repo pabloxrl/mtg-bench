@@ -219,3 +219,39 @@ All use seed 1 and the existing explicit semantic-choice relay. The extended
 fourteen-scenario validation still repeats executions and deliberately mutates
 an otherwise matching passive game. This adds a data-reuse regression; it does
 not replace the stronger mechanic/pool audit planned for the final expansion.
+
+## Intrinsic combat fixtures (GH-32)
+
+The `flying`, `reach` and `haste` forty-card fixtures use the same reviewed recipe
+artifact as the Rust constructor. The protocol validates those exact multisets;
+research catalog presence never adds a permissible deck. XMage's adapter maps the
+seven new real definitions to pinned native card classes; Forge loads its native
+card scripts. Neither adapter implements keyword rules itself.
+
+The scenarios include flying/vigilance attacks, reach blocking flying, flying
+blocking flying, ground creatures blocking reach attackers, haste attacks before
+the next untap, mirrors and the original white opponent in both seats.
+`combat-probes` additionally attempts a sick nonhaste attack and a ground block
+against flying. Both references query their native legality APIs and assert that
+the full native state is unchanged. An engine that skips attacker selection when
+no creature can attack still runs the native query before synchronizing the empty
+declaration. A skipped callback is not treated as a successful probe.
+
+The protocol's historical `summoning_sick` field records missing continuous-control
+history, not effective eligibility after haste. XMage supplies
+`!wasControlledFromStartOfControllerTurn()` and Forge supplies
+`isFirstTurnControlled()`. Using their haste-aware `hasSummoningSickness()` or
+`isSick()` queries would incorrectly erase this distinction. Land-only sickness
+is normalized as before, now including Mountain. These are native observations;
+the adapters do not infer control history from expected Rust checkpoints.
+
+Known terminal checkpoints retain differences in combat cleanup, deaths or life
+representation. They must remain visible in reviewed receipts. Agreement of
+outcomes and preterminal checkpoints is separate from a fully matching game.
+
+The nine added scenarios preserve the earlier fourteen receipts and expand the
+suite to 23 cases. Eight complete bot games cover `flying-reach` (seeds 1, 2, 6),
+`flying-flying`, `haste-white`, `white-haste`, `haste-haste` and `reach-flying`
+(seed 1 for the latter five). The ninth is `flying-reach`, seed 6, with
+`combat-probes`. Each required keyword interaction and both rejection probes
+have explicit coverage tags checked by the live validation gate.

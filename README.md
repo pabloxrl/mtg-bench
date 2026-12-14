@@ -4,8 +4,10 @@ Play a small game of Magic in your terminal, watch reproducible bot matches,
 or explore card data locally. Two teaching decks keep the choices readable:
 you can learn the turn sequence, try combat decisions and replay a match.
 
-The Rust rules core is **formally verified for the supported two-deck ruleset**,
-including mirrors, through actual source extraction and Lean refinement proofs.
+The Rust rules core is **formally verified for six fixed forty-card compositions**,
+including all ordered pairings and mirrors, through actual source extraction and
+Lean refinement proofs. The exact scope includes the original teaching decks and
+the Bear Cub, flying, reach and haste fixtures.
 This covers finite typed API histories from initialization, with Player One
 starting and only the deciding player able to concede. See the
 [abstraction boundaries](docs/proof-composition.md) and
@@ -122,8 +124,10 @@ attacks/blocks, multiple blockers, attacker-chosen damage allocation, simultaneo
 deaths, cleanup, deck-out and terminal enforcement. Combat decisions are
 incremental. Rejected API actions are atomic.
 
-Only the two decks and their 14 cards are playable. There are no instants,
-keywords, tokens or arbitrary deck imports. These are teaching decks, not
+The reviewed registry contains 22 definitions and six fixed forty-card recipes:
+the original two decks, a Bear Cub fixture, and flying/reach/haste fixtures.
+Intrinsic flying, reach, vigilance and haste are implemented; there are no
+instants, tokens, ability-changing effects or arbitrary deck imports. These are teaching decks, not
 tournament Constructed decks. The [precise rules scope](docs/rules-scope.md)
 explains collapsed priority/mana choices and capacity bounds. This is not a
 general Magic rules engine; Standard gameplay, policy training, search and a
@@ -135,7 +139,7 @@ The completed research tooling provides immutable text-only Scryfall snapshots,
 Parquet/DuckDB catalogs, dated legality observations, structured features,
 identity-grouped evaluation splits and local text embeddings. Start with the
 [research walkthrough](docs/research-walkthrough.md), which links setup and each
-stage. Its checked bridge maps only the existing 14 engine cards: catalog
+stage. Its checked bridge maps the reviewed engine definitions: catalog
 presence or format legality never grants playable support or proof coverage.
 Research dependencies and model downloads are optional and separate from play.
 
@@ -150,4 +154,4 @@ Wizards of the Coast. Magic: The Gathering and card names belong to their
 respective owners. No card art is included.
 
 The [shared registry guide](docs/shared-registry.md) describes reviewed data definitions,
-the external Bear Cub forty-card regression fixture, and replay revision compatibility.
+the Bear Cub and combat-keyword forty-card fixtures, and replay revision compatibility.

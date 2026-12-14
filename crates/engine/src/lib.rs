@@ -1,6 +1,7 @@
 //! Deterministic two-deck rules. Game internals are private; policies consume Observation.
 #![forbid(unsafe_code)]
 pub mod cards;
+pub mod keywords;
 pub mod registry;
 pub use cards::{Card, Color, Deck};
 mod errors;
@@ -167,6 +168,12 @@ fn draw_seven(library: &mut Vec<Card>) -> Vec<Card> {
     }
     hand
 }
+fn add_block_action(actions: &mut Vec<Action>, blocker: u8, attacker: u8, allowed: bool) {
+    if allowed {
+        actions.push(Action::Block { blocker, attacker });
+    }
+}
+
 impl Seat {
     fn tap_payment(&mut self, payment: &[usize]) {
         let mut i = 0;
@@ -393,6 +400,22 @@ impl Game {
         }
         None
     }
+    fn flying_block_legal(&self, blocker: Card, attacker: u8) -> bool {
+        match self.permanent(self.active, attacker) {
+            Some(p) => blocker.keywords().can_block_flying(p.card.keywords()),
+            None => false,
+        }
+    }
+    fn attacker_used(&self, id: u8) -> bool {
+        let mut i = 0;
+        while i < self.combat.len() {
+            if self.combat[i].attacker == id {
+                return true;
+            }
+            i += 1;
+        }
+        false
+    }
     fn blocker_used(&self, id: u8) -> bool {
         let mut i = 0;
         while i < self.combat.len() {
@@ -453,7 +476,11 @@ impl Game {
                 let mut i = 0;
                 while i < seat.board.len() {
                     let p = &seat.board[i];
-                    if !p.card.is_land() && !p.tapped && !p.sick {
+                    if !p.card.is_land()
+                        && !p.tapped
+                        && p.card.keywords().control_eligible(p.sick)
+                        && !self.attacker_used(p.id)
+                    {
                         actions.push(Action::Attack(p.id));
                     }
                     i += 1;
@@ -463,15 +490,13 @@ impl Game {
             Phase::Block => {
                 let mut p_index = 0;
                 while p_index < seat.board.len() {
-                    let p = &seat.board[p_index];
+                    let p = seat.board[p_index].clone();
                     if !p.card.is_land() && !p.tapped && !self.blocker_used(p.id) {
                         let mut c_index = 0;
                         while c_index < self.combat.len() {
-                            let c = self.combat[c_index].clone();
-                            actions.push(Action::Block {
-                                blocker: p.id,
-                                attacker: c.attacker,
-                            });
+                            let attacker = self.combat[c_index].attacker;
+                            let allowed = self.flying_block_legal(p.card, attacker);
+                            add_block_action(&mut actions, p.id, attacker, allowed);
                             c_index += 1;
                         }
                     }
@@ -593,7 +618,8 @@ impl Game {
                 while self.seats[i].board[n].id != id {
                     n += 1;
                 }
-                self.seats[i].board[n].tapped = true;
+                self.seats[i].board[n].tapped =
+                    self.seats[i].board[n].card.keywords().taps_to_attack();
                 self.combat.push(Combat {
                     attacker: id,
                     blockers: vec![],

@@ -32,7 +32,7 @@ theorem hand_color {decks g} (h : DeploymentInvariant.Inv decks g)
     ManaChoices.Monocolor (ManaGame.boardAt g g.active) (Mana.facts c).color := by
   have d := DeploymentInvariant.domain h hp ho
   have hcolor : (Mana.facts c).color =
-      if decks (TwoDeck.player g.active) = .White then .White else .Green := by
+      TwoDeck.deckColor (decks (TwoDeck.player g.active)) := by
     apply DeploymentInvariant.deck_color
     apply (h.valid.1 (TwoDeck.player g.active)).1.mem_iff.mp
     simp only [TwoDeck.abstract,TwoDeck.allCards,TwoDeck.seat,List.mem_append]
@@ -68,7 +68,7 @@ theorem main_menu {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks
           (he.trans (Mana.payment_iff (ManaGame.boardAt h g.active) c).symm)
         cases ha : (Mana.paymentSpec (ManaGame.boardAt g g.active) c).isSome <;>
           cases hb : (Mana.paymentSpec (ManaGame.boardAt h g.active) c).isSome <;> simp_all
-      change (if c.val = 0 ∨ c.val = 7 then _ else
+      change (if c.val = 0 ∨ c.val = 7 ∨ c.val = 19 then _ else
         if (Mana.paymentSpec (ManaGame.boardAt g g.active) c).isSome then _ else _) = _
       rw [pay]
       simp only [ManaGame.boardAt,TurnCleanup.seatAt,e.active]
@@ -80,17 +80,20 @@ theorem menu_transport {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv 
     rw [← DeploymentAPI.seat_at g,← DeploymentAPI.seat_at h,← e.actor]
     exact e.hand g.actor
   have ha : CombatAPI.attackMenu g = CombatAPI.attackMenu h := by
-    have he := (menus (e.boards g.actor) g.combat.val).1
+    have he := (menus (e.boards g.actor) (ManaGame.boardAt g g.active) g.combat.val).1
     unfold CombatAPI.attackMenu
-    change CombatMenus.attacks (ManaGame.boardAt g g.actor) ++ _ =
-      CombatMenus.attacks (ManaGame.boardAt h h.actor) ++ _
-    rw [← e.actor,he]
-  have hb : CombatAPI.blockMenu g = CombatAPI.blockMenu h := by
-    have he := (menus (e.boards g.actor) g.combat.val).2
-    unfold CombatAPI.blockMenu
-    change CombatMenus.blocks g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
-      CombatMenus.blocks h.combat.val (ManaGame.boardAt h h.actor) ++ _
+    change CombatMenus.attacks g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
+      CombatMenus.attacks h.combat.val (ManaGame.boardAt h h.actor) ++ _
     rw [← e.actor,← e.combat,he]
+  have hb : CombatAPI.blockMenu g = CombatAPI.blockMenu h := by
+    have he := (menus (e.boards g.actor) (ManaGame.boardAt g g.active) g.combat.val).2
+    unfold CombatAPI.blockMenu
+    change CombatMenus.blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
+      CombatMenus.blocks (TwoDeck.atPlayer h.seats (TwoDeck.player h.active)).board.val h.combat.val (ManaGame.boardAt h h.actor) ++ _
+    have hab := ManaObservation.blocks_attackers (e.boards g.active).1 g.combat.val (ManaGame.boardAt h g.actor)
+    change CombatMenus.blocks (ManaGame.boardAt g g.active) g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
+      CombatMenus.blocks (ManaGame.boardAt h h.active) h.combat.val (ManaGame.boardAt h h.actor) ++ _
+    rw [← e.actor,← e.active,← e.combat,he,hab]
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
     have he := power_equal (e.boards g.active) c.attacker

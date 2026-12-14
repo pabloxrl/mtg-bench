@@ -1,0 +1,262 @@
+REPLAY v2 22c74a89682506c8af0e6cd1b37fe70a884c08ca95c070fb6952e240b78fbda6 1 fixture white
+CHOICE 1
+One: Keep this hand
+CHOICE 1
+Two: Keep this hand
+CHOICE 1
+One: Play Forest
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Cast Savannah Lions (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Play Forest
+CHOICE 1
+One: Cast Grizzly Bears (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Cast Elite Vanguard (automatically pay with untapped lands)
+CHOICE 1
+Two: Cast Elite Vanguard (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Attack with Savannah Lions #2
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Block Savannah Lions #2 with Grizzly Bears #4
+CHOICE 1
+One: Finish blockers (blocking with none is legal)
+CHOICE 1
+Two: Assign 1 damage from Savannah Lions #2 to Grizzly Bears #4
+CHOICE 1
+Two: Assign 1 damage from Savannah Lions #2 to Grizzly Bears #4
+CHOICE 1
+Two: Finish this main phase
+CHOICE 3
+One: Play Forest
+CHOICE 1
+One: Cast Centaur Courser (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Cast Silvercoat Lion (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Attack with Elite Vanguard #6
+CHOICE 1
+Two: Attack with Elite Vanguard #7
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Block Elite Vanguard #6 with Centaur Courser #9
+CHOICE 1
+One: Finish blockers (blocking with none is legal)
+CHOICE 1
+Two: Assign 1 damage from Elite Vanguard #6 to Centaur Courser #9
+CHOICE 1
+Two: Assign 1 damage from Elite Vanguard #6 to Centaur Courser #9
+CHOICE 1
+Two: Finish this main phase
+CHOICE 3
+One: Play Forest
+CHOICE 1
+One: Cast Bear Cub (automatically pay with untapped lands)
+CHOICE 1
+One: Cast Bear Cub (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Centaur Courser #9
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Centaur Courser #9 with Silvercoat Lion #11
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Silvercoat Lion #11
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Silvercoat Lion #11
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Silvercoat Lion #11
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Cast Traveling Philosopher (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Attack with Elite Vanguard #7
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Block Elite Vanguard #7 with Bear Cub #13
+CHOICE 1
+One: Block Elite Vanguard #7 with Bear Cub #14
+CHOICE 1
+One: Finish blockers (blocking with none is legal)
+CHOICE 1
+Two: Assign 1 damage from Elite Vanguard #7 to Bear Cub #13
+CHOICE 1
+Two: Assign 1 damage from Elite Vanguard #7 to Bear Cub #13
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Cast Centaur Courser (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Centaur Courser #9
+CHOICE 1
+One: Attack with Bear Cub #14
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Centaur Courser #9 with Traveling Philosopher #16
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Traveling Philosopher #16
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Traveling Philosopher #16
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Traveling Philosopher #16
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Cast Pillarfield Ox (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Cast Rumbling Baloth (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Centaur Courser #9
+CHOICE 1
+One: Attack with Bear Cub #14
+CHOICE 1
+One: Attack with Centaur Courser #17
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Centaur Courser #9 with Pillarfield Ox #19
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Pillarfield Ox #19
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Pillarfield Ox #19
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Pillarfield Ox #19
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Attack with Pillarfield Ox #19
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+One: Block Pillarfield Ox #19 with Rumbling Baloth #20
+CHOICE 1
+One: Finish blockers (blocking with none is legal)
+CHOICE 1
+Two: Assign 1 damage from Pillarfield Ox #19 to Rumbling Baloth #20
+CHOICE 1
+Two: Assign 1 damage from Pillarfield Ox #19 to Rumbling Baloth #20
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Play Forest
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Centaur Courser #9
+CHOICE 1
+One: Attack with Bear Cub #14
+CHOICE 1
+One: Attack with Centaur Courser #17
+CHOICE 1
+One: Attack with Rumbling Baloth #20
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+Two: Play Plains
+CHOICE 1
+Two: Cast Siege Mastodon (automatically pay with untapped lands)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+Two: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Finish this main phase
+CHOICE 1
+One: Play Forest
+CHOICE 1
+One: Cast Vastwood Gorger (automatically pay with untapped lands)
+CHOICE 1
+One: Finish this main phase
+CHOICE 1
+One: Attack with Centaur Courser #9
+CHOICE 1
+One: Attack with Bear Cub #14
+CHOICE 1
+One: Attack with Centaur Courser #17
+CHOICE 1
+One: Attack with Rumbling Baloth #20
+CHOICE 1
+One: Finish attackers (attacking with none is legal)
+CHOICE 1
+Two: Block Centaur Courser #9 with Siege Mastodon #24
+CHOICE 1
+Two: Finish blockers (blocking with none is legal)
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Siege Mastodon #24
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Siege Mastodon #24
+CHOICE 1
+One: Assign 1 damage from Centaur Courser #9 to Siege Mastodon #24
+Game over: One wins (Life)

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "original green/white teaching decks and external Bear Cub forty-card fixture; all nine ordered pairings",
+  "scope": "original green/white decks, Bear Cub fixture and flying/reach/haste forty-card fixtures; all 36 ordered pairings; intrinsic flying, reach, vigilance and haste only",
   "trust": [
     "Lean kernel",
     "pinned Charon/Aeneas translation",
@@ -120,6 +120,78 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::cards::HASTE_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.HASTE_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::FLYING_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.FLYING_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::REACH_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.REACH_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::REGISTRY_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::WHITE_DECK",
+      "generated": [
+        "mtg_engine.cards.WHITE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::GREEN_DECK",
+      "generated": [
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::cards::{mtg_engine::cards::Deck}::cards",
       "generated": [
         "mtg_engine.cards.Deck.cards"
@@ -144,6 +216,72 @@
       "status": "extracted",
       "specs": [],
       "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::ManaCost",
+      "generated": [
+        "mtg_engine.registry.ManaCost"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::Keywords",
+      "generated": [
+        "mtg_engine.keywords.Keywords"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::Ability",
+      "generated": [
+        "mtg_engine.registry.Ability"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::Layout",
+      "generated": [
+        "mtg_engine.registry.Layout"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::CardType",
+      "generated": [
+        "mtg_engine.registry.CardType"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Catalog.DefinitionWF"
+      ],
+      "theorems": [
+        "Catalog.registry_well_formed"
+      ],
       "assumptions": []
     },
     {
@@ -180,6 +318,26 @@
         "Foundation.catalog_refines",
         "Foundation.catalog_identity_refines"
       ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::NONE",
+      "generated": [
+        "mtg_engine.keywords.Keywords.NONE"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::keywords",
+      "generated": [
+        "mtg_engine.cards.Card.keywords"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
       "assumptions": []
     },
     {
@@ -240,6 +398,46 @@
       "rust": "mtg_engine::errors::InvariantError",
       "generated": [
         "mtg_engine.errors.InvariantError"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::control_eligible",
+      "generated": [
+        "mtg_engine.keywords.Keywords.control_eligible"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::tap_symbol_eligible",
+      "generated": [
+        "mtg_engine.keywords.Keywords.tap_symbol_eligible"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::can_block_flying",
+      "generated": [
+        "mtg_engine.keywords.Keywords.can_block_flying"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::taps_to_attack",
+      "generated": [
+        "mtg_engine.keywords.Keywords.taps_to_attack"
       ],
       "status": "extracted",
       "specs": [],
@@ -537,6 +735,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::add_block_action",
+      "generated": [
+        "mtg_engine.add_block_action"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Seat}::tap_payment",
       "generated": [
         "mtg_engine.Seat.tap_payment_loop.body",
@@ -730,11 +938,33 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::{mtg_engine::Game}::attacker_used",
+      "generated": [
+        "mtg_engine.Game.attacker_used_loop.body",
+        "mtg_engine.Game.attacker_used_loop",
+        "mtg_engine.Game.attacker_used"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::permanent",
       "generated": [
         "mtg_engine.Game.permanent_loop.body",
         "mtg_engine.Game.permanent_loop",
         "mtg_engine.Game.permanent"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::flying_block_legal",
+      "generated": [
+        "mtg_engine.Game.flying_block_legal"
       ],
       "status": "extracted",
       "specs": [],
@@ -1050,104 +1280,6 @@
       "specs": [],
       "theorems": [],
       "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::registry::CardType",
-      "generated": [
-        "mtg_engine.registry.CardType"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Catalog.DefinitionWF"
-      ],
-      "theorems": [
-        "Catalog.registry_well_formed"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::registry::Layout",
-      "generated": [
-        "mtg_engine.registry.Layout"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Catalog.DefinitionWF"
-      ],
-      "theorems": [
-        "Catalog.registry_well_formed"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::registry::Ability",
-      "generated": [
-        "mtg_engine.registry.Ability"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Catalog.DefinitionWF"
-      ],
-      "theorems": [
-        "Catalog.registry_well_formed"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::registry::ManaCost",
-      "generated": [
-        "mtg_engine.registry.ManaCost"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Catalog.DefinitionWF"
-      ],
-      "theorems": [
-        "Catalog.registry_well_formed"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::GREEN_DECK",
-      "generated": [
-        "mtg_engine.cards.GREEN_DECK"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList"
-      ],
-      "theorems": [
-        "Catalog.deck_data"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::WHITE_DECK",
-      "generated": [
-        "mtg_engine.cards.WHITE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList"
-      ],
-      "theorems": [
-        "Catalog.deck_data"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::REGISTRY_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList"
-      ],
-      "theorems": [
-        "Catalog.deck_data"
-      ],
-      "assumptions": []
     }
   ],
   "rules": [
@@ -1191,7 +1323,10 @@
         "mtg_engine.registry.ManaCost",
         "mtg_engine.cards.GREEN_DECK",
         "mtg_engine.cards.WHITE_DECK",
-        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK",
+        "mtg_engine.cards.HASTE_FIXTURE_DECK",
+        "mtg_engine.cards.FLYING_FIXTURE_DECK",
+        "mtg_engine.cards.REACH_FIXTURE_DECK"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -1214,7 +1349,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "remaining": "Exact fifteen-definition registry and all three forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
+      "remaining": "Exact twenty-two-definition registry and all six forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
     },
     {
       "rule": "Players and representation",
@@ -1568,7 +1703,17 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply",
+        "mtg_engine.cards.Card.keywords",
+        "mtg_engine.keywords.Keywords.control_eligible",
+        "mtg_engine.keywords.Keywords.tap_symbol_eligible",
+        "mtg_engine.keywords.Keywords.can_block_flying",
+        "mtg_engine.keywords.Keywords.taps_to_attack",
+        "mtg_engine.add_block_action",
+        "mtg_engine.Game.attacker_used_loop.body",
+        "mtg_engine.Game.attacker_used_loop",
+        "mtg_engine.Game.attacker_used",
+        "mtg_engine.Game.flying_block_legal"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -1635,7 +1780,11 @@
         "Representation.redraw_copy",
         "Representation.redraw_round_body",
         "ReachableDecisions.attacks",
-        "ReachableDecisions.blocks"
+        "ReachableDecisions.blocks",
+        "Keywords.control_refines",
+        "Keywords.block_refines",
+        "Keywords.tapping_refines",
+        "Keywords.tap_symbol_refines"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -2371,7 +2520,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exported constructor establishes foundation validity and both opening seats for all seeds and all nine deck pairings"
+      "scope": "Exported constructor establishes foundation validity and both opening seats for all seeds and all 36 deck pairings"
     },
     {
       "theorem": "OpeningInvariant.initialized",
@@ -2974,10 +3123,10 @@
         "CombatMenus.attacks"
       ],
       "assumptions": [
-        "Attack phase, no outcome, actor board length \u226440 and catalog cards."
+        "Attack phase, no outcome, actor board and combat lengths \u226440 and approved catalog cards."
       ],
       "status": "proved-refinement",
-      "scope": "Exact ordered menu of untapped nonsick nonlands, FinishAttacks and Concede."
+      "scope": "Exact ordered menu of untapped creatures satisfying control eligibility and not already declared, plus FinishAttacks and Concede."
     },
     {
       "theorem": "CombatMenus.block_menu",
@@ -2988,10 +3137,11 @@
         "CombatMenus.blocks"
       ],
       "assumptions": [
-        "Block phase, no outcome, actor board and combat lengths \u226440 and catalog cards."
+        "Block phase, no outcome, actor board and combat lengths \u226440 and catalog cards.",
+        "Active-board lookup and combat domain, derived from the initialized invariant."
       ],
       "status": "proved-refinement",
-      "scope": "Exact ordered pairs of unused untapped nonlands and declared attackers, FinishBlocks and Concede; sickness irrelevant."
+      "scope": "Exact pairwise flying/reach block menu; untapped unused creatures ignore sickness."
     },
     {
       "theorem": "CombatMenus.blocker_used",
@@ -3105,7 +3255,7 @@
         "AttackDomain, combat length \u226440, requested Attack is in the menu."
       ],
       "status": "proved-refinement",
-      "scope": "Exact indexed tapping and append of one empty unblocked record; exact frame. CombatInvariant.attack_valid derives eligibility from initialized ID uniqueness and proves invariant preservation."
+      "scope": "Exact indexed vigilance-dependent tapping and append of one empty unblocked record; exact frame. CombatInvariant.attack_valid derives eligibility from initialized ID uniqueness and proves invariant preservation."
     },
     {
       "theorem": "CombatAPI.attack_illegal",
@@ -3179,7 +3329,7 @@
         "Invariant, Attack, no outcome, legal Attack."
       ],
       "status": "proved-refinement",
-      "scope": "Exported Attack preserves full validity and budget; unique IDs identify the eligible untapped nonsick permanent that is tapped once."
+      "scope": "Exported Attack preserves full validity and budget; unique IDs identify the eligible untapped, not-yet-declared permanent; haste permits missing control history and vigilance preserves untapped status."
     },
     {
       "theorem": "CombatInvariant.finish_attacks_valid",
@@ -3646,7 +3796,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All seeds and all nine ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
+      "scope": "All seeds and all 36 ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
     },
     {
       "theorem": "TurnOpening.first_draw_skip",
@@ -4300,7 +4450,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact fifteen-entry extracted numeric catalog constant."
+      "scope": "Exact twenty-two-entry extracted numeric catalog constant."
     },
     {
       "theorem": "Catalog.card",
@@ -4869,7 +5019,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Final composition over every finite typed history, all seeds and all nine ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
+      "scope": "Final composition over every finite typed history, all seeds and all 36 ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
     },
     {
       "theorem": "Catalog.registry_well_formed",
@@ -4893,14 +5043,107 @@
       "rust_declarations": [
         "mtg_engine.cards.GREEN_DECK",
         "mtg_engine.cards.WHITE_DECK",
-        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK",
+        "mtg_engine.cards.REACH_FIXTURE_DECK",
+        "mtg_engine.cards.FLYING_FIXTURE_DECK",
+        "mtg_engine.cards.HASTE_FIXTURE_DECK"
       ],
       "specs": [
         "Foundation.deckList"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All three actual data arrays equal independently specified ordered forty-card recipes."
+      "scope": "All six actual data arrays equal independently specified ordered forty-card recipes."
+    },
+    {
+      "theorem": "Keywords.characteristics_refines",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.keywords"
+      ],
+      "specs": [
+        "Keywords.characteristics"
+      ],
+      "assumptions": [
+        "Definition handle is within the approved 22-row registry."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact intrinsic keyword interpretation of the actual extracted registry."
+    },
+    {
+      "theorem": "Keywords.control_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.control_eligible"
+      ],
+      "specs": [
+        "Bool.or"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Haste bypasses only the continuous-control restriction, without mutating its input."
+    },
+    {
+      "theorem": "Keywords.block_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.can_block_flying"
+      ],
+      "specs": [
+        "Bool.or"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Flying attackers require flying or reach; reach is not evasion."
+    },
+    {
+      "theorem": "Keywords.tapping_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.taps_to_attack"
+      ],
+      "specs": [
+        "Bool.not"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Vigilance exactly determines attack tapping."
+    },
+    {
+      "theorem": "Keywords.tap_symbol_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.tap_symbol_eligible"
+      ],
+      "specs": [
+        "Bool.and"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Tap-symbol eligibility preserves tapped restriction; noncreatures ignore sickness. No ability, priority or payment action is created."
+    },
+    {
+      "theorem": "AttackEligibility.used",
+      "rust_declarations": [
+        "mtg_engine.Game.attacker_used"
+      ],
+      "specs": [
+        "List.Mem"
+      ],
+      "assumptions": [
+        "Combat length \u226440."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact duplicate-attacker exclusion independently of tapped status."
+    },
+    {
+      "theorem": "FlyingLegality.refines",
+      "rust_declarations": [
+        "mtg_engine.Game.flying_block_legal"
+      ],
+      "specs": [
+        "FlyingLegality.allowed"
+      ],
+      "assumptions": [
+        "Initialized active board and combat domain; blocker card in approved registry."
+      ],
+      "status": "proved-refinement",
+      "scope": "Pairwise flying/reach legality through actual production permanent lookup."
     }
   ],
   "upstream_identifiers": [

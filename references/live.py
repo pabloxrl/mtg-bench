@@ -6,7 +6,7 @@ def canonical(seat):
     board = [dict(p) for p in seat['board']]
     for p in board:
         # Sickness affects creature attack/tap eligibility only in this closed pool.
-        if p['card'] in ('Forest', 'Plains'):
+        if p['card'] in ('Forest', 'Plains', 'Mountain'):
             p['summoning_sick'] = False
     return {'life': max(0, seat['life']), 'hand': sorted(seat['hand']),
             'library': seat['library'], 'graveyard': sorted(seat['graveyard']),

@@ -16,7 +16,7 @@ args = parser.parse_args()
 
 registry = json.loads(Path('proofs/coverage.json').read_text())
 assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
-assert registry['scope'] == 'original green/white teaching decks and external Bear Cub forty-card fixture; all nine ordered pairings'
+assert registry['scope'] == 'original green/white decks, Bear Cub fixture and flying/reach/haste forty-card fixtures; all 36 ordered pairings; intrinsic flying, reach, vigilance and haste only'
 assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
 assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
 actual = {x['rust']: x['generated'] for x in inventory()}
@@ -67,9 +67,9 @@ excluded = {('crates/engine/src/lib.rs', 'bot'),
 # Explicit ingestion/compiler boundary: these functions cannot construct game handles.
 excluded.update(('crates/engine/src/registry.rs', name) for name in (
     'same', 'split', 'number', 'color', 'parse_cost', 'hex_revision', 'oracle_id',
-    'valid_date', 'valid_decks', 'row_count', 'definitions', 'load', 'load_reviewed', 'compiled_matches'))
+    'valid_date', 'valid_decks', 'row_count', 'definitions', 'load', 'load_reviewed', 'compiled_matches', 'parse_ability'))
 for path in ['crates/engine/src/lib.rs', 'crates/engine/src/cards.rs', 'crates/engine/src/registry.rs',
-             'crates/engine/src/registry_data.rs', 'crates/kernel/src/lib.rs']:
+             'crates/engine/src/registry_data.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
     for number, line in enumerate(Path(path).read_text().splitlines(), 1):
         match = re.match(r'\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s+(\w+)', line)
         if match and match[1] != 'exhaustive_small_domain':

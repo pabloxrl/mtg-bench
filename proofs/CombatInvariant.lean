@@ -9,10 +9,16 @@ open DeploymentInvariant DeploymentAPI CombatAPI
 
 abbrev Inv := DeploymentInvariant.Inv
 
+theorem combat_bound {decks g} (h : Inv decks g) : g.combat.length ≤ 40 := by
+  have hl := CombatState.combat_length h.valid
+  have hb := (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
+  simp only [TwoDeck.abstract, TwoDeck.seat, List.length_map] at hl hb
+  exact le_trans hl hb
+
 theorem attack_domain {decks g} (h : Inv decks g)
     (hp : g.phase = .Attack) (ho : g.outcome = none) : AttackDomain g := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  refine ⟨hp, ho, ?_, ?_⟩
+  refine ⟨combat_bound h, hp, ho, ?_, ?_⟩
   · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
   · intro p hp
     have he := sv.2.2.2.2.2.2 (TwoDeck.permanent p) (by
@@ -43,16 +49,26 @@ theorem board_id_unique {decks g} (h : Inv decks g) (player : Player)
   congr <;> try assumption
   all_goals scalar_tac
 
-theorem combat_bound {decks g} (h : Inv decks g) : g.combat.length ≤ 40 := by
-  have hl := CombatState.combat_length h.valid
-  have hb := (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
-  simp only [TwoDeck.abstract, TwoDeck.seat, List.length_map] at hl hb
-  exact le_trans hl hb
+theorem flying_domain {decks g} (h : Inv decks g) : FlyingLegality.Domain g := by
+  have sv := h.valid.1 (TwoDeck.player g.active)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
+  · intro p hp
+    exact (sv.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
+  · intro a ha b hb hid
+    exact board_id_unique h g.active a b ha hb hid
+  · intro c hc
+    have entry := (CombatState.entries h.valid (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)).1
+    obtain ⟨a,ha,hid,_⟩ := entry
+    obtain ⟨p,hp,rfl⟩ := List.mem_map.mp ha
+    refine ⟨p,hp,?_⟩
+    have he : p.id.val = c.attacker.val := by simpa [TwoDeck.permanent,TwoDeck.combat] using hid
+    scalar_tac
 
 theorem block_domain {decks g} (h : Inv decks g)
     (hp : g.phase = .Block) (ho : g.outcome = none) : BlockDomain g := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  refine ⟨hp, ho, ?_, ?_, combat_bound h, ?_⟩
+  refine ⟨flying_domain h, hp, ho, ?_, ?_, combat_bound h, ?_⟩
   · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
   · intro p hp
     exact (sv.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p, hp, rfl⟩)).1
@@ -68,14 +84,14 @@ theorem block_domain {decks g} (h : Inv decks g)
 theorem abstract_attack (g : Game) (n : Usize) (p : Permanent)
     (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat)
     (ha : g.actor = g.active) (hp : (seat g).board.val[n.val]? = some p)
-    (hb : board.val = (seat g).board.val.set n.val {p with tapped := true})
+    (hb : board.val = (seat g).board.val.set n.val {p with tapped := !Keywords.vigilance p.card.val})
     (hc : combat.val = g.combat.val ++ [CombatAPI.newCombat p.id]) :
     TwoDeck.abstract {g with seats := g.seats.set (OpeningTransition.actorIndex g.actor) {seat g with board}, combat} =
       CombatState.attack (TwoDeck.abstract g) n.val (TwoDeck.permanent p) := by
   have ht := CombatState.tap_single ((seat g).board.val.map TwoDeck.permanent) n.val
     (TwoDeck.permanent p) (by simp [List.getElem?_map, hp])
   have he : board.val.map TwoDeck.permanent =
-      DeploymentState.tap ((seat g).board.val.map TwoDeck.permanent) [n.val] := by
+      CombatState.attackTap ((seat g).board.val.map TwoDeck.permanent) [n.val] := by
     rw [ht, hb, List.map_set]
     rfl
   cases hpa : g.actor <;> have hap := ha.symm.trans hpa
@@ -97,8 +113,8 @@ theorem attack_valid {decks g} (h : Inv decks g)
     (hm : Action.Attack id ∈ attackMenu g) :
     Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   have ha := actor_active h hp
-  have hm' : Action.Attack id ∈ CombatMenus.attacks (seat g).board.val := by simpa [attackMenu] using hm
-  obtain ⟨a, ham, hid, hal, hat, has⟩ := (CombatMenus.attack_mem _ _).mp hm'
+  have hm' : Action.Attack id ∈ CombatMenus.attacks g.combat.val (seat g).board.val := by simpa [attackMenu] using hm
+  obtain ⟨a, ham, hid, hal, hat, has, hfresh⟩ := (CombatMenus.attack_mem _ _ _).mp hm'
   apply WP.spec_mono (CombatAPI.attack g (attack_domain h hp ho) id (combat_bound h) hm)
   rintro ⟨result, g'⟩ ⟨hr, n, p, board, combat, hn, hnp, hpid, hb, hc, rfl⟩
   have hpm : p ∈ (seat g).board.val := List.mem_of_getElem? hnp
@@ -114,6 +130,7 @@ theorem attack_valid {decks g} (h : Inv decks g)
         simp [List.getElem?_map, hnp]
       simpa [TwoDeck.abstract, TwoDeck.seat, ← ha] using (List.getElem?_eq_some_iff.mp hmap).2
     · simpa [CombatState.Eligible, TwoDeck.permanent, TwoDeck.land, hpa] using And.intro hal (And.intro hat has)
+    · simpa [TwoDeck.abstract, TwoDeck.combat, List.map_map, Function.comp_def, TwoDeck.permanent, hpa] using hfresh
   · rw [hab]
     exact CombatState.attack_budget _ _ _ h.budget
 

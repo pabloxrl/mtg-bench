@@ -6,13 +6,42 @@ open TwoDeck DeploymentState
 @[simp] theorem other_ne (p : Player) : other p ≠ p := by cases p <;> decide
 @[simp] theorem other_other (p : Player) : other (other p) = p := by cases p <;> rfl
 
-def tapSeat (s : Seat) (i : Nat) : Seat := {s with board := tap s.board [i]}
+def attackTap (board : List Permanent) (ids : List Nat) : List Permanent :=
+  board.mapIdx (fun i p => if i ∈ ids then {p with tapped := !vigilance p.card} else p)
+
+@[simp] theorem attackTap_length (board : List Permanent) (ids : List Nat) :
+    (attackTap board ids).length = board.length := by simp [attackTap]
+
+theorem attackTap_get (board : List Permanent) (ids : List Nat) (i : Nat) (hi : i < board.length) :
+    (attackTap board ids)[i]'(by simpa using hi) =
+      if i ∈ ids then {board[i] with tapped := !vigilance board[i].card} else board[i] := by
+  simp [attackTap]
+
+@[simp] theorem attackTap_cards (board : List Permanent) (ids : List Nat) :
+    (attackTap board ids).map (·.card) = board.map (·.card) := by
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    have hi : i < board.length := by simpa using h2
+    simp only [List.getElem_map, attackTap_get board ids i hi]
+    split <;> rfl
+
+@[simp] theorem attackTap_ids (board : List Permanent) (ids : List Nat) :
+    (attackTap board ids).map (·.id) = board.map (·.id) := by
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    have hi : i < board.length := by simpa using h2
+    simp only [List.getElem_map, attackTap_get board ids i hi]
+    split <;> rfl
+
+def tapSeat (s : Seat) (i : Nat) : Seat := {s with board := attackTap s.board [i]}
 
 def attack (s : State) (i : Nat) (a : Permanent) : State :=
   {s with seats := fun p => if p = s.active then tapSeat (s.seats p) i else s.seats p
           combat := s.combat ++ [⟨a.id, [], false, []⟩]}
 
-def Eligible (a : Permanent) : Prop := ¬land a.card ∧ a.tapped = false ∧ a.sick = false
+def Eligible (a : Permanent) : Prop := ¬land a.card ∧ a.tapped = false ∧ (a.sick = false ∨ haste a.card = true)
 
 theorem tapSeat_valid {white s} (h : seatValid white s) (i : Nat) :
     seatValid white (tapSeat s i) := by
@@ -20,28 +49,28 @@ theorem tapSeat_valid {white s} (h : seatValid white s) (i : Nat) :
   · simpa [tapSeat, allCards] using h.1
   · simpa [tapSeat] using h.2.2.2.2.2.1
   · intro p hp
-    change p ∈ tap s.board [i] at hp
+    change p ∈ attackTap s.board [i] at hp
     obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp hp
     have hj' : j < s.board.length := by simpa [tapSeat] using hj
     have ho := h.2.2.2.2.2.2 s.board[j] (List.getElem_mem hj')
-    rw [tap_get s.board [i] j hj'] at he
+    rw [attackTap_get s.board [i] j hj'] at he
     split at he <;> subst p <;> exact ho
 
 theorem tapped_stays (board : List Permanent) (i : Nat) (a : Permanent)
-    (ha : a ∈ board) (ht : a.tapped = true) : a ∈ tap board [i] := by
+    (ha : a ∈ board) (ht : a.tapped = !vigilance a.card) : a ∈ attackTap board [i] := by
   obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp ha
-  have hlen : j < (tap board [i]).length := by simpa using hj
+  have hlen : j < (attackTap board [i]).length := by simpa using hj
   have hm := List.getElem_mem hlen
-  rw [tap_get board [i] j hj] at hm
+  rw [attackTap_get board [i] j hj] at hm
   split at hm
-  · have heq : {a with tapped := true} = a := by cases a; simp_all
+  · have heq : {a with tapped := !vigilance a.card} = a := by cases a; simp_all
     simpa only [he, heq] using hm
   · simpa [he] using hm
 
 theorem tapped_selected (board : List Permanent) (i : Nat) (hi : i < board.length) :
-    {board[i] with tapped := true} ∈ tap board [i] := by
-  have hm := List.getElem_mem (l := tap board [i]) (n := i) (by simpa using hi)
-  simpa [tap_get board [i] i hi] using hm
+    {board[i] with tapped := !vigilance board[i].card} ∈ attackTap board [i] := by
+  have hm := List.getElem_mem (l := attackTap board [i]) (n := i) (by simpa using hi)
+  simpa [attackTap_get board [i] i hi] using hm
 
 theorem board_nodup {decks s} (h : Valid decks s) (p : Player) :
     ((s.seats p).board.map Permanent.id).Nodup := by
@@ -54,19 +83,9 @@ theorem id_unique {decks s} (h : Valid decks s) (p : Player) (a b : Permanent)
     (ha : a ∈ (s.seats p).board) (hb : b ∈ (s.seats p).board) (hid : a.id = b.id) : a = b :=
   List.inj_on_of_nodup_map (board_nodup h p) ha hb hid
 
-theorem fresh_attacker {decks s} (h : Valid decks s) (a : Permanent)
-    (ha : a ∈ (s.seats s.active).board) (ht : a.tapped = false) :
-    a.id ∉ s.combat.map Combat.attacker := by
-  intro hm
-  obtain ⟨c, hc, he⟩ := List.mem_map.mp hm
-  obtain ⟨b, hb, hid, _, hbt, _, _⟩ := h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c hc |>.1
-  have hab := id_unique h s.active a b ha hb (he.symm.trans hid.symm)
-  subst b
-  simp_all
-
 abbrev Entry (s : State) (c : Combat) : Prop :=
     (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
-      a.tapped = true ∧ a.sick = false ∧ c.assigned.sum ≤ power a.card) ∧
+      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assigned.sum ≤ power a.card) ∧
     c.assigned.length = c.blockers.length ∧
     (c.blockers ≠ [] → c.blocked = true) ∧
     (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,
@@ -78,10 +97,10 @@ set_option maxHeartbeats 2000000 in
 theorem attack_valid {decks s} (h : Valid decks s)
     (hp : s.phase = .attack) (ho : s.outcome = none)
     (i : Nat) (a : Permanent) (hi : i < (s.seats s.active).board.length)
-    (ha : (s.seats s.active).board[i] = a) (he : Eligible a) :
+    (ha : (s.seats s.active).board[i] = a) (he : Eligible a)
+    (hfresh : a.id ∉ s.combat.map Combat.attacker) :
     Valid decks (attack s i a) := by
   have ham : a ∈ (s.seats s.active).board := ha ▸ List.getElem_mem hi
-  have hfresh := fresh_attacker h a ham he.2.1
   have hseats : ∀ p, seatValid (decks p) ((attack s i a).seats p) := by
     intro p
     simp only [attack]
@@ -102,7 +121,7 @@ theorem attack_valid {decks s} (h : Valid decks s)
       refine ⟨⟨b, ?_, hid, hland, ht, hsick, hsum⟩, hlen, hblocked, ?_, hattack, hblock⟩
       · simpa [attack, tapSeat] using tapped_stays (s.seats s.active).board i b hb ht
       · simpa [attack] using hblocks
-    · refine ⟨⟨{a with tapped := true}, ?_, rfl, he.1, rfl, he.2.2, by simp⟩, by simp,
+    · refine ⟨⟨{a with tapped := !vigilance a.card}, ?_, rfl, he.1, rfl, he.2.2, by simp⟩, by simp,
         by simp, by simp, by simp, ?_⟩
       · simpa [attack, tapSeat, ha] using tapped_selected (s.seats s.active).board i hi
       · simp [attack, hp]
@@ -184,13 +203,13 @@ theorem finish_attacks_budget (s : State) (h : Budget s) : Budget (finishAttacks
   split_ifs <;> exact h
 
 theorem tap_single (board : List Permanent) (i : Nat) (a : Permanent)
-    (ha : board[i]? = some a) : tap board [i] = board.set i {a with tapped := true} := by
+    (ha : board[i]? = some a) : attackTap board [i] = board.set i {a with tapped := !vigilance a.card} := by
   obtain ⟨hi, he⟩ := List.getElem?_eq_some_iff.mp ha
   apply List.ext_getElem
   · simp
   · intro j hj1 hj2
     have hj : j < board.length := by simpa using hj1
-    rw [tap_get board [i] j hj]
+    rw [attackTap_get board [i] j hj]
     by_cases hji : j = i
     · subst j; simp [he]
     · simp [hji, Ne.symm hji]

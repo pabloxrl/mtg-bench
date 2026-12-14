@@ -10,21 +10,23 @@ inductive Prefix : Game → List U8 → Game → Prop where
       Prefix middle ids last → Prefix g (id::ids) last
 
 theorem eligible_set {ps : List Permanent} {n : Nat} {p q : Permanent}
-    (hq : q ∈ ps.set n {p with tapped := true}) (ht : q.tapped = false) : q ∈ ps := by
+    (hq : q ∈ ps.set n {p with tapped := !Keywords.vigilance p.card.val}) (hne : q.id ≠ p.id) : q ∈ ps := by
   obtain ⟨j,hj,he⟩ := List.getElem_of_mem hq
   have hb : j < ps.length := by simpa using hj
   rw [List.getElem_set] at he
   split at he
-  · subst q; contradiction
+  · subst q; exact False.elim (hne rfl)
   · exact he ▸ List.getElem_mem hb
 
 theorem effect_eligible {g id middle} (h : Composition.Effect g (.Attack id) middle)
     {ids} (he : EligibleIDs middle ids) : EligibleIDs g ids := by
   obtain ⟨n,p,board,combat,hn,hp,hid,hb,hc,rfl⟩ := h
-  intro id hi
-  obtain ⟨q,hq,hqid,hl,ht,hs⟩ := he id hi
+  intro next hi
+  obtain ⟨q,hq,hqid,hl,ht,hs,hfresh⟩ := he next hi
   rw [updated_seat,hb] at hq
-  exact ⟨q,eligible_set hq ht,hqid,hl,ht,hs⟩
+  have fresh : q.id ∉ g.combat.val.map Combat.attacker ∧ q.id ≠ id := by
+    simpa [hc,List.map_append,CombatAPI.newCombat] using hfresh
+  exact ⟨q,eligible_set hq (by simpa [hid] using fresh.2),hqid,hl,ht,hs,fresh.1⟩
 
 theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
     (hp : g.phase = .Attack) (ho : g.outcome = none) (h : Prefix g ids last) :
@@ -46,12 +48,12 @@ theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
       obtain ⟨_,_,actions,hm,ha⟩ := hs.1.1.mp rfl
       have hm' : actions = CombatAPI.attackMenu g := by simpa [InterfaceMenu.Menu,ho,hp] using hm
       rw [hm'] at ha
-      have ha' : Action.Attack id ∈ CombatMenus.attacks (seat g).board.val := by
+      have ha' : Action.Attack id ∈ CombatMenus.attacks g.combat.val (seat g).board.val := by
         simpa [CombatAPI.attackMenu] using ha
       intro x hx
       have hx' : x = id := by simpa using hx
       subst x
-      exact (CombatMenus.attack_mem _ _).mp ha'
+      exact (CombatMenus.attack_mem _ _ _).mp ha'
     refine ⟨hl,hlp,hlo,?_,?_⟩
     · obtain ⟨n,p,board,combat,hn,hp',hid,hb,hc,rfl⟩ := effect
       simpa [hc,List.map_append,CombatAPI.newCombat,List.append_assoc] using hcombat
@@ -83,7 +85,7 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
     have hel := he id (by simp)
     have hlegal : Action.Attack id ∈ CombatAPI.attackMenu g := by
       apply List.mem_append_left
-      exact (CombatMenus.attack_mem _ _).mpr (by simpa using hel)
+      exact (CombatMenus.attack_mem _ _ _).mpr (by simpa using hel)
     obtain ⟨⟨result,middle⟩,hr,hok,hinv⟩ := InterfaceClone.returns
       (CombatInvariant.attack_valid hg.state.toInv hp ho id hlegal)
     dsimp only at hok
@@ -96,13 +98,15 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
     have hremain : EligibleIDs
         {g with seats := g.seats.set (OpeningTransition.actorIndex g.actor) {seat g with board},combat} ids := by
       intro next hnext
-      obtain ⟨q,hq,hqid,hland,ht,hsk⟩ := he next (by simp [hnext])
-      refine ⟨q,?_,hqid,hland,ht,hsk⟩
-      rw [updated_seat,hboard]
-      apply set_preserves _ n.val p _ q hlookup hq
-      intro eq
-      have heq : next = id := hqid.symm.trans ((congrArg Permanent.id eq).trans hid)
-      exact hnd.1 (heq ▸ hnext)
+      obtain ⟨q,hq,hqid,hland,ht,hsk,hfresh⟩ := he next (by simp [hnext])
+      refine ⟨q,?_,hqid,hland,ht,hsk,?_⟩
+      · rw [updated_seat,hboard]
+        apply set_preserves _ n.val p _ q hlookup hq
+        intro eq
+        have heq : next = id := hqid.symm.trans ((congrArg Permanent.id eq).trans hid)
+        exact hnd.1 (heq ▸ hnext)
+      · have hne : next ≠ id := by intro eq; exact hnd.1 (eq ▸ hnext)
+        simpa [hcombat,List.map_append,CombatAPI.newCombat,hqid,hne] using hfresh
     obtain ⟨last,tail⟩ := ih hs.2 hp ho hnd.2 hremain
     exact ⟨last,.cons hr tail⟩
 

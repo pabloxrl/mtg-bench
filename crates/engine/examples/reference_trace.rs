@@ -18,6 +18,7 @@ fn run() -> Result<(), String> {
         "mulligan-twice",
         "spread",
         "probes",
+        "combat-probes",
     ]
     .contains(&strategy)
     {
@@ -25,6 +26,7 @@ fn run() -> Result<(), String> {
     }
     let mut game = Game::new(seed, decks);
     let mut probed = [false; 2];
+    let mut combat_probed = [false; 2];
     println!("mtg-bench-debug-trace-v1");
     println!("state\t{game:?}");
     for _ in 0..10000 {
@@ -51,6 +53,53 @@ fn run() -> Result<(), String> {
                     println!("state\t{game:?}");
                     probed[slot] = true;
                 }
+            }
+        }
+        if strategy == "combat-probes" {
+            let rejected = if observation.phase == Phase::Attack
+                && observation.combat.is_empty()
+                && !combat_probed[0]
+            {
+                observation.boards[actor.index()]
+                    .iter()
+                    .find(|p| !p.card.is_land() && !p.tapped && p.sick && !p.card.keywords().haste)
+                    .map(|p| (0, Action::Attack(p.id)))
+            } else if observation.phase == Phase::Block && !combat_probed[1] {
+                observation.boards[actor.index()]
+                    .iter()
+                    .filter(|p| {
+                        !p.card.is_land()
+                            && !p.tapped
+                            && !p.card.keywords().flying
+                            && !p.card.keywords().reach
+                    })
+                    .find_map(|p| {
+                        observation.combat.iter().find_map(|c| {
+                            observation.boards[actor.other().index()]
+                                .iter()
+                                .find(|a| a.id == c.attacker && a.card.keywords().flying)
+                                .map(|_| {
+                                    (
+                                        1,
+                                        Action::Block {
+                                            blocker: p.id,
+                                            attacker: c.attacker,
+                                        },
+                                    )
+                                })
+                        })
+                    })
+            } else {
+                None
+            };
+            if let Some((slot, rejected)) = rejected {
+                let before = game.clone();
+                if game.apply(actor, rejected.clone()).is_ok() || game != before {
+                    return Err("combat rejection probe was accepted or changed state".into());
+                }
+                println!("action\t{actor:?}\tRejected({rejected:?})");
+                println!("state\t{game:?}");
+                combat_probed[slot] = true;
             }
         }
         let action = if strategy == "spread" && observation.phase == Phase::Damage {

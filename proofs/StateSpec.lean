@@ -47,18 +47,33 @@ structure State where
 
 def other : Player → Player | .one => .two | .two => .one
 def deck (white : mtg_engine.cards.Deck) : List Nat :=
-  let base := if white = .White then 7 else 0
-  List.replicate 16 base ++ (List.range 6).flatMap (fun n => List.replicate 4 (if white = .RegistryFixture ∧ n = 1 then 14 else base + n + 1))
+  match white with
+  | .Green => List.replicate 16 0 ++ [1,2,3,4,5,6].flatMap (List.replicate 4)
+  | .White => List.replicate 16 7 ++ [8,9,10,11,12,13].flatMap (List.replicate 4)
+  | .RegistryFixture => List.replicate 16 0 ++ [1,14,3,4,5,6].flatMap (List.replicate 4)
+  | .ReachFixture => List.replicate 16 0 ++ [1,17,18,4,5,6].flatMap (List.replicate 4)
+  | .FlyingFixture => List.replicate 16 7 ++ [8,9,10,11,15,16].flatMap (List.replicate 4)
+  | .HasteFixture => List.replicate 16 19 ++ List.replicate 12 20 ++ List.replicate 12 21
+
+def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
+  | .White | .FlyingFixture => .White
+  | .HasteFixture => .Red
+  | _ => .Green
+
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
-def land (c : Nat) : Prop := c = 0 ∨ c = 7
-def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2] : List Nat)[c]!
-def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2] : List Nat)[c]!
+def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2] : List Nat)[c]!
+def flying (id : Nat) : Bool := id == 15 || id == 16
+def reach (id : Nat) : Bool := id == 17 || id == 18
+def vigilance (id : Nat) : Bool := id == 15 || id == 16
+def haste (id : Nat) : Bool := id == 20 || id == 21
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
 def seatValid (white : mtg_engine.cards.Deck) (s : Seat) : Prop :=
   (allCards s).Perm (deck white) ∧ s.life ≤ 20 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
-  ∀ p ∈ s.board, p.card < 15 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
+  ∀ p ∈ s.board, p.card < 22 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/
@@ -86,7 +101,7 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
   (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
   (∀ c ∈ s.combat,
     (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
-      a.tapped = true ∧ a.sick = false ∧ c.assigned.sum ≤ power a.card) ∧
+      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assigned.sum ≤ power a.card) ∧
     c.assigned.length = c.blockers.length ∧
     (c.blockers ≠ [] → c.blocked = true) ∧
     (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,

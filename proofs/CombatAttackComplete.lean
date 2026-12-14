@@ -7,7 +7,8 @@ open CombatReach CombatInvariant CombatAPI DeploymentAPI CombatMenus OpeningTran
 
 def EligibleIDs (g : Game) (ids : List U8) : Prop :=
   ∀ id ∈ ids, ∃ p ∈ (seat g).board.val, p.id = id ∧
-    ¬(p.card.val = 0 ∨ p.card.val = 7) ∧ p.tapped = false ∧ p.sick = false
+    ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) ∧ p.tapped = false ∧ (p.sick = false ∨ Keywords.haste p.card.val = true) ∧
+    p.id ∉ g.combat.val.map Combat.attacker
 
 theorem set_preserves {α : Type} (xs : List α) (n : Nat) (old fresh q : α)
     (hn : xs[n]? = some old) (hq : q ∈ xs) (hne : q ≠ old) : q ∈ xs.set n fresh := by
@@ -47,7 +48,7 @@ theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Attack) (ho : g.ou
     have hel := he id (by simp)
     have hlegal : Action.Attack id ∈ attackMenu g := by
       apply List.mem_append_left
-      exact (attack_mem _ _).mpr (by simpa using hel)
+      exact (attack_mem _ _ _).mpr (by simpa using hel)
     refine ⟨.Attack id,?_⟩
     apply WP.spec_mono (WP.spec_and (attack_valid h hp ho id hlegal)
       (CombatAPI.attack g (attack_domain h hp ho) id (combat_bound h) hlegal))
@@ -55,13 +56,14 @@ theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Attack) (ho : g.ou
     refine ⟨hok,?_⟩
     have hremain : EligibleIDs {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ids := by
       intro next hnext
-      obtain ⟨q,hq,hqid,hland,ht,hsk⟩ := he next (by simp [hnext])
-      refine ⟨q,?_,hqid,hland,ht,hsk⟩
-      rw [updated_seat,hboard]
-      apply set_preserves _ n.val p _ q hlookup hq
-      intro eq
-      have heq : next = id := hqid.symm.trans ((congrArg Permanent.id eq).trans hid)
-      exact hnd.1 (heq ▸ hnext)
+      obtain ⟨q,hq,hqid,hland,ht,hsk,hfresh⟩ := he next (by simp [hnext])
+      have hne : next ≠ id := by intro eq; exact hnd.1 (eq ▸ hnext)
+      refine ⟨q,?_,hqid,hland,ht,hsk,?_⟩
+      · rw [updated_seat,hboard]
+        apply set_preserves _ n.val p _ q hlookup hq
+        intro eq
+        exact hne (hqid.symm.trans ((congrArg Permanent.id eq).trans hid))
+      · simpa [hcombat,List.map_append,newCombat,hqid,hne] using hfresh
     have hr := ih hinv hp ho hnd.2 hremain
     apply mono hr
     intro r ⟨hv,ha⟩

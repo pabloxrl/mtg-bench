@@ -22,11 +22,11 @@ theorem affordable {a b} (h : Covers a b) (c : cards.Card)
   rw [payable_budget b c (mono_color h _ hm)]
   exact Nat.le_trans ((payable_budget a c hm).mp hp) h.2
 
-theorem combat {a b} (h : Covers a b) (cs : List Combat) :
-    CombatMenus.attacks a = CombatMenus.attacks b ∧
-      CombatMenus.blocks cs a = CombatMenus.blocks cs b := by
-  rw [← (combat_menus a cs).1,← (combat_menus b cs).1,
-    ← (combat_menus a cs).2,← (combat_menus b cs).2,h.1]
+theorem combat {a b} (h : Covers a b) (ab : List Permanent) (cs : List Combat) :
+    CombatMenus.attacks cs a = CombatMenus.attacks cs b ∧
+      CombatMenus.blocks ab cs a = CombatMenus.blocks ab cs b := by
+  rw [← (combat_menus a ab cs).1,← (combat_menus b ab cs).1,
+    ← (combat_menus a ab cs).2,← (combat_menus b ab cs).2,h.1]
   exact ⟨rfl,rfl⟩
 
 theorem power {a b} (h : Covers a b) (id : U8) :
@@ -123,7 +123,7 @@ theorem main_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv deck
     | some c =>
       have hm := ManaView.hand_color hg hp ho c (List.mem_of_getElem? hc)
       have hb := e.boards g.active
-      by_cases hl : c.val = 0 ∨ c.val = 7
+      by_cases hl : c.val = 0 ∨ c.val = 7 ∨ c.val = 19
       · simp only [hl,↓reduceIte]; exact List.Subset.refl _
       · simp only [hl,↓reduceIte]
         change (if (Mana.paymentSpec (boardAt g g.active) c).isSome then _ else _) ⊆ _
@@ -152,17 +152,20 @@ theorem other_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv dec
     rw [← DeploymentAPI.seat_at g,← DeploymentAPI.seat_at h,← e.actor]
     exact e.hand g.actor
   have ha : CombatAPI.attackMenu g = CombatAPI.attackMenu h := by
-    have he := (combat (e.boards g.actor) g.combat.val).1
+    have he := (combat (e.boards g.actor) (ManaGame.boardAt g g.active) g.combat.val).1
     unfold CombatAPI.attackMenu
-    change CombatMenus.attacks (ManaGame.boardAt g g.actor) ++ _ =
-      CombatMenus.attacks (ManaGame.boardAt h h.actor) ++ _
-    rw [← e.actor,he]
-  have hb : CombatAPI.blockMenu g = CombatAPI.blockMenu h := by
-    have he := (combat (e.boards g.actor) g.combat.val).2
-    unfold CombatAPI.blockMenu
-    change CombatMenus.blocks g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
-      CombatMenus.blocks h.combat.val (ManaGame.boardAt h h.actor) ++ _
+    change CombatMenus.attacks g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
+      CombatMenus.attacks h.combat.val (ManaGame.boardAt h h.actor) ++ _
     rw [← e.actor,← e.combat,he]
+  have hb : CombatAPI.blockMenu g = CombatAPI.blockMenu h := by
+    have he := (combat (e.boards g.actor) (ManaGame.boardAt g g.active) g.combat.val).2
+    unfold CombatAPI.blockMenu
+    change CombatMenus.blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
+      CombatMenus.blocks (TwoDeck.atPlayer h.seats (TwoDeck.player h.active)).board.val h.combat.val (ManaGame.boardAt h h.actor) ++ _
+    have hab := ManaObservation.blocks_attackers (e.boards g.active).1 g.combat.val (ManaGame.boardAt h g.actor)
+    change CombatMenus.blocks (ManaGame.boardAt g g.active) g.combat.val (ManaGame.boardAt g g.actor) ++ _ =
+      CombatMenus.blocks (ManaGame.boardAt h h.active) h.combat.val (ManaGame.boardAt h h.actor) ++ _
+    rw [← e.actor,← e.active,← e.combat,he,hab]
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
     have he := power (e.boards g.active) c.attacker

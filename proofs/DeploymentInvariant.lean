@@ -117,7 +117,7 @@ theorem preserves {decks g} (h : Inv decks g) (d : Domain g)
 theorem play_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7)
+    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19)
     (hland : g.land_played = false) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧
       Inv decks r.2 ∧ Effect g i true [] r.2 ⦄ := by
@@ -129,7 +129,7 @@ theorem play_valid {decks g} (h : Inv decks g)
 theorem cast_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7))
+    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19))
     (hm : Mana.Payable (seat g).board.val (seat g).hand.val[i.val]!) :
     Game.apply g g.actor (.Cast i) ⦃ r => r.1 = .Ok () ∧
       Inv decks r.2 ∧ ∃ ids,
@@ -141,15 +141,15 @@ theorem cast_valid {decks g} (h : Inv decks g)
   exact ⟨hr, preserves h d i false ids g' hi he, ids, hpay, he⟩
 
 theorem deck_color (white : mtg_engine.cards.Deck) (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
-    (Mana.facts c).color = if white = .White then .White else .Green := by
+    (Mana.facts c).color = TwoDeck.deckColor white := by
   have hbound := DeploymentState.deck_supported white c.val hc
-  have hfinite : ∀ i : Fin 15, i.val ∈ TwoDeck.deck white →
-      (cards.CATALOG.val[i.val]!).color = (if white = .White then cards.Color.White else .Green) := by
-    cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, cards.CATALOG, List.range_succ]
+  have hfinite : ∀ i : Fin 22, i.val ∈ TwoDeck.deck white →
+      (cards.CATALOG.val[i.val]!).color = (TwoDeck.deckColor white) := by
+    cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, TwoDeck.deckColor, cards.CATALOG, List.range_succ]
   exact hfinite ⟨c.val, hbound⟩ hc
 
 theorem seat_monocolor (white : mtg_engine.cards.Deck) (s : Seat) (h : TwoDeck.seatValid white (TwoDeck.seat s)) :
-    ManaChoices.Monocolor s.board.val (if white = .White then .White else .Green) := by
+    ManaChoices.Monocolor s.board.val (TwoDeck.deckColor white) := by
   intro p hp _
   apply deck_color white p.card
   apply h.1.mem_iff.mp
@@ -159,7 +159,7 @@ theorem seat_monocolor (white : mtg_engine.cards.Deck) (s : Seat) (h : TwoDeck.s
 
 theorem monocolor {decks g} (h : Inv decks g) :
     ManaChoices.Monocolor (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val
-      (if decks (TwoDeck.player g.active) = .White then .White else .Green) := by
+      (TwoDeck.deckColor (decks (TwoDeck.player g.active))) := by
   apply seat_monocolor
   exact h.valid.1 (TwoDeck.player g.active)
 
@@ -167,7 +167,7 @@ theorem choices_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (seat g).hand.val) :
     Game.payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
-      (if decks (TwoDeck.player g.active) = .White then .White else .Green) r ⦄ := by
+      (TwoDeck.deckColor (decks (TwoDeck.player g.active))) r ⦄ := by
   have d := domain h hp ho
   apply ManaChoices.payment_choice_refines g c (d.hand_cards c hc)
   · simpa [← d.actor] using d.board_bound
