@@ -89,6 +89,16 @@ life-growth facts across the checked damage step. `AdvancedMenus` checks the
 actual damage-phase menu, including optional player allocation followed by all
 blocker choices. This is separate from the coarse arithmetic safety bound used
 inside the loop proof and is needed for two-step and whole-game composition.
+`AdvancedClock` separates the turn's pre-combat, early-step and completed-combat
+life allowances. `AdvancedNoncombat` proves that unlisted participants receive
+no damage. `AdvancedStepDomain` derives the second resolution call's required
+board, allocation, graveyard and numeric conditions from the first checked step
+and pruning. `AdvancedAdvance.advance` checks the actual extracted two-step
+orchestrator against an independent sequencing relation, including early lethal
+termination and a return for normal-step allocation choices. It preserves the
+phase-dependent life bound. Its input domain still needs initialization and
+preservation from all typed API actions; no whole-game claim follows yet.
+
 All these modules are included in `scripts/check-engine`; no predecessor proof
 or acceptance check has been removed. The existing transition/composition chain
 still needs adaptation before full verification can pass.

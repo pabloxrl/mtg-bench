@@ -92,4 +92,103 @@ theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedAccum
     have h0 := hgain .One <;> have h1 := hgain .Two <;>
     simp [index, seatAt, TwoDeck.atPlayer, TwoDeck.player] at h0 h1 hal hdl ⊢ <;> omega
 
+def SeatSafe (s : Seat) : Prop :=
+  s.board.length ≤ 40 ∧
+  (∀ a ∈ s.board.val, ∀ b ∈ s.board.val, a.id = b.id → a = b) ∧
+  (∀ p ∈ s.board.val, p.card.val < 32) ∧
+  (∀ p ∈ s.board.val, p.id.val < 80)
+
+theorem marked_safe {s r : Seat} {damage : Array U16 80#usize}
+    (h : Marked s r damage) (hs : SeatSafe s) : SeatSafe r :=
+  ⟨h.bound hs.1, marked_unique h hs.2.1, h.cards hs.2.2.1, h.ids hs.2.2.2⟩
+
+theorem killed_safe {s r : Seat} {dt : Array Bool 80#usize}
+    (h : Killed s r dt) (hs : SeatSafe s) : SeatSafe r := by
+  refine ⟨?_, killed_unique h hs.2.1, ?_, ?_⟩
+  · change r.board.val.length ≤ 40
+    rw [h.board]
+    exact Nat.le_trans (AdvancedDeaths.survivors_length dt s.board.val) hs.1
+  · intro p hp; exact hs.2.2.1 p (killed_origin h p hp)
+  · intro p hp; exact hs.2.2.2 p (killed_origin h p hp)
+
+theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAccumulate.Domain g) :
+    AdvancedAccumulate.Domain r := by
+  obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := heffect
+  have hs : ∀ p, SeatSafe (TwoDeck.atPlayer (hurtSeats g al dl) (TwoDeck.player p)) := by
+    intro p
+    have hb := (hurt_properties g al dl p).1
+    exact ⟨by rw [hb]; exact h.boards p,
+      by rw [hb]; exact h.unique p,
+      by rw [hb]; exact h.cards p,
+      by rw [hb]; exact h.ids p⟩
+  have hs0 := killed_safe ho0 (marked_safe hm0 (hs .One))
+  have hs1 := killed_safe ho1 (marked_safe hm1 (hs .Two))
+  have hrboard : ∀ p, board r p = (match p with | .One => o0 | .Two => o1).board := by
+    intro p
+    cases p <;> simp [hr, board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, List.getElem_set]
+  refine ⟨?_,?_,?_,?_⟩
+  · intro p; rw [hrboard]; cases p
+    · exact hs0.1
+    · exact hs1.1
+  · intro p; rw [hrboard]; cases p
+    · exact hs0.2.1
+    · exact hs1.2.1
+  · intro p; rw [hrboard]; cases p
+    · exact hs0.2.2.1
+    · exact hs1.2.2.1
+  · intro p; rw [hrboard]; cases p
+    · exact hs0.2.2.2
+    · exact hs1.2.2.2
+
+theorem retained_bounds (g r : Game)
+    (hr : r = {g with combat := r.combat})
+    (he : r.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries g g.combat.val)
+    (hc : g.combat.length ≤ 40) (hb : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    r.combat.length ≤ 40 ∧
+    (∀ c ∈ r.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length = c.blockers.length ∧
+      c.assigned_player.val = 0 ∧ CombatAllocation.total c.assigned.val = 0) := by
+  constructor
+  · have hl := congrArg List.length he
+    simp only [List.length_map, AdvancedSurvivors.entries] at hl
+    have hbnd := List.length_filter_le (fun c => live g g.active c.attacker) g.combat.val
+    change r.combat.val.length ≤ 40
+    change g.combat.val.length ≤ 40 at hc
+    omega
+  · intro c hcm
+    have hm : TwoDeck.combat c ∈ AdvancedSurvivors.entries g g.combat.val := by
+      rw [← he]; exact List.mem_map.mpr ⟨c,hcm,rfl⟩
+    simp only [AdvancedSurvivors.entries, List.mem_map, List.mem_filter] at hm
+    obtain ⟨old,⟨hold,_⟩,heq⟩ := hm
+    have hbl := congrArg (fun c : TwoDeck.Combat => c.blockers.length) heq
+    have hal := congrArg (fun c : TwoDeck.Combat => c.assigned.length) heq
+    have hap := congrArg TwoDeck.Combat.assignedPlayer heq
+    have has := congrArg (fun c : TwoDeck.Combat => c.assigned.sum) heq
+    simp only [AdvancedSurvivors.entry, TwoDeck.combat, List.length_map, List.length_replicate,
+      List.sum_replicate, Nat.mul_zero] at hbl hal hap has
+    have hfilter := List.length_filter_le (live g (Foundation.other g.active)) old.blockers.val
+    have h40 : old.blockers.val.length ≤ 40 := hb old hold
+    change c.blockers.val.length ≤ 40 ∧ c.assigned.val.length = c.blockers.val.length ∧ _
+    exact ⟨by simpa [AdvancedSurvivors.Blockers] using (hbl ▸ Nat.le_trans hfilter h40),
+      by omega, hap.symm, by simpa [CombatAllocation.total] using has.symm⟩
+
+theorem marked_capacity {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r damage) :
+    r.graveyard.length + r.board.length = s.graveyard.length + s.board.length := by
+  rw [h.graveyard, marked_length h]
+
+theorem effect_capacity {g r : Game} (heffect : Effect g r) :
+    ∀ p, (seatAt r p).graveyard.length + (seatAt r p).board.length =
+      (seatAt g p).graveyard.length + (seatAt g p).board.length := by
+  obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := heffect
+  have h0 := (killed_capacity ho0).trans (marked_capacity hm0)
+  have h1 := (killed_capacity ho1).trans (marked_capacity hm1)
+  have hp0 := hurt_properties g al dl .One
+  have hp1 := hurt_properties g al dl .Two
+  dsimp only [TwoDeck.player] at hp0 hp1
+  rw [hp0.1, hp0.2] at h0
+  rw [hp1.1, hp1.2] at h1
+  intro p
+  cases p <;> simp only [hr, seatAt, TwoDeck.player, TwoDeck.atPlayer, Array.set_val_eq, List.getElem_set]
+  · simpa [seatAt, TwoDeck.atPlayer, TwoDeck.player] using h0
+  · simpa [seatAt, TwoDeck.atPlayer, TwoDeck.player] using h1
+
 end AdvancedPreservation

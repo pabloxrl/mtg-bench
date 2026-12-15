@@ -51,7 +51,7 @@ theorem attack_illegal (g : Game) (h : AttackDomain g) (a : Action)
 
 def newCombat (id : U8) : Combat :=
   { attacker := id, blockers := alloc.vec.Vec.new U8, blocked := false,
-    assigned := alloc.vec.Vec.new U16 }
+    assigned := alloc.vec.Vec.new U16, assigned_player := 0#u16 }
 
 /-- The selected permanent taps unless vigilant; one fresh empty combat record is appended.
     Exact ordered frame includes every seat, zone and non-combat game field. -/

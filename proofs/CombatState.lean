@@ -39,7 +39,7 @@ def tapSeat (s : Seat) (i : Nat) : Seat := {s with board := attackTap s.board [i
 
 def attack (s : State) (i : Nat) (a : Permanent) : State :=
   {s with seats := fun p => if p = s.active then tapSeat (s.seats p) i else s.seats p
-          combat := s.combat ++ [⟨a.id, [], false, []⟩]}
+          combat := s.combat ++ [⟨a.id, [], false, [], 0⟩]}
 
 def Eligible (a : Permanent) : Prop := ¬land a.card ∧ a.tapped = false ∧ (a.sick = false ∨ haste a.card = true)
 
