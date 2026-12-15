@@ -1115,7 +1115,7 @@
     "proofs/TurnState.lean": "23d23f1e80ada7060ee416aede603fe36b9f0e1d2e24888fb17c280f3145be1a",
     "proofs/coverage.json": "cca15439b193e7ad93522ead97f265e62863f8d227b6c3b08e6a1c7747b50855",
     "proofs/engine-extraction.sha256": "7bdb646d1532060ac2bd5c5f2d13cb6deb1cdca5544461289523bb355089bfae",
-    "proofs/extraction.sha256": "662ce56f6ef4523d725672c24b375bafd3c4ebac5de505195c695862c44b0235",
+    "proofs/extraction.sha256": "ccb23fe587a868d2331567276ab886f19a3c9176c69630435801e4f5af0f0f5d",
     "proofs/generated/MtgEngine.lean": "82f259cf429518ca3daf82bde5cb10b4dc79f9fb18ae595fba98eedc2c46067b",
     "proofs/generated/MtgKernel.lean": "cb16f43616b2a6e7898f2b4b4e5d882fb09033694a9169bf44b0d6db11161db2",
     "proofs/generated/mtg_engine.llbc": "cf8570d929762a74166641f737f861f52c71979c1e016630a895f4321d1fdf6e",
