@@ -1,50 +1,58 @@
 import DecisionTrace
+import AdvancedAllocationAudit
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AllocationBatch
-open CombatAllocationPlan CombatSnapshot CombatIncrement CombatAllocation
+open AdvancedAllocationTargets AdvancedAllocationAudit AdvancedAllocationLegality AdvancedAllocationContext
+
+/-- Allocation traces retain both blocker and player columns. -/
+theorem menu_action_phase {g actions i j} (hm : InterfaceMenu.Menu g actions)
+    (ha : action i j ∈ actions) : g.phase = .Damage := by
+  cases j <;> simp only [action] at ha
+  all_goals
+    cases ho : g.outcome with
+    | some o => simp [InterfaceMenu.Menu,ho] at hm; simp_all
+    | none =>
+      cases hp : g.phase with
+      | Main1 | Main2 =>
+        simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
+        rw [hm] at ha
+        simp only [DeploymentMenus.menu,DeploymentMenus.menuPrefix,List.mem_append,
+          List.mem_cons,List.mem_singleton,reduceCtorEq,List.not_mem_nil,false_or,or_false,List.mem_flatMap] at ha
+        obtain ⟨j,hj,hchoice⟩ := ha
+        unfold DeploymentMenus.choices at hchoice
+        split at hchoice
+        · simp at hchoice
+        · split_ifs at hchoice <;> simp_all
+      | Mulligan =>
+        simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
+        rw [hm] at ha
+        split at ha <;> simp_all
+      | Bottom =>
+        simp [InterfaceMenu.Menu,ho,hp,OpeningActions.bottoms] at hm
+        rw [hm] at ha; simp at ha
+      | Attack =>
+        simp [InterfaceMenu.Menu,ho,hp,CombatAPI.attackMenu,CombatMenus.attacks] at hm
+        rw [hm] at ha; simp at ha
+      | Block =>
+        simp [InterfaceMenu.Menu,ho,hp,CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices] at hm
+        rw [hm] at ha
+        simp only [List.mem_append,List.mem_cons,List.mem_singleton,reduceCtorEq,List.not_mem_nil,false_or,or_false,List.mem_flatMap] at ha
+        obtain ⟨p,hp,hcast⟩ := ha
+        unfold CombatMenus.blockChoices at hcast
+        split_ifs at hcast <;> simp_all
+      | Damage => rfl
+      | Cleanup =>
+        simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
+        rw [hm] at ha; simp at ha
 
 theorem menu_assign_phase {g actions i j} (hm : InterfaceMenu.Menu g actions)
-    (ha : Action.Assign i j ∈ actions) : g.phase = .Damage := by
-  cases ho : g.outcome with
-  | some o => simp [InterfaceMenu.Menu,ho] at hm; simp_all
-  | none =>
-    cases hp : g.phase with
-    | Main1 | Main2 =>
-      simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rw [hm] at ha
-      simp only [DeploymentMenus.menu,DeploymentMenus.menuPrefix,List.mem_append,
-        List.mem_cons,List.mem_singleton,reduceCtorEq,List.not_mem_nil,false_or,or_false,List.mem_flatMap] at ha
-      obtain ⟨j,hj,hchoice⟩ := ha
-      unfold DeploymentMenus.choices at hchoice
-      split at hchoice
-      · simp at hchoice
-      · split_ifs at hchoice <;> simp_all
-    | Mulligan =>
-      simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rw [hm] at ha
-      split at ha <;> simp_all
-    | Bottom =>
-      simp [InterfaceMenu.Menu,ho,hp,OpeningActions.bottoms] at hm
-      rw [hm] at ha; simp at ha
-    | Attack =>
-      simp [InterfaceMenu.Menu,ho,hp,CombatAPI.attackMenu,CombatMenus.attacks] at hm
-      rw [hm] at ha; simp at ha
-    | Block =>
-      simp [InterfaceMenu.Menu,ho,hp,CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices] at hm
-      rw [hm] at ha
-      simp only [List.mem_append,List.mem_cons,List.mem_singleton,reduceCtorEq,List.not_mem_nil,false_or,or_false,List.mem_flatMap] at ha
-      obtain ⟨p,hp,hcast⟩ := ha
-      unfold CombatMenus.blockChoices at hcast
-      split_ifs at hcast <;> simp_all
-    | Damage => rfl
-    | Cleanup =>
-      simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
-      rw [hm] at ha; simp at ha
+    (ha : Action.Assign i j ∈ actions) : g.phase = .Damage :=
+  menu_action_phase (j := some j) hm ha
 
-inductive Prefix : Game → List (U8 × U8) → Game → Prop where
+inductive Prefix : Game → List (U8 × Option U8) → Game → Prop where
   | nil (g) : Prefix g [] g
-  | cons {g a b middle choices last} : Game.apply g g.actor (.Assign a b) = .ok (.Ok (),middle) →
+  | cons {g a b middle choices last} : Game.apply g g.actor (action a b) = .ok (.Ok (),middle) →
       Prefix middle choices last → Prefix g ((a,b)::choices) last
 
 theorem stopped {decks g xs last} (hg : InterfaceSafety.Domain decks g)
@@ -52,87 +60,95 @@ theorem stopped {decks g xs last} (hg : InterfaceSafety.Domain decks g)
   cases h with
   | nil => exact ⟨rfl,rfl⟩
   | @cons g a b middle choices last hr tail =>
-    have hs := Composition.step_refines hg g.actor (.Assign a b)
+    have hs := Composition.step_refines hg g.actor (action a b)
     rw [hr] at hs
     simp only [WP.spec_ok] at hs
     obtain ⟨_,_,actions,hm,ha⟩ := hs.1.1.mp rfl
-    have he := menu_assign_phase hm ha
+    have he := menu_action_phase hm ha
     simp_all
 
-/-- The complete allocation matrix retains blocker identities and each natural
-assigned amount. All blocked attackers assign exactly their power; no ordering,
-lethal-first restriction or cap by blocker toughness is added. -/
-def Resolved (before after : Game) : Prop :=
-  ∃ full, snapshot full = snapshot before ∧ CombatSnapshot.Domain full ∧
-    CombatPending.Next full none ∧
-    (∀ c ∈ full.combat.val, c.blockers.val ≠ [] →
-      total c.assigned.val = CombatPending.attackPower full c.attacker) ∧
-    CombatResolution.Effect full after
+/-- A batch reconstructs a legal matrix for each step that requested choices.
+    An early step can lead to one new normal-step matrix after pruning. The
+    shared Transition also retains any automatically resolved zero-allocation
+    normal step, including its simultaneous damage and deaths. -/
+inductive Resolved : Game → Game → Prop where
+  | complete (target : Target) {before after : Game} : Fits before target →
+      AdvancedAllocationTargets.Resolved before target after → after.phase = .Main2 → Resolved before after
+  | next (target : Target) (middle : Game) {before after : Game} : Fits before target →
+      AdvancedAllocationTargets.Resolved before target middle → before.first_damage_step = true →
+      middle.phase = .Damage → middle.first_damage_step = false → middle.outcome = none →
+      Resolved middle after → Resolved before after
+
+theorem prepend {before mid after} (hs : snapshot mid = snapshot before)
+    (hb : ∀ t, Fits mid t → Fits before t) (h : Resolved mid after) : Resolved before after := by
+  have move {t r} (h : AdvancedAllocationTargets.Resolved mid t r) :
+      AdvancedAllocationTargets.Resolved before t r := by
+    obtain ⟨full,hfull,ht,hn,he⟩ := h
+    exact ⟨full,hfull.trans hs,ht,hn,he⟩
+  cases h with
+  | complete t ht hr hp => exact .complete t (hb t ht) (move hr) hp
+  | next t middle ht hr hf hp hn ho tail =>
+    have he := AdvancedAllocationTargets.snapshot_first hs
+    exact .next t middle (hb t ht) (move hr) (he ▸ hf) hp hn ho tail
+
+theorem completed {before mid after}
+    (hc : MatrixDomain mid) (hs : snapshot mid = snapshot before)
+    (hb : ∀ t, Fits mid t → Fits before t) (hlegal : PlayerSafe mid)
+    (hn : AdvancedPending.Next mid none) (he : AdvancedAdvance.Transition mid after)
+    (hp : after.phase = .Main2) : Resolved before after := by
+  obtain ⟨t,ht⟩ := hc.target
+  have hf := AdvancedAllocationMatrix.target_legal hc.toDomain ht hn hlegal
+  exact .complete t (hb t hf) ⟨mid,hs,ht,hn,he⟩ hp
 
 theorem sound {decks g xs last} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Damage) (h : Prefix g xs last) (hlast : last.phase = .Main2) :
-    Resolved g last := by
+    (hlegal : PlayerSafe g) (hp : g.phase = .Damage) (h : Prefix g xs last)
+    (hlast : last.phase = .Main2) : Resolved g last := by
   induction h with
   | nil g => simp_all
   | @cons g a b middle choices last hr tail ih =>
-    have hs := Composition.step_refines hg g.actor (.Assign a b)
+    have hs := Composition.step_refines hg g.actor (action a b)
     rw [hr] at hs
     simp only [WP.spec_ok] at hs
-    have effect := hs.1.2.2 rfl
-    obtain ⟨i,k,c,v,hic,hatt,hkb,hk,hv,hpower,he⟩ := effect
-    have hc : c ∈ g.combat.val := List.mem_of_getElem? hic
-    have htotal : total (c.assigned.set k v).val = total c.assigned.val + 1 := by
-      rw [alloc.vec.Vec.set_val_eq]
-      exact total_increment c.assigned.val k.val v hk (by simpa [getElem!_pos c.assigned.val k.val hk] using hv)
-    have hsum : total (c.assigned.set k v).val ≤ CombatPending.attackPower g c.attacker := by
-      rw [htotal,hatt]; omega
-    have hmid := domain_update (domain hg.state.toInv) i c hc (c.assigned.set k v)
-      (by simp [alloc.vec.Vec.length,alloc.vec.Vec.set_val_eq]) hsum
-    have hsnap := snapshot_update g i c hic (c.assigned.set k v)
-    rcases he with ⟨hnone,heffect⟩ | ⟨next,hnext,hmiddle⟩
-    · have hphase : middle.phase = .Main2 := by
-        obtain ⟨damage,f,life,m0,m1,out0,out1,hd,hf,hl,hm0,hm1,hk0,hk1,rfl⟩ := heffect
-        rfl
-      obtain ⟨_,rfl⟩ := stopped hs.2 hphase tail
-      exact ⟨_,hsnap,hmid,hnone,CombatPending.none_full hmid.toDomain hnone,heffect⟩
-    · subst middle
-      obtain ⟨full,hsnapshot,hfull,hn,hlegal,heffect⟩ := ih hs.2 hp hlast
-      exact ⟨full,hsnapshot.trans hsnap,hfull,hn,hlegal,heffect⟩
+    obtain ⟨ho,_,actions,hm,ha⟩ := hs.1.1.mp rfl
+    have hm' : CombatAssignMenu.Menu g actions := by
+      simpa [InterfaceMenu.Menu,hp,ho] using hm
+    obtain ⟨mid,hcontext,hsnap,hback,hsafe,hphase,hout,he⟩ :=
+      AdvancedAllocationAudit.effect hg.state.toInv hp ho hlegal hm' ha (hs.1.2.2 rfl)
+    have he' := he
+    have complete (hn : AdvancedPending.Next mid none) (hpm : middle.phase = .Main2) : Resolved g last := by
+      obtain ⟨_,rfl⟩ := stopped hs.2 hpm tail
+      exact completed hcontext.matrix hsnap hback hsafe hn he' hpm
+    cases he with
+    | pending i hn =>
+      exact prepend hsnap hback (ih hs.2 hsafe (hphase.trans hp) hlast)
+    | normal first hn hf heffect => exact complete hn rfl
+    | early_terminal first hn hf heffect ho' => exact complete hn rfl
+    | early_normal first second final hn hf heffect ho' hprune hp' hl => exact complete hn rfl
+    | early_pending first second i hn hf heffect ho' hprune hp' =>
+      obtain ⟨t,ht⟩ := hcontext.matrix.target
+      have hfit := AdvancedAllocationMatrix.target_legal hcontext.matrix.toDomain ht hn hsafe
+      have hpf : middle.phase = .Damage := by
+        rw [hprune.1]
+        rw [AdvancedEffectFacts.frame heffect]
+        exact hcontext.domain.phase
+      have hfmiddle : middle.first_damage_step = false := by rw [hprune.1]; rfl
+      have homiddle : middle.outcome = none := by rw [hprune.1]; exact ho'
+      have hfirst := AdvancedAllocationTargets.snapshot_first hsnap
+      exact .next t middle (hback t hfit) ⟨mid,hsnap,ht,hn,he'⟩ (hfirst ▸ hf) hpf hfmiddle homiddle
+        (ih hs.2 (AdvancedAllocationLegality.advance hsafe he') hpf hlast)
 
-/-- The matrix-based soundness statement agrees with the combat stage's target
-function specification. Only assignment amounts are omitted by snapshot. -/
-theorem target_legal {before full t} (hs : snapshot full = snapshot before)
-    (hf : Full full t)
-    (hl : ∀ c ∈ full.combat.val, c.blockers.val ≠ [] →
-      total c.assigned.val = CombatPending.attackPower full c.attacker) :
-    LegalTarget before t := by
-  have hseats : full.seats = before.seats := congrArg (fun x => x.1) hs
-  have hactive : full.active = before.active := congrArg (fun x => x.2.1) hs
-  have hcombat : full.combat.val.map (fun c => (c.attacker,c.blockers,c.blocked)) =
-      before.combat.val.map (fun c => (c.attacker,c.blockers,c.blocked)) :=
-    congrArg (fun x => x.2.2.2.2.2.2.2.2.2.2.2) hs
-  intro c hc hb
-  have hm : (c.attacker,c.blockers,c.blocked) ∈
-      full.combat.val.map (fun c => (c.attacker,c.blockers,c.blocked)) := by
-    rw [hcombat]; exact List.mem_map.mpr ⟨c,hc,rfl⟩
-  obtain ⟨d,hd,he⟩ := List.mem_map.mp hm
-  have ha : d.attacker = c.attacker := congrArg Prod.fst he
-  have hblocks : d.blockers = c.blockers := congrArg (fun x => x.2.1) he
-  have ht := hl d hd (by simpa only [hblocks] using hb)
-  have heq := hf d hd
-  have hsum : (targetList t d).sum = total d.assigned.val := by
-    rw [← heq]; rfl
-  rw [← hsum] at ht
-  simpa only [targetList,ha,hblocks,CombatPending.attackPower,CombatPending.board,
-    hseats,hactive] using ht
+/-- Reconstructed targets satisfy combined power and trample lethality. -/
+theorem target_legal {g t} (hd : CombatPending.Domain g) (ht : Full g t)
+    (hn : AdvancedPending.Next g none) (hs : PlayerSafe g) : Fits g t :=
+  AdvancedAllocationMatrix.target_legal hd ht hn hs
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Damage → ∀ xs last, Prefix g xs last → last.phase = .Main2 →
         Resolved g last ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
-  rintro g ⟨initial,hi,history,hg⟩ hp xs last h hl
-  exact sound hg hp h hl
+  apply WP.spec_mono (AdvancedAllocationLegality.initialized seed decks past)
+  rintro g ⟨hg,hs⟩ hp xs last h hl
+  exact sound hg hs hp h hl
 
 end AllocationBatch
