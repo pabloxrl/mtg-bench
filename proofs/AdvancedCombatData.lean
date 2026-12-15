@@ -1,0 +1,64 @@
+import AdvancedPrunedEntries
+import AdvancedGameDomain
+
+open Aeneas Aeneas.Std mtg_engine
+namespace AdvancedCombatData
+open AdvancedResolve AdvancedClock AdvancedEffectFacts AdvancedPrunedEntries
+
+def Frame (g r : Game) : Prop :=
+  r = {g with seats := r.seats,actor := g.active,phase := .Damage,combat := r.combat,
+              first_damage_step := r.first_damage_step,early_participants := r.early_participants,outcome := r.outcome}
+
+/-- Properties shared by intermediate combat states, including states between
+    allocation and state-based actions that are not public API boundaries. -/
+structure Data (decks : TwoDeck.Player → cards.Deck) (g r : Game) : Prop where
+  frame : Frame g r
+  seats : ∀ p, TwoDeck.seatValid (decks (TwoDeck.player p)) (TwoDeck.seat (seatAt r p))
+  ids : ∀ p, ((seatAt r p).board.val.map (fun q => q.id.val)).Sublist
+    ((seatAt g p).board.val.map (fun q => q.id.val))
+  budget : DeploymentState.Budget (TwoDeck.abstract r)
+  active_life : (seatAt g g.active).life.val ≤ (seatAt r g.active).life.val
+  origins : Origins g r
+
+theorem initialized {decks g r} (h : CombatInvariant.Inv decks g)
+    (hr : r = {AdvancedGameDomain.prepare g with early_participants := r.early_participants, first_damage_step := !r.early_participants.val.isEmpty}) :
+    Data decks g r := by
+  rw [hr]
+  refine ⟨?_,?_,?_,h.budget,le_rfl,?_⟩
+  · unfold Frame
+    rfl
+  · intro p
+    exact h.valid.1 (TwoDeck.player p)
+  · intro p
+    exact List.Sublist.refl _
+  · intro player q hq
+    exact ⟨q,hq,SameAttributes.refl q⟩
+
+theorem effect {decks g before after} (h : Data decks g before)
+    (hd : AdvancedResolve.Domain before) (he : Effect before after)
+    (hl : ∀ p, (seatAt after p).life.val ≤ 40000)
+    (ho : ∀ player, ∀ p ∈ (AdvancedSurvivors.board before player).val,
+      AdvancedStepDomain.Land p → AdvancedNoncombat.Outside before p.id) : Data decks g after := by
+  have ha : before.active = g.active := by rw [h.frame]
+  refine ⟨?_,seats_valid he hd h.seats hl ho,?_,AdvancedEffectFacts.budget he h.budget,?_,?_⟩
+  · unfold Frame
+    rw [AdvancedEffectFacts.frame he,h.frame]
+  · intro p
+    exact (AdvancedEffectFacts.ids he p).trans (h.ids p)
+  · have hb := AdvancedEffectFacts.active_life he
+    rw [ha] at hb
+    exact h.active_life.trans hb
+  · intro player q hq
+    obtain ⟨p,hp,hpq⟩ := AdvancedEffectFacts.origin he player q hq
+    obtain ⟨old,hold,hop⟩ := h.origins player p hp
+    exact ⟨old,hold,hop.trans hpq⟩
+
+theorem pruned {decks g first second} (h : Data decks g first)
+    (hr : AdvancedAdvance.Pruned first second) : Data decks g second := by
+  rw [hr.1]
+  refine ⟨?_,h.seats,h.ids,h.budget,h.active_life,h.origins⟩
+  unfold Frame
+  rw [h.frame]
+  rfl
+
+end AdvancedCombatData

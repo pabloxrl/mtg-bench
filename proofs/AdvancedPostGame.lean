@@ -2,6 +2,7 @@ import AdvancedGameDomain
 import AdvancedEffectFacts
 import CombatAfterState
 import AdvancedBoundary
+import AdvancedCombatData
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedPostGame
@@ -68,5 +69,51 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
     omega
   · apply (abstract_clock (finish r)).mpr
     exact ⟨hl,by simp [finish]⟩
+
+theorem assembled {decks g r} (h : Inv decks g)
+    (hp : g.phase = .Block ∨ g.phase = .Damage) (hg : g.outcome = none)
+    (hd : AdvancedCombatData.Data decks g r)
+    (ho : r.outcome = if (seatAt r (Foundation.other g.active)).life.val = 0
+      then some {winner := g.active,reason := .Life} else none)
+    (hl : LifeValid (finish r)) : Inv decks (finish r) := by
+  let seats := (TwoDeck.abstract r).seats
+  have hs : ∀ p, TwoDeck.seatValid (decks p) (seats p) := by
+    intro p
+    cases p
+    · exact hd.seats .One
+    · exact hd.seats .Two
+  have hab : TwoDeck.abstract (finish r) = CombatState.finish (TwoDeck.abstract g) seats := by
+    have hother : TwoDeck.player (Foundation.other g.active) = TwoDeck.other (TwoDeck.player g.active) := by cases g.active <;> rfl
+    rw [hd.frame]
+    simp [finish,seats,CombatState.finish,TwoDeck.abstract,TwoDeck.phase,TwoDeck.loss,
+      ho,seatAt,hother,TwoDeck.seat]
+  have hid : (TwoDeck.boardIds (CombatState.finish (TwoDeck.abstract g) seats)).Sublist
+      (TwoDeck.boardIds (TwoDeck.abstract g)) := by
+    simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
+      TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using (hd.ids .One).append (hd.ids .Two)
+  refine ⟨?_,hd.budget,?_⟩
+  · rw [hab]
+    apply CombatState.finish_valid h.valid ?_ (by simp [TwoDeck.abstract,hg]) seats hs hid
+      hd.active_life
+    rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]
+  · exact (abstract_clock (finish r)).mpr ⟨hl,by simp [finish]⟩
+
+theorem resolution {decks g before after} (h : Inv decks g)
+    (hp : g.phase = .Block ∨ g.phase = .Damage) (hg : g.outcome = none)
+    (hd : AdvancedCombatData.Data decks g before) (hdom : AdvancedResolve.Domain before)
+    (houtside : ∀ player, ∀ p ∈ (AdvancedSurvivors.board before player).val,
+      AdvancedStepDomain.Land p → AdvancedNoncombat.Outside before p.id)
+    (ho : before.outcome = none) (he : Effect before after) (hl : LifeValid (finish after)) :
+    Inv decks (finish after) := by
+  have hturn : after.turn = g.turn := by
+    rw [(effect_frames he).1,hd.frame]
+  have hactive : before.active = g.active := by rw [hd.frame]
+  have hlife := life_domain (finish after) hl
+    (by simpa only [finish,hturn,TwoDeck.abstract] using h.valid.2.2.2.2.1)
+    (by simpa only [finish,hturn,TwoDeck.abstract] using h.valid.2.2.2.2.2.1)
+  have hdata := AdvancedCombatData.effect hd hdom he hlife houtside
+  have hresult := AdvancedEffectFacts.outcome he
+  rw [hactive,ho] at hresult
+  exact assembled h hp hg hdata hresult hl
 
 end AdvancedPostGame

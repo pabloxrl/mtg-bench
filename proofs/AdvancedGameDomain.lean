@@ -135,12 +135,13 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block)
 @[step] theorem begin_checked {decks g} (h : Inv decks g) (hp : g.phase = .Block) :
     Game.begin_damage (prepare g) ⦃ r =>
       r.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
+      r = {prepare g with early_participants := r.early_participants, first_damage_step := !r.early_participants.val.isEmpty} ∧
       AdvancedAdvance.Domain r ⦄ := by
   have hb := basic h
   have hd := resolution h
   apply WP.spec_mono (AdvancedBegin.begin_damage (prepare g) hd.combat_bound
     hb.boards hb.unique hb.cards (fun c hc => (hd.entries c hc).1))
   intro r hr
-  exact ⟨hr.1,started_domain h hp hr.2⟩
+  exact ⟨hr.1,hr.2,started_domain h hp hr.2⟩
 
 end AdvancedGameDomain

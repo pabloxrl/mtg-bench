@@ -112,17 +112,22 @@ that game invariant, including global blocker count and exclusion of lands.
 Its checked initializer establishes the complete domain for the first step
 from a preserved block-phase state. `AdvancedFinish.finish_blocks` refines the
 actual extracted API action through initialization and the two-step sequencing
-relation, preserving the life clock. It does not yet prove the entire game
-invariant for every sequencing outcome.
+relation, preserving the life clock. `AdvancedFinishInvariant.finish_blocks_valid`
+now preserves the entire initialized game invariant through every sequencing
+outcome: pending first-step choices, normal resolution, lethal early termination,
+pruning followed by pending normal choices, and immediate normal resolution.
+`AdvancedCombatData` composes the checked per-step card, identity, life and
+metadata properties across the intermediate states. `AdvancedEarly` establishes
+surviving group references, uniqueness and positive life before normal damage.
 
 `AdvancedConservation`, `AdvancedPostSeat` and `AdvancedEffectFacts` establish
 card conservation, surviving identities, seat validity and active-controller
 life monotonicity for each simultaneous step. `AdvancedPostGame.finish_effect`
 preserves the game invariant when a complete step from a valid damage state
 finishes combat. `AdvancedSurvivorRelations` transports nonparticipant exclusion
-through pruning. The intermediate normal-step pending boundary, two-effect
-composition, player-allocation API action and downstream whole-game consumers
-still require integration; no whole-game claim follows yet.
+through pruning. The per-point blocker/player allocation API actions and
+downstream whole-game consumers still require integration; no whole-game claim
+follows yet.
 
 All these modules are included in `scripts/check-engine`; no predecessor proof
 or acceptance check has been removed. The existing transition/composition chain

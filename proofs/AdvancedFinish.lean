@@ -11,6 +11,7 @@ open CombatInvariant CombatAPI AdvancedGameDomain
     (hp : g.phase = .Block) (ho : g.outcome = none) :
     Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧
       ∃ initial, initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
+        initial = {prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty} ∧
         AdvancedAdvance.Transition initial r.2 ∧
         TwoDeck.LifeClock (TwoDeck.abstract r.2) ⦄ := by
   unfold Game.apply
@@ -23,8 +24,8 @@ open CombatInvariant CombatAPI AdvancedGameDomain
   rw [Foundation.player_index_refines]
   simp only [bind_ok]
   rw [← ho]
-  step with begin_checked h hp as ⟨initial,hearly,hd⟩
+  step with begin_checked h hp as ⟨initial,hearly,hframe,hd⟩
   step with AdvancedAdvance.advance initial hd as ⟨after,ht,hl⟩
-  exact ⟨initial,hearly,ht,AdvancedBoundary.clock ht hl hd.snapshot⟩
+  exact ⟨initial,hearly,hframe,ht,AdvancedBoundary.clock ht hl hd.snapshot⟩
 
 end AdvancedFinish

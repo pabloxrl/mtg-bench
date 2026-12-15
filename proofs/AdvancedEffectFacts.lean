@@ -94,4 +94,71 @@ theorem seats_valid {decks : TwoDeck.Player → mtg_engine.cards.Deck} {g r : Ga
     obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
     exact ⟨hb.cards player q hq,hm player q hq,hn player q hq⟩
 
+def SameAttributes (before after : Permanent) : Prop :=
+  before.id = after.id ∧ before.card = after.card ∧ before.tapped = after.tapped ∧ before.sick = after.sick
+
+theorem seat_origin {initial mid after damage dt} (hm : Marked initial mid damage)
+    (hk : Killed mid after dt) (q : Permanent) (hq : q ∈ after.board.val) :
+    ∃ p ∈ initial.board.val, SameAttributes p q := by
+  obtain ⟨p,hp,he,_⟩ := survivor_origin hm hk q hq
+  have hi := congrArg TwoDeck.Permanent.id he
+  have hc := congrArg TwoDeck.Permanent.card he
+  have ht := congrArg TwoDeck.Permanent.tapped he
+  have hs := congrArg TwoDeck.Permanent.sick he
+  simp only [TwoDeck.permanent,CombatMark.marked] at hi hc ht hs
+  exact ⟨p,hp,by unfold SameAttributes; refine ⟨?_,?_,ht.symm,hs.symm⟩ <;> scalar_tac⟩
+
+theorem origin {g r : Game} (he : Effect g r) :
+    ∀ player, ∀ q ∈ (seatAt r player).board.val,
+      ∃ p ∈ (seatAt g player).board.val, SameAttributes p q := by
+  obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := he
+  have h0 := seat_origin hm0 ho0
+  have h1 := seat_origin hm1 ho1
+  have hb0 := (hurt_properties g al dl .One).1
+  have hb1 := (hurt_properties g al dl .Two).1
+  simp only [TwoDeck.player] at hb0 hb1
+  rw [hb0] at h0
+  rw [hb1] at h1
+  intro player
+  cases player <;>
+    simp [hr,seatAt,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,List.getElem_set] at ⊢ <;> assumption
+
+theorem frame {g r : Game} (he : Effect g r) :
+    r = {g with seats := r.seats, outcome := r.outcome} := by
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,hr⟩ := he
+  rw [hr]
+
+theorem budget {g r : Game} (he : Effect g r)
+    (hb : DeploymentState.Budget (TwoDeck.abstract g)) :
+    DeploymentState.Budget (TwoDeck.abstract r) := by
+  have h0 := AdvancedPreservation.effect_capacity he .One
+  have h1 := AdvancedPreservation.effect_capacity he .Two
+  have hnext : r.next_id = g.next_id := by rw [frame he]
+  simp only [DeploymentState.Budget,DeploymentState.used,TwoDeck.abstract,TwoDeck.seat,
+    List.length_map,TwoDeck.atPlayer] at hb ⊢
+  simp only [seatAt,TwoDeck.atPlayer,TwoDeck.player,alloc.vec.Vec.length] at h0 h1
+  rw [hnext]
+  omega
+
+theorem SameAttributes.refl (p : Permanent) : SameAttributes p p := ⟨rfl,rfl,rfl,rfl⟩
+
+theorem SameAttributes.trans {p q r : Permanent} (h : SameAttributes p q) (j : SameAttributes q r) :
+    SameAttributes p r := ⟨h.1.trans j.1,h.2.1.trans j.2.1,h.2.2.1.trans j.2.2.1,h.2.2.2.trans j.2.2.2⟩
+
+theorem alive {g r : Game} (he : Effect g r) (hg : ∀ p, 0 < (seatAt g p).life.val)
+    (hr : r.outcome = none) : ∀ p, 0 < (seatAt r p).life.val := by
+  have ha := Nat.lt_of_lt_of_le (hg g.active) (AdvancedEffectFacts.active_life he)
+  have hd : 0 < (seatAt r (Foundation.other g.active)).life.val := by
+    apply Nat.pos_of_ne_zero
+    intro hz
+    have ho := AdvancedEffectFacts.outcome he
+    rw [hz] at ho
+    simp [hr] at ho
+  intro p
+  have hc : p = g.active ∨ p = Foundation.other g.active := by
+    cases p <;> cases g.active <;> simp [Foundation.other]
+  rcases hc with rfl | rfl
+  · exact ha
+  · exact hd
+
 end AdvancedEffectFacts
