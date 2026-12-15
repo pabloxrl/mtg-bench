@@ -58,6 +58,30 @@ class RegistryCompiler(unittest.TestCase):
                 self.review['cards'][20]['card_revision'] = revision
                 self.rejected()
 
+    def test_graveyard_grant_rejects_changed_condition_or_effect(self):
+        original = self.source['cards'][32]['gameplay']['oracle_text']
+        for text in [original.replace('Forest', 'Mountain'),
+                     original.replace('graveyard', 'hand'),
+                     original.replace('have trample', 'have deathtouch'),
+                     original + "\nDraw a card.", original + "\n" + original]:
+            with self.subTest(text=text):
+                game = self.source['cards'][32]['gameplay']
+                game['oracle_text'] = text
+                revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+                    separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+                self.source['cards'][32]['card_version'] = revision
+                self.review['cards'][32]['card_revision'] = revision
+                self.rejected()
+
+    def test_basic_land_subtype_cannot_impersonate_forest(self):
+        game = self.source['cards'][0]['gameplay']
+        game['type_line'] = 'Basic Land — Mountain'
+        revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+            separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+        self.source['cards'][0]['card_version'] = revision
+        self.review['cards'][0]['card_revision'] = revision
+        self.rejected()
+
     def test_revision_drift_and_missing_records(self):
         self.source['cards'][1]['gameplay']['power'] = '3'
         self.rejected()

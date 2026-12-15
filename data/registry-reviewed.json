@@ -194,6 +194,18 @@
       "oracle_id": "a939f01b-afce-4d92-a897-1a6dc3d788c6",
       "card_revision": "f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d",
       "operation": "lifelink"
+    },
+    {
+      "engine_id": 32,
+      "oracle_id": "00876e98-d062-4a12-85e6-86a2b20cf867",
+      "card_revision": "4fb2f4c3b81a0945e3611ea471be7f151b78de7f25a3b3789932894763b885e8",
+      "operation": "trample,graveyard_trample_if_forest"
+    },
+    {
+      "engine_id": 33,
+      "oracle_id": "6e42e7dc-acd9-4125-a90d-75fd8da204b3",
+      "card_revision": "a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf",
+      "operation": "deathtouch"
     }
   ],
   "decks": {
@@ -358,6 +370,80 @@
       },
       {
         "oracle_id": "6ef0dd51-31df-4fd3-8153-49a427a7fdcf",
+        "count": 12
+      }
+    ],
+    "strike": [
+      {
+        "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+        "count": 16
+      },
+      {
+        "oracle_id": "ef2a24f5-ce5e-4054-843a-2cae0c66318a",
+        "count": 4
+      },
+      {
+        "oracle_id": "2155864e-5788-4e72-a800-e2cf25cf59a7",
+        "count": 4
+      },
+      {
+        "oracle_id": "2f810936-2ba6-4c2b-84a0-ff4c1deb026b",
+        "count": 4
+      },
+      {
+        "oracle_id": "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b",
+        "count": 4
+      },
+      {
+        "oracle_id": "a939f01b-afce-4d92-a897-1a6dc3d788c6",
+        "count": 4
+      },
+      {
+        "oracle_id": "4b7ac066-e5c7-43e6-9e7e-2739b24a905d",
+        "count": 4
+      }
+    ],
+    "venom": [
+      {
+        "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+        "count": 16
+      },
+      {
+        "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56",
+        "count": 4
+      },
+      {
+        "oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
+        "count": 4
+      },
+      {
+        "oracle_id": "8e4dc1fc-e412-4aa3-8793-5c4abc598521",
+        "count": 4
+      },
+      {
+        "oracle_id": "00876e98-d062-4a12-85e6-86a2b20cf867",
+        "count": 4
+      },
+      {
+        "oracle_id": "6e42e7dc-acd9-4125-a90d-75fd8da204b3",
+        "count": 4
+      },
+      {
+        "oracle_id": "e740ce2f-2134-473c-afa1-1b6d2d1e38ef",
+        "count": 4
+      }
+    ],
+    "raptor": [
+      {
+        "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+        "count": 16
+      },
+      {
+        "oracle_id": "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8",
+        "count": 12
+      },
+      {
+        "oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59",
         "count": 12
       }
     ]

@@ -1,4 +1,4 @@
-import generated.MtgEngine
+import RegistryData
 
 open Aeneas Aeneas.Std
 
@@ -72,23 +72,27 @@ def deck (white : mtg_engine.cards.Deck) : List Nat :=
   | .FlyingFixture => List.replicate 16 7 ++ [8,9,10,11,15,16].flatMap (List.replicate 4)
   | .HasteFixture => List.replicate 16 19 ++ List.replicate 12 20 ++ List.replicate 12 21
 
+  | .StrikeFixture => List.replicate 16 7 ++ [22,23,24,30,31,15].flatMap (List.replicate 4)
+  | .VenomFixture => List.replicate 16 0 ++ [28,29,26,32,33,18].flatMap (List.replicate 4)
+  | .RaptorFixture => List.replicate 16 19 ++ List.replicate 12 25 ++ List.replicate 12 27
+
 def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
-  | .White | .FlyingFixture => .White
-  | .HasteFixture => .Red
+  | .White | .FlyingFixture | .StrikeFixture => .White
+  | .HasteFixture | .RaptorFixture => .Red
   | _ => .Green
 
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
 def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19
-def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1] : List Nat)[c]!
-def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1] : List Nat)[c]!
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1,3,3] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1,3,5] : List Nat)[c]!
 def flying (id : Nat) : Bool := id == 15 || id == 16
 def reach (id : Nat) : Bool := id == 17 || id == 18
 def vigilance (id : Nat) : Bool := id == 15 || id == 16
 def haste (id : Nat) : Bool := id == 20 || id == 21 || id == 27
 def firstStrike (id : Nat) : Bool := id == 22 || id == 23
 def doubleStrike (id : Nat) : Bool := id == 24 || id == 25
-def trample (id : Nat) : Bool := id == 26 || id == 27
-def deathtouch (id : Nat) : Bool := id == 28 || id == 29
+def trample (id : Nat) : Bool := id == 26 || id == 27 || id == 32
+def deathtouch (id : Nat) : Bool := id == 28 || id == 29 || id == 33
 def lifelink (id : Nat) : Bool := id == 30 || id == 31
 def dealsDamage (s : State) (p : Permanent) : Bool :=
   if s.firstDamageStep then decide (p.id ∈ s.earlyParticipants)
@@ -99,7 +103,7 @@ def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).b
 def seatValid (white : mtg_engine.cards.Deck) (s : Seat) : Prop :=
   (allCards s).Perm (deck white) ∧ s.life ≤ 40000 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
-  ∀ p ∈ s.board, p.card < 32 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
+  ∀ p ∈ s.board, p.card < 34 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/

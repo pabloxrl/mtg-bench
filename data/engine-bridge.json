@@ -47,6 +47,78 @@
       "printing_id": "136a15cb-9591-4521-a142-af766dd7eeef",
       "scryfall_uri": "https://scryfall.com/card/9ed/191/goblin-chariot?utm_source=api",
       "uri": "https://api.scryfall.com/cards/136a15cb-9591-4521-a142-af766dd7eeef"
+    },
+    {
+      "observed_at": "2026-12-14T23:35:59.143733+00:00",
+      "printing_id": "3d1a3fec-39de-4223-9da2-22749a58cd62",
+      "response_sha256": "9dd6d8472c43de8c8432dfafe4f72c81a61602f0dbd5f98a90784bf4f11ccf99",
+      "url": "https://api.scryfall.com/cards/named?exact=Youthful+Knight"
+    },
+    {
+      "observed_at": "2026-12-14T23:35:59.471691+00:00",
+      "printing_id": "15f573db-f4f8-4311-ba47-234e5171da3d",
+      "response_sha256": "cc43708d7fab6499fa0789cf5d377633110e80745f46a19c6c426f4082873f17",
+      "url": "https://api.scryfall.com/cards/named?exact=Tundra+Wolves"
+    },
+    {
+      "observed_at": "2026-12-14T23:35:59.797341+00:00",
+      "printing_id": "1ddc3ccf-797d-45b2-a791-83d22481920c",
+      "response_sha256": "2cc4e0ffc601d6bf7fab7c29da58d276be97b3271aac56f70e19bf70cbfb3bf3",
+      "url": "https://api.scryfall.com/cards/named?exact=Fencing+Ace"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:00.135605+00:00",
+      "printing_id": "720a0e44-0675-488e-bfa5-ae557337e9c4",
+      "response_sha256": "e44e2debae1e7d6fc42ff1197232c72be4e089b2ed42f6c7c183285e1e059e7a",
+      "url": "https://api.scryfall.com/cards/named?exact=Ridgetop+Raptor"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:00.472189+00:00",
+      "printing_id": "cd02ae80-4af6-4da1-ba3b-b56068c49785",
+      "response_sha256": "03f8cadb2003710d1e2bfc375b1cb3bb2366b8a38d8ba9a94e7d57c4b71c787f",
+      "url": "https://api.scryfall.com/cards/named?exact=Stampeding+Rhino"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:00.794303+00:00",
+      "printing_id": "d5222448-95d1-4b63-ab76-d5060febcf38",
+      "response_sha256": "aa0cd898a9b62d39c065753b9bbfc9165e32ec5d58bcf63929c865e67df82325",
+      "url": "https://api.scryfall.com/cards/named?exact=Charging+Monstrosaur"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:01.146255+00:00",
+      "printing_id": "9864f811-db2e-4d6d-ad59-a491a790bdd4",
+      "response_sha256": "b0e2b33da4c07836bccccb905b9c98bc8285aaa436bf18eb1ad0ade651fb2855",
+      "url": "https://api.scryfall.com/cards/named?exact=Sedge+Scorpion"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:01.473535+00:00",
+      "printing_id": "a4d35ec4-0e0d-4611-8ad9-39d2c8a2ad6e",
+      "response_sha256": "ba7366035ec90cbe5c2abf568511155404c2941069cbb084cb34ef4e29e12a75",
+      "url": "https://api.scryfall.com/cards/named?exact=Moss+Viper"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:01.816607+00:00",
+      "printing_id": "ab4065f4-e33e-4834-9813-5e9518d9f410",
+      "response_sha256": "839d9c717dea673163f4718bad11b40c90ed2bb01db3e980ccd4175edf7554c1",
+      "url": "https://api.scryfall.com/cards/named?exact=Daybreak+Chaplain"
+    },
+    {
+      "observed_at": "2026-12-14T23:36:02.140845+00:00",
+      "printing_id": "797e45d1-d17d-40c0-bfdf-ec533784e676",
+      "response_sha256": "e595e827ff8c74a4940e1568e5f162ed798a487edd0749ecc24b419c0a2c6c42",
+      "url": "https://api.scryfall.com/cards/named?exact=Trained+Caracal"
+    },
+    {
+      "observed_at": "2026-12-15T02:34:48.698866+00:00",
+      "printing_id": "8c05568e-fa50-46e9-aec4-1ba5e814029e",
+      "response_sha256": "e1732c79adea1215683cb9149003fa178abb9260f5c1790a13e4704564ecfbc7",
+      "url": "https://api.scryfall.com/cards/named?exact=Brawn"
+    },
+    {
+      "observed_at": "2026-12-15T02:34:48.698992+00:00",
+      "printing_id": "886e40d7-5677-493d-9ea4-205f50d2aefe",
+      "response_sha256": "5146d5efd6827c98787407998940f057272df0acb004f55caf598fdfa08bdb85",
+      "url": "https://api.scryfall.com/cards/named?exact=Greater+Basilisk"
     }
   ],
   "baseline_commit": "d1b3a4fa7c53a1d61893b6e4afe781027c81a8be",
@@ -68,7 +140,7 @@
         "produced_mana": [
           "G"
         ],
-        "type_line": "Basic Land — Forest"
+        "type_line": "Basic Land \u2014 Forest"
       },
       "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6"
     },
@@ -90,7 +162,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Bear"
+        "type_line": "Creature \u2014 Bear"
       },
       "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0"
     },
@@ -112,7 +184,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Bear"
+        "type_line": "Creature \u2014 Bear"
       },
       "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221"
     },
@@ -134,7 +206,7 @@
         "oracle_text": "",
         "power": "3",
         "toughness": "3",
-        "type_line": "Creature — Centaur Warrior"
+        "type_line": "Creature \u2014 Centaur Warrior"
       },
       "oracle_id": "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e"
     },
@@ -156,7 +228,7 @@
         "oracle_text": "",
         "power": "3",
         "toughness": "3",
-        "type_line": "Creature — Centaur Warrior"
+        "type_line": "Creature \u2014 Centaur Warrior"
       },
       "oracle_id": "e876d1fc-3acd-41a3-a34b-2bfa83204393"
     },
@@ -178,7 +250,7 @@
         "oracle_text": "",
         "power": "4",
         "toughness": "4",
-        "type_line": "Creature — Beast"
+        "type_line": "Creature \u2014 Beast"
       },
       "oracle_id": "3191c6ca-4d25-4ba3-bfe1-4aeab1295573"
     },
@@ -200,7 +272,7 @@
         "oracle_text": "",
         "power": "5",
         "toughness": "6",
-        "type_line": "Creature — Wurm"
+        "type_line": "Creature \u2014 Wurm"
       },
       "oracle_id": "a17a86a3-9f9c-4e09-93e6-e543a70733bc"
     },
@@ -221,7 +293,7 @@
         "produced_mana": [
           "W"
         ],
-        "type_line": "Basic Land — Plains"
+        "type_line": "Basic Land \u2014 Plains"
       },
       "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99"
     },
@@ -243,7 +315,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "1",
-        "type_line": "Creature — Cat"
+        "type_line": "Creature \u2014 Cat"
       },
       "oracle_id": "60ba93eb-39e6-4af2-9c66-cd38f72daff2"
     },
@@ -265,7 +337,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "1",
-        "type_line": "Creature — Human Soldier"
+        "type_line": "Creature \u2014 Human Soldier"
       },
       "oracle_id": "b3b9a87d-cb95-435c-90b6-037406cab32e"
     },
@@ -287,7 +359,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Cat"
+        "type_line": "Creature \u2014 Cat"
       },
       "oracle_id": "e3c0b11e-7340-4e0a-98b7-91b38439d4f9"
     },
@@ -309,7 +381,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Human Advisor"
+        "type_line": "Creature \u2014 Human Advisor"
       },
       "oracle_id": "1adc4691-20cf-4f55-af85-3132fe1ff2a8"
     },
@@ -331,7 +403,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "4",
-        "type_line": "Creature — Ox"
+        "type_line": "Creature \u2014 Ox"
       },
       "oracle_id": "0f7c70c4-9795-4c76-8b27-043942a963c6"
     },
@@ -353,7 +425,7 @@
         "oracle_text": "",
         "power": "3",
         "toughness": "5",
-        "type_line": "Creature — Elephant"
+        "type_line": "Creature \u2014 Elephant"
       },
       "oracle_id": "b4c404d8-9f2d-4429-ac36-449ae319abb7"
     },
@@ -375,7 +447,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Bear"
+        "type_line": "Creature \u2014 Bear"
       },
       "oracle_id": "ed206651-3d9b-4546-8d45-0682817192fd"
     },
@@ -400,7 +472,7 @@
         "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
         "power": "4",
         "toughness": "4",
-        "type_line": "Creature — Angel"
+        "type_line": "Creature \u2014 Angel"
       },
       "oracle_id": "4b7ac066-e5c7-43e6-9e7e-2739b24a905d"
     },
@@ -425,7 +497,7 @@
         "oracle_text": "Flying, vigilance",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Griffin"
+        "type_line": "Creature \u2014 Griffin"
       },
       "oracle_id": "6eb74f6e-1c9d-4caf-a0d8-fa472d435346"
     },
@@ -449,7 +521,7 @@
         "oracle_text": "Reach (This creature can block creatures with flying.)",
         "power": "1",
         "toughness": "3",
-        "type_line": "Creature — Spider"
+        "type_line": "Creature \u2014 Spider"
       },
       "oracle_id": "37f3733e-cc4e-4d84-b29b-d474f6e254a2"
     },
@@ -473,7 +545,7 @@
         "oracle_text": "Reach (This creature can block creatures with flying.)",
         "power": "2",
         "toughness": "4",
-        "type_line": "Creature — Spider"
+        "type_line": "Creature \u2014 Spider"
       },
       "oracle_id": "e740ce2f-2134-473c-afa1-1b6d2d1e38ef"
     },
@@ -494,7 +566,7 @@
         "produced_mana": [
           "R"
         ],
-        "type_line": "Basic Land — Mountain"
+        "type_line": "Basic Land \u2014 Mountain"
       },
       "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685"
     },
@@ -518,7 +590,7 @@
         "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
         "power": "1",
         "toughness": "1",
-        "type_line": "Creature — Goblin Berserker"
+        "type_line": "Creature \u2014 Goblin Berserker"
       },
       "oracle_id": "30997b43-fc13-41d3-8064-1ccc2cb6fd2b"
     },
@@ -542,9 +614,298 @@
         "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature — Goblin Warrior"
+        "type_line": "Creature \u2014 Goblin Warrior"
       },
       "oracle_id": "6ef0dd51-31df-4fd3-8153-49a427a7fdcf"
+    },
+    {
+      "card_version": "729f0e66bbba7fdd32e211f64b5bce1cc2b211093d8123389b509c881f13d16c",
+      "engine_id": 22,
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "First strike"
+        ],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Youthful Knight",
+        "oracle_text": "First strike",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Human Knight"
+      },
+      "oracle_id": "ef2a24f5-ce5e-4054-843a-2cae0c66318a"
+    },
+    {
+      "card_version": "3562a879c50ed98070ea5a061f5d2812f13602daea66982d781c1dc943bd18c9",
+      "engine_id": 23,
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "First strike"
+        ],
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "name": "Tundra Wolves",
+        "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Wolf"
+      },
+      "oracle_id": "2155864e-5788-4e72-a800-e2cf25cf59a7"
+    },
+    {
+      "card_version": "0111b022a0a1ec0cd2a921f8c51b0d8555187ea1a0f103ca060058a0d06b8bc4",
+      "engine_id": 24,
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "Double strike"
+        ],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Fencing Ace",
+        "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Human Soldier"
+      },
+      "oracle_id": "2f810936-2ba6-4c2b-84a0-ff4c1deb026b"
+    },
+    {
+      "card_version": "cca0535200580d20c7b3caf8cd37032ae3a946a935a8137934c1122b188e8325",
+      "engine_id": 25,
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "keywords": [
+          "Double strike"
+        ],
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "name": "Ridgetop Raptor",
+        "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Dinosaur Beast"
+      },
+      "oracle_id": "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8"
+    },
+    {
+      "card_version": "36149e687ca1687ad7210aca31dd03aeb78d0a2a46b69953a7fc722cc324a282",
+      "engine_id": 26,
+      "gameplay": {
+        "cmc": 5.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Trample"
+        ],
+        "layout": "normal",
+        "mana_cost": "{4}{G}",
+        "name": "Stampeding Rhino",
+        "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+        "power": "4",
+        "toughness": "4",
+        "type_line": "Creature \u2014 Rhino"
+      },
+      "oracle_id": "8e4dc1fc-e412-4aa3-8793-5c4abc598521"
+    },
+    {
+      "card_version": "84ef715e432193ec64888ddf30aa4557823fb0ce493114f4a495708d13486c80",
+      "engine_id": 27,
+      "gameplay": {
+        "cmc": 5.0,
+        "color_identity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "keywords": [
+          "Haste",
+          "Trample"
+        ],
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "name": "Charging Monstrosaur",
+        "oracle_text": "Trample, haste",
+        "power": "5",
+        "toughness": "5",
+        "type_line": "Creature \u2014 Dinosaur"
+      },
+      "oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59"
+    },
+    {
+      "card_version": "6b6637dec2fd56888e52a27ff6a536566f94466cdba2b673ec6e6d8fd224458a",
+      "engine_id": 28,
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ],
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "name": "Sedge Scorpion",
+        "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Scorpion"
+      },
+      "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56"
+    },
+    {
+      "card_version": "334af2c41f01f65e94a608cf64e85e94cc027187eec23a37c34b6c017f9db0a2",
+      "engine_id": 29,
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ],
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "name": "Moss Viper",
+        "oracle_text": "Deathtouch",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Snake"
+      },
+      "oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7"
+    },
+    {
+      "card_version": "5de05b5a900c13a12e4b2e66d44f9a5e810c601a5c382745a620250936110563",
+      "engine_id": 30,
+      "gameplay": {
+        "cmc": 2.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "Lifelink"
+        ],
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "name": "Daybreak Chaplain",
+        "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
+        "power": "1",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Human Cleric"
+      },
+      "oracle_id": "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b"
+    },
+    {
+      "card_version": "f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d",
+      "engine_id": 31,
+      "gameplay": {
+        "cmc": 1.0,
+        "color_identity": [
+          "W"
+        ],
+        "colors": [
+          "W"
+        ],
+        "keywords": [
+          "Lifelink"
+        ],
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "name": "Trained Caracal",
+        "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature \u2014 Cat"
+      },
+      "oracle_id": "a939f01b-afce-4d92-a897-1a6dc3d788c6"
+    },
+    {
+      "card_version": "4fb2f4c3b81a0945e3611ea471be7f151b78de7f25a3b3789932894763b885e8",
+      "engine_id": 32,
+      "gameplay": {
+        "cmc": 4.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Trample"
+        ],
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "name": "Brawn",
+        "oracle_text": "Trample\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample.",
+        "power": "3",
+        "toughness": "3",
+        "type_line": "Creature \u2014 Incarnation"
+      },
+      "oracle_id": "00876e98-d062-4a12-85e6-86a2b20cf867"
+    },
+    {
+      "card_version": "a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf",
+      "engine_id": 33,
+      "gameplay": {
+        "cmc": 5.0,
+        "color_identity": [
+          "G"
+        ],
+        "colors": [
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ],
+        "layout": "normal",
+        "mana_cost": "{3}{G}{G}",
+        "name": "Greater Basilisk",
+        "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+        "power": "3",
+        "toughness": "5",
+        "type_line": "Creature \u2014 Basilisk"
+      },
+      "oracle_id": "6e42e7dc-acd9-4125-a90d-75fd8da204b3"
     }
   ],
   "registry_revision": "teaching-v1",
@@ -553,108 +914,166 @@
     "Cargo.toml": "b1a5a864b15d1b004497cdb771b15b9c27783745113281074fdbe33c031d2634",
     "crates/cli/Cargo.toml": "573521be1a9df8213135508c2baa51240919691e4b1f4d569cc653d4bddb6cb7",
     "crates/engine/Cargo.toml": "3af8a4136354660bbc40c2decc62988ee4b6feec7eb7a3718947952d0dfb9881",
-    "crates/engine/src/cards.rs": "8b628a160fac5f4c8ae7397813c15b0f53af2bc7b36124c7e3cefb4f13f02044",
-    "crates/engine/src/decks.tsv": "471b0c6c47f88bba0f20c3fdbc39423c062fd75ad04b47a1c7fc4b544d03dc9a",
+    "crates/engine/src/cards.rs": "d19b30ce6d96a963dccd45fbbb1657b3069a0d63b02107a4090b4946e028459c",
+    "crates/engine/src/decks.tsv": "c75d6de912f76b4548ef783665a71bce9e89631af366d40695d543b6518769b1",
     "crates/engine/src/errors.rs": "5c059634a4584910e9399c3d0a58012fde428ebfb16720a7b50fbf6b13f311b2",
-    "crates/engine/src/keywords.rs": "d59f73ec1b5cbf1c8650f42d007a92eb18c842d44a81ba68ef5dca80b8eeee76",
-    "crates/engine/src/lib.rs": "6e68d8b09a5cabde67773a4e305a0a2dd79f26d06d34759cef139eb608645d33",
-    "crates/engine/src/registry.rs": "420a082959e0b47bbb880f38fed08514cac0512af53ef5bc0fc50f42b0a4576e",
-    "crates/engine/src/registry.tsv": "dadb7806fdd6c409b533b8ea658233c998f9d9cdbb176ec9fb7128c29cbd73c3",
-    "crates/engine/src/registry_data.rs": "3b01fbcfaded5e655a952d14eb885d80de82d59c1e8b81efaf1b82b894f28664",
-    "crates/engine/src/registry_tests.rs": "0125b74034a464529940215602db6735abb74e33f4808607a959aa4ccf3bc0fa",
-    "crates/engine/src/tests.rs": "2af5d36b4524fe2319ea645e1c09c7960d11c391c10dd8fddbf12a3bd197183f",
+    "crates/engine/src/keywords.rs": "984f460785da1615191f73cb1dc72c53d1580c7672d9b5be81ce782c1f0cdc44",
+    "crates/engine/src/lib.rs": "15ee20f469f5fa62925bf34cf2afefebeec759eb8d1f4e5825cd0c235ea018ca",
+    "crates/engine/src/registry.rs": "41d0da4d3e77712c00dcfa76392ce386cc6ba594137ba724e393f210216cc488",
+    "crates/engine/src/registry.tsv": "148ba39e3ee61e4f67991ec3616ab6532992659b94aafc8ed3d7b497bfd9bbee",
+    "crates/engine/src/registry_data.rs": "476cc6079886a5ee8128cbed0ce71283460d950865d492bb124c9fb16b22ece3",
+    "crates/engine/src/registry_tests.rs": "2a08230467f1293add3c3f2717310f6b089046a22918453b837c2564c8ed045f",
+    "crates/engine/src/tests.rs": "fe2cd21f37c2fbee392dd1b3ec6a0550c32224a3e82a711756fd54c5a68bf569",
     "crates/kernel/Cargo.toml": "fd4910da812e8531635a32876904ecc2eae001a841b1d03846ab52b107c93ebd",
-    "crates/kernel/src/lib.rs": "6b1390cabd8ef95a0bc4edc23bdb274cc4cd8f3d276bb3baa161957c0678c93d",
-    "data/cards.json": "dc428eae00b9965a10312b49c45ffb34073fcdd9e472961fc13b6c99bff78d20",
-    "data/registry-reviewed.json": "928a11c5b3d980b381c3a695b9e0c32370ebbfd783150760a4f3afa561760b13",
-    "data/registry-source.json": "ea4a7b12f89c8639988db025c76fa6cee801afd2db517c5354ca0ac927f5d487",
-    "proofs/AllocationBatch.lean": "9556c3fc58bd6244d3d349d86ebd6a757d2ecdeb641539fed4e54003a40e1ee5",
-    "proofs/AllocationMatrix.lean": "3f5367390581bc9e2e8fb3219b5fc8d050ef742bc7535b08b02d9ebc0ef8357b",
+    "crates/kernel/src/lib.rs": "4844f15b2ac2cb2d27d98a973c11c7662e94e97e32550ea802215a301962317f",
+    "data/cards.json": "bb4837681f4869a5b4a24a168edccba14c716c15aca6dfaed9093a670b5a4c9c",
+    "data/registry-reviewed.json": "eb5475e02bc6b25d4465c67234e8be503d51b51e77b7c5490d4c7911314ded16",
+    "data/registry-source.json": "846cc02ff9eb8ab9fd3a4fe77b8398e1640619db3c9f106e554f3dd14c88459d",
+    "proofs/AdvancedAccumulate.lean": "ef64d4d759e7dca9752702232e3823fccbc2057986fcc0844a920430f4181756",
+    "proofs/AdvancedAdvance.lean": "394b787e253c5462d11059854d0d8080c32cfea53c8c233ed5286fc30cb1dd5f",
+    "proofs/AdvancedAllocationAudit.lean": "12029738f4b72d93c2260c37a13e87f76b62ae5bc5c04b965aa858f920624213",
+    "proofs/AdvancedAllocationCanonical.lean": "b61282d76f886c4cbf9f833610ff7336ec716f6120ad624abfb21a477e871f67",
+    "proofs/AdvancedAllocationChoice.lean": "4d196185e9dbeb659b647f66b00d7813178d6d744fab99868188e28346f42690",
+    "proofs/AdvancedAllocationCombat.lean": "2df0e07eaa2b2d33058ceeebd62d925d011d0a060a8104158d4bce100466f149",
+    "proofs/AdvancedAllocationComplete.lean": "7ceb3da1eaf0a1ab46293563e94f3b4f14336e0131d6c6aef587b72acd9043bd",
+    "proofs/AdvancedAllocationContext.lean": "08d62b43ff4a89277a0457fac28261e66cf3fe8cbad0cb7756464c0f61e64a33",
+    "proofs/AdvancedAllocationDomain.lean": "45aff406cf2f87aad78ad863afcbd2c06d18f4476816b611b5807aaf4be6cc9b",
+    "proofs/AdvancedAllocationFinish.lean": "7d8f8baae2bb6d5df7f09422b11e18f1e2fbd511fab13840879cf17e75d7d14c",
+    "proofs/AdvancedAllocationInvariant.lean": "bb124321e7804c93491de222f0ab098f4c01546a7ad20e2e514b7b0eb8bf1f12",
+    "proofs/AdvancedAllocationLegality.lean": "096a57f6fb6a4987b1a16f56dd98ccfbb58d4b3ff47d18aecdb417f330c02bd6",
+    "proofs/AdvancedAllocationMatrix.lean": "34f42c211aa5fb143c3fc09fa98a76b99a8017af9c21d758477ec1274bc3ffd9",
+    "proofs/AdvancedAllocationProgress.lean": "5d0e42325d74c6aa14507c4024a3443a6256fda0e7d0beed65178460bbebc558",
+    "proofs/AdvancedAllocationState.lean": "3e072d845c1e70dd7da7269a364d41af2270218604b9b1d701ad58803416f414",
+    "proofs/AdvancedAllocationTargets.lean": "44d628c51215baca2e001ab24dc2b4eb495e9616ac69546446faa0d8c8ec5120",
+    "proofs/AdvancedAssignBlocker.lean": "97758b39c2ebfefbee2c48cc0544f04557f05eab3f7f4df7cfa5d2fd903b7e9e",
+    "proofs/AdvancedAssignPlayer.lean": "3e398aa86e85a151f26ee8670197b7be189298c8ab6d4dab40ffb585aaf6d3fe",
+    "proofs/AdvancedBegin.lean": "b3bc9867ad716490480f026219a632f8bfbff1731d675a5a3708e8b3f31bba3f",
+    "proofs/AdvancedBoundary.lean": "bdbd2076cd6388ad0f81999861091d6071dae841087f1845f20e5b09bf55a42a",
+    "proofs/AdvancedBoundaryState.lean": "8395c70e02b779689208ed5a456491d43694714d84b09c7f09a2766222a99ab3",
+    "proofs/AdvancedBudget.lean": "d197b419ced07eb30a82a274edfd99561087a5e95d723ec89e8b8a29c3c9e94e",
+    "proofs/AdvancedClock.lean": "66a6eea3a4efb3c0b4358c865e8bf501b6ac898da8d5e1215062a4ac6049a971",
+    "proofs/AdvancedCombatData.lean": "fa85e654d2417a3154afc420ae91c6bdabfd3927eb8fa1e4bf58f7cf5f728c44",
+    "proofs/AdvancedConservation.lean": "5a8e1a96699f26029f6f91a7c3cc5f16a37fdf530bdee22617df0282d5899ee9",
+    "proofs/AdvancedDeaths.lean": "fbc6cf8b5c71810677656296cc1940d1f1fec4dc7ea8cc3cdf8a335dc4fb2e79",
+    "proofs/AdvancedEarly.lean": "156dd20fa5b86ba5a855b0d9fb8f9966b55621d1c2704be00047180fa6a9087e",
+    "proofs/AdvancedEffectFacts.lean": "7e9cf038a942ce90f82f648d4ad29e8d1f17c3aae54faf2c974a70b619b4be49",
+    "proofs/AdvancedEvents.lean": "208a336b3c134186d8b16d54abed6bc3bcdbc38e78561c55a26a007d1c279823",
+    "proofs/AdvancedFinish.lean": "3463ef55c27ee9652df30f18bd79f534ebb153851b87c2cb868733d49c595e7f",
+    "proofs/AdvancedFinishInvariant.lean": "372569d88cbf7bd5e17f7aa7cc468050bc54fc16f569ee350bdad5f103fc6a6a",
+    "proofs/AdvancedFrame.lean": "96aa69d842637999a25769ad2a69363139fc4e57348cad4acd5dc3dfc0b36099",
+    "proofs/AdvancedGameDomain.lean": "febe7e8d03fd83da018e906fc3ed7abe474a3c7565247d4c185ea67fc4b7cc18",
+    "proofs/AdvancedGrant.lean": "a6dba1412a2ee8cc471506207d6c8a5f01020b1e2fcb2e56ecdeaf3721174bcf",
+    "proofs/AdvancedKeywords.lean": "e7a9895e28d1ff6c1e023e7369a67ceecf28820d622fb7475c549a01ccca8dc1",
+    "proofs/AdvancedLedger.lean": "78ec687cc240228f4e1178c1f37b78d34bbbcc4aea921885f3bff19bc2c1af0b",
+    "proofs/AdvancedMenus.lean": "1c0c9eeed39a68c6f5036a61fc24884754b6da06211c3fe2bc1a29572de2de6b",
+    "proofs/AdvancedNoncombat.lean": "f934c1a8c0aa610d8a5f43266d853e23db1247079e8670464af0ee7c020db4ee",
+    "proofs/AdvancedParticipation.lean": "8e9fd40893852910306022bb4d0c804b28080e8dd9f7542843147e7301ba8f60",
+    "proofs/AdvancedPending.lean": "136489e05895f183852d871927f8ae928e707d4ca2530f92ddf0ce32d80dd532",
+    "proofs/AdvancedPendingInvariant.lean": "04752ecb9887e120b3bd6f834c61b3f423933e49845f168f44ed34163575e9b7",
+    "proofs/AdvancedPendingWitness.lean": "6f17934834af3fc7ecd4a8c1493deb118a6321abff085602fd4ea375df063179",
+    "proofs/AdvancedPostGame.lean": "d28b36a092782765edf0dde7a12e38e2ab3a17078de33d963c06744b59a6933b",
+    "proofs/AdvancedPostSeat.lean": "e65cb799e6566c5870771a959af67021583485ac7dbb34c47c44ecf751af38c1",
+    "proofs/AdvancedPreservation.lean": "e7bf2a3b2c4b76e69ce8b3711d7f0ed010aabb9d80d05aba3322b8dfb3d5269c",
+    "proofs/AdvancedPrunedEntries.lean": "7468be47ded0939281cae2a521266c61c13e4f1fa5ad863cc9129b3acd57fc9e",
+    "proofs/AdvancedResolve.lean": "6ef3e8c8459915c67c2a6c6875a97c4de65bbb4efd3be997c099d5e9bcedcd51",
+    "proofs/AdvancedStart.lean": "775444425c882d59003405e63a03c4757b3a3d76f557d88840da22b0a1d88fce",
+    "proofs/AdvancedStateBased.lean": "7b9b2a01505e43254f717f437092aaf81d69134ac588d2a055258a7fd6d0e410",
+    "proofs/AdvancedStepDomain.lean": "7b41f6ef15e243eb6cb9d8bf97b7e92b762706caaa798d8fe4c3f450278c29c1",
+    "proofs/AdvancedSurvivorBudget.lean": "4ec6ff0fe62b832a152fc333c60ddabd9921af68fd360f19abaa7555883c0444",
+    "proofs/AdvancedSurvivorRelations.lean": "fbf17303eab5e6df318c6cead33197ef3ce9e442f9cf538729972b29ce720866",
+    "proofs/AdvancedSurvivors.lean": "509ee6733262a6da872e8d63d83420afccd64925d6b5b653c1233a6d7efbb2c2",
+    "proofs/AdvancedTrample.lean": "0e060c286bf309886a4c6e30f68370fe30c62f75b2491c580d4bcdbe1b184241",
+    "proofs/AdvancedTransitionInvariant.lean": "9c060d056e5c10b75d3541d4d4e9a941af57a8d43874fda15ecac4454e116444",
+    "proofs/AllocationBatch.lean": "26ff650d3c2aa786d58c063506d11d5452dd04bc9df766fcd909df600b89bbd7",
+    "proofs/AllocationMatrix.lean": "cf8dacfdc8faf8eed41b270ecea6de667e15c31f92b24f7b10b5cf3012d6f2d3",
     "proofs/AttackBatch.lean": "f43080461b876259115f74f1a39204502599cb8653055acdf0e9b9ea73c077f6",
     "proofs/AttackEligibility.lean": "fe4afbde2a153e88054cf4fa5204b386e412048ec11789a86b9ffee3d917a8f2",
     "proofs/BlockBatch.lean": "99a611a3d39ef4833e86409959e6ee9ea3e3aaa46a8a47d7b737138cd24e4559",
     "proofs/CardMoves.lean": "7e15f3f71dadda1e0c3221d4500f3166b82318b5a13b3f818ca3f7b9d62dd078",
-    "proofs/Catalog.lean": "105d7c8ce64cdc4fec398b5464addb68fee4636455291283a1c5f675ef626629",
-    "proofs/CombatAPI.lean": "b063cdc1fbc01e265a9c0190518a398909367f0012e0285366514662b38f4c39",
-    "proofs/CombatAccumulate.lean": "9b832f8d7764022a2e5efdc51ca8e2dc927257ac3dbda45f94d04db57fbd1c5a",
-    "proofs/CombatAfterState.lean": "1d1f13ac43dde2060956f40dd3e9b7a652fca46158c3ae89dd981c86d6bf47cb",
-    "proofs/CombatAllocation.lean": "775a961a7806ad799e2b5b9c170d9e36f3ed5ecfeb49329cd3c186b53367b5ba",
-    "proofs/CombatAllocationComplete.lean": "7838f50b20b241cf807279b6d6de9bc65acd37bf27f36c3cb5e5120240c16a9e",
-    "proofs/CombatAllocationPlan.lean": "c7d2df69df2ee1882033a8d226e60968294de5bd84d6c77805c0b02cd574d584",
-    "proofs/CombatAllocationProgress.lean": "57c029560bc0633c081004a0eec267693165080dae0d51658428886f29f631d4",
-    "proofs/CombatAssign.lean": "f6b0e35be006e04d45a68a56006ec9717b8f07289531ae8f25d42fd7a1f59712",
-    "proofs/CombatAssignInvariant.lean": "41d875deecd16283a6884530340f07f0fd8faa703770aed2e01384bf3a3fdafa",
-    "proofs/CombatAssignMenu.lean": "3c8f141352c03bc1b9c32e0aff85369b3f8bcb79604c68239caa1b1624161d61",
-    "proofs/CombatAssignState.lean": "30a15b809c5b7f4755f04fcd55d6c030d96daa0e5ce15ad41a154eaaa63b6884",
+    "proofs/Catalog.lean": "f00ff9876a14ea93d80709e78bdef6138ad34529d75bf35356e20891db1ae605",
+    "proofs/CombatAPI.lean": "57a5bf5cc80cb86837e77b40cfd7a3b3ebcbe8b32adb505a8a448752401fc8c9",
+    "proofs/CombatAccumulate.lean": "1c2057c2d30fd048e11112a2b7368fe16f4844933a05f49d34f9b7201a219d4e",
+    "proofs/CombatAfterState.lean": "9b927d45e334703a1e69ddb55b456d909311d087da79ac085ac6f08c0a669ffc",
+    "proofs/CombatAllocation.lean": "e718ce50b24a6683b88a3ce0ff53973903305569a6cbcf7804a2efeabaac1f40",
+    "proofs/CombatAllocationComplete.lean": "fde2ba14cd6fb63174162deb70f70a2638223dc2e4964e415faad466db3f7778",
+    "proofs/CombatAllocationPlan.lean": "709d1a98967e8587ebf9f309c558582e1e028bf43b01695697e894191c6904f0",
+    "proofs/CombatAllocationProgress.lean": "05a80bbc470761f3609c0153a20fcb0a42762c1d7e22ea803b18abc65138e027",
+    "proofs/CombatAssign.lean": "aafc0425ca30f51a59b39b34bedcdab5a2b9486dd3ad396b1e88d20a32050a8e",
+    "proofs/CombatAssignInvariant.lean": "83fa0f41852bcb862e9922f3d7d0726a5971ad10968e93a8d8077a00cfbe853f",
+    "proofs/CombatAssignMenu.lean": "6b898685288435792ae4f0ced365f6d6688c6fff8ef1c231120742e22d346027",
+    "proofs/CombatAssignState.lean": "4d7b3860aed743068fc0ecc33674784163c9123cd23b014adb968ab62e85dbf9",
     "proofs/CombatAttackComplete.lean": "247e75ed2f37cf44854c2321a7c3ffe4fb0d49ee670b9802f9072c60c293ad23",
-    "proofs/CombatBlockComplete.lean": "19c3c7b91e811afc09c00fb843cc93d5d6f1303e1ba6fbf195f13b718c9dd68f",
-    "proofs/CombatBlockInvariant.lean": "f1c9520ed169eca0e05b68cd17902358817ea6a85b813e602d5c2c0c16e32156",
+    "proofs/CombatBlockComplete.lean": "53e99e195a0017e5597269ade3eb7c6447737f22722a9367ff11513816fed231",
+    "proofs/CombatBlockInvariant.lean": "1f1ff5dd3f80f06c16b8f96721e8de0714a5d23cb42b04f0e836854f6a38ca54",
     "proofs/CombatBlocks.lean": "ecea6f45b283f00f572debdd5ed69a664100a29e381700ae0a031754fb61102d",
-    "proofs/CombatConservation.lean": "2c9961fe3ffc83bbc5fdcca43d5bfbe430518d1abded19d25873d7a2a0b826d7",
-    "proofs/CombatDeaths.lean": "6093ead366c17191c5219a511b71b2eafcba3d12e4c9ed1bc3671efa3bd5791e",
-    "proofs/CombatEntry.lean": "c4f0b655b80c6ae6c92237851ba0dfff06ec9d91b05a0d1885fc49101d97ce38",
-    "proofs/CombatFinish.lean": "0f11f3430edc7fb0ae8f5d97ce73df72c96b2e015bfea310f0d7a4b1885482d1",
-    "proofs/CombatFinishInvariant.lean": "27befc9524cd211b192dbdfce9271f103ea170ebfe46c5ce6066410513764ef9",
-    "proofs/CombatIncrement.lean": "f4972d59e7d5785c56d3cfadc9365d6d62e83ea1f015eb3b2944f0c0bd4603ec",
-    "proofs/CombatInvariant.lean": "7cde262e5f44199eaf23e34e69b37d50ed33dd643d95f77ebd0017b7340107a0",
+    "proofs/CombatConservation.lean": "76e630d539f25bcad5f62fb95e0eae76ea94b8cc55e9ee59191dfa2ecdfc1d9f",
+    "proofs/CombatDeaths.lean": "4432c50556e0f6d19ec5f044c54c17f49299a56590a3c14d0b987087f3a3f534",
+    "proofs/CombatEntry.lean": "98c694895b2885769f48c1e1eb8e5e970be059bf6c4ca1e478b76f82e7e8533c",
+    "proofs/CombatFinish.lean": "9de322bc1130b0904a3f20f370ad8c35246be9e20d462ad57d78d9d239799841",
+    "proofs/CombatFinishInvariant.lean": "6e81383df21a6b5e0c8e7a6d07ce97fe06b6cf4fdd3c9638b66248d2d4fb211b",
+    "proofs/CombatIncrement.lean": "b59072059291a4c24578d626c69b98e75aea959c383198e4ad36ff4f798f856f",
+    "proofs/CombatInvariant.lean": "4a750b251dbb08fb470a06c89edead6d7ee216d5e0113656f5390c9cc13d55b4",
     "proofs/CombatLandDamage.lean": "0725561e781af9d01512db1ad88d55e946c522b735d7ae03b00c9219b86b95b3",
-    "proofs/CombatLedger.lean": "db6f8fee0145427e6a5774ea6f73b4a59c19de5bacd310b42efedb04923ade54",
+    "proofs/CombatLedger.lean": "f5743d9963ff4730ed382d6d3552103782c11adf2bb01fa58cc083f6c767549c",
     "proofs/CombatLookup.lean": "abbea2d8969aa15c7aaa0e092e7055332e5de3c9eb536e1a19242f15b0fd6aea",
-    "proofs/CombatMark.lean": "9e88b55e95e3ddacb7d31a70d8da2a650aa6dd095159151a991e8eb5cd39e391",
-    "proofs/CombatMenus.lean": "d92293b24ad84a0933c80ad8e290309a5ccb77a184886b8a4a343aad6f845103",
-    "proofs/CombatPending.lean": "e7fa9d3548c88642f2a686d42673c626e31bc213ac6359c88a9d5416ed2bef3b",
-    "proofs/CombatPost.lean": "2e6233e339d91e11a1169c15969ac61bddf399ea66e75db07af9b7f06943c761",
-    "proofs/CombatPostSeat.lean": "fbd38ab3b2fb1318de602f224c82fc4ac55fa6d9edea054c6195a8a52d77b24c",
+    "proofs/CombatMark.lean": "525414b4dc6bfab44314513f1fc1536fc41216eeccabad02ec940e4e4fb94f26",
+    "proofs/CombatMenus.lean": "6b6c05e044e2b6df8773118587eb81ef90d5c3f365f9334808ab6ac3b911320c",
+    "proofs/CombatPending.lean": "fe0c52356cae351f7e3361f639814182e49712671660a6e2c90b04df2ada485a",
+    "proofs/CombatPost.lean": "f70b1d49c3c02b0187d35891db8721676f36da7d9d55002a0bb4b3fec27d3d6d",
+    "proofs/CombatPostSeat.lean": "f9dbcd2a662bebc2a931e63e9cabdb527450b1727da8633d872cb59c4ac68e27",
     "proofs/CombatReach.lean": "aa03fd2244930792a535c47f7cb0e3e1aea7b28860273178765f579054b3819f",
-    "proofs/CombatReadyState.lean": "cd3bfd146dd4039cf104338819375e19d150a24c4acad2db935896fbd0c7ce53",
-    "proofs/CombatResolution.lean": "ede3b7e8b2bf99823c0b08cbbd8c1d6258bdf2810f56567033ba62a7b13c1dee",
-    "proofs/CombatResolutionInvariant.lean": "b9306f57e3cbdcc561deb8420ddb8163e0a2b7b5862adf0305f23e177762dc59",
-    "proofs/CombatSnapshot.lean": "4a70a4f1523a58f7f1b62eacd3320b66f0a2ada8905a6572a4c77a63ac77a859",
-    "proofs/CombatState.lean": "9b5cf57f0d71b48258502dc1f9f38f6f30ff77c879cc1a29082c069c93cbb00d",
-    "proofs/Composition.lean": "d66365472ea94d5380d8b86166217f07316a0e7515af5279f28f25e0ffd7b398",
-    "proofs/DecisionTrace.lean": "4515320484285f359400ec3686c8b3d629b763b2ccd6d73807c6d8039a41e690",
+    "proofs/CombatReadyState.lean": "22cbe1eb1c6d3ae6e4d45228a78e8d7598a2a2dd3292448a3d4f1e4851e71311",
+    "proofs/CombatResolution.lean": "7d3198a215afd2068e2edfd1c664db684be49a6c23ed865e3be89298911a2f90",
+    "proofs/CombatResolutionInvariant.lean": "eca4a9f786b90c83512c8bfc286327ef82cd4bade70a758b3c859653627e13f0",
+    "proofs/CombatSnapshot.lean": "d55d1de47c6fee2b7e0cabc7f0efe6d87b4cd5d92d22d6edd83bfbb213761ab7",
+    "proofs/CombatState.lean": "b1aba85286ba91cde2c5ce273dab0cd829229e6c7e4b4450ea47be538f7efac7",
+    "proofs/CombatSupport.lean": "c19a19dffac746adb5389c2886bdcfca60d66fa07daa0d8dd0de8eeb7fdf48e5",
+    "proofs/Composition.lean": "a7064eedb5091b8489a02f67c0f618df48e3837fd3dd37c5b3d6ad91a873f2b9",
+    "proofs/DecisionTrace.lean": "b9d5b49493be69efbac6552b628beace547ca4acae778b337eeb968e23136bc2",
     "proofs/Deployment.lean": "cd29c0b4e4e01550ba9424c4ec4a414e4540c493ed1280324dda92a1e26c6a10",
-    "proofs/DeploymentAPI.lean": "3511a9f43f0e3e194abd5ebfef891641072969e7745f710cbd17817efe4f200d",
-    "proofs/DeploymentInvariant.lean": "520c64602d0ef95e58d1a298e2094ee01a4c3b80e090d3fdd9ba53d10ba520cf",
-    "proofs/DeploymentMenus.lean": "5ab7b9018c54684dcb999cc34626bbccb500cdbd1932ecb51f93c1a7c7bc36f9",
-    "proofs/DeploymentState.lean": "09432931bd5dd48389bba0a82e8e1bec2e4252cae893a320c3fa53506c2a0acb",
-    "proofs/Diagnostics.lean": "4266c0ecc34433d84d252164155e64d89ae5c268a4851d0bd74f70e81540a0a5",
-    "proofs/FlyingLegality.lean": "d22a070d849aa552da887c634f5739ec70e4b921be94b4c6429d6bdecaa55e3e",
-    "proofs/Foundation.lean": "fa0b924fc53b8d17d9b2f0dd005ba07b84eace965a20a8d5492c6563fe240bb6",
+    "proofs/DeploymentAPI.lean": "b5e486ba18d8e92e28c50826dcf3bd26d29825312d710b1d6802ad38c45005a5",
+    "proofs/DeploymentInvariant.lean": "441cdde7bda416f5ac2db16c866f743b518256f4afd3cffc616812b64faf6bde",
+    "proofs/DeploymentMenus.lean": "138a4d212c36131d810befdb9403dbb984e7f75315534039094f88e4ad93d79b",
+    "proofs/DeploymentState.lean": "ffd28556e8a5e3883981c228c8c71fbdbd33e4deb0a9ffd395b054fde340ed5f",
+    "proofs/Diagnostics.lean": "058ec87395e92af5a4dc182a715b0d020e84894366f266a1ce9b9308b617f8d6",
+    "proofs/FlyingLegality.lean": "1cefe4c9052dcfd73f2172736a4df8cb0d6c875cb35bd2033bd3f3b1167154f5",
+    "proofs/Foundation.lean": "bdceb323b920ccd7f3e1bba030e48bcd69761aa6c1a4a8e90db4c86703bdf9aa",
     "proofs/InterfaceAPI.lean": "5e84eef5a339a9e293fa60784b053b582063368f74925e25e096b365ff3d128e",
     "proofs/InterfaceClone.lean": "3d28aa54eb5afce0aecdca1abad70448c9daa254f882f8826841ad2998cae267",
-    "proofs/InterfaceClosed.lean": "713449d6465bd01cae7cbdebd755bc64a10b5719e9d3a4bd093a514fe8319825",
-    "proofs/InterfaceIndices.lean": "5d41015d3198e7dc82e4c1a218f56bd8c883adc3dae2a30226db9b09cf123f11",
-    "proofs/InterfaceInformation.lean": "8acdfb2a88e65122e8fcb3774006dbd696c538c166f59184e25dd5c70ca7334c",
+    "proofs/InterfaceClosed.lean": "264a2019905dc0e39d69d64fbc1f81e34a3a109f4a851dcd57e7aa5daf677bb1",
+    "proofs/InterfaceIndices.lean": "05b429e1454150e5defb63be3b67272d29daf786087bc3af5c641b9afd1f3b6c",
+    "proofs/InterfaceInformation.lean": "b9247d98ee516f95ea7d3a5656341aed4675eb3ea6d31d88d26a9bdf979e79c9",
     "proofs/InterfaceMenu.lean": "a771c0d5d24e7b3c66b3a2bb2c9a4a0db4e7971ddee076281465b6f56420b43d",
-    "proofs/InterfaceObserve.lean": "ed4ec6faa49dfcff510cd5f1bb58ca56319fda323513901af4bd8cd89b882058",
-    "proofs/InterfacePreserve.lean": "f291a6b7b8e94d6c021d2b441f0c04315306ec49be6e22e8e6790464b1c25b61",
+    "proofs/InterfaceObserve.lean": "1134692d9dbb3631f8f71ceafe5547eb8e4e210a3a0b48d7c99600526477c859",
+    "proofs/InterfacePreserve.lean": "16578c6a18b5465c90a329f2bfbfb42df660149dca8c0f726df3c80c2af98966",
     "proofs/InterfaceReplay.lean": "e2fe774463e1f5bed39c7810f3380a290e35ec73e7f29cbb974424904df75d06",
-    "proofs/InterfaceSafety.lean": "2671bbceb79aca98887ca7322f23063bd9e1384a99ee8a48550414c6854d6d43",
-    "proofs/Keywords.lean": "97f47469f6020da13c409a544a0465752aa526628594d5ad596fbee961aa5700",
-    "proofs/Mana.lean": "6312e400939131c201cb7d32bdd7b9c3b92b5f41ed73ffe5b44424cac762556d",
-    "proofs/ManaBisim.lean": "e9e0fff328dd9ab140ba998d6bf9a278a4ea97c11531f67c65814814417afe4b",
-    "proofs/ManaBoundary.lean": "88904c9a2217335c6e603f82a540de1a3d6cd99419acf1c89c34a380ff98da91",
-    "proofs/ManaChoices.lean": "f27bb4ec5446bbba3ee669b9125105f292639882c76f7ff2a8a645580bff7abc",
-    "proofs/ManaCleanup.lean": "71e0a5ad1ff1c0f959fdec92b60aca0d0316dbfc32e3ebb3460c27548c45a052",
-    "proofs/ManaCompact.lean": "3783d572519642b12e6ec4b6e7b9bfda29aa7ffbde9d78c4d210f3d56eaf2b78",
-    "proofs/ManaDecisions.lean": "47e0f8abef1205b956d3bbd1a6b2f7a7512291897edadc9d74f26fa6331aaef3",
+    "proofs/InterfaceSafety.lean": "439674542d9b14d66b4a8855bff7df227cfc0affeeec234f46a882958cef5876",
+    "proofs/Keywords.lean": "778078b261733f6505c73b6de8f3aca7be02b9194a088fbbd8b302afea2cb08e",
+    "proofs/Mana.lean": "baf5ee0552021d980a8f7cc915624c09812a3121465ed895d064d355b4fa5961",
+    "proofs/ManaBisim.lean": "22e6c9c5d883d6a9d03021ff6d2ff5e78f10e28c875563fd70464c81f1dbcba6",
+    "proofs/ManaBoundary.lean": "3979e98ae0294114ac64d6794945c04cd703c1d033ece4bdf606dffa1a7bce2e",
+    "proofs/ManaChoices.lean": "c1751809468cc4056ff140f59d30ff2007f82bf5115c7669f12a223633b76ec5",
+    "proofs/ManaCleanup.lean": "9e00a8a40c4115a40a69d91ca8d7622ab7a54959802bb4bb3e74cbe6af7ef3df",
+    "proofs/ManaCombatState.lean": "18eb3f690179e9615463e8f9ce325b46f9438cc3bd783cd7fd30ea3867c21f2d",
+    "proofs/ManaCompact.lean": "391145fc78f0c9aaf32715f04d28eb8f1ae1bd451466ad437c2480ef853cc001",
+    "proofs/ManaDecisions.lean": "1ba685e1604f326edad2e6aa334bb6729ad9c3d09aef633bc21fea9ef099a445",
     "proofs/ManaDeployment.lean": "04032a87044c9c3f841012cde1033f8fe08c258f75748e90bff0d36459ff4f3e",
-    "proofs/ManaExpanded.lean": "016f51cb500d822fc9a3d7254e0c81faaf565d883df44ff4a86639f6835f88a7",
-    "proofs/ManaGame.lean": "b2bd1ad67c24ed0c1478d690d5a5b7f5be13b2add8ae079d6507a60d28fac2d5",
-    "proofs/ManaHistory.lean": "bf51268a576b1838dcf144f32b887089a5bfd73fc4a980056ca136cc28d96a17",
-    "proofs/ManaObservation.lean": "0ffc3f0444761eb0d7e2a4e9bf67aac17108098942010502c56ddf50747a90a6",
-    "proofs/ManaOrder.lean": "8ee3991d0a9dab01f11849ac39da5a642b5aaee7fd9fb20fe43e184695377503",
-    "proofs/ManaOrderBoundary.lean": "45a679e4b2099714da2a94de71cd6fe744f0fe6e17afc11e16aaa72abef4b139",
-    "proofs/ManaOrderCleanup.lean": "a9eafea20d358729d34062b279b447060bbb6cdd597319cdbb913c540313755c",
-    "proofs/ManaOrderDecisions.lean": "3d787ba440619492c27ed9043b4801425c7855cbdf293f06eecea74c3d72af1c",
-    "proofs/ManaOrderResolution.lean": "9f2d8dac6efac1a2e30e5153259b31ea39a3051f6934ba1da4208257c3cd72c5",
-    "proofs/ManaOrderTrace.lean": "475b86f0b58ea9e23a6ab931cdabc46ed34994fbba4e5ca86d62c4dcbf9bdb09",
-    "proofs/ManaOrderTransport.lean": "17c4d0ecc3b668d8342315c9c6416720cae922712c032a4a1c323c1a4c022882",
-    "proofs/ManaResolution.lean": "d2cb5315145b765e334da1c28273911320e3809092446411a09c89770d1e64f8",
-    "proofs/ManaTrace.lean": "e2c21f05d87f00a75e78651406f7d01006d27aaf35aa496723cfba19b279b0bb",
-    "proofs/ManaTransport.lean": "d7c476cab6c62336e616b032f36b740615a2465071ffadc5b7d7b149ea5a2843",
-    "proofs/ManaView.lean": "c6e85bc91e0e2fb151b5ea5abd9768c4da162d78b5680c590695c6133f54a325",
+    "proofs/ManaExpanded.lean": "312b0f6e25190886bf42ee0ebef9ec0e37cb3557f0c475d5b409c0b272aed4f4",
+    "proofs/ManaGame.lean": "e185a9c7a6a80efeaebf0429288953483d0f08711eb4da95ed8ce4efb4b7b7ee",
+    "proofs/ManaHistory.lean": "2273b072211ec700af429a2f9ee6ec2f35ce88557b6bec578c8e53336c8582e2",
+    "proofs/ManaObservation.lean": "62a8052a94451495fd99a0f22fabd85056526dcf910fbaf53f1914e2624aca26",
+    "proofs/ManaOrder.lean": "78cfb3149325fd0b7fc9f87f18c1a5708c9b5c4596ca22f01033173a3e696324",
+    "proofs/ManaOrderBoundary.lean": "81a0a7145a5f1ae6fa4bc35981d4e656744c4f3b9cd5eeda6f220ec4fc013d9e",
+    "proofs/ManaOrderCleanup.lean": "ac92209bb905837aa296dad68d49e78360316eb00da71a50b7b4e3abeaf4ddc6",
+    "proofs/ManaOrderCombatState.lean": "3bb13e3e0867acfec3a091de48f48b063355f3d0ede4afb948c5043159936e5d",
+    "proofs/ManaOrderDecisions.lean": "4013e32423ba3fadeff476a0203b10a05f7ffa9eaa29d9b966c034aeb158f6de",
+    "proofs/ManaOrderResolution.lean": "f8bc2d913f923a0f982b223a695b9cb6a01aab8c5b4ae01a321f59302568c83b",
+    "proofs/ManaOrderTrace.lean": "9fe2cb558775ef57223bc79280b5cafa88c56d92406e21f9fa973bf5dcaae45e",
+    "proofs/ManaOrderTransport.lean": "5c7c67c68e3845a2e0760885b2d359878aaf380ab8603b7e76c775c911172f7c",
+    "proofs/ManaResolution.lean": "7faf11ce79c345702712f130c582fbdc104d9c8f6e29fbdd17bad963f044030e",
+    "proofs/ManaTrace.lean": "99c4eab3a00ed3f839cdc49f4f34c813fd52217db68c36e6864cde82690af17c",
+    "proofs/ManaTransport.lean": "2ed12e18b7cbf2fcb1605f923077ced647bba3a8e42e4850ed774afe075c61ae",
+    "proofs/ManaView.lean": "53d5edd447c94fc5a81ac223aed90cf6186a838d2280e6d4b50e402ddb03258c",
     "proofs/ManaWaste.lean": "4e512cc0f505158a1eafbc35cb6f6fa01b5efa2b03577602d47bd691a86033d3",
     "proofs/MtgSpec.lean": "5a3f977ffc2cc0679edd410166c4df341f22d9b8ae687648431a32c620a85c49",
     "proofs/Mulligan.lean": "8680c57c4c8449d803feb69bf59314e021735ffb670df03bdb067842338ec9ed",
@@ -662,56 +1081,58 @@
     "proofs/OpeningAPI.lean": "fb21baebce03ede6421d4bca96aec8eb9eb2997eb73f03180b762d4911880fc3",
     "proofs/OpeningActions.lean": "52380fc0134312041724226556f3797088f829b76f4be66f32271c2de449b75f",
     "proofs/OpeningExact.lean": "23db338cbb2b33ec0cc5a29e5ab4e91d3138ce1ac8b2fdd6ee3d9f57cfd7428b",
-    "proofs/OpeningInvariant.lean": "53b6185748337ea9b1c53a4654af8e9301cd2f00b1ae9eb09852b7f1b218a251",
+    "proofs/OpeningInvariant.lean": "9db0cb1e7bff694f8eb654dae5e291ceb633a6357d80fc1af7b7ad428350d384",
     "proofs/OpeningRound.lean": "25b23bb0778e6a5e62b61070f1dd062219f33eac1445896e0ef7d4470405646f",
     "proofs/OpeningTransition.lean": "b5796008c83174b531e5ea92ce61c301f45252bc6a47f76e528bbe2fa80ce4e8",
-    "proofs/PermanentLookup.lean": "258530875d0440f4660e5615769325f728bef8c5047dfa27452fa1218874edd5",
-    "proofs/Priority.lean": "e5deba46e2fb21f4175277eeb53dff007dae0f50354e5d322654ca6f2e483ff3",
+    "proofs/PermanentLookup.lean": "d14f8ae33af8622c4ccb2e00e7cd3c1b46154fa4b09a7bbd5451585c8e636732",
+    "proofs/Priority.lean": "4278707b4984caa430cf65ef8b3737d2f95df2015b186ffd0e5a775ecf7c7998",
     "proofs/PrioritySpell.lean": "2cd4d5845065444303b6fa8991660aadd5d8c5c9f25495f44537d38aa251d54e",
-    "proofs/ReachableDecisions.lean": "79c0897197919446433e238e1d0f9dd94be1a724140c2472301f82edd6ab8b43",
+    "proofs/ReachableDecisions.lean": "c9d6f78a1bf0e2fc112bd7faa791bb8c54a5f29d1d9b8abea54b99b77934167e",
     "proofs/Refinement.lean": "869b8f26eaebd293b01ddc67ffb05094439827b30e8a95b5a0159c31feda1712",
+    "proofs/RegistryData.lean": "9d31cba2acd22bbc1750483f5d16e3d23dc8023a4e3728ca2d16896f9d663da1",
     "proofs/Representation.lean": "6529b2ebc1d385759e8d774d07f3edff8ac2327beb409b9355ae6295803b40b3",
     "proofs/Ruleset.lean": "d561656363189c9f183cccb85aa669410dce3c84e0b7320ac6d97a59ee34914f",
     "proofs/ShuffleBits.lean": "0be29dd2f9f70f97bfa0713c1ed2aaf6973728fc518ab3e0748caeffb83d9885",
     "proofs/ShuffleExact.lean": "5e91e1441885fbe3c336e402543b9619c17a541902c023bf7c2e4509bd046548",
-    "proofs/StateSpec.lean": "ba63ee9079a63c701f3f34972f1ae8dc25c0c487cde4fddca635cebf44f93de1",
-    "proofs/Substeps.lean": "101c2d2795ec6d0b747b0d4d07a69c0a08c9c3206091f0424baa3b0b2bf2422e",
-    "proofs/TerminalLife.lean": "8a57b23b97b1fb691914aefd926386bba2e50a4626ff4778542c0492d4695fc5",
+    "proofs/StateSpec.lean": "120fbdecab979db9cdb7d5fbfdd115fedddadd30ec23800e99e7e5414a86ce60",
+    "proofs/Substeps.lean": "8f4f17e95c69fe132d384fbcfd923d5e973094d0101da9815de0e53c13dd52c9",
+    "proofs/TerminalLife.lean": "7209e2f802be58ebc44a4dee01da64e031439a1515baafde3e3ac39a3bace429",
     "proofs/TurnAPI.lean": "a32ea3454bd485322a7475ac6c0ca3b3280c13f00ea6966bc14e0a5c7f3fbb85",
     "proofs/TurnBounds.lean": "e23e729d9b10c9c43ecc6e7c9c2a299abab0d1292e10f0afe27f9c6487240b73",
     "proofs/TurnBudget.lean": "ceb9ecf5fab0f3248c03ff971a45f43be612c786bb8485ab84df970826bb0492",
     "proofs/TurnCleanup.lean": "4046fdacef0c763d629254822406c7a22bcf8b015ecbba9f41c46a570e24cd4c",
-    "proofs/TurnCombat.lean": "88f7ecad095db0d87111870b3e7faae6e6067f0cd7933e8371dd852dbc2a8cd1",
-    "proofs/TurnDiscard.lean": "3d37280dfa7f007396ebc3ebde7024d09ef4cf73d968d28359ffdc722dd87003",
+    "proofs/TurnClock.lean": "6957749b540fba103d1a57f1c316617c07a9ca145d3305adca98279a2e15aa78",
+    "proofs/TurnCombat.lean": "db92919983c56f4985469708bbbec664ed604d8fec1d3b4c1a08b7ac809e04a3",
+    "proofs/TurnDiscard.lean": "a021fa6fa54b21ad99007c588f6bce73d95fd5fecd2f71289948d9889095318b",
     "proofs/TurnDiscardState.lean": "e66afea49db759a65066c88798a2322952285abb5655a705de20aa202f055668",
-    "proofs/TurnFrames.lean": "42009c247fb9601722b16c95bfae28de4fa9ce549eff8ba3aff5ebd7b21137ab",
+    "proofs/TurnFrames.lean": "aba529accfc6652bb6c3de551cc3ee39185a3e990105013b4b6e957611b5258a",
     "proofs/TurnMenus.lean": "e7e1bb41b160cd86eeb0db19d7d9cc12bfcc201bf26b603de21bc1a2775ab3dd",
     "proofs/TurnOpening.lean": "f507c6576c55d3f3e58b81afe4125b83c87f68bfbd43a5eacd942b5a4acbae90",
-    "proofs/TurnOutcomes.lean": "83c57d3254653816a67ac8da04fef9c24c3dd00b578fed637b3e5bcaf1d6ef3f",
-    "proofs/TurnPass.lean": "9013b02e973f7e4cf9c9bb327b8f9414dc67db76ff73e2917e7f98e28f5d6669",
+    "proofs/TurnOutcomes.lean": "d47dc91bcae0f911d6cf0285081473b5f75b0a9c1b008c6fe3a1d03ffa7d2799",
+    "proofs/TurnPass.lean": "fb718043a0d966ebddd86595ad69e2c0fcf2942e8de74d9cef25f57321fa244b",
     "proofs/TurnPreserve.lean": "db673b1e73047561a1f581910c435854d706e7964646f05c57e34cff79311acc",
     "proofs/TurnSeats.lean": "875d22b49d8e43fd68f144be836f600ce44473d6ac7a7702be49298c340c997c",
     "proofs/TurnState.lean": "23d23f1e80ada7060ee416aede603fe36b9f0e1d2e24888fb17c280f3145be1a",
-    "proofs/coverage.json": "a411c5a35c6d67e2b710834443a4b4a800be2022cd900f5774ecf221a5385647",
-    "proofs/engine-extraction.sha256": "344dbe34a31028cffb538f9ebf41b6b1645251b47ecaed148e169ade289b6582",
+    "proofs/coverage.json": "cca15439b193e7ad93522ead97f265e62863f8d227b6c3b08e6a1c7747b50855",
+    "proofs/engine-extraction.sha256": "7bdb646d1532060ac2bd5c5f2d13cb6deb1cdca5544461289523bb355089bfae",
     "proofs/extraction.sha256": "662ce56f6ef4523d725672c24b375bafd3c4ebac5de505195c695862c44b0235",
-    "proofs/generated/MtgEngine.lean": "4ebee7eba5bcb8152d90f00d14e587d02774e8b19f60e5034186c62977ceeeb1",
-    "proofs/generated/MtgKernel.lean": "0c1cc0f2b2d65c98ccfc6aabfef401142e64d097b6e9a2b65aa0b56ec8bb5f0a",
-    "proofs/generated/mtg_engine.llbc": "3ca2d71d600e11a31518c51b42adcd5108f6146ce762e38c2116f2a6a24681c5",
-    "proofs/generated/mtg_kernel.llbc": "bd1fe0e7fe7ad4d29b9d0eac661fdcdd88cf4f932037b8bc2cbb264cd88390e2",
+    "proofs/generated/MtgEngine.lean": "82f259cf429518ca3daf82bde5cb10b4dc79f9fb18ae595fba98eedc2c46067b",
+    "proofs/generated/MtgKernel.lean": "cb16f43616b2a6e7898f2b4b4e5d882fb09033694a9169bf44b0d6db11161db2",
+    "proofs/generated/mtg_engine.llbc": "cf8570d929762a74166641f737f861f52c71979c1e016630a895f4321d1fdf6e",
+    "proofs/generated/mtg_kernel.llbc": "a114780481d13dda73cc3c2cf4326d19256da8eeabd9b0e7ddebc20c711e5760",
     "proofs/lake-manifest.json": "1efd469fa03f31d7acc47b61739d52a473f027acd5d2c816185227cdeb4c8c5a",
     "proofs/lakefile.toml": "16b4b08181b7f73cd6cacfaf219aa5ba3a4d48c0b8368a838042de348b5fc2a5",
     "proofs/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-    "proofs/refinement-dependencies.json": "3fde66847c10bd5c013072022d2b892f510fbbf2d3677d7d179e707ccdbd57ca",
-    "proofs/required-rule-coverage.json": "8cd941a49094b0825debc8f2be6de537ff70db4ee252e3e09999892da0b94635",
+    "proofs/refinement-dependencies.json": "f9c4450a2c25920d74f12f52be516a5395c6f266ee52637f848a4102f71a4ae4",
+    "proofs/required-rule-coverage.json": "a6f8e69b96bb08a3045bd99754c1a80d5c994d5007bde08971e5a221118d8e2a",
     "proofs/tool-pins.env": "60a47f097e14c9acd3be239ea266aca840d1181dc771c6d32e453ede9be1ea8c",
     "rust-toolchain.toml": "7553618f800829444096beea3dce84c3d07585efda504c19adb6787369bbd9e8",
-    "scripts/check-coverage": "24dc60ab160826f4913e19607ab3056c1b386839b5d0c28e02d1093eaf404671",
-    "scripts/check-engine": "1d1361f94348a45652f5bb8c1a8f5e86e3bd9a9cbdd5707b56be47ed3acae07d",
+    "scripts/check-coverage": "37c288149549d5bf0e1e64688eaa3569fbb9a5c7e0f1b15e6c616ca53c76349f",
+    "scripts/check-engine": "576035daee4a17491a64ed9ecc8999b3c376e5165e395803159e408a214b5e2a",
     "scripts/check-proof-axioms.py": "58cc0186c896e51cfa52b98ed4421a971aae421bdf2c736e38cf950f8e7b5cec",
     "scripts/check-proof-dependencies.py": "0ea9a943e3494e6d196841e6cdc27f59544b864de2c21c2c433c1e996333a6b3",
     "scripts/check-refinement": "58e9595bb74b35adec974dd2da8af95d6f8055884bb3cee446b8d57695fd6dd1",
-    "scripts/compile-registry": "92d2349868654499cbfe3b4f36fb7266f5c9ee9cfe0e1db16ff5d486be7c13ae",
+    "scripts/compile-registry": "5bd23f421e6b8e5d076a065ff2bdf0f3ca2bde8611c3c38fe22411ff4743a87c",
     "scripts/coverage_lib.py": "8da9de36d51b037547af246f78a9e17044d11f300293d86b3b5b7b464295d22a",
     "scripts/extract-engine": "0b2d0f3fda1c3f4480626fa32957952cbebe60f04480f6f6b0f652deb4b02f4b",
     "scripts/extract-kernel": "e304c7a73b4721474c6e9b815a892816e7fd723aa6d22de8d8b2389e63f76a19",

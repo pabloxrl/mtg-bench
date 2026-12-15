@@ -45,7 +45,7 @@ theorem outcome {g r : Game} (h : Effect g r) :
       idx,hurtSeats,credited,hg,Foundation.other,ho0.life,ho1.life,hm0.life,hm1.life,hd]
 
 theorem killed_nonlethal {s r : Seat} {dt : Array Bool 80#usize}
-    (h : Killed s r dt) (hc : ∀ p ∈ s.board.val, p.card.val < 32) :
+    (h : Killed s r dt) (hc : ∀ p ∈ s.board.val, p.card.val < 34) :
     ∀ p ∈ r.board.val, TwoDeck.land p.card.val ∨ p.damage.val < TwoDeck.toughness p.card.val := by
   intro p hp
   rw [h.board] at hp

@@ -4,7 +4,7 @@ import json
 from references.scenario import NAMES, REVIEW, SOURCE
 
 KINDS = {'Keep', 'Mulligan', 'Bottom', 'PlayLand', 'Cast', 'Pass', 'Attack',
-         'FinishAttacks', 'Block', 'FinishBlocks', 'Assign', 'Discard', 'Concede'}
+         'FinishAttacks', 'Block', 'FinishBlocks', 'Assign', 'AssignPlayer', 'Discard', 'Concede'}
 
 
 def validate(scenario):
@@ -37,6 +37,8 @@ def validate(scenario):
                 raise ValueError('Action refers to an unknown copy')
         if 'card' in action and owner[action['card']] != action['player']:
             raise ValueError('Action refers to another player’s copy')
+        if action['kind'] in ('Assign', 'AssignPlayer') and action.get('damage_step', 'normal') not in ('early', 'normal'):
+            raise ValueError('Unsupported combat damage step')
         payment = action.get('payment', [])
         if len(set(payment)) != len(payment) or any(c not in cards or owner[c] != action['player'] or cards[c] not in lands for c in payment):
             raise ValueError('Invalid explicit mana-payment IDs')

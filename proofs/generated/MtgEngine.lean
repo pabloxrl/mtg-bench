@@ -81,7 +81,7 @@ def cards.Color.Insts.CoreCmpPartialEqColor.eq
   ok (self1 = other1)
 
 /-- [mtg_engine::cards::Deck]
-    Source: 'crates/engine/src/cards.rs', lines 10:0-17:1
+    Source: 'crates/engine/src/cards.rs', lines 10:0-20:1
     Visibility: public -/
 @[discriminant isize]
 inductive cards.Deck where
@@ -91,6 +91,9 @@ inductive cards.Deck where
 | ReachFixture : cards.Deck
 | FlyingFixture : cards.Deck
 | HasteFixture : cards.Deck
+| StrikeFixture : cards.Deck
+| VenomFixture : cards.Deck
+| RaptorFixture : cards.Deck
 
 /-- [mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Deck> for mtg_engine::cards::Deck}::eq]:
     Source: 'crates/engine/src/cards.rs', lines 9:29-9:38
@@ -102,13 +105,55 @@ def cards.Deck.Insts.CoreCmpPartialEqDeck.eq
   ok (self1 = other1)
 
 /-- [mtg_engine::cards::Card]
-    Source: 'crates/engine/src/cards.rs', lines 43:0-43:34
+    Source: 'crates/engine/src/cards.rs', lines 52:0-52:34
     Visibility: public -/
 @[reducible]
 def cards.Card := Std.Usize
 
+/-- [mtg_engine::cards::RAPTOR_FIXTURE_DECK]
+    Source: 'crates/engine/src/registry_data.rs', lines 1271:0-1312:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.RAPTOR_FIXTURE_DECK : Array cards.Card 40#usize :=
+  Array.make 40#usize [
+    19#usize, 19#usize, 19#usize, 19#usize, 19#usize, 19#usize, 19#usize,
+    19#usize, 19#usize, 19#usize, 19#usize, 19#usize, 19#usize, 19#usize,
+    19#usize, 19#usize, 25#usize, 25#usize, 25#usize, 25#usize, 25#usize,
+    25#usize, 25#usize, 25#usize, 25#usize, 25#usize, 25#usize, 25#usize,
+    27#usize, 27#usize, 27#usize, 27#usize, 27#usize, 27#usize, 27#usize,
+    27#usize, 27#usize, 27#usize, 27#usize, 27#usize
+    ]
+
+/-- [mtg_engine::cards::VENOM_FIXTURE_DECK]
+    Source: 'crates/engine/src/registry_data.rs', lines 1229:0-1270:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.VENOM_FIXTURE_DECK : Array cards.Card 40#usize :=
+  Array.make 40#usize [
+    0#usize, 0#usize, 0#usize, 0#usize, 0#usize, 0#usize, 0#usize, 0#usize,
+    0#usize, 0#usize, 0#usize, 0#usize, 0#usize, 0#usize, 0#usize, 0#usize,
+    28#usize, 28#usize, 28#usize, 28#usize, 29#usize, 29#usize, 29#usize,
+    29#usize, 26#usize, 26#usize, 26#usize, 26#usize, 32#usize, 32#usize,
+    32#usize, 32#usize, 33#usize, 33#usize, 33#usize, 33#usize, 18#usize,
+    18#usize, 18#usize, 18#usize
+    ]
+
+/-- [mtg_engine::cards::STRIKE_FIXTURE_DECK]
+    Source: 'crates/engine/src/registry_data.rs', lines 1187:0-1228:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.STRIKE_FIXTURE_DECK : Array cards.Card 40#usize :=
+  Array.make 40#usize [
+    7#usize, 7#usize, 7#usize, 7#usize, 7#usize, 7#usize, 7#usize, 7#usize,
+    7#usize, 7#usize, 7#usize, 7#usize, 7#usize, 7#usize, 7#usize, 7#usize,
+    22#usize, 22#usize, 22#usize, 22#usize, 23#usize, 23#usize, 23#usize,
+    23#usize, 24#usize, 24#usize, 24#usize, 24#usize, 30#usize, 30#usize,
+    30#usize, 30#usize, 31#usize, 31#usize, 31#usize, 31#usize, 15#usize,
+    15#usize, 15#usize, 15#usize
+    ]
+
 /-- [mtg_engine::cards::HASTE_FIXTURE_DECK]
-    Source: 'crates/engine/src/registry_data.rs', lines 1048:0-1089:2
+    Source: 'crates/engine/src/registry_data.rs', lines 1145:0-1186:2
     Visibility: public -/
 @[global_simps, irreducible]
 def cards.HASTE_FIXTURE_DECK : Array cards.Card 40#usize :=
@@ -122,7 +167,7 @@ def cards.HASTE_FIXTURE_DECK : Array cards.Card 40#usize :=
     ]
 
 /-- [mtg_engine::cards::FLYING_FIXTURE_DECK]
-    Source: 'crates/engine/src/registry_data.rs', lines 1006:0-1047:2
+    Source: 'crates/engine/src/registry_data.rs', lines 1103:0-1144:2
     Visibility: public -/
 @[global_simps, irreducible]
 def cards.FLYING_FIXTURE_DECK : Array cards.Card 40#usize :=
@@ -136,7 +181,7 @@ def cards.FLYING_FIXTURE_DECK : Array cards.Card 40#usize :=
     ]
 
 /-- [mtg_engine::cards::REACH_FIXTURE_DECK]
-    Source: 'crates/engine/src/registry_data.rs', lines 964:0-1005:2
+    Source: 'crates/engine/src/registry_data.rs', lines 1061:0-1102:2
     Visibility: public -/
 @[global_simps, irreducible]
 def cards.REACH_FIXTURE_DECK : Array cards.Card 40#usize :=
@@ -149,7 +194,7 @@ def cards.REACH_FIXTURE_DECK : Array cards.Card 40#usize :=
     ]
 
 /-- [mtg_engine::cards::REGISTRY_FIXTURE_DECK]
-    Source: 'crates/engine/src/registry_data.rs', lines 922:0-963:2
+    Source: 'crates/engine/src/registry_data.rs', lines 1019:0-1060:2
     Visibility: public -/
 @[global_simps, irreducible]
 def cards.REGISTRY_FIXTURE_DECK : Array cards.Card 40#usize :=
@@ -162,7 +207,7 @@ def cards.REGISTRY_FIXTURE_DECK : Array cards.Card 40#usize :=
     ]
 
 /-- [mtg_engine::cards::WHITE_DECK]
-    Source: 'crates/engine/src/registry_data.rs', lines 880:0-921:2
+    Source: 'crates/engine/src/registry_data.rs', lines 977:0-1018:2
     Visibility: public -/
 @[global_simps, irreducible]
 def cards.WHITE_DECK : Array cards.Card 40#usize :=
@@ -176,7 +221,7 @@ def cards.WHITE_DECK : Array cards.Card 40#usize :=
     ]
 
 /-- [mtg_engine::cards::GREEN_DECK]
-    Source: 'crates/engine/src/registry_data.rs', lines 838:0-879:2
+    Source: 'crates/engine/src/registry_data.rs', lines 935:0-976:2
     Visibility: public -/
 @[global_simps, irreducible]
 def cards.GREEN_DECK : Array cards.Card 40#usize :=
@@ -189,7 +234,7 @@ def cards.GREEN_DECK : Array cards.Card 40#usize :=
     ]
 
 /-- [mtg_engine::cards::{mtg_engine::cards::Deck}::cards]:
-    Source: 'crates/engine/src/cards.rs', lines 30:4-40:5
+    Source: 'crates/engine/src/cards.rs', lines 36:4-49:5
     Visibility: public -/
 def cards.Deck.cards
   (self : cards.Deck) : Result (alloc.vec.Vec cards.Card) := do
@@ -201,24 +246,27 @@ def cards.Deck.cards
     | cards.Deck.ReachFixture => ok cards.REACH_FIXTURE_DECK
     | cards.Deck.FlyingFixture => ok cards.FLYING_FIXTURE_DECK
     | cards.Deck.HasteFixture => ok cards.HASTE_FIXTURE_DECK
+    | cards.Deck.StrikeFixture => ok cards.STRIKE_FIXTURE_DECK
+    | cards.Deck.VenomFixture => ok cards.VENOM_FIXTURE_DECK
+    | cards.Deck.RaptorFixture => ok cards.RAPTOR_FIXTURE_DECK
   alloc.vec.FromVecArray.from definitions
 
 /-- [mtg_engine::cards::{impl core::clone::Clone for mtg_engine::cards::Card}::clone]:
-    Source: 'crates/engine/src/cards.rs', lines 42:9-42:14
+    Source: 'crates/engine/src/cards.rs', lines 51:9-51:14
     Visibility: public -/
 def cards.Card.Insts.CoreCloneClone.clone
   (self : cards.Card) : Result cards.Card := do
   ok self
 
 /-- Trait implementation: [mtg_engine::cards::{impl core::clone::Clone for mtg_engine::cards::Card}]
-    Source: 'crates/engine/src/cards.rs', lines 42:9-42:14 -/
+    Source: 'crates/engine/src/cards.rs', lines 51:9-51:14 -/
 @[reducible]
 def cards.Card.Insts.CoreCloneClone : core.clone.Clone cards.Card := {
   clone := cards.Card.Insts.CoreCloneClone.clone
 }
 
 /-- [mtg_engine::registry::ManaCost]
-    Source: 'crates/engine/src/registry.rs', lines 24:0-29:1
+    Source: 'crates/engine/src/registry.rs', lines 26:0-31:1
     Visibility: public -/
 structure registry.ManaCost where
   generic : Std.U16
@@ -239,13 +287,14 @@ structure keywords.Keywords where
   lifelink : Bool
 
 /-- [mtg_engine::registry::Ability]
-    Source: 'crates/engine/src/registry.rs', lines 18:0-22:1
+    Source: 'crates/engine/src/registry.rs', lines 18:0-24:1
     Visibility: public -/
 @[discriminant isize]
 inductive registry.Ability where
 | Vanilla : registry.Ability
 | Keywords : keywords.Keywords → registry.Ability
 | BasicMana : cards.Color → registry.Ability
+| GraveyardTrample : keywords.Keywords → registry.Ability
 
 /-- [mtg_engine::registry::Layout]
     Source: 'crates/engine/src/registry.rs', lines 14:0-16:1
@@ -263,7 +312,7 @@ inductive registry.CardType where
 | Creature : registry.CardType
 
 /-- [mtg_engine::cards::Facts]
-    Source: 'crates/engine/src/cards.rs', lines 45:0-62:1
+    Source: 'crates/engine/src/cards.rs', lines 54:0-71:1
     Visibility: public -/
 structure cards.Facts where
   oracle_id : Str
@@ -283,996 +332,1255 @@ structure cards.Facts where
   power : Std.U16
   toughness : Std.U16
 
-/-- [mtg_engine::cards::CATALOG]
-    Source: 'crates/engine/src/registry_data.rs', lines 4:0-837:2
+/-- [mtg_engine::cards::DEFINITION_33]
+    Source: 'crates/engine/src/registry_data.rs', lines 868:0-898:2
     Visibility: public -/
 @[global_simps, irreducible]
-def cards.CATALOG : Array cards.Facts 32#usize :=
+def cards.DEFINITION_33 : cards.Facts :=
+  {
+    oracle_id := (toStr "6e42e7dc-acd9-4125-a90d-75fd8da204b3"),
+    card_revision :=
+      (toStr
+        "a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 2#u16 ])
+      },
+    stats := (some (3#u16, 5#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := true,
+          lifelink := false
+        }),
+    «name» := (toStr "Greater Basilisk"),
+    color := cards.Color.Green,
+    generic := 3#u16,
+    colored := 2#u16,
+    power := 3#u16,
+    toughness := 5#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_32]
+    Source: 'crates/engine/src/registry_data.rs', lines 837:0-867:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_32 : cards.Facts :=
+  {
+    oracle_id := (toStr "00876e98-d062-4a12-85e6-86a2b20cf867"),
+    card_revision :=
+      (toStr
+        "4fb2f4c3b81a0945e3611ea471be7f151b78de7f25a3b3789932894763b885e8"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (3#u16, 3#u16)),
+    ability :=
+      (registry.Ability.GraveyardTrample
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := true,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Brawn"),
+    color := cards.Color.Green,
+    generic := 3#u16,
+    colored := 1#u16,
+    power := 3#u16,
+    toughness := 3#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_31]
+    Source: 'crates/engine/src/registry_data.rs', lines 806:0-836:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_31 : cards.Facts :=
+  {
+    oracle_id := (toStr "a939f01b-afce-4d92-a897-1a6dc3d788c6"),
+    card_revision :=
+      (toStr
+        "f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (1#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := true
+        }),
+    «name» := (toStr "Trained Caracal"),
+    color := cards.Color.White,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_30]
+    Source: 'crates/engine/src/registry_data.rs', lines 775:0-805:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_30 : cards.Facts :=
+  {
+    oracle_id := (toStr "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b"),
+    card_revision :=
+      (toStr
+        "5de05b5a900c13a12e4b2e66d44f9a5e810c601a5c382745a620250936110563"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (1#u16, 3#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := true
+        }),
+    «name» := (toStr "Daybreak Chaplain"),
+    color := cards.Color.White,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 3#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_29]
+    Source: 'crates/engine/src/registry_data.rs', lines 744:0-774:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_29 : cards.Facts :=
+  {
+    oracle_id := (toStr "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7"),
+    card_revision :=
+      (toStr
+        "334af2c41f01f65e94a608cf64e85e94cc027187eec23a37c34b6c017f9db0a2"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (1#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := true,
+          lifelink := false
+        }),
+    «name» := (toStr "Moss Viper"),
+    color := cards.Color.Green,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_28]
+    Source: 'crates/engine/src/registry_data.rs', lines 713:0-743:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_28 : cards.Facts :=
+  {
+    oracle_id := (toStr "fbadf7a3-0d54-40fe-a763-f641dd448e56"),
+    card_revision :=
+      (toStr
+        "6b6637dec2fd56888e52a27ff6a536566f94466cdba2b673ec6e6d8fd224458a"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (1#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := true,
+          lifelink := false
+        }),
+    «name» := (toStr "Sedge Scorpion"),
+    color := cards.Color.Green,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_27]
+    Source: 'crates/engine/src/registry_data.rs', lines 682:0-712:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_27 : cards.Facts :=
+  {
+    oracle_id := (toStr "21dd60d5-76c8-469e-8c4e-112e377d2d59"),
+    card_revision :=
+      (toStr
+        "84ef715e432193ec64888ddf30aa4557823fb0ce493114f4a495708d13486c80"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 4#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
+      },
+    stats := (some (5#u16, 5#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := true,
+          first_strike := false,
+          double_strike := false,
+          trample := true,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Charging Monstrosaur"),
+    color := cards.Color.Red,
+    generic := 4#u16,
+    colored := 1#u16,
+    power := 5#u16,
+    toughness := 5#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_26]
+    Source: 'crates/engine/src/registry_data.rs', lines 651:0-681:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_26 : cards.Facts :=
+  {
+    oracle_id := (toStr "8e4dc1fc-e412-4aa3-8793-5c4abc598521"),
+    card_revision :=
+      (toStr
+        "36149e687ca1687ad7210aca31dd03aeb78d0a2a46b69953a7fc722cc324a282"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 4#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (4#u16, 4#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := true,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Stampeding Rhino"),
+    color := cards.Color.Green,
+    generic := 4#u16,
+    colored := 1#u16,
+    power := 4#u16,
+    toughness := 4#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_25]
+    Source: 'crates/engine/src/registry_data.rs', lines 620:0-650:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_25 : cards.Facts :=
+  {
+    oracle_id := (toStr "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8"),
+    card_revision :=
+      (toStr
+        "cca0535200580d20c7b3caf8cd37032ae3a946a935a8137934c1122b188e8325"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := true,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Ridgetop Raptor"),
+    color := cards.Color.Red,
+    generic := 3#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_24]
+    Source: 'crates/engine/src/registry_data.rs', lines 589:0-619:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_24 : cards.Facts :=
+  {
+    oracle_id := (toStr "2f810936-2ba6-4c2b-84a0-ff4c1deb026b"),
+    card_revision :=
+      (toStr
+        "0111b022a0a1ec0cd2a921f8c51b0d8555187ea1a0f103ca060058a0d06b8bc4"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (1#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := true,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Fencing Ace"),
+    color := cards.Color.White,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_23]
+    Source: 'crates/engine/src/registry_data.rs', lines 558:0-588:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_23 : cards.Facts :=
+  {
+    oracle_id := (toStr "2155864e-5788-4e72-a800-e2cf25cf59a7"),
+    card_revision :=
+      (toStr
+        "3562a879c50ed98070ea5a061f5d2812f13602daea66982d781c1dc943bd18c9"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (1#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := true,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Tundra Wolves"),
+    color := cards.Color.White,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_22]
+    Source: 'crates/engine/src/registry_data.rs', lines 527:0-557:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_22 : cards.Facts :=
+  {
+    oracle_id := (toStr "ef2a24f5-ce5e-4054-843a-2cae0c66318a"),
+    card_revision :=
+      (toStr
+        "729f0e66bbba7fdd32e211f64b5bce1cc2b211093d8123389b509c881f13d16c"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := false,
+          first_strike := true,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Youthful Knight"),
+    color := cards.Color.White,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_21]
+    Source: 'crates/engine/src/registry_data.rs', lines 496:0-526:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_21 : cards.Facts :=
+  {
+    oracle_id := (toStr "6ef0dd51-31df-4fd3-8153-49a427a7fdcf"),
+    card_revision :=
+      (toStr
+        "fbab96cdb08e30e1f7a2e2cc8b44bc341a289f0004fe3151c6b74cb162df3ba4"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 2#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := true,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Goblin Chariot"),
+    color := cards.Color.Red,
+    generic := 2#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_20]
+    Source: 'crates/engine/src/registry_data.rs', lines 465:0-495:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_20 : cards.Facts :=
+  {
+    oracle_id := (toStr "30997b43-fc13-41d3-8064-1ccc2cb6fd2b"),
+    card_revision :=
+      (toStr
+        "514bb5e7953a49c61785dd1d72896014d3acef71e74617f82a57cb1bd3e1a9ae"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
+      },
+    stats := (some (1#u16, 1#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := false,
+          vigilance := false,
+          haste := true,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Raging Goblin"),
+    color := cards.Color.Red,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_19]
+    Source: 'crates/engine/src/registry_data.rs', lines 444:0-464:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_19 : cards.Facts :=
   let a := Array.repeat 5#usize 0#u16
-  let a1 := Array.repeat 5#usize 0#u16
-  let a2 := Array.repeat 5#usize 0#u16
-  Array.make 32#usize [
-    ({
-       oracle_id := (toStr "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6"),
-       card_revision :=
-         (toStr
-           "1dfbaeb445e930ac7ada8143937343d98310ede2c1ba24913732f41c97cd4bb3"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.BasicLand,
-       cost := { generic := 0#u16, symbols := a },
-       stats := none,
-       ability := (registry.Ability.BasicMana cards.Color.Green),
-       «name» := (toStr "Forest"),
-       color := cards.Color.Green,
-       generic := 0#u16,
-       colored := 0#u16,
-       power := 0#u16,
-       toughness := 0#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "14c8f55d-d177-4c25-a931-ebeb9e6062a0"),
-       card_revision :=
-         (toStr
-           "1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Grizzly Bears"),
-       color := cards.Color.Green,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "ec49dfcf-d16d-4621-af4b-4a6f09043221"),
-       card_revision :=
-         (toStr
-           "3b7e97282ae98b1569d3171ac342efa4e68753833f156f42c47af686de3b1f29"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Runeclaw Bear"),
-       color := cards.Color.Green,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e"),
-       card_revision :=
-         (toStr
-           "be4b4fa582ef10c5787828432ebd69a886bf896cf3b813ea315eea1ee6c5875a"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 2#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (3#u16, 3#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Centaur Courser"),
-       color := cards.Color.Green,
-       generic := 2#u16,
-       colored := 1#u16,
-       power := 3#u16,
-       toughness := 3#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "e876d1fc-3acd-41a3-a34b-2bfa83204393"),
-       card_revision :=
-         (toStr
-           "512c28c990413f1a728cf67615299704e8f3447d3a1956ecde27f3e69e9ba724"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 2#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (3#u16, 3#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Nessian Courser"),
-       color := cards.Color.Green,
-       generic := 2#u16,
-       colored := 1#u16,
-       power := 3#u16,
-       toughness := 3#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "3191c6ca-4d25-4ba3-bfe1-4aeab1295573"),
-       card_revision :=
-         (toStr
-           "b847f11d7c7bd620dfb80afc98e54543ea563bac20c3755cc190bb6c932c94b9"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 2#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 2#u16 ])
-         },
-       stats := (some (4#u16, 4#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Rumbling Baloth"),
-       color := cards.Color.Green,
-       generic := 2#u16,
-       colored := 2#u16,
-       power := 4#u16,
-       toughness := 4#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "a17a86a3-9f9c-4e09-93e6-e543a70733bc"),
-       card_revision :=
-         (toStr
-           "417147a9e8a0b2fa796337762c6f221abf27f49e23df2589880b9ace73cf89eb"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 5#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (5#u16, 6#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Vastwood Gorger"),
-       color := cards.Color.Green,
-       generic := 5#u16,
-       colored := 1#u16,
-       power := 5#u16,
-       toughness := 6#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "bc71ebf6-2056-41f7-be35-b2e5c34afa99"),
-       card_revision :=
-         (toStr
-           "179befea47c0c439d429049b3fc74d38193fdd085ca96a30f9188cba6ea38385"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.BasicLand,
-       cost := { generic := 0#u16, symbols := a1 },
-       stats := none,
-       ability := (registry.Ability.BasicMana cards.Color.White),
-       «name» := (toStr "Plains"),
-       color := cards.Color.White,
-       generic := 0#u16,
-       colored := 0#u16,
-       power := 0#u16,
-       toughness := 0#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "60ba93eb-39e6-4af2-9c66-cd38f72daff2"),
-       card_revision :=
-         (toStr
-           "4b7a953fa73ffaadbb2b53fdd9ed62c62839175c23359875c32b183ea06063ef"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 1#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Savannah Lions"),
-       color := cards.Color.White,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "b3b9a87d-cb95-435c-90b6-037406cab32e"),
-       card_revision :=
-         (toStr
-           "6100ab6f6dfdbd01e6c949f6de4d6b48d89b7b45dc45886b6ff4aa740c3da3dd"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 1#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Elite Vanguard"),
-       color := cards.Color.White,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "e3c0b11e-7340-4e0a-98b7-91b38439d4f9"),
-       card_revision :=
-         (toStr
-           "0523712f9ac0d880a035fb62ab8536777e856110f5e373f2e72ef740d9c2e67b"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Silvercoat Lion"),
-       color := cards.Color.White,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "1adc4691-20cf-4f55-af85-3132fe1ff2a8"),
-       card_revision :=
-         (toStr
-           "85ad31d6a80dcdaea0438a1282cc6311b05b13b981bf6a3754e511b22bdf685a"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Traveling Philosopher"),
-       color := cards.Color.White,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "0f7c70c4-9795-4c76-8b27-043942a963c6"),
-       card_revision :=
-         (toStr
-           "964051381aa631c51505bc96e47fe6823608ef4621e9ca1eb6d7a9ddf4e2e367"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 3#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 4#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Pillarfield Ox"),
-       color := cards.Color.White,
-       generic := 3#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 4#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "b4c404d8-9f2d-4429-ac36-449ae319abb7"),
-       card_revision :=
-         (toStr
-           "d3b85b9f9043b923e439153916fb3360b4adcfc6d99d7e14436f78125245a6cb"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 4#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (3#u16, 5#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Siege Mastodon"),
-       color := cards.Color.White,
-       generic := 4#u16,
-       colored := 1#u16,
-       power := 3#u16,
-       toughness := 5#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "ed206651-3d9b-4546-8d45-0682817192fd"),
-       card_revision :=
-         (toStr
-           "8ee528432acd053b752a7a000bbbe64b16322f8a92503edf7f3e22da15c5338d"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability := registry.Ability.Vanilla,
-       «name» := (toStr "Bear Cub"),
-       color := cards.Color.Green,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "4b7ac066-e5c7-43e6-9e7e-2739b24a905d"),
-       card_revision :=
-         (toStr
-           "a7b6294960a6d9e33c577366af3ddc5b16665a3cce4d0643e1eab67fa9c375e5"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 3#u16,
-           symbols :=
-             (Array.make 5#usize [ 2#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (4#u16, 4#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := true,
-             reach := false,
-             vigilance := true,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Serra Angel"),
-       color := cards.Color.White,
-       generic := 3#u16,
-       colored := 2#u16,
-       power := 4#u16,
-       toughness := 4#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "6eb74f6e-1c9d-4caf-a0d8-fa472d435346"),
-       card_revision :=
-         (toStr
-           "be4a2f97c9281c2fd6cd6f8c1b32d9aba82e54540108ba0a2de989a25af97d1e"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 3#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := true,
-             reach := false,
-             vigilance := true,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Abbey Griffin"),
-       color := cards.Color.White,
-       generic := 3#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "37f3733e-cc4e-4d84-b29b-d474f6e254a2"),
-       card_revision :=
-         (toStr
-           "3da60f770a6d4bd43cc84c676dcdb0ac8a77eb87b28e0088799efe32874bd3f7"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (1#u16, 3#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := true,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Canopy Spider"),
-       color := cards.Color.Green,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 3#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "e740ce2f-2134-473c-afa1-1b6d2d1e38ef"),
-       card_revision :=
-         (toStr
-           "973a434be4e52ebe528886640dac2e2045c9b3b04b2ee935cb49b24cf3d90416"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 3#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (2#u16, 4#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := true,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Giant Spider"),
-       color := cards.Color.Green,
-       generic := 3#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 4#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "a3fb7228-e76b-4e96-a40e-20b5fed75685"),
-       card_revision :=
-         (toStr
-           "608a149f0a3ad3565bbb9924b2a77a4291dc4916e5859118ad96812176116b7d"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.BasicLand,
-       cost := { generic := 0#u16, symbols := a2 },
-       stats := none,
-       ability := (registry.Ability.BasicMana cards.Color.Red),
-       «name» := (toStr "Mountain"),
-       color := cards.Color.Red,
-       generic := 0#u16,
-       colored := 0#u16,
-       power := 0#u16,
-       toughness := 0#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "30997b43-fc13-41d3-8064-1ccc2cb6fd2b"),
-       card_revision :=
-         (toStr
-           "514bb5e7953a49c61785dd1d72896014d3acef71e74617f82a57cb1bd3e1a9ae"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
-         },
-       stats := (some (1#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := true,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Raging Goblin"),
-       color := cards.Color.Red,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "6ef0dd51-31df-4fd3-8153-49a427a7fdcf"),
-       card_revision :=
-         (toStr
-           "fbab96cdb08e30e1f7a2e2cc8b44bc341a289f0004fe3151c6b74cb162df3ba4"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 2#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 2#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := true,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Goblin Chariot"),
-       color := cards.Color.Red,
-       generic := 2#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 2#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "ef2a24f5-ce5e-4054-843a-2cae0c66318a"),
-       card_revision :=
-         (toStr
-           "729f0e66bbba7fdd32e211f64b5bce1cc2b211093d8123389b509c881f13d16c"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := true,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Youthful Knight"),
-       color := cards.Color.White,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "2155864e-5788-4e72-a800-e2cf25cf59a7"),
-       card_revision :=
-         (toStr
-           "3562a879c50ed98070ea5a061f5d2812f13602daea66982d781c1dc943bd18c9"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (1#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := true,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Tundra Wolves"),
-       color := cards.Color.White,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "2f810936-2ba6-4c2b-84a0-ff4c1deb026b"),
-       card_revision :=
-         (toStr
-           "0111b022a0a1ec0cd2a921f8c51b0d8555187ea1a0f103ca060058a0d06b8bc4"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (1#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := true,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Fencing Ace"),
-       color := cards.Color.White,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8"),
-       card_revision :=
-         (toStr
-           "cca0535200580d20c7b3caf8cd37032ae3a946a935a8137934c1122b188e8325"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 3#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
-         },
-       stats := (some (2#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := true,
-             trample := false,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Ridgetop Raptor"),
-       color := cards.Color.Red,
-       generic := 3#u16,
-       colored := 1#u16,
-       power := 2#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "8e4dc1fc-e412-4aa3-8793-5c4abc598521"),
-       card_revision :=
-         (toStr
-           "36149e687ca1687ad7210aca31dd03aeb78d0a2a46b69953a7fc722cc324a282"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 4#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (4#u16, 4#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := true,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Stampeding Rhino"),
-       color := cards.Color.Green,
-       generic := 4#u16,
-       colored := 1#u16,
-       power := 4#u16,
-       toughness := 4#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "21dd60d5-76c8-469e-8c4e-112e377d2d59"),
-       card_revision :=
-         (toStr
-           "84ef715e432193ec64888ddf30aa4557823fb0ce493114f4a495708d13486c80"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 4#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 1#u16, 0#u16 ])
-         },
-       stats := (some (5#u16, 5#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := true,
-             first_strike := false,
-             double_strike := false,
-             trample := true,
-             deathtouch := false,
-             lifelink := false
-           }),
-       «name» := (toStr "Charging Monstrosaur"),
-       color := cards.Color.Red,
-       generic := 4#u16,
-       colored := 1#u16,
-       power := 5#u16,
-       toughness := 5#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "fbadf7a3-0d54-40fe-a763-f641dd448e56"),
-       card_revision :=
-         (toStr
-           "6b6637dec2fd56888e52a27ff6a536566f94466cdba2b673ec6e6d8fd224458a"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (1#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := true,
-             lifelink := false
-           }),
-       «name» := (toStr "Sedge Scorpion"),
-       color := cards.Color.Green,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7"),
-       card_revision :=
-         (toStr
-           "334af2c41f01f65e94a608cf64e85e94cc027187eec23a37c34b6c017f9db0a2"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
-         },
-       stats := (some (1#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := true,
-             lifelink := false
-           }),
-       «name» := (toStr "Moss Viper"),
-       color := cards.Color.Green,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 1#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "ebd33f4c-2cc8-46e3-b367-ce5b37c2719b"),
-       card_revision :=
-         (toStr
-           "5de05b5a900c13a12e4b2e66d44f9a5e810c601a5c382745a620250936110563"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 1#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (1#u16, 3#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := true
-           }),
-       «name» := (toStr "Daybreak Chaplain"),
-       color := cards.Color.White,
-       generic := 1#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 3#u16
-     } : cards.Facts),
-    ({
-       oracle_id := (toStr "a939f01b-afce-4d92-a897-1a6dc3d788c6"),
-       card_revision :=
-         (toStr
-           "f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d"),
-       registry_revision := (toStr "teaching-v1"),
-       rules_date := (toStr "2026-12-13"),
-       layout := registry.Layout.Normal,
-       face := 0#u8,
-       card_type := registry.CardType.Creature,
-       cost :=
-         {
-           generic := 0#u16,
-           symbols :=
-             (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
-         },
-       stats := (some (1#u16, 1#u16)),
-       ability :=
-         (registry.Ability.Keywords
-           {
-             flying := false,
-             reach := false,
-             vigilance := false,
-             haste := false,
-             first_strike := false,
-             double_strike := false,
-             trample := false,
-             deathtouch := false,
-             lifelink := true
-           }),
-       «name» := (toStr "Trained Caracal"),
-       color := cards.Color.White,
-       generic := 0#u16,
-       colored := 1#u16,
-       power := 1#u16,
-       toughness := 1#u16
-     } : cards.Facts)
+  {
+    oracle_id := (toStr "a3fb7228-e76b-4e96-a40e-20b5fed75685"),
+    card_revision :=
+      (toStr
+        "608a149f0a3ad3565bbb9924b2a77a4291dc4916e5859118ad96812176116b7d"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.BasicLand,
+    cost := { generic := 0#u16, symbols := a },
+    stats := none,
+    ability := (registry.Ability.BasicMana cards.Color.Red),
+    «name» := (toStr "Mountain"),
+    color := cards.Color.Red,
+    generic := 0#u16,
+    colored := 0#u16,
+    power := 0#u16,
+    toughness := 0#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_18]
+    Source: 'crates/engine/src/registry_data.rs', lines 413:0-443:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_18 : cards.Facts :=
+  {
+    oracle_id := (toStr "e740ce2f-2134-473c-afa1-1b6d2d1e38ef"),
+    card_revision :=
+      (toStr
+        "973a434be4e52ebe528886640dac2e2045c9b3b04b2ee935cb49b24cf3d90416"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (2#u16, 4#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := true,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Giant Spider"),
+    color := cards.Color.Green,
+    generic := 3#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 4#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_17]
+    Source: 'crates/engine/src/registry_data.rs', lines 382:0-412:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_17 : cards.Facts :=
+  {
+    oracle_id := (toStr "37f3733e-cc4e-4d84-b29b-d474f6e254a2"),
+    card_revision :=
+      (toStr
+        "3da60f770a6d4bd43cc84c676dcdb0ac8a77eb87b28e0088799efe32874bd3f7"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (1#u16, 3#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := false,
+          reach := true,
+          vigilance := false,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Canopy Spider"),
+    color := cards.Color.Green,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 1#u16,
+    toughness := 3#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_16]
+    Source: 'crates/engine/src/registry_data.rs', lines 351:0-381:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_16 : cards.Facts :=
+  {
+    oracle_id := (toStr "6eb74f6e-1c9d-4caf-a0d8-fa472d435346"),
+    card_revision :=
+      (toStr
+        "be4a2f97c9281c2fd6cd6f8c1b32d9aba82e54540108ba0a2de989a25af97d1e"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := true,
+          reach := false,
+          vigilance := true,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Abbey Griffin"),
+    color := cards.Color.White,
+    generic := 3#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_15]
+    Source: 'crates/engine/src/registry_data.rs', lines 320:0-350:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_15 : cards.Facts :=
+  {
+    oracle_id := (toStr "4b7ac066-e5c7-43e6-9e7e-2739b24a905d"),
+    card_revision :=
+      (toStr
+        "a7b6294960a6d9e33c577366af3ddc5b16665a3cce4d0643e1eab67fa9c375e5"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 2#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (4#u16, 4#u16)),
+    ability :=
+      (registry.Ability.Keywords
+        {
+          flying := true,
+          reach := false,
+          vigilance := true,
+          haste := false,
+          first_strike := false,
+          double_strike := false,
+          trample := false,
+          deathtouch := false,
+          lifelink := false
+        }),
+    «name» := (toStr "Serra Angel"),
+    color := cards.Color.White,
+    generic := 3#u16,
+    colored := 2#u16,
+    power := 4#u16,
+    toughness := 4#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_14]
+    Source: 'crates/engine/src/registry_data.rs', lines 299:0-319:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_14 : cards.Facts :=
+  {
+    oracle_id := (toStr "ed206651-3d9b-4546-8d45-0682817192fd"),
+    card_revision :=
+      (toStr
+        "8ee528432acd053b752a7a000bbbe64b16322f8a92503edf7f3e22da15c5338d"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Bear Cub"),
+    color := cards.Color.Green,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_13]
+    Source: 'crates/engine/src/registry_data.rs', lines 278:0-298:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_13 : cards.Facts :=
+  {
+    oracle_id := (toStr "b4c404d8-9f2d-4429-ac36-449ae319abb7"),
+    card_revision :=
+      (toStr
+        "d3b85b9f9043b923e439153916fb3360b4adcfc6d99d7e14436f78125245a6cb"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 4#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (3#u16, 5#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Siege Mastodon"),
+    color := cards.Color.White,
+    generic := 4#u16,
+    colored := 1#u16,
+    power := 3#u16,
+    toughness := 5#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_12]
+    Source: 'crates/engine/src/registry_data.rs', lines 257:0-277:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_12 : cards.Facts :=
+  {
+    oracle_id := (toStr "0f7c70c4-9795-4c76-8b27-043942a963c6"),
+    card_revision :=
+      (toStr
+        "964051381aa631c51505bc96e47fe6823608ef4621e9ca1eb6d7a9ddf4e2e367"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 3#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 4#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Pillarfield Ox"),
+    color := cards.Color.White,
+    generic := 3#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 4#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_11]
+    Source: 'crates/engine/src/registry_data.rs', lines 236:0-256:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_11 : cards.Facts :=
+  {
+    oracle_id := (toStr "1adc4691-20cf-4f55-af85-3132fe1ff2a8"),
+    card_revision :=
+      (toStr
+        "85ad31d6a80dcdaea0438a1282cc6311b05b13b981bf6a3754e511b22bdf685a"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Traveling Philosopher"),
+    color := cards.Color.White,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_10]
+    Source: 'crates/engine/src/registry_data.rs', lines 215:0-235:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_10 : cards.Facts :=
+  {
+    oracle_id := (toStr "e3c0b11e-7340-4e0a-98b7-91b38439d4f9"),
+    card_revision :=
+      (toStr
+        "0523712f9ac0d880a035fb62ab8536777e856110f5e373f2e72ef740d9c2e67b"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Silvercoat Lion"),
+    color := cards.Color.White,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_9]
+    Source: 'crates/engine/src/registry_data.rs', lines 194:0-214:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_9 : cards.Facts :=
+  {
+    oracle_id := (toStr "b3b9a87d-cb95-435c-90b6-037406cab32e"),
+    card_revision :=
+      (toStr
+        "6100ab6f6dfdbd01e6c949f6de4d6b48d89b7b45dc45886b6ff4aa740c3da3dd"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 1#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Elite Vanguard"),
+    color := cards.Color.White,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_8]
+    Source: 'crates/engine/src/registry_data.rs', lines 173:0-193:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_8 : cards.Facts :=
+  {
+    oracle_id := (toStr "60ba93eb-39e6-4af2-9c66-cd38f72daff2"),
+    card_revision :=
+      (toStr
+        "4b7a953fa73ffaadbb2b53fdd9ed62c62839175c23359875c32b183ea06063ef"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 0#u16,
+        symbols := (Array.make 5#usize [ 1#u16, 0#u16, 0#u16, 0#u16, 0#u16 ])
+      },
+    stats := (some (2#u16, 1#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Savannah Lions"),
+    color := cards.Color.White,
+    generic := 0#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 1#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_7]
+    Source: 'crates/engine/src/registry_data.rs', lines 152:0-172:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_7 : cards.Facts :=
+  let a := Array.repeat 5#usize 0#u16
+  {
+    oracle_id := (toStr "bc71ebf6-2056-41f7-be35-b2e5c34afa99"),
+    card_revision :=
+      (toStr
+        "179befea47c0c439d429049b3fc74d38193fdd085ca96a30f9188cba6ea38385"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.BasicLand,
+    cost := { generic := 0#u16, symbols := a },
+    stats := none,
+    ability := (registry.Ability.BasicMana cards.Color.White),
+    «name» := (toStr "Plains"),
+    color := cards.Color.White,
+    generic := 0#u16,
+    colored := 0#u16,
+    power := 0#u16,
+    toughness := 0#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_6]
+    Source: 'crates/engine/src/registry_data.rs', lines 131:0-151:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_6 : cards.Facts :=
+  {
+    oracle_id := (toStr "a17a86a3-9f9c-4e09-93e6-e543a70733bc"),
+    card_revision :=
+      (toStr
+        "417147a9e8a0b2fa796337762c6f221abf27f49e23df2589880b9ace73cf89eb"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 5#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (5#u16, 6#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Vastwood Gorger"),
+    color := cards.Color.Green,
+    generic := 5#u16,
+    colored := 1#u16,
+    power := 5#u16,
+    toughness := 6#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_5]
+    Source: 'crates/engine/src/registry_data.rs', lines 110:0-130:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_5 : cards.Facts :=
+  {
+    oracle_id := (toStr "3191c6ca-4d25-4ba3-bfe1-4aeab1295573"),
+    card_revision :=
+      (toStr
+        "b847f11d7c7bd620dfb80afc98e54543ea563bac20c3755cc190bb6c932c94b9"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 2#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 2#u16 ])
+      },
+    stats := (some (4#u16, 4#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Rumbling Baloth"),
+    color := cards.Color.Green,
+    generic := 2#u16,
+    colored := 2#u16,
+    power := 4#u16,
+    toughness := 4#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_4]
+    Source: 'crates/engine/src/registry_data.rs', lines 89:0-109:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_4 : cards.Facts :=
+  {
+    oracle_id := (toStr "e876d1fc-3acd-41a3-a34b-2bfa83204393"),
+    card_revision :=
+      (toStr
+        "512c28c990413f1a728cf67615299704e8f3447d3a1956ecde27f3e69e9ba724"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 2#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (3#u16, 3#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Nessian Courser"),
+    color := cards.Color.Green,
+    generic := 2#u16,
+    colored := 1#u16,
+    power := 3#u16,
+    toughness := 3#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_3]
+    Source: 'crates/engine/src/registry_data.rs', lines 68:0-88:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_3 : cards.Facts :=
+  {
+    oracle_id := (toStr "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e"),
+    card_revision :=
+      (toStr
+        "be4b4fa582ef10c5787828432ebd69a886bf896cf3b813ea315eea1ee6c5875a"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 2#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (3#u16, 3#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Centaur Courser"),
+    color := cards.Color.Green,
+    generic := 2#u16,
+    colored := 1#u16,
+    power := 3#u16,
+    toughness := 3#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_2]
+    Source: 'crates/engine/src/registry_data.rs', lines 47:0-67:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_2 : cards.Facts :=
+  {
+    oracle_id := (toStr "ec49dfcf-d16d-4621-af4b-4a6f09043221"),
+    card_revision :=
+      (toStr
+        "3b7e97282ae98b1569d3171ac342efa4e68753833f156f42c47af686de3b1f29"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Runeclaw Bear"),
+    color := cards.Color.Green,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_1]
+    Source: 'crates/engine/src/registry_data.rs', lines 26:0-46:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_1 : cards.Facts :=
+  {
+    oracle_id := (toStr "14c8f55d-d177-4c25-a931-ebeb9e6062a0"),
+    card_revision :=
+      (toStr
+        "1b9faa46c3edc16e779d9089800ad092f3f1483bf126460734b5438e277059b9"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.Creature,
+    cost :=
+      {
+        generic := 1#u16,
+        symbols := (Array.make 5#usize [ 0#u16, 0#u16, 0#u16, 0#u16, 1#u16 ])
+      },
+    stats := (some (2#u16, 2#u16)),
+    ability := registry.Ability.Vanilla,
+    «name» := (toStr "Grizzly Bears"),
+    color := cards.Color.Green,
+    generic := 1#u16,
+    colored := 1#u16,
+    power := 2#u16,
+    toughness := 2#u16
+  }
+
+/-- [mtg_engine::cards::DEFINITION_0]
+    Source: 'crates/engine/src/registry_data.rs', lines 5:0-25:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.DEFINITION_0 : cards.Facts :=
+  let a := Array.repeat 5#usize 0#u16
+  {
+    oracle_id := (toStr "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6"),
+    card_revision :=
+      (toStr
+        "1dfbaeb445e930ac7ada8143937343d98310ede2c1ba24913732f41c97cd4bb3"),
+    registry_revision := (toStr "teaching-v1"),
+    rules_date := (toStr "2026-12-13"),
+    layout := registry.Layout.Normal,
+    face := 0#u8,
+    card_type := registry.CardType.BasicLand,
+    cost := { generic := 0#u16, symbols := a },
+    stats := none,
+    ability := (registry.Ability.BasicMana cards.Color.Green),
+    «name» := (toStr "Forest"),
+    color := cards.Color.Green,
+    generic := 0#u16,
+    colored := 0#u16,
+    power := 0#u16,
+    toughness := 0#u16
+  }
+
+/-- [mtg_engine::cards::CATALOG]
+    Source: 'crates/engine/src/registry_data.rs', lines 899:0-934:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def cards.CATALOG : Array cards.Facts 34#usize :=
+  Array.make 34#usize [
+    cards.DEFINITION_0, cards.DEFINITION_1, cards.DEFINITION_2,
+    cards.DEFINITION_3, cards.DEFINITION_4, cards.DEFINITION_5,
+    cards.DEFINITION_6, cards.DEFINITION_7, cards.DEFINITION_8,
+    cards.DEFINITION_9, cards.DEFINITION_10, cards.DEFINITION_11,
+    cards.DEFINITION_12, cards.DEFINITION_13, cards.DEFINITION_14,
+    cards.DEFINITION_15, cards.DEFINITION_16, cards.DEFINITION_17,
+    cards.DEFINITION_18, cards.DEFINITION_19, cards.DEFINITION_20,
+    cards.DEFINITION_21, cards.DEFINITION_22, cards.DEFINITION_23,
+    cards.DEFINITION_24, cards.DEFINITION_25, cards.DEFINITION_26,
+    cards.DEFINITION_27, cards.DEFINITION_28, cards.DEFINITION_29,
+    cards.DEFINITION_30, cards.DEFINITION_31, cards.DEFINITION_32,
+    cards.DEFINITION_33
     ]
 
 /-- [mtg_engine::cards::{mtg_engine::cards::Card}::facts]:
-    Source: 'crates/engine/src/cards.rs', lines 74:4-76:5
+    Source: 'crates/engine/src/cards.rs', lines 83:4-85:5
     Visibility: public -/
 def cards.Card.facts (self : cards.Card) : Result cards.Facts := do
   Array.index_usize cards.CATALOG self
@@ -1295,7 +1603,7 @@ def keywords.Keywords.NONE : keywords.Keywords :=
   }
 
 /-- [mtg_engine::cards::{mtg_engine::cards::Card}::keywords]:
-    Source: 'crates/engine/src/cards.rs', lines 77:4-82:5
+    Source: 'crates/engine/src/cards.rs', lines 88:4-93:5
     Visibility: public -/
 def cards.Card.keywords (self : cards.Card) : Result keywords.Keywords := do
   let f ← cards.Card.facts self
@@ -1303,9 +1611,29 @@ def cards.Card.keywords (self : cards.Card) : Result keywords.Keywords := do
   | registry.Ability.Vanilla => ok keywords.Keywords.NONE
   | registry.Ability.Keywords value => ok value
   | registry.Ability.BasicMana _ => ok keywords.Keywords.NONE
+  | registry.Ability.GraveyardTrample value => ok value
+
+/-- [mtg_engine::cards::DEFINITION_BOUND]
+    Source: 'crates/engine/src/registry_data.rs', lines 4:0-4:39
+    Visibility: public -/
+@[global_simps, irreducible] def cards.DEFINITION_BOUND : Std.Usize := 34#usize
+
+/-- [mtg_engine::cards::{mtg_engine::cards::Card}::grants_graveyard_trample]:
+    Source: 'crates/engine/src/cards.rs', lines 94:4-96:5
+    Visibility: public -/
+def cards.Card.grants_graveyard_trample (self : cards.Card) : Result Bool := do
+  if self < cards.DEFINITION_BOUND
+  then
+    let f ← cards.Card.facts self
+    match f.ability with
+    | registry.Ability.Vanilla => ok false
+    | registry.Ability.Keywords _ => ok false
+    | registry.Ability.BasicMana _ => ok false
+    | registry.Ability.GraveyardTrample _ => ok true
+  else ok false
 
 /-- [mtg_engine::cards::{mtg_engine::cards::Card}::is_land]:
-    Source: 'crates/engine/src/cards.rs', lines 83:4-85:5
+    Source: 'crates/engine/src/cards.rs', lines 97:4-99:5
     Visibility: public -/
 def cards.Card.is_land (self : cards.Card) : Result Bool := do
   let f ← cards.Card.facts self
@@ -2588,7 +2916,7 @@ def Game.impl.outcome (self : Game) : Result (Option Outcome) := do
   ok self.outcome
 
 /-- [mtg_engine::{mtg_engine::Game}::blocker_used]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 503:8-510:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 525:8-532:5 -/
 @[rust_loop_body]
 def Game.blocker_used_loop.body
   (self : Game) (id : Std.U8) (i : Std.Usize) :
@@ -2609,7 +2937,7 @@ def Game.blocker_used_loop.body
   else ok (done false)
 
 /-- [mtg_engine::{mtg_engine::Game}::blocker_used]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 503:8-510:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 525:8-532:5 -/
 @[rust_loop]
 def Game.blocker_used_loop
   (self : Game) (id : Std.U8) (i : Std.Usize) : Result Bool := do
@@ -2618,13 +2946,13 @@ def Game.blocker_used_loop
     i
 
 /-- [mtg_engine::{mtg_engine::Game}::blocker_used]:
-    Source: 'crates/engine/src/lib.rs', lines 501:4-510:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 523:4-532:5 -/
 @[reducible]
 def Game.blocker_used (self : Game) (id : Std.U8) : Result Bool := do
   Game.blocker_used_loop self id 0#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::attacker_used]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 493:8-500:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 515:8-522:5 -/
 @[rust_loop_body]
 def Game.attacker_used_loop.body
   (self : Game) (id : Std.U8) (i : Std.Usize) :
@@ -2643,7 +2971,7 @@ def Game.attacker_used_loop.body
   else ok (done false)
 
 /-- [mtg_engine::{mtg_engine::Game}::attacker_used]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 493:8-500:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 515:8-522:5 -/
 @[rust_loop]
 def Game.attacker_used_loop
   (self : Game) (id : Std.U8) (i : Std.Usize) : Result Bool := do
@@ -2652,7 +2980,7 @@ def Game.attacker_used_loop
     i
 
 /-- [mtg_engine::{mtg_engine::Game}::attacker_used]:
-    Source: 'crates/engine/src/lib.rs', lines 491:4-500:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 513:4-522:5 -/
 @[reducible]
 def Game.attacker_used (self : Game) (id : Std.U8) : Result Bool := do
   Game.attacker_used_loop self id 0#usize
@@ -2699,7 +3027,7 @@ def Game.permanent
   Game.permanent_loop id s.board 0#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::flying_block_legal]:
-    Source: 'crates/engine/src/lib.rs', lines 485:4-490:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 507:4-512:5 -/
 def Game.flying_block_legal
   (self : Game) (blocker : cards.Card) (attacker : Std.U8) : Result Bool := do
   let o ← Game.permanent self self.active attacker
@@ -2710,8 +3038,96 @@ def Game.flying_block_legal
     let k1 ← cards.Card.keywords p.card
     keywords.Keywords.can_block_flying k k1
 
+/-- [mtg_engine::{mtg_engine::Game}::attacker_trample]: loop body 0:
+    Source: 'crates/engine/src/lib.rs', lines 469:8-472:9 -/
+@[rust_loop_body]
+def Game.attacker_trample_loop0.body
+  (seat : Seat) (grant : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) ((alloc.vec.Vec Permanent) × Bool))
+  := do
+  let i1 := alloc.vec.Vec.len seat.graveyard
+  if i < i1
+  then
+    let grant1 ←
+      if grant
+      then ok true
+      else
+        do
+        let c ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+            cards.Card) seat.graveyard i
+        cards.Card.grants_graveyard_trample c
+    let i2 ← i + 1#usize
+    ok (cont (grant1, i2))
+  else ok (done (seat.board, grant))
+
+/-- [mtg_engine::{mtg_engine::Game}::attacker_trample]: loop 0:
+    Source: 'crates/engine/src/lib.rs', lines 469:8-472:9 -/
+@[rust_loop]
+def Game.attacker_trample_loop0
+  (seat : Seat) (grant : Bool) (i : Std.Usize) :
+  Result ((alloc.vec.Vec Permanent) × Bool)
+  := do
+  loop
+    (fun (grant1, i1) => Game.attacker_trample_loop0.body seat grant1 i1)
+    (grant, i)
+
+/-- [mtg_engine::{mtg_engine::Game}::attacker_trample]: loop body 1:
+    Source: 'crates/engine/src/lib.rs', lines 475:8-479:9 -/
+@[rust_loop_body]
+def Game.attacker_trample_loop1.body
+  (v : alloc.vec.Vec Permanent) (forest : Bool) (j : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
+  := do
+  let i := alloc.vec.Vec.len v
+  if j < i
+  then
+    let p ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Permanent) v j
+    let forest1 ←
+      if forest
+      then ok true
+      else
+        do
+        let b ← cards.Card.is_land p.card
+        if b
+        then
+          let f ← cards.Card.facts p.card
+          cards.Color.Insts.CoreCmpPartialEqColor.eq f.color cards.Color.Green
+        else ok false
+    let j1 ← j + 1#usize
+    ok (cont (forest1, j1))
+  else ok (done forest)
+
+/-- [mtg_engine::{mtg_engine::Game}::attacker_trample]: loop 1:
+    Source: 'crates/engine/src/lib.rs', lines 475:8-479:9 -/
+@[rust_loop]
+def Game.attacker_trample_loop1
+  (v : alloc.vec.Vec Permanent) (forest : Bool) (j : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun (forest1, j1) => Game.attacker_trample_loop1.body v forest1 j1)
+    (forest, j)
+
+/-- [mtg_engine::{mtg_engine::Game}::attacker_trample]:
+    Source: 'crates/engine/src/lib.rs', lines 462:4-481:5 -/
+def Game.attacker_trample
+  (self : Game) (source : cards.Card) : Result Bool := do
+  let k ← cards.Card.keywords source
+  if k.trample
+  then ok true
+  else
+    let i ← Player.index self.active
+    let seat ← Array.index_usize self.seats i
+    let (v, grant) ← Game.attacker_trample_loop0 seat false 0#usize
+    let forest ← Game.attacker_trample_loop1 v false 0#usize
+    if grant
+    then ok forest
+    else ok false
+
 /-- [mtg_engine::{mtg_engine::Game}::can_assign_player]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 469:8-482:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 491:8-504:9 -/
 @[rust_loop_body]
 def Game.can_assign_player_loop.body
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -2768,7 +3184,7 @@ def Game.can_assign_player_loop.body
   else ok (done legal)
 
 /-- [mtg_engine::{mtg_engine::Game}::can_assign_player]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 469:8-482:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 491:8-504:9 -/
 @[rust_loop]
 def Game.can_assign_player_loop
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -2786,14 +3202,14 @@ def Game.can_assign_player_loop
     (j, legal)
 
 /-- [mtg_engine::{mtg_engine::Game}::can_assign_player]:
-    Source: 'crates/engine/src/lib.rs', lines 460:4-484:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 482:4-506:5 -/
 def Game.can_assign_player (self : Game) (c : Combat) : Result Bool := do
   let o ← Game.permanent self self.active c.attacker
   match o with
   | none => ok false
   | some a =>
-    let k ← cards.Card.keywords a.card
-    if k.trample
+    let b ← Game.attacker_trample self a.card
+    if b
     then
       Game.can_assign_player_loop self.seats self.active self.actor self.turn
         self.phase self.rng self.next_id self.land_played self.combat
@@ -3024,7 +3440,7 @@ def Game.payment
     else ok none
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 537:16-540:17
+    Source: 'crates/engine/src/lib.rs', lines 559:16-562:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop0.body
@@ -3041,7 +3457,7 @@ def Game.legal_actions_loop0.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 537:16-540:17
+    Source: 'crates/engine/src/lib.rs', lines 559:16-562:17
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop0
@@ -3053,7 +3469,7 @@ def Game.legal_actions_loop0
     (actions, i)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 1:
-    Source: 'crates/engine/src/lib.rs', lines 544:16-554:17
+    Source: 'crates/engine/src/lib.rs', lines 566:16-576:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop1.body
@@ -3110,7 +3526,7 @@ def Game.legal_actions_loop1.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 1:
-    Source: 'crates/engine/src/lib.rs', lines 544:16-554:17
+    Source: 'crates/engine/src/lib.rs', lines 566:16-576:17
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop1
@@ -3128,7 +3544,7 @@ def Game.legal_actions_loop1
     (actions, i3)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 2:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-569:17
+    Source: 'crates/engine/src/lib.rs', lines 1:0-591:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop2.body
@@ -3189,7 +3605,7 @@ def Game.legal_actions_loop2.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 2:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-569:17
+    Source: 'crates/engine/src/lib.rs', lines 1:0-591:17
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop2
@@ -3207,7 +3623,7 @@ def Game.legal_actions_loop2
     (actions, i3)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 4:
-    Source: 'crates/engine/src/lib.rs', lines 578:24-583:25
+    Source: 'crates/engine/src/lib.rs', lines 600:24-605:25
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop3_loop0.body
@@ -3252,7 +3668,7 @@ def Game.legal_actions_loop3_loop0.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 4:
-    Source: 'crates/engine/src/lib.rs', lines 578:24-583:25
+    Source: 'crates/engine/src/lib.rs', lines 600:24-605:25
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop3_loop0
@@ -3271,7 +3687,7 @@ def Game.legal_actions_loop3_loop0
     (actions, c_index)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 3:
-    Source: 'crates/engine/src/lib.rs', lines 574:16-586:17
+    Source: 'crates/engine/src/lib.rs', lines 596:16-608:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop3.body
@@ -3332,7 +3748,7 @@ def Game.legal_actions_loop3.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 3:
-    Source: 'crates/engine/src/lib.rs', lines 574:16-586:17
+    Source: 'crates/engine/src/lib.rs', lines 596:16-608:17
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop3
@@ -3350,7 +3766,7 @@ def Game.legal_actions_loop3
     (actions, p_index)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 5:
-    Source: 'crates/engine/src/lib.rs', lines 598:20-604:21
+    Source: 'crates/engine/src/lib.rs', lines 620:20-626:21
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop4.body
@@ -3370,7 +3786,7 @@ def Game.legal_actions_loop4.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 5:
-    Source: 'crates/engine/src/lib.rs', lines 598:20-604:21
+    Source: 'crates/engine/src/lib.rs', lines 620:20-626:21
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop4
@@ -3382,7 +3798,7 @@ def Game.legal_actions_loop4
     (actions, j)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 6:
-    Source: 'crates/engine/src/lib.rs', lines 544:16-554:17
+    Source: 'crates/engine/src/lib.rs', lines 566:16-576:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop5.body
@@ -3439,7 +3855,7 @@ def Game.legal_actions_loop5.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 6:
-    Source: 'crates/engine/src/lib.rs', lines 544:16-554:17
+    Source: 'crates/engine/src/lib.rs', lines 566:16-576:17
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop5
@@ -3457,7 +3873,7 @@ def Game.legal_actions_loop5
     (actions, i3)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop body 7:
-    Source: 'crates/engine/src/lib.rs', lines 609:16-612:17
+    Source: 'crates/engine/src/lib.rs', lines 631:16-634:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.legal_actions_loop6.body
@@ -3474,7 +3890,7 @@ def Game.legal_actions_loop6.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]: loop 7:
-    Source: 'crates/engine/src/lib.rs', lines 609:16-612:17
+    Source: 'crates/engine/src/lib.rs', lines 631:16-634:17
     Visibility: public -/
 @[rust_loop]
 def Game.legal_actions_loop6
@@ -3486,7 +3902,7 @@ def Game.legal_actions_loop6
     (actions, i)
 
 /-- [mtg_engine::{mtg_engine::Game}::legal_actions]:
-    Source: 'crates/engine/src/lib.rs', lines 522:4-617:5
+    Source: 'crates/engine/src/lib.rs', lines 544:4-639:5
     Visibility: public -/
 def Game.legal_actions (self : Game) : Result (alloc.vec.Vec Action) := do
   let b := core.option.Option.is_some self.outcome
@@ -3642,7 +4058,7 @@ def Game.observe (self : Game) (viewer : Player) : Result Observation := do
       }
 
 /-- [mtg_engine::{mtg_engine::Game}::combat_index]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 513:8-520:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 535:8-542:5 -/
 @[rust_loop_body]
 def Game.combat_index_loop.body
   (self : Game) (attacker : Std.U8) (i : Std.Usize) :
@@ -3659,7 +4075,7 @@ def Game.combat_index_loop.body
        ok (cont i2)
 
 /-- [mtg_engine::{mtg_engine::Game}::combat_index]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 513:8-520:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 535:8-542:5 -/
 @[rust_loop]
 def Game.combat_index_loop
   (self : Game) (attacker : Std.U8) (i : Std.Usize) : Result Std.Usize := do
@@ -3668,14 +4084,14 @@ def Game.combat_index_loop
     i
 
 /-- [mtg_engine::{mtg_engine::Game}::combat_index]:
-    Source: 'crates/engine/src/lib.rs', lines 511:4-520:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 533:4-542:5 -/
 @[reducible]
 def Game.combat_index
   (self : Game) (attacker : Std.U8) : Result Std.Usize := do
   Game.combat_index_loop self attacker 0#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::cleanup]:
-    Source: 'crates/engine/src/lib.rs', lines 928:4-949:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 951:4-972:5 -/
 def Game.cleanup (self : Game) : Result Game := do
   let i ← Player.index self.active
   let s ← Array.index_usize self.seats i
@@ -3727,7 +4143,7 @@ def Game.cleanup (self : Game) : Result Game := do
         }
 
 /-- [mtg_engine::{mtg_engine::Game}::resolve_damage_step]: loop body 1:
-    Source: 'crates/engine/src/lib.rs', lines 875:16-887:17 -/
+    Source: 'crates/engine/src/lib.rs', lines 898:16-910:17 -/
 @[rust_loop_body]
 def Game.resolve_damage_step_loop0_loop0.body
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -3812,7 +4228,7 @@ def Game.resolve_damage_step_loop0_loop0.body
   else ok (done ledger)
 
 /-- [mtg_engine::{mtg_engine::Game}::resolve_damage_step]: loop 1:
-    Source: 'crates/engine/src/lib.rs', lines 875:16-887:17 -/
+    Source: 'crates/engine/src/lib.rs', lines 898:16-910:17 -/
 @[rust_loop]
 def Game.resolve_damage_step_loop0_loop0
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -3832,7 +4248,7 @@ def Game.resolve_damage_step_loop0_loop0
     (ledger, j)
 
 /-- [mtg_engine::{mtg_engine::Game}::resolve_damage_step]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 865:8-890:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 887:8-913:9 -/
 @[rust_loop_body]
 def Game.resolve_damage_step_loop0.body
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -3896,25 +4312,44 @@ def Game.resolve_damage_step_loop0.body
             bottom := a4,
             outcome := o
           } a5
-      let (ledger1, ak1) ←
+      let ledger1 ←
         if a_deals
         then
           do
           let f ← cards.Card.facts a5.card
-          let player_damage ← Combat.player_damage c1 f.power ak.trample
-          let ledger2 ← DamageLedger.player ledger active ak player_damage
-          ok (ledger2, ak)
-        else ok (ledger, ak)
+          let b2 ←
+            Game.attacker_trample
+              {
+                seats := a,
+                active := p,
+                actor := p1,
+                turn := i,
+                phase := p2,
+                rng := i1,
+                next_id := i2,
+                land_played := b,
+                combat := v,
+                first_damage_step := b1,
+                early_participants := v1,
+                kept := a1,
+                declarations := a2,
+                mulligans := a3,
+                bottom := a4,
+                outcome := o
+              } a5.card
+          let player_damage ← Combat.player_damage c1 f.power b2
+          DamageLedger.player ledger active ak player_damage
+        else ok ledger
       let ledger2 ←
         Game.resolve_damage_step_loop0_loop0 a p p1 i p2 i1 i2 b v b1 v1 a1 a2
-          a3 a4 o ledger1 active defender c1.blockers c1.assigned a5.id ak1
+          a3 a4 o ledger1 active defender c1.blockers c1.assigned a5.id ak
           a_deals 0#usize
       let c_index1 ← c_index + 1#usize
       ok (cont (ledger2, c_index1))
   else ok (done ledger)
 
 /-- [mtg_engine::{mtg_engine::Game}::resolve_damage_step]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 865:8-890:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 887:8-913:9 -/
 @[rust_loop]
 def Game.resolve_damage_step_loop0
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -3932,7 +4367,7 @@ def Game.resolve_damage_step_loop0
     (ledger, c_index)
 
 /-- [mtg_engine::{mtg_engine::Game}::resolve_damage_step]:
-    Source: 'crates/engine/src/lib.rs', lines 860:4-909:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 882:4-932:5 -/
 def Game.resolve_damage_step (self : Game) : Result Game := do
   let ledger ← DamageLedger.new
   let active ← Player.index self.active
@@ -3980,7 +4415,7 @@ def Game.resolve_damage_step (self : Game) : Result Game := do
   else ok { self with seats := a5 }
 
 /-- [mtg_engine::{mtg_engine::Game}::surviving_combat]: loop body 1:
-    Source: 'crates/engine/src/lib.rs', lines 844:16-850:17 -/
+    Source: 'crates/engine/src/lib.rs', lines 866:16-872:17 -/
 @[rust_loop_body]
 def Game.surviving_combat_loop0_loop0.body
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -4033,7 +4468,7 @@ def Game.surviving_combat_loop0_loop0.body
   else ok (done (blockers, assigned))
 
 /-- [mtg_engine::{mtg_engine::Game}::surviving_combat]: loop 1:
-    Source: 'crates/engine/src/lib.rs', lines 844:16-850:17 -/
+    Source: 'crates/engine/src/lib.rs', lines 866:16-872:17 -/
 @[rust_loop]
 def Game.surviving_combat_loop0_loop0
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -4051,7 +4486,7 @@ def Game.surviving_combat_loop0_loop0
     (blockers, assigned, j)
 
 /-- [mtg_engine::{mtg_engine::Game}::surviving_combat]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 838:8-857:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 860:8-879:9 -/
 @[rust_loop_body]
 def Game.surviving_combat_loop0.body
   (self : Game) (combat : alloc.vec.Vec Combat) (i : Std.Usize) :
@@ -4093,7 +4528,7 @@ def Game.surviving_combat_loop0.body
       self.bottom, self.outcome, combat))
 
 /-- [mtg_engine::{mtg_engine::Game}::surviving_combat]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 838:8-857:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 860:8-879:9 -/
 @[rust_loop]
 def Game.surviving_combat_loop0
   (self : Game) (combat : alloc.vec.Vec Combat) (i : Std.Usize) :
@@ -4108,7 +4543,7 @@ def Game.surviving_combat_loop0
     (combat, i)
 
 /-- [mtg_engine::{mtg_engine::Game}::surviving_combat]:
-    Source: 'crates/engine/src/lib.rs', lines 835:4-859:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 857:4-881:5 -/
 def Game.surviving_combat (self : Game) : Result Game := do
   let (a, p, p1, i, p2, i1, i2, b, b1, v, a1, a2, a3, a4, o, combat) ←
     Game.surviving_combat_loop0 self (alloc.vec.Vec.new Combat) 0#usize
@@ -4133,7 +4568,7 @@ def Game.surviving_combat (self : Game) : Result Game := do
     }
 
 /-- [mtg_engine::{mtg_engine::Game}::advance_damage]:
-    Source: 'crates/engine/src/lib.rs', lines 910:4-927:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 933:4-950:5 -/
 def Game.advance_damage (self : Game) : Result Game := do
   let o ← Game.pending_damage self
   let b := core.option.Option.is_some o
@@ -4184,7 +4619,7 @@ def Game.advance_damage (self : Game) : Result Game := do
         }
 
 /-- [mtg_engine::{mtg_engine::Game}::begin_damage]: loop body 1:
-    Source: 'crates/engine/src/lib.rs', lines 821:12-828:13 -/
+    Source: 'crates/engine/src/lib.rs', lines 843:12-850:13 -/
 @[rust_loop_body]
 def Game.begin_damage_loop0_loop0.body
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -4237,7 +4672,7 @@ def Game.begin_damage_loop0_loop0.body
   else ok (done v2)
 
 /-- [mtg_engine::{mtg_engine::Game}::begin_damage]: loop 1:
-    Source: 'crates/engine/src/lib.rs', lines 821:12-828:13 -/
+    Source: 'crates/engine/src/lib.rs', lines 843:12-850:13 -/
 @[rust_loop]
 def Game.begin_damage_loop0_loop0
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -4254,7 +4689,7 @@ def Game.begin_damage_loop0_loop0
     (v1, j)
 
 /-- [mtg_engine::{mtg_engine::Game}::begin_damage]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 813:8-830:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 835:8-852:9 -/
 @[rust_loop_body]
 def Game.begin_damage_loop0.body
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -4310,7 +4745,7 @@ def Game.begin_damage_loop0.body
   else ok (done v1)
 
 /-- [mtg_engine::{mtg_engine::Game}::begin_damage]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 813:8-830:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 835:8-852:9 -/
 @[rust_loop]
 def Game.begin_damage_loop0
   (a : Array Seat 2#usize) (p : Player) (p1 : Player) (i : Std.U16)
@@ -4327,7 +4762,7 @@ def Game.begin_damage_loop0
     (v1, i3)
 
 /-- [mtg_engine::{mtg_engine::Game}::begin_damage]:
-    Source: 'crates/engine/src/lib.rs', lines 810:4-832:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 832:4-854:5 -/
 def Game.begin_damage (self : Game) : Result Game := do
   let v ←
     Game.begin_damage_loop0 self.seats self.active self.actor self.turn
@@ -4338,7 +4773,7 @@ def Game.begin_damage (self : Game) : Result Game := do
   ok { self with first_damage_step := (¬ b), early_participants := v }
 
 /-- [mtg_engine::{mtg_engine::Game}::next_unkept]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 790:8-797:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 812:8-819:5 -/
 @[rust_loop_body]
 def Game.next_unkept_loop.body
   (self : Game) (i : Std.Usize) :
@@ -4354,7 +4789,7 @@ def Game.next_unkept_loop.body
   else ok (done none)
 
 /-- [mtg_engine::{mtg_engine::Game}::next_unkept]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 790:8-797:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 812:8-819:5 -/
 @[rust_loop]
 def Game.next_unkept_loop
   (self : Game) (i : Std.Usize) : Result (Option Std.Usize) := do
@@ -4363,13 +4798,13 @@ def Game.next_unkept_loop
     i
 
 /-- [mtg_engine::{mtg_engine::Game}::next_unkept]:
-    Source: 'crates/engine/src/lib.rs', lines 788:4-797:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 810:4-819:5 -/
 @[reducible]
 def Game.next_unkept (self : Game) : Result (Option Std.Usize) := do
   Game.next_unkept_loop self 0#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::next_bottom]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 780:8-787:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 802:8-809:5 -/
 @[rust_loop_body]
 def Game.next_bottom_loop.body
   (self : Game) (i : Std.Usize) :
@@ -4385,7 +4820,7 @@ def Game.next_bottom_loop.body
   else ok (done none)
 
 /-- [mtg_engine::{mtg_engine::Game}::next_bottom]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 780:8-787:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 802:8-809:5 -/
 @[rust_loop]
 def Game.next_bottom_loop
   (self : Game) (i : Std.Usize) : Result (Option Std.Usize) := do
@@ -4394,13 +4829,13 @@ def Game.next_bottom_loop
     i
 
 /-- [mtg_engine::{mtg_engine::Game}::next_bottom]:
-    Source: 'crates/engine/src/lib.rs', lines 778:4-787:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 800:4-809:5 -/
 @[reducible]
 def Game.next_bottom (self : Game) : Result (Option Std.Usize) := do
   Game.next_bottom_loop self 0#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::advance_mulligan]:
-    Source: 'crates/engine/src/lib.rs', lines 798:4-809:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 820:4-831:5 -/
 def Game.advance_mulligan (self : Game) : Result Game := do
   let o ← Game.next_bottom self
   match o with
@@ -4418,7 +4853,7 @@ def Game.advance_mulligan (self : Game) : Result Game := do
     else ok { self with actor := Player.Two, phase := Phase.Bottom }
 
 /-- [mtg_engine::{mtg_engine::Game}::next_declaration]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-777:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1:0-799:5 -/
 @[rust_loop_body]
 def Game.next_declaration_loop.body
   (self : Game) (i : Std.Usize) :
@@ -4440,7 +4875,7 @@ def Game.next_declaration_loop.body
   else ok (done none)
 
 /-- [mtg_engine::{mtg_engine::Game}::next_declaration]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-777:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1:0-799:5 -/
 @[rust_loop]
 def Game.next_declaration_loop
   (self : Game) (i : Std.Usize) : Result (Option Std.Usize) := do
@@ -4449,13 +4884,13 @@ def Game.next_declaration_loop
     i
 
 /-- [mtg_engine::{mtg_engine::Game}::next_declaration]:
-    Source: 'crates/engine/src/lib.rs', lines 768:4-777:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 790:4-799:5 -/
 @[reducible]
 def Game.next_declaration (self : Game) : Result (Option Std.Usize) := do
   Game.next_declaration_loop self 0#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop body 1:
-    Source: 'crates/engine/src/lib.rs', lines 652:28-655:29
+    Source: 'crates/engine/src/lib.rs', lines 674:28-677:29
     Visibility: public -/
 @[rust_loop_body]
 def Game.apply_loop0_loop0.body
@@ -4475,7 +4910,7 @@ def Game.apply_loop0_loop0.body
   else ok (done (s.life, s.library, s.graveyard, s.board))
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop 1:
-    Source: 'crates/engine/src/lib.rs', lines 652:28-655:29
+    Source: 'crates/engine/src/lib.rs', lines 674:28-677:29
     Visibility: public -/
 @[rust_loop]
 def Game.apply_loop0_loop0
@@ -4488,7 +4923,7 @@ def Game.apply_loop0_loop0
     (s, k)
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 647:20-664:21
+    Source: 'crates/engine/src/lib.rs', lines 669:20-686:21
     Visibility: public -/
 @[rust_loop_body]
 def Game.apply_loop0.body
@@ -4530,7 +4965,7 @@ def Game.apply_loop0.body
   else ok (done (a1, i, a2, a3, a4))
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 647:20-664:21
+    Source: 'crates/engine/src/lib.rs', lines 669:20-686:21
     Visibility: public -/
 @[rust_loop]
 def Game.apply_loop0
@@ -4546,7 +4981,7 @@ def Game.apply_loop0
     (a, i, a1, a3, a4, j)
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop body 3:
-    Source: 'crates/engine/src/lib.rs', lines 652:28-655:29
+    Source: 'crates/engine/src/lib.rs', lines 674:28-677:29
     Visibility: public -/
 @[rust_loop_body]
 def Game.apply_loop1_loop0.body
@@ -4566,7 +5001,7 @@ def Game.apply_loop1_loop0.body
   else ok (done (s.life, s.library, s.graveyard, s.board))
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop 3:
-    Source: 'crates/engine/src/lib.rs', lines 652:28-655:29
+    Source: 'crates/engine/src/lib.rs', lines 674:28-677:29
     Visibility: public -/
 @[rust_loop]
 def Game.apply_loop1_loop0
@@ -4579,7 +5014,7 @@ def Game.apply_loop1_loop0
     (s, k)
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop body 2:
-    Source: 'crates/engine/src/lib.rs', lines 647:20-664:21
+    Source: 'crates/engine/src/lib.rs', lines 669:20-686:21
     Visibility: public -/
 @[rust_loop_body]
 def Game.apply_loop1.body
@@ -4621,7 +5056,7 @@ def Game.apply_loop1.body
   else ok (done (a1, i, a2, a3, a4))
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop 2:
-    Source: 'crates/engine/src/lib.rs', lines 647:20-664:21
+    Source: 'crates/engine/src/lib.rs', lines 669:20-686:21
     Visibility: public -/
 @[rust_loop]
 def Game.apply_loop1
@@ -4637,7 +5072,7 @@ def Game.apply_loop1
     (a, i, a1, a3, a4, j)
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop body 4:
-    Source: 'crates/engine/src/lib.rs', lines 705:16-707:17
+    Source: 'crates/engine/src/lib.rs', lines 727:16-729:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.apply_loop2.body
@@ -4654,7 +5089,7 @@ def Game.apply_loop2.body
   else ok (done n)
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop 4:
-    Source: 'crates/engine/src/lib.rs', lines 705:16-707:17
+    Source: 'crates/engine/src/lib.rs', lines 727:16-729:17
     Visibility: public -/
 @[rust_loop]
 def Game.apply_loop2
@@ -4666,7 +5101,7 @@ def Game.apply_loop2
     n
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop body 5:
-    Source: 'crates/engine/src/lib.rs', lines 743:16-745:17
+    Source: 'crates/engine/src/lib.rs', lines 765:16-767:17
     Visibility: public -/
 @[rust_loop_body]
 def Game.apply_loop3.body
@@ -4685,7 +5120,7 @@ def Game.apply_loop3.body
       n))
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]: loop 5:
-    Source: 'crates/engine/src/lib.rs', lines 743:16-745:17
+    Source: 'crates/engine/src/lib.rs', lines 765:16-767:17
     Visibility: public -/
 @[rust_loop]
 def Game.apply_loop3
@@ -4698,7 +5133,7 @@ def Game.apply_loop3
     n
 
 /-- [mtg_engine::{mtg_engine::Game}::apply]:
-    Source: 'crates/engine/src/lib.rs', lines 619:4-767:5
+    Source: 'crates/engine/src/lib.rs', lines 641:4-789:5
     Visibility: public -/
 def Game.apply
   (self : Game) (player : Player) (action : Action) :
@@ -5023,7 +5458,7 @@ def Game.apply
           self.phase), self)
 
 /-- [mtg_engine::{mtg_engine::Game}::check_invariants]:
-    Source: 'crates/engine/src/lib.rs', lines 951:4-964:5
+    Source: 'crates/engine/src/lib.rs', lines 974:4-987:5
     Visibility: public -/
 def Game.check_invariants
   (self : Game) : Result (core.result.Result Unit errors.InvariantError) := do

@@ -4,12 +4,12 @@ Play a small game of Magic in your terminal, watch reproducible bot matches,
 or explore card data locally. Two teaching decks keep the choices readable:
 you can learn the turn sequence, try combat decisions and replay a match.
 
-The Rust rules core is **formally verified for six fixed forty-card compositions**,
+The Rust rules core is **formally verified for nine fixed forty-card compositions**,
 including all ordered pairings and mirrors, through actual source extraction and
-Lean refinement proofs. The exact scope includes the original teaching decks and
-the Bear Cub, flying, reach and haste fixtures.
-This covers finite typed API histories from initialization, with Player One
-starting and only the deciding player able to concede. See the
+Lean refinement proofs. The scope includes the original teaching decks and seven
+mechanic fixtures. It covers finite typed API histories from initialization, with
+Player One starting and only the deciding player able to concede. See the
+[advanced combat evidence](docs/proof-combat-advanced.md),
 [abstraction boundaries](docs/proof-composition.md) and
 [trust boundary and reproduction](proofs/README.md); the CLI and bot are outside
 that proof.
@@ -124,10 +124,13 @@ attacks/blocks, multiple blockers, attacker-chosen damage allocation, simultaneo
 deaths, cleanup, deck-out and terminal enforcement. Combat decisions are
 incremental. Rejected API actions are atomic.
 
-The reviewed registry contains 22 definitions and six fixed forty-card recipes:
-the original two decks, a Bear Cub fixture, and flying/reach/haste fixtures.
-Intrinsic flying, reach, vigilance and haste are implemented; there are no
-instants, tokens, ability-changing effects or arbitrary deck imports. These are teaching decks, not
+The reviewed registry contains 34 definitions and nine fixed forty-card recipes:
+the original two decks, a Bear Cub fixture, flying/reach/haste fixtures, and
+strike/venom/raptor fixtures. First strike, double strike, trample, deathtouch and
+lifelink extend the shared combat semantics. Brawn supplies a typed graveyard
+trample grant conditioned on controlling a Forest. There are no instants, tokens
+or arbitrary deck imports. The [advanced-combat status](docs/proof-combat-advanced.md)
+records the checked scope and live reference evidence. These are teaching decks, not
 tournament Constructed decks. The [precise rules scope](docs/rules-scope.md)
 explains collapsed priority/mana choices and capacity bounds. This is not a
 general Magic rules engine; Standard gameplay, policy training, search and a

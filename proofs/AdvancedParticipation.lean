@@ -10,7 +10,7 @@ def eligible (g : Game) (p : Permanent) : Bool :=
   if g.first_damage_step then decide (p.id ∈ g.early_participants.val)
   else !decide (p.id ∈ g.early_participants.val) || TwoDeck.doubleStrike p.card.val
 
-@[simp] theorem deals_damage (g : Game) (p : Permanent) (hc : p.card.val < 32) :
+@[simp] theorem deals_damage (g : Game) (p : Permanent) (hc : p.card.val < 34) :
     Game.deals_damage g p = .ok (eligible g p) := by
   unfold Game.deals_damage
   rw [Keywords.characteristics_all_refines p.card hc]

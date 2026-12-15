@@ -16,7 +16,7 @@ args = parser.parse_args()
 
 registry = json.loads(Path('proofs/coverage.json').read_text())
 assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
-assert registry['scope'] == 'original green/white decks, Bear Cub fixture and flying/reach/haste forty-card fixtures; all 36 ordered pairings; intrinsic flying, reach, vigilance and haste only'
+assert registry['scope'] == 'nine fixed forty-card constructors; all 81 ordered pairings; 34 approved definitions; flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch, lifelink and the Forest-conditioned graveyard trample grant'
 assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
 assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
 actual = {x['rust']: x['generated'] for x in inventory()}

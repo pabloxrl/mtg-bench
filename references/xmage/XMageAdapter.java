@@ -44,17 +44,38 @@ public final class XMageAdapter {
     }
     static Map<String,Object> terminal;
     static int callbacks;
-    static int blockPrefix=-1;
-    static final Deque<List<Integer>> damageChoices = new ArrayDeque<>();
+    static final Map<String,Integer> damagePrefixes = new HashMap<>();
+    static final Set<String> sampledDamage = new HashSet<>();
+    static final Map<String,Map<String,Map<String,Integer>>> stepAllocations = new HashMap<>();
+    static boolean allocationAction() { return kind().equals("Assign") || kind().equals("AssignPlayer"); }
+    static void collectAllocations(int attackerSeat) {
+        stepAllocations.clear(); damagePrefixes.clear(); sampledDamage.clear();
+        while (cursor<scenario.getAsJsonArray("actions").size() && allocationAction()) {
+            JsonObject action=next();
+            if (action.get("player").getAsInt()!=attackerSeat) throw new IllegalStateException("Wrong allocating player");
+            String step=action.has("damage_step") ? action.get("damage_step").getAsString() : "normal";
+            damagePrefixes.putIfAbsent(step,cursor);
+            stepAllocations.computeIfAbsent(step,k->new HashMap<>())
+                .computeIfAbsent(action.get("attacker").getAsString(),k->new HashMap<>())
+                .merge(kind().equals("AssignPlayer") ? "player" : action.get("blocker").getAsString(),1,Integer::sum);
+            consume(cursor);
+        }
+    }
     static final String[] CLASSES = {"basiclands.Forest", "g.GrizzlyBears", "r.RuneclawBear",
         "c.CentaurCourser", "n.NessianCourser", "r.RumblingBaloth", "v.VastwoodGorger",
         "basiclands.Plains", "s.SavannahLions", "e.EliteVanguard", "s.SilvercoatLion",
         "t.TravelingPhilosopher", "p.PillarfieldOx", "s.SiegeMastodon", "b.BearCub", "s.SerraAngel", "a.AbbeyGriffin", "c.CanopySpider", "g.GiantSpider",
-        "basiclands.Mountain", "r.RagingGoblin", "g.GoblinChariot"};
+        "basiclands.Mountain", "r.RagingGoblin", "g.GoblinChariot",
+        "y.YouthfulKnight", "t.TundraWolves", "f.FencingAce", "r.RidgetopRaptor",
+        "s.StampedingRhino", "c.ChargingMonstrosaur", "s.SedgeScorpion", "m.MossViper",
+        "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
         "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider",
-        "Mountain", "Raging Goblin", "Goblin Chariot"};
+        "Mountain", "Raging Goblin", "Goblin Chariot",
+        "Youthful Knight", "Tundra Wolves", "Fencing Ace", "Ridgetop Raptor",
+        "Stampeding Rhino", "Charging Monstrosaur", "Sedge Scorpion", "Moss Viper",
+        "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");
@@ -173,9 +194,7 @@ public final class XMageAdapter {
                 consume(cursor);
             }
             if (++callbacks > 10000) throw new IllegalStateException("Priority callback limit exceeded");
-            if (game.getStack().isEmpty() && game.getStep().getType()==PhaseStep.DECLARE_BLOCKERS && blockPrefix>=0) {
-                Map<String,Object> state=rawState(game); state.put("action_prefix_length",blockPrefix); checkpoints.add(state);
-            }
+
             if (game.getStack().isEmpty() && game.getStep().getType()==PhaseStep.DECLARE_ATTACKERS &&
                 !game.getCombat().getGroups().isEmpty()) checkpoints.add(rawState(game));
             if (game.getStack().isEmpty() && game.getActivePlayerId().equals(getId()) &&
@@ -224,7 +243,7 @@ public final class XMageAdapter {
             throw new IllegalStateException("Explicit payment exhausted");
         }
         @Override public void selectAttackers(Game game, UUID attackingPlayerId) {
-            blockPrefix=-1;
+            damagePrefixes.clear(); sampledDamage.clear(); stepAllocations.clear();
             while (kind().equals("Attack")) {
                 if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong attacking player");
                 if (next().has("expect")) {
@@ -256,29 +275,34 @@ public final class XMageAdapter {
             }
             if (!kind().equals("FinishBlocks")) throw new IllegalStateException("Missing FinishBlocks");
             consume(cursor);
-            blockPrefix=cursor<scenario.getAsJsonArray("actions").size() && kind().equals("Assign") ? cursor : -1;
-            Map<String,Map<String,Integer>> allocations = new LinkedHashMap<>();
-            while (cursor < scenario.getAsJsonArray("actions").size() && kind().equals("Assign")) {
-                if (next().get("player").getAsInt()!=1-seat) throw new IllegalStateException("Wrong allocating player");
-                allocations.computeIfAbsent(next().get("attacker").getAsString(), k -> new HashMap<>())
-                    .merge(next().get("blocker").getAsString(), 1, Integer::sum);
-                consume(cursor);
-            }
-            for (mage.game.combat.CombatGroup group : game.getCombat().getGroups()) {
-                if (group.getBlockers().size() > 1) {
-                    Map<String,Integer> assigned = allocations.get(stable(group.getAttackers().get(0)));
-                    if (assigned == null) throw new IllegalStateException("Missing allocation");
-                    List<Integer> values = new ArrayList<>();
-                    for (UUID blocker : group.getBlockers()) values.add(assigned.getOrDefault(stable(blocker), 0));
-                    damageChoices.add(values);
-                }
-            }
+            collectAllocations(1-seat);
         }
+
         @Override public List<Integer> getMultiAmountWithIndividualConstraints(Outcome outcome,
                 List<mage.util.MultiAmountMessage> messages, int min, int max,
                 MultiAmountType type, Game game) {
-            List<Integer> choice = damageChoices.removeFirst();
-            if (choice.size() != messages.size()) throw new IllegalStateException("Damage choices differ");
+            String step=game.getStep().getType()==PhaseStep.FIRST_COMBAT_DAMAGE ? "early" : "normal";
+            List<Integer> choice=null;
+            for (mage.game.combat.CombatGroup group:game.getCombat().getGroups()) {
+                Permanent attacker=game.getPermanent(group.getAttackers().get(0));
+                if (attacker==null || !type.getHeader().contains(attacker.getLogName())) continue;
+                if (choice!=null) throw new IllegalStateException("Ambiguous combat damage dialog");
+                Map<String,Integer> assigned=stepAllocations.getOrDefault(step,Collections.emptyMap()).get(stable(attacker.getId()));
+                if (assigned==null) throw new IllegalStateException("Missing damage allocation");
+                choice=new ArrayList<>();
+                for (UUID blocker:group.getBlockers()) {
+                    int amount=assigned.getOrDefault(stable(blocker),0);
+                    if (assigned.getOrDefault("player",0)>0 && amount<game.getPermanent(blocker).getLethalDamage(attacker.getId(),game))
+                        throw new IllegalStateException("Native lethal allocation not met");
+                    choice.add(amount);
+                }
+                if (assigned.getOrDefault("player",0)>0 && !attacker.getAbilities().containsKey(mage.abilities.keyword.TrampleAbility.getInstance().getId()))
+                    throw new IllegalStateException("Native source lacks trample");
+                if (choice.stream().mapToInt(Integer::intValue).sum()+assigned.getOrDefault("player",0)!=max)
+                    throw new IllegalStateException("Allocation does not exhaust native combat damage");
+            }
+            if (choice==null || choice.size()!=messages.size() || !MultiAmountType.isGoodValues(choice,messages,min,max))
+                throw new IllegalStateException("Damage choices differ from native constraints");
             return choice;
         }
         @Override public void discardToMax(Game game) {
@@ -316,6 +340,16 @@ public final class XMageAdapter {
         }
         Game game = new TwoPlayerDuel(MultiplayerAttackOption.LEFT, RangeOfInfluence.ONE,
             MulliganType.LONDON.getMulligan(0), 40, 20, 7) {
+                @Override public void fireEvent(mage.game.events.GameEvent event) {
+                    super.fireEvent(event);
+                    if (event.getType()==mage.game.events.GameEvent.EventType.COMBAT_DAMAGE_STEP_PRE) {
+                        String step=getStep().getType()==PhaseStep.FIRST_COMBAT_DAMAGE ? "early" : "normal";
+                        if (damagePrefixes.containsKey(step) && sampledDamage.add(step)) {
+                            Map<String,Object> state=rawState(this); state.put("action_prefix_length",damagePrefixes.get(step));
+                            state.put("before_damage",true); state.put("first_damage_step",step.equals("early")); checkpoints.add(state);
+                        }
+                    }
+                }
                 @Override protected void leave(UUID playerId) {
                     if (terminal == null) terminal = rawState(this);
                     super.leave(playerId);

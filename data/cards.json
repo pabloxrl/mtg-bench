@@ -286,5 +286,23 @@
     "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
     "type_line": "Creature \u2014 Cat",
     "scryfall_uri": "https://scryfall.com/card/rtr/27/trained-caracal?utm_source=api"
+  },
+  {
+    "name": "Brawn",
+    "mana_cost": "{3}{G}",
+    "power": "3",
+    "toughness": "3",
+    "oracle_text": "Trample\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample.",
+    "type_line": "Creature \u2014 Incarnation",
+    "scryfall_uri": "https://scryfall.com/card/moc/292/brawn?utm_source=api"
+  },
+  {
+    "name": "Greater Basilisk",
+    "mana_cost": "{3}{G}{G}",
+    "power": "3",
+    "toughness": "5",
+    "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+    "type_line": "Creature \u2014 Basilisk",
+    "scryfall_uri": "https://scryfall.com/card/ima/165/greater-basilisk?utm_source=api"
   }
 ]

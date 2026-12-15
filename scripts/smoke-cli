@@ -135,3 +135,32 @@ assert combat_replayed.returncode == 0 and 'finished' in combat_replayed.stdout,
 combat_current = run('demo', '1', 'flying', 'reach')
 assert [l for l in combat_current.stdout.splitlines() if l.startswith('CHOICE ')] == [l for l in combat_legacy.read_text().splitlines() if l.startswith('CHOICE ')]
 print('GH-32 recording remains compatible')
+
+
+# Advanced constructors exercise the same CLI recording codec and picker.
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / 'advanced.txt'
+    for first, second, seed in [('strike', 'venom', '1'), ('strike', 'strike', '2'),
+                                 ('raptor', 'raptor', '1')]:
+        demo = run('demo', seed, first, second)
+        assert demo.returncode == 0 and 'Game over:' in demo.stdout, demo.stderr
+        path.write_text(demo.stdout)
+        replayed = run('replay', str(path))
+        assert replayed.returncode == 0 and 'finished' in replayed.stdout, replayed.stderr
+        if first == second == 'strike':
+            lines = demo.stdout.splitlines()
+            choices = [lines[i-1].removeprefix('CHOICE ') for i, line in enumerate(lines) if line.startswith('One:')]
+            played = run('play', seed, first, second, input='\n'.join(choices)+'\n')
+            assert played.returncode == 0 and 'Game over:' in played.stdout
+            assert 'Combat damage step: early' in played.stdout
+            assert 'Combat damage step: normal' in played.stdout
+            assert 'player damage' in played.stdout
+            path.write_text(played.stdout)
+            assert 'finished' in run('replay', str(path)).stdout
+    old_header = combat_legacy.read_text().splitlines()[0]
+    path.write_text(old_header.replace('flying reach', 'strike venom')+'\n')
+    assert run('replay', str(path)).returncode == 2
+picked = run('play', '1', input='strike\nvenom\n')
+assert picked.returncode == 0 and ' 1 strike venom' in picked.stdout
+assert 'Brawn' in run('decks', 'venom').stdout
+print('Advanced fixture picker, two-step display, complete replays and old-revision rejection passed')

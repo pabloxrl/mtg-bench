@@ -1,3 +1,4 @@
+import AdvancedGrant
 import AdvancedEvents
 
 open Aeneas Aeneas.Std mtg_engine
@@ -7,7 +8,7 @@ open AdvancedLedger AdvancedEvents AdvancedSurvivors
 structure Domain (g : Game) : Prop where
   boards : ∀ p, (board g p).length ≤ 40
   unique : ∀ p, ∀ a ∈ (board g p).val, ∀ b ∈ (board g p).val, a.id = b.id → a = b
-  cards : ∀ p, ∀ a ∈ (board g p).val, a.card.val < 32
+  cards : ∀ p, ∀ a ∈ (board g p).val, a.card.val < 34
   ids : ∀ p, ∀ a ∈ (board g p).val, a.id.val < 80
 
 def events (g : Game) (c : Combat) (a : Permanent) (n : Nat) : List Event :=
@@ -17,12 +18,12 @@ theorem events_succ (g : Game) (c : Combat) (a : Permanent) (n : Nat) :
     events g c a (n+1) = events g c a n ++ blockerEvents g c a n := by
   simp [events, List.range_succ]
 
-theorem power_bound (c : cards.Card) (hc : c.val < 32) : (Mana.facts c).power.val ≤ 5 := by
-  have h : ∀ i : Fin 32, (cards.CATALOG.val[i.val]!).power.val ≤ 5 := by intro i; fin_cases i <;> decide +kernel
+theorem power_bound (c : cards.Card) (hc : c.val < 34) : (Mana.facts c).power.val ≤ 5 := by
+  have h : ∀ i : Fin 34, (cards.CATALOG.val[i.val]!).power.val ≤ 5 := by intro i; fin_cases i <;> decide +kernel
   exact h ⟨c.val,hc⟩
 
 @[step] theorem blockers (g : Game) (h : Domain g) (c : Combat) (a : Permanent)
-    (ha : a.card.val < 32) (hid : a.id.val < 80)
+    (ha : a.card.val < 34) (hid : a.id.val < 80)
     (hl : c.blockers.length ≤ 40) (he : c.assigned.length = c.blockers.length)
     (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 5)
     (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 20000) :
@@ -132,9 +133,9 @@ theorem power_bound (c : cards.Card) (hc : c.val < 32) : (Mana.facts c).power.va
       exact ⟨by simpa [hend] using hledger, by simpa [hend] using hbound⟩
   · exact ⟨by simp, by simp [events, record], by simpa using hb⟩
 
-def playerAmount (c : Combat) (a : Permanent) : Nat :=
+def playerAmount (g : Game) (c : Combat) (a : Permanent) : Nat :=
   if c.blockers.val.isEmpty then
-    if !c.blocked || TwoDeck.trample a.card.val then TwoDeck.power a.card.val else 0
+    if !c.blocked || AdvancedGrant.available g a.card then TwoDeck.power a.card.val else 0
   else c.assigned_player.val
 
 def combatEvents (g : Game) (c : Combat) : List Event :=
@@ -142,7 +143,7 @@ def combatEvents (g : Game) (c : Combat) : List Event :=
   | none => []
   | some a =>
     (if AdvancedParticipation.eligible g a then
-      [.player (index g.active) (TwoDeck.lifelink a.card.val) (playerAmount c a)] else []) ++
+      [.player (index g.active) (TwoDeck.lifelink a.card.val) (playerAmount g c a)] else []) ++
     events g c a c.blockers.length
 
 def allEvents (g : Game) (n : Nat) : List Event :=
@@ -153,21 +154,21 @@ theorem allEvents_succ (g : Game) (n : Nat) (hn : n < g.combat.val.length) :
   simp only [allEvents, List.take_add_one, List.getElem?_eq_getElem hn,
     Option.toList_some, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
 
-@[step] theorem player_damage (c : Combat) (a : Permanent) (ha : a.card.val < 32) :
-    Combat.player_damage c (Mana.facts a.card).power (Keywords.characteristics a.card.val).trample
-      ⦃ r => r.val = playerAmount c a ⦄ := by
+@[step] theorem player_damage (g : Game) (c : Combat) (a : Permanent) (ha : a.card.val < 34) :
+    Combat.player_damage c (Mana.facts a.card).power (AdvancedGrant.available g a.card)
+      ⦃ r => r.val = playerAmount g c a ⦄ := by
   have hp := AdvancedPending.power_facts a.card ha
   unfold Combat.player_damage
   simp only [alloc.vec.Vec.is_empty, bind_ok]
   by_cases he : c.blockers.val = []
   · have hz : c.blockers.length = 0 := by change c.blockers.val.length = 0; simp [he]
-    cases hc : c.blocked <;> cases ht : TwoDeck.trample a.card.val <;>
+    cases hc : c.blocked <;> cases ht : AdvancedGrant.available g a.card <;>
       simp [hz, hc, Keywords.characteristics, ht, playerAmount, he, hp]
   · have hz : c.blockers.length ≠ 0 := by change c.blockers.val.length ≠ 0; simpa using he
     simp [hz, playerAmount, he]
 
-theorem playerAmount_bound (c : Combat) (a : Permanent) (ha : a.card.val < 32)
-    (hc : c.assigned_player.val ≤ 5) : playerAmount c a ≤ 5 := by
+theorem playerAmount_bound (g : Game) (c : Combat) (a : Permanent) (ha : a.card.val < 34)
+    (hc : c.assigned_player.val ≤ 5) : playerAmount g c a ≤ 5 := by
   have hp := power_bound a.card ha
   rw [AdvancedPending.power_facts a.card ha] at hp
   unfold playerAmount
@@ -219,7 +220,7 @@ theorem playerAmount_bound (c : Combat) (a : Permanent) (ha : a.card.val < 32)
         have ham : a ∈ (board g g.active).val := List.mem_of_find?_eq_some hf
         have ha := h.cards _ a ham
         have hid := h.ids _ a ham
-        have hfa := playerAmount_bound c a ha hface
+        have hfa := playerAmount_bound g c a ha hface
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) = some a from hf, bind_ok]
         rw [Keywords.characteristics_all_refines a.card ha]
         simp only [bind_ok, AdvancedParticipation.deals_damage g a ha]
@@ -227,7 +228,9 @@ theorem playerAmount_bound (c : Combat) (a : Permanent) (ha : a.card.val < 32)
         · simp only [hea, ↓reduceIte]
           rw [Mana.facts_all_refines a.card ha]
           simp only [bind_ok]
-          step with player_damage c a ha as ⟨damage,hdamage⟩
+          step with AdvancedGrant.attacker_trample g a.card ha (h.cards g.active) as ⟨trample,htrample⟩
+          simp only [htrample]
+          step with player_damage g c a ha as ⟨damage,hdamage⟩
           have hdamax : damage.val ≤ 5 := by omega
           step with player_checked ledger active (Keywords.characteristics a.card.val) damage (405*i.val)
             hac hbound (by omega) as ⟨afterFace,hafterFace,hboundFace⟩

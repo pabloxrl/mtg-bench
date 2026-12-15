@@ -75,7 +75,7 @@ theorem matrix_domain {g} (hd : AdvancedResolve.Domain g)
     (ha : ((TwoDeck.abstract g).combat.map TwoDeck.Combat.attacker).Nodup)
     (hb : ((TwoDeck.abstract g).combat.flatMap TwoDeck.Combat.blockers).Nodup) : MatrixDomain g := by
   have hatt : ∀ c ∈ g.combat.val, ∃ p ∈ CombatPending.board g,
-      p.id = c.attacker ∧ p.card.val < 32 ∧
+      p.id = c.attacker ∧ p.card.val < 34 ∧
       c.assigned_player.val + total c.assigned.val ≤ TwoDeck.power p.card.val := by
     intro c hc
     have hentry := he (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)

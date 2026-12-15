@@ -457,11 +457,33 @@ impl Game {
         }
         None
     }
+    // This bounded static program is active only in its owner's graveyard.
+    // Basic green lands are exactly Forests in the supported registry.
+    fn attacker_trample(&self, source: Card) -> bool {
+        if source.keywords().trample {
+            return true;
+        }
+        let seat = &self.seats[self.active.index()];
+        let mut grant = false;
+        let mut i = 0;
+        while i < seat.graveyard.len() {
+            grant = grant || seat.graveyard[i].grants_graveyard_trample();
+            i += 1;
+        }
+        let mut forest = false;
+        let mut j = 0;
+        while j < seat.board.len() {
+            let card = seat.board[j].card;
+            forest = forest || (card.is_land() && card.facts().color == Color::Green);
+            j += 1;
+        }
+        grant && forest
+    }
     fn can_assign_player(&self, c: &Combat) -> bool {
         let Some(a) = self.permanent(self.active, c.attacker) else {
             return false;
         };
-        if !a.card.keywords().trample {
+        if !self.attacker_trample(a.card) {
             return false;
         }
         let mut j = 0;
@@ -868,7 +890,8 @@ impl Game {
                 let ak = a.card.keywords();
                 let a_deals = self.deals_damage(&a);
                 if a_deals {
-                    let player_damage = c.player_damage(a.card.facts().power, ak.trample);
+                    let player_damage =
+                        c.player_damage(a.card.facts().power, self.attacker_trample(a.card));
                     ledger.player(active, ak, player_damage);
                 }
                 let mut j = 0;

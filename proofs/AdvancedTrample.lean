@@ -1,4 +1,4 @@
-import Keywords
+import AdvancedGrant
 import AdvancedKeywords
 import AdvancedSurvivors
 
@@ -6,9 +6,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedTrample
 open AdvancedSurvivors
 
-theorem toughness_facts (c : cards.Card) (hc : c.val < 32) :
+theorem toughness_facts (c : cards.Card) (hc : c.val < 34) :
     (Mana.facts c).toughness.val = TwoDeck.toughness c.val := by
-  have hf : ∀ i : Fin 32, (cards.CATALOG.val[i.val]!).toughness.val = TwoDeck.toughness i.val := by
+  have hf : ∀ i : Fin 34, (cards.CATALOG.val[i.val]!).toughness.val = TwoDeck.toughness i.val := by
     intro i; fin_cases i <;> decide +kernel
   exact hf ⟨c.val, hc⟩
 
@@ -26,12 +26,12 @@ theorem all_succ (g : Game) (c : Combat) (source : cards.Card) (n : Nat) :
   simp [allLethal, List.range_succ]
 
 @[step] theorem lethal_loop (g : Game) (c : Combat) (source : cards.Card)
-    (hsource : source.val < 32) (hlen : c.blockers.length ≤ 40)
+    (hsource : source.val < 34) (hlen : c.blockers.length ≤ 40)
     (hassign : c.assigned.length = c.blockers.length)
     (hb : (board g (Foundation.other g.active)).length ≤ 40)
     (hu : ∀ p ∈ (board g (Foundation.other g.active)).val,
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
-    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 32) :
+    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 34) :
     Game.can_assign_player_loop g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome c.blockers c.assigned source 0#usize true
@@ -87,7 +87,7 @@ theorem all_succ (g : Game) (c : Combat) (source : cards.Card) (n : Nat) :
 def permitted (g : Game) (c : Combat) : Bool :=
   match (board g g.active).val.find? (fun p => p.id == c.attacker) with
   | none => false
-  | some p => TwoDeck.trample p.card.val && allLethal g c p.card c.blockers.length
+  | some p => AdvancedGrant.available g p.card && allLethal g c p.card c.blockers.length
 
 /-- Actual menu predicate: the source has trample and every currently blocking
     creature receives lethal allocation. There is no ordering premise. -/
@@ -96,7 +96,7 @@ def permitted (g : Game) (c : Combat) : Bool :=
     (hb : ∀ player, (board g player).length ≤ 40)
     (hu : ∀ player, ∀ p ∈ (board g player).val,
       ∀ q ∈ (board g player).val, p.id = q.id → p = q)
-    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 32) :
+    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 34) :
     Game.can_assign_player g c ⦃ r => r = permitted g c ⦄ := by
   unfold Game.can_assign_player
   step with CombatLookup.permanent_total g g.active c.attacker (hb g.active) (hu g.active) as ⟨found, hf⟩
@@ -108,8 +108,8 @@ def permitted (g : Game) (c : Combat) : Bool :=
   | some p =>
     have hp : p ∈ (board g g.active).val := List.mem_of_find?_eq_some hfind
     simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) = some p from hfind, bind_ok]
-    rw [Keywords.characteristics_all_refines p.card (hc g.active p hp)]
-    simp only [bind_ok, Keywords.characteristics]
+    step with AdvancedGrant.attacker_trample g p.card (hc g.active p hp) (hc g.active) as ⟨trample,htrample⟩
+    simp only [htrample]
     split_ifs with ht
     · step with lethal_loop g c p.card (hc g.active p hp) hlen hassign
         (hb (Foundation.other g.active)) (hu (Foundation.other g.active)) (hc (Foundation.other g.active)) as ⟨legal, hlegal⟩

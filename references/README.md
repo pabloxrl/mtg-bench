@@ -96,8 +96,8 @@ complete attacker declarations; complete blocker declarations before damage
 choices; the next stable state after damage/cleanup; and terminal state. The
 runner requires every such checkpoint from each completed reference. Incremental
 menu selections are buffered into native declaration/allocation callbacks, not
-invented priority windows. Single-blocker allocation is forced by native rules;
-multiple-blocker amounts are relayed exactly. Bottom actions list the deepest
+invented priority windows. Single-blocker allocation without trample is forced by native rules;
+multiple-blocker and trample player amounts are relayed exactly. Bottom actions list the deepest
 card first, as the Rust menu does. Native repeated append-to-bottom callbacks
 receive that batch in reverse, preserving the identical chosen final library
 order; completed bottom batches are compared, not partial ordering menus. Native spell resolution and empty
@@ -112,7 +112,7 @@ Winner/reason differences are retained independently in every result and receipt
 so a state discrepancy cannot mask a changed terminal outcome.
 
 - Library order is exact, top first. Hand and graveyard IDs are sorted because
-  their ordering has no rules effect in this closed vanilla pool; choices refer
+  their ordering has no rules effect in this supported pool; choices refer
   to copies, not display indices. Future graveyard-order mechanics require a
   new normalization contract. Battlefield/combat presentation order is similarly
   canonicalized, preserving all identities and relationships.
@@ -255,3 +255,53 @@ suite to 23 cases. Eight complete bot games cover `flying-reach` (seeds 1, 2, 6)
 (seed 1 for the latter five). The ninth is `flying-reach`, seed 6, with
 `combat-probes`. Each required keyword interaction and both rejection probes
 have explicit coverage tags checked by the live validation gate.
+
+## Advanced combat campaign (GH-33)
+
+The expanded suite has 48 complete-game scenarios: all 23 predecessor cases,
+all nine ordered pairings of `strike`, `venom` and `raptor`, each of these fixtures
+against both original decks in both seat orders, and four additional fixed seeds
+covering the two-step boundaries. Runtime regressions separately exercise all
+81 ordered pairings of the nine constructors with eight seeds each. These are
+coverage strategies, not claims that testing proves arbitrary games.
+
+The advanced adapters relay blocker and player allocations separately for the
+early and normal damage steps. They sample native state before each requested
+allocation step, including the state after early damage and state-based actions.
+They use native trample/deathtouch and lethal-damage queries to check supplied
+allocations. Native engine transitions execute damage, lifelink, deaths and the
+Forest-conditioned graveyard grant; expected Rust checkpoints are never supplied
+to the reference processes.
+
+The first expanded live campaign executed all 48 scenarios with both pinned
+engines, producing 9,122 sampled checkpoints. Every sampled pre-terminal state
+and every winner/reason agrees. The passive scenario matches completely; all
+47 combat scenarios retain an explicit terminal-debug-state divergence. No life
+total divergence was observed. The 23 predecessor scenarios retain exactly their
+previous outcome, status and terminal discrepancy fields. Per-step input metadata
+changes action-prefix hashes, and sampling before damage changes checkpoint
+counts; those protocol/evidence differences must be reviewed when recording the
+new receipts. This campaign does not replace full verification or independent
+review of the final candidate.
+
+`strike-venom`, seed 1, and `venom-venom`, seed 3, exercise deathtouch plus trample
+through multiple blockers using actual Greater Basilisk and Brawn definitions.
+`strike-strike`, seeds 0, 2 and 3, exercise early lethal termination, surviving
+normal-step allocation, blocked double strikers after blocker removal and
+lifelink interactions. Required coverage labels are computed from the actual
+Rust action/state trace and checked by `reference-validation`.
+
+The rules contract remains November 6, 2026. Forge explicitly disables its legacy
+damage-order option; pinned XMage uses unordered per-blocker allocation. Both
+therefore follow the post-November-2024 CR 510.1c model. Their native lethal and
+trample checks are retained. The existing London-mulligan patch and terminal
+CR 104.1/704.3 discrepancy remain disclosed above. Pinned Brawn data may say
+“Brawn” or `CARDNAME` where the imported Oracle revision says “this card”; these
+are self-references with the same graveyard/Forest condition, not different
+combat semantics.
+
+
+The working-tree `./scripts/reference-validation` run subsequently passed both
+complete repetitions, detected the deliberate Forge first-checkpoint mutation,
+and reproduced the ordinary passive match after restoration. Final delivery still
+requires the same gate on the exact committed candidate through `./scripts/verify`.

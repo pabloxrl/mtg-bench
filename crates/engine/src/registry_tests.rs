@@ -30,8 +30,9 @@ fn reviewed_loader_rejects_relabelled_semantic_drift() {
 #[test]
 fn constructors_reject_missing_or_changed_definitions() {
     use crate::cards::{
-        DECK_ARTIFACT, FLYING_FIXTURE_DECK, GREEN_DECK, HASTE_FIXTURE_DECK, REACH_FIXTURE_DECK,
-        REGISTRY_FIXTURE_DECK, WHITE_DECK,
+        DECK_ARTIFACT, FLYING_FIXTURE_DECK, GREEN_DECK, HASTE_FIXTURE_DECK, RAPTOR_FIXTURE_DECK,
+        REACH_FIXTURE_DECK, REGISTRY_FIXTURE_DECK, STRIKE_FIXTURE_DECK, VENOM_FIXTURE_DECK,
+        WHITE_DECK,
     };
     let decks = [
         GREEN_DECK,
@@ -40,6 +41,9 @@ fn constructors_reject_missing_or_changed_definitions() {
         REACH_FIXTURE_DECK,
         FLYING_FIXTURE_DECK,
         HASTE_FIXTURE_DECK,
+        STRIKE_FIXTURE_DECK,
+        VENOM_FIXTURE_DECK,
+        RAPTOR_FIXTURE_DECK,
     ];
     assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
     let last_required = decks.iter().flatten().map(|card| card.0).max().unwrap();
@@ -195,4 +199,32 @@ fn advanced_keyword_flags_are_part_of_the_compiled_boundary() {
     ] {
         assert_eq!(parse_ability(text), Err(RegistryError::Operation), "{text}");
     }
+}
+
+#[test]
+fn static_grant_is_typed_and_bound_to_reviewed_definitions() {
+    for op in [
+        "graveyard_trample_if_forest",
+        "trample,graveyard_trample_if_forest",
+    ] {
+        assert!(matches!(
+            parse_ability(op),
+            Ok(Ability::GraveyardTrample(_))
+        ));
+    }
+    for op in [
+        "graveyard_trample_if_forest,trample",
+        "graveyard_trample_if_forest,graveyard_trample_if_forest",
+        "graveyard_trample_if_mountain",
+    ] {
+        assert_eq!(parse_ability(op), Err(RegistryError::Operation));
+    }
+    let registry = Registry::<DEFINITION_COUNT>::load(ARTIFACT, "teaching-v1").unwrap();
+    let mut table = CATALOG;
+    let index = table.iter().position(|c| c.name == "Brawn").unwrap();
+    let Ability::GraveyardTrample(keywords) = table[index].ability else {
+        panic!("grant definition")
+    };
+    table[index].ability = Ability::Keywords(keywords);
+    assert!(!compiled_matches(&registry, &table));
 }

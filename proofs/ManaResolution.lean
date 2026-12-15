@@ -103,7 +103,7 @@ theorem combat_events {g h} (e : Same g h) (c : Combat) :
     intro n
     unfold AdvancedAccumulate.events
     rw [blocker_events e c he]
-  simp only [hat.2.2,hb,AdvancedAccumulate.playerAmount,hat.2.1]
+  simp only [hat.2.2,hb,AdvancedAccumulate.playerAmount,hat.2.1,trample_equal e]
 
 theorem ledger {g h} (e : Same g h) (n : Nat) :
     AdvancedAccumulate.allEvents g n = AdvancedAccumulate.allEvents h n := by

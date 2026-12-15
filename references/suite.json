@@ -115,6 +115,131 @@
       "pairing": "flying-reach",
       "seed": 6,
       "strategy": "combat-probes"
+    },
+    {
+      "pairing": "strike-strike",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-venom",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-raptor",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-green",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "venom-strike",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "venom-venom",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "venom-raptor",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "venom-green",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "venom-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "raptor-strike",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "raptor-venom",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "raptor-raptor",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "raptor-green",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "raptor-white",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "green-strike",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "green-venom",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "green-raptor",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-strike",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-venom",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "white-raptor",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-strike",
+      "seed": 0,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-strike",
+      "seed": 2,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "strike-strike",
+      "seed": 3,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "venom-venom",
+      "seed": 3,
+      "strategy": "bot"
     }
   ],
   "required_coverage": [
@@ -141,6 +266,18 @@
     "flying-blocks-flying",
     "reach-is-not-evasion",
     "sick-attack-rejection",
-    "flying-block-rejection"
+    "flying-block-rejection",
+    "first-strike-allocation",
+    "double-strike-early-allocation",
+    "double-strike-normal-allocation",
+    "early-state-based-removal",
+    "surviving-normal-step-choices",
+    "double-strike-after-last-blocker-removal",
+    "trample-player-allocation",
+    "deathtouch-trample-player-allocation",
+    "deathtouch-trample-multiple-blockers",
+    "lifelink-life-gain",
+    "lifelink-on-dying-creature",
+    "lifelink-with-lethal-combat"
   ]
 }

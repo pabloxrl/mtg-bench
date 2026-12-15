@@ -31,3 +31,5 @@ mtg-registry-v1	teaching-v1	2026-12-13
 29	Moss Viper	7d6f6ee4-77c2-4986-91c7-7dee962fc1a7	334af2c41f01f65e94a608cf64e85e94cc027187eec23a37c34b6c017f9db0a2	normal	0	creature	{G}	1	1	G	deathtouch
 30	Daybreak Chaplain	ebd33f4c-2cc8-46e3-b367-ce5b37c2719b	5de05b5a900c13a12e4b2e66d44f9a5e810c601a5c382745a620250936110563	normal	0	creature	{1}{W}	1	3	W	lifelink
 31	Trained Caracal	a939f01b-afce-4d92-a897-1a6dc3d788c6	f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d	normal	0	creature	{W}	1	1	W	lifelink
+32	Brawn	00876e98-d062-4a12-85e6-86a2b20cf867	4fb2f4c3b81a0945e3611ea471be7f151b78de7f25a3b3789932894763b885e8	normal	0	creature	{3}{G}	3	3	G	trample,graveyard_trample_if_forest
+33	Greater Basilisk	6e42e7dc-acd9-4125-a90d-75fd8da204b3	a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf	normal	0	creature	{3}{G}{G}	3	5	G	deathtouch

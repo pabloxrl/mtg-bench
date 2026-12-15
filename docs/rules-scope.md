@@ -4,8 +4,9 @@ This is a closed two-player teaching game, not a general Magic engine or a
 Constructed format. Player One starts by agreement (CR 103.1). Each chosen deck
 has 40 cards: 16 of its basic land and 24 creatures. Exact recipes are listed
 in the [shared registry guide](shared-registry.md). Mirror matches work.
-Intrinsic flying, reach, vigilance and haste are supported. There are no
-sideboards, tokens, other keywords, instants,
+Flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch
+and lifelink are supported, together with the Forest-conditioned graveyard trample
+grant. There are no sideboards, tokens, other keywords, instants,
 non-mana activated abilities, triggers, planeswalkers, or multiplayer.
 
 ## Sources
@@ -41,15 +42,24 @@ The Rust catalog has the same facts; `scripts/check-catalog` checks their parity
   Untapped creatures may block regardless of sickness (509.1a). Flying attackers
   require flying or reach blockers; reach itself does not restrict blockers.
   Attack and block declarations are optional. Multiple blockers are allowed.
-  A creature blocks only one attacker. Keyword grants/removal and control-changing
-  effects are unsupported. Shared tap-symbol eligibility is tested, but no creature
+  A creature blocks only one attacker. Except for the typed Brawn graveyard trample
+  program, keyword grants/removal and control-changing effects are unsupported. Shared tap-symbol eligibility is tested, but no creature
   activated action is exposed in this stage.
-- Combat damage (510.1a–e, 510.2): attacker allocates all power, one point at a
-  time, among its blockers, with no blocker order and no lethal-first rule.
-  Overassignment is legal. Blockers each assign their full power to their sole
-  attacker. Unblocked attackers damage the player; blocked attackers never do,
-  even with no remaining blockers (509.1h, 510.1c). All damage is marked before
-  any lethal creature is removed (704.5g). Life loss is terminal (704.5a).
+- Combat damage (510.1–510.4): first strike or double strike requires an early
+  step. The early eligibility snapshot, surviving participants and double strike
+  determine normal-step participation. Each step applies simultaneous damage,
+  lifelink gains and state-based actions before the next step begins.
+  Attackers allocate all power one point at a time among blockers in any order;
+  overassignment is legal. Trample permits player damage after every surviving
+  blocker has lethal damage assigned, including marked damage or positive
+  deathtouch damage. Blockers assign full power to their sole attacker.
+  Historical blocked status remains after blocker removal: only trample permits
+  that blocked attacker to hit the player. Deathtouch requires positive damage.
+  Lifelink credits actual damage, including overkill, before lethal life is checked;
+  loss of life alone does not grant life. Creature damage and deaths are simultaneous.
+- Brawn's typed program is active only in its controller's graveyard while that
+  player controls a Forest. It is re-evaluated in each damage step, including when
+  Brawn dies during the early step. No priority action is added by this static ability.
 - Second main phase, then discard to seven (514.1), then simultaneous damage
   removal (514.2). Cleanup cannot be skipped while a discard remains.
 - Terminal games have no legal actions. Rejected actions change nothing,
@@ -85,8 +95,8 @@ covers all rejected calls. The substep comparison observes complete decision
 boundaries while retaining visible intermediate choices and exclusive ownership.
 See [the composed proof boundary](proof-composition.md) for the exact statements.
 
-Life uses nonnegative `u16` remaining life: lethal damage maps to zero and ends
-the game immediately. This preserves the outcome but does not preserve the
+Life uses nonnegative `u16` remaining life: each simultaneous step computes
+`max(0, life + lifelink gain - damage)` before checking lethal life. This preserves the outcome but does not preserve the
 negative life total after lethal damage. No supported card observes negative
 life. The kernel's executable Lean model uses natural truncated subtraction.
 

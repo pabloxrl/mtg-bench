@@ -20,11 +20,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -78,11 +78,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -152,11 +152,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 92,
+          "sampled_checkpoints": 84,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 130,
-            "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
+            "action_prefix_sha256": "9c3137c6eff0fbed2ce8d70de9db25262f900bace37b4ca48ac6c5d2ef847f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -300,11 +300,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 92,
+          "sampled_checkpoints": 84,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 130,
-            "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
+            "action_prefix_sha256": "9c3137c6eff0fbed2ce8d70de9db25262f900bace37b4ca48ac6c5d2ef847f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -464,11 +464,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 104,
+          "sampled_checkpoints": 94,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 148,
-            "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
+            "action_prefix_sha256": "d0f2ed42921a6ad4df162977a03f75d5c92fd04bf756dd55a59f91e2eab385ba",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -592,11 +592,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 104,
+          "sampled_checkpoints": 94,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 148,
-            "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
+            "action_prefix_sha256": "d0f2ed42921a6ad4df162977a03f75d5c92fd04bf756dd55a59f91e2eab385ba",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -737,11 +737,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 133,
+          "sampled_checkpoints": 120,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 182,
-            "action_prefix_sha256": "79821733dc4a72c1fae3ea661fa47ae73607aec62f1fd2eaa0fcf4a1286ddd4b",
+            "action_prefix_sha256": "523243c3b517bf3f86864d7f3988e6fa881affe05cf4f6bafdf978baffda20d9",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -755,11 +755,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 133,
+          "sampled_checkpoints": 120,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 182,
-            "action_prefix_sha256": "79821733dc4a72c1fae3ea661fa47ae73607aec62f1fd2eaa0fcf4a1286ddd4b",
+            "action_prefix_sha256": "523243c3b517bf3f86864d7f3988e6fa881affe05cf4f6bafdf978baffda20d9",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -791,11 +791,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 94,
+          "sampled_checkpoints": 86,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 132,
-            "action_prefix_sha256": "9bef94b61b38d38c0d42af8718bb0dd72c742fa309ce56a52887d9b8f3317e2a",
+            "action_prefix_sha256": "3e2a24a38515afea29fd74b6e065c453616d81cc3f0c1ce82277dc6e775469f1",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -939,11 +939,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 94,
+          "sampled_checkpoints": 86,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 132,
-            "action_prefix_sha256": "9bef94b61b38d38c0d42af8718bb0dd72c742fa309ce56a52887d9b8f3317e2a",
+            "action_prefix_sha256": "3e2a24a38515afea29fd74b6e065c453616d81cc3f0c1ce82277dc6e775469f1",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1104,11 +1104,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 80,
+          "sampled_checkpoints": 73,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 114,
-            "action_prefix_sha256": "23292ca15d7983430636812b673d46628ac97daa6cfbcdf1c6103e0ab35bfe0f",
+            "action_prefix_sha256": "f66bb65bc1943ae79d7361c0a58df653c6158461851d9a6a6f24cf04fd0a307d",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1122,11 +1122,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 80,
+          "sampled_checkpoints": 73,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 114,
-            "action_prefix_sha256": "23292ca15d7983430636812b673d46628ac97daa6cfbcdf1c6103e0ab35bfe0f",
+            "action_prefix_sha256": "f66bb65bc1943ae79d7361c0a58df653c6158461851d9a6a6f24cf04fd0a307d",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1185,11 +1185,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 111,
+          "sampled_checkpoints": 102,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 156,
-            "action_prefix_sha256": "a4cb5c0ffe5c3e8a18400b30fc5ac4e31578642146af6ffc807d166a5cfa2a78",
+            "action_prefix_sha256": "9cd8157654b7ee659b38fa8767c524804a323eb6d6e805621aaeefb52470249b",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1203,11 +1203,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 111,
+          "sampled_checkpoints": 102,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 156,
-            "action_prefix_sha256": "a4cb5c0ffe5c3e8a18400b30fc5ac4e31578642146af6ffc807d166a5cfa2a78",
+            "action_prefix_sha256": "9cd8157654b7ee659b38fa8767c524804a323eb6d6e805621aaeefb52470249b",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1239,11 +1239,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 75,
+          "sampled_checkpoints": 71,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 112,
-            "action_prefix_sha256": "51f33cebd2412050ee47549dbbf6d789bf7cd0f8196606d5b88f9a4e371ba387",
+            "action_prefix_sha256": "80f60ede650b524985073e3479f1e571a23d301df916dbeeba24712d5f3a23c7",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1272,11 +1272,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 75,
+          "sampled_checkpoints": 71,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 112,
-            "action_prefix_sha256": "51f33cebd2412050ee47549dbbf6d789bf7cd0f8196606d5b88f9a4e371ba387",
+            "action_prefix_sha256": "80f60ede650b524985073e3479f1e571a23d301df916dbeeba24712d5f3a23c7",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1321,11 +1321,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1379,11 +1379,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1453,11 +1453,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 104,
+          "sampled_checkpoints": 94,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 148,
-            "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
+            "action_prefix_sha256": "d0f2ed42921a6ad4df162977a03f75d5c92fd04bf756dd55a59f91e2eab385ba",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1581,11 +1581,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 104,
+          "sampled_checkpoints": 94,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 148,
-            "action_prefix_sha256": "ef1e2c1a5237bb5bb7ce2bee9aa25ed1934d4e3622e4bd74b8b652349f6a49f5",
+            "action_prefix_sha256": "d0f2ed42921a6ad4df162977a03f75d5c92fd04bf756dd55a59f91e2eab385ba",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1725,11 +1725,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1783,11 +1783,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -1857,11 +1857,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 92,
+          "sampled_checkpoints": 84,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 130,
-            "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
+            "action_prefix_sha256": "9c3137c6eff0fbed2ce8d70de9db25262f900bace37b4ca48ac6c5d2ef847f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2005,11 +2005,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 92,
+          "sampled_checkpoints": 84,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 130,
-            "action_prefix_sha256": "5b854502600ebfaae0dfcfdbdbc1fe65413dcb1bafb8c8be7faab686bd49da6f",
+            "action_prefix_sha256": "9c3137c6eff0fbed2ce8d70de9db25262f900bace37b4ca48ac6c5d2ef847f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2169,11 +2169,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2227,11 +2227,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 88,
+          "sampled_checkpoints": 81,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 124,
-            "action_prefix_sha256": "f2c0aba0ab667a8ad8eaf26c7e21fb768a9f1f30689e2c3a1fef75b70e7c898f",
+            "action_prefix_sha256": "7853e5b1593082fb82e93be26afe8f382764ccb4ec5cb836b8227a2a620d7f81",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2303,11 +2303,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 70,
+          "sampled_checkpoints": 64,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 97,
-            "action_prefix_sha256": "287c8c347276c11d26c79230fdcce363c409b64b6c5cf97a410c78679a28d8d9",
+            "action_prefix_sha256": "a6049b21584584b0166e70f09e84195b1da32a069d652485bc5143f6ee910c56",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2401,11 +2401,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 70,
+          "sampled_checkpoints": 64,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 97,
-            "action_prefix_sha256": "287c8c347276c11d26c79230fdcce363c409b64b6c5cf97a410c78679a28d8d9",
+            "action_prefix_sha256": "a6049b21584584b0166e70f09e84195b1da32a069d652485bc5143f6ee910c56",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2515,11 +2515,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 93,
+          "sampled_checkpoints": 85,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 127,
-            "action_prefix_sha256": "5b6bdf88bd1f240def390c61473184a3c0d2fed14f673d08073a600ecff5046d",
+            "action_prefix_sha256": "f7e2e88d7791295ada59a11b4e4b5381cc6551f438c7ce06af10ab8d1d34b61e",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2563,11 +2563,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 93,
+          "sampled_checkpoints": 85,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 127,
-            "action_prefix_sha256": "5b6bdf88bd1f240def390c61473184a3c0d2fed14f673d08073a600ecff5046d",
+            "action_prefix_sha256": "f7e2e88d7791295ada59a11b4e4b5381cc6551f438c7ce06af10ab8d1d34b61e",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2632,11 +2632,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 106,
+          "sampled_checkpoints": 96,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 144,
-            "action_prefix_sha256": "04550408b32002e2baef1467e27d209b17d270787023589ad4f9c4241d25e49d",
+            "action_prefix_sha256": "47b50c630af3c16895d806683efdb085466b3e290cde457d45a796c41c5e3e50",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2780,11 +2780,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 106,
+          "sampled_checkpoints": 96,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 144,
-            "action_prefix_sha256": "04550408b32002e2baef1467e27d209b17d270787023589ad4f9c4241d25e49d",
+            "action_prefix_sha256": "47b50c630af3c16895d806683efdb085466b3e290cde457d45a796c41c5e3e50",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2948,11 +2948,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 152,
+          "sampled_checkpoints": 141,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 211,
-            "action_prefix_sha256": "1b6d26e949c114b9485a82bba522d2577973f418f88820b3c7750e798b5f0f87",
+            "action_prefix_sha256": "0255e1d7982f9a534e302a9164a9d35776c8788d840764fe9bf6cfc6f1348945",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -2966,11 +2966,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 152,
+          "sampled_checkpoints": 141,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 211,
-            "action_prefix_sha256": "1b6d26e949c114b9485a82bba522d2577973f418f88820b3c7750e798b5f0f87",
+            "action_prefix_sha256": "0255e1d7982f9a534e302a9164a9d35776c8788d840764fe9bf6cfc6f1348945",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3001,11 +3001,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 74,
+          "sampled_checkpoints": 69,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 102,
-            "action_prefix_sha256": "47ef08d38e4839ef35dda1d878291896cb7f2dbd71e0751647472871805ff839",
+            "action_prefix_sha256": "202fe7e55d1ff9c8ca52d7193cb26c459fbfb6a0b9fe0146e585b81948b81694",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3099,11 +3099,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 74,
+          "sampled_checkpoints": 69,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 102,
-            "action_prefix_sha256": "47ef08d38e4839ef35dda1d878291896cb7f2dbd71e0751647472871805ff839",
+            "action_prefix_sha256": "202fe7e55d1ff9c8ca52d7193cb26c459fbfb6a0b9fe0146e585b81948b81694",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3214,11 +3214,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "Life",
-          "sampled_checkpoints": 83,
+          "sampled_checkpoints": 78,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 110,
-            "action_prefix_sha256": "86aa36402fbb18a385ed5f588baeeb6252f894b9b42be5b1921eec3cac82cad5",
+            "action_prefix_sha256": "ec4a25a4c2049812c9d64727d215a262737df0bb4f6adf09f8b03e7e2c350330",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3232,11 +3232,11 @@
           "status": "diverged",
           "winner": 0,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 83,
+          "sampled_checkpoints": 78,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 110,
-            "action_prefix_sha256": "86aa36402fbb18a385ed5f588baeeb6252f894b9b42be5b1921eec3cac82cad5",
+            "action_prefix_sha256": "ec4a25a4c2049812c9d64727d215a262737df0bb4f6adf09f8b03e7e2c350330",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3319,11 +3319,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 107,
+          "sampled_checkpoints": 96,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 145,
-            "action_prefix_sha256": "a6f255a7d8406b7090789e78b83adee7a1e58165d4f0de94aa2fcb9aff5a4cbc",
+            "action_prefix_sha256": "7185e8c0bda91e310f0d295b610ad981de05c2ad3d26b63cc3b624c40a49e5d9",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3337,11 +3337,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 107,
+          "sampled_checkpoints": 96,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 145,
-            "action_prefix_sha256": "a6f255a7d8406b7090789e78b83adee7a1e58165d4f0de94aa2fcb9aff5a4cbc",
+            "action_prefix_sha256": "7185e8c0bda91e310f0d295b610ad981de05c2ad3d26b63cc3b624c40a49e5d9",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3378,11 +3378,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "Life",
-          "sampled_checkpoints": 106,
+          "sampled_checkpoints": 96,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 146,
-            "action_prefix_sha256": "934505f52693720429e330df6f47d4f5c5c04ee201a1739addf3bc960b50b470",
+            "action_prefix_sha256": "ef5563dad232f7dfd58cb7d71a41c6ee81a4489e05e5168f6856b1bafe63e51f",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3526,11 +3526,11 @@
           "status": "diverged",
           "winner": 1,
           "reason": "LifeReachedZero",
-          "sampled_checkpoints": 106,
+          "sampled_checkpoints": 96,
           "outcome_differences": [],
           "first_divergence": {
             "checkpoint": 146,
-            "action_prefix_sha256": "934505f52693720429e330df6f47d4f5c5c04ee201a1739addf3bc960b50b470",
+            "action_prefix_sha256": "ef5563dad232f7dfd58cb7d71a41c6ee81a4489e05e5168f6856b1bafe63e51f",
             "differences": [
               {
                 "field": "$.combat.length",
@@ -3666,6 +3666,3307 @@
                 "field": "$.players[1].graveyard.length",
                 "expected": 3,
                 "actual": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-strike-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 188,
+      "coverage": [
+        "cleanup-damage",
+        "distributed-combat-damage",
+        "double-strike-early-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "flying-blocks-flying",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "lifelink-with-lethal-combat",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 131,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 188,
+            "action_prefix_sha256": "54972939907920b20c7834833d46ade91cc08c000a185f666cb4b96eea9acc75",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 131,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 188,
+            "action_prefix_sha256": "54972939907920b20c7834833d46ade91cc08c000a185f666cb4b96eea9acc75",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-venom-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 168,
+      "coverage": [
+        "cleanup-damage",
+        "deathtouch-trample-multiple-blockers",
+        "deathtouch-trample-player-allocation",
+        "distributed-combat-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "multiple-blockers",
+        "reach-blocks-flying",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "trample-player-allocation",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 108,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 168,
+            "action_prefix_sha256": "a14588a5426a95c41a7f14bf6128127a9c9f52b8d2be0b8ec83546894b73c4fb",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 6,
+                "actual": 8
+              },
+              {
+                "field": "$.players[0].board[1].card",
+                "expected": "Plains",
+                "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[0].board[1].damage",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "field": "$.players[0].board[1].id",
+                "expected": "p0c07",
+                "actual": "p0c06"
+              },
+              {
+                "field": "$.players[0].board[1].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[2].id",
+                "expected": "p0c08",
+                "actual": "p0c07"
+              },
+              {
+                "field": "$.players[0].board[2].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[3].id",
+                "expected": "p0c09",
+                "actual": "p0c08"
+              },
+              {
+                "field": "$.players[0].board[4].id",
+                "expected": "p0c12",
+                "actual": "p0c09"
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 9,
+                "actual": 7
+              },
+              {
+                "field": "$.players[0].graveyard[5]",
+                "expected": "p0c06",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].graveyard[6]",
+                "expected": "p0c10",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 9,
+                "actual": 10
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Forest",
+                "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Greater Basilisk",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c14",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Sedge Scorpion",
+                "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c15",
+                "actual": "p1c14"
+              },
+              {
+                "field": "$.players[1].board[8].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 7,
+                "actual": 6
+              },
+              {
+                "field": "$.players[1].graveyard[5]",
+                "expected": "p1c10",
+                "actual": "p1c13"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 108,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 168,
+            "action_prefix_sha256": "a14588a5426a95c41a7f14bf6128127a9c9f52b8d2be0b8ec83546894b73c4fb",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 6,
+                "actual": 8
+              },
+              {
+                "field": "$.players[0].board[1].card",
+                "expected": "Plains",
+                "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[0].board[1].damage",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "field": "$.players[0].board[1].id",
+                "expected": "p0c07",
+                "actual": "p0c06"
+              },
+              {
+                "field": "$.players[0].board[1].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[2].id",
+                "expected": "p0c08",
+                "actual": "p0c07"
+              },
+              {
+                "field": "$.players[0].board[2].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[3].id",
+                "expected": "p0c09",
+                "actual": "p0c08"
+              },
+              {
+                "field": "$.players[0].board[4].id",
+                "expected": "p0c12",
+                "actual": "p0c09"
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 9,
+                "actual": 7
+              },
+              {
+                "field": "$.players[0].graveyard[5]",
+                "expected": "p0c06",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].graveyard[6]",
+                "expected": "p0c10",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 9,
+                "actual": 10
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Forest",
+                "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Greater Basilisk",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c14",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Sedge Scorpion",
+                "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c15",
+                "actual": "p1c14"
+              },
+              {
+                "field": "$.players[1].board[8].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 7,
+                "actual": 6
+              },
+              {
+                "field": "$.players[1].graveyard[5]",
+                "expected": "p1c10",
+                "actual": "p1c13"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-raptor-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 75,
+      "coverage": [
+        "double-strike-early-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "lethal",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 52,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 75,
+            "action_prefix_sha256": "18ed7b44a4ac0bb7b7f1d335cc78694c449be24ad6106c43cbd842ba02baacf7",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 52,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 75,
+            "action_prefix_sha256": "18ed7b44a4ac0bb7b7f1d335cc78694c449be24ad6106c43cbd842ba02baacf7",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-green-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 142,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 93,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 142,
+            "action_prefix_sha256": "d41b05249779e7b4a906b6a903f20060929331aafc2a32777ad7a8bc908f7573",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Runeclaw Bear",
+                "actual": "Nessian Courser"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 8
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c08",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Forest",
+                "actual": "Runeclaw Bear"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 93,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 142,
+            "action_prefix_sha256": "d41b05249779e7b4a906b6a903f20060929331aafc2a32777ad7a8bc908f7573",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Runeclaw Bear",
+                "actual": "Nessian Courser"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 8
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c08",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Forest",
+                "actual": "Runeclaw Bear"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[10].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-white-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 149,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 101,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 149,
+            "action_prefix_sha256": "5b02a166a67ea39b726b747b6bcfa00eea4751b4b1655339ba8301dd14e8c48c",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 9,
+                "actual": 10
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Plains",
+                "actual": "Fencing Ace"
+              },
+              {
+                "field": "$.players[0].board[6].damage",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].board[8].card",
+                "expected": "Daybreak Chaplain",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[0].board[8].id",
+                "expected": "p0c14",
+                "actual": "p0c13"
+              },
+              {
+                "field": "$.players[0].board[8].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 6,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].graveyard[4]",
+                "expected": "p0c10",
+                "actual": "p0c11"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 101,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 149,
+            "action_prefix_sha256": "5b02a166a67ea39b726b747b6bcfa00eea4751b4b1655339ba8301dd14e8c48c",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 9,
+                "actual": 10
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Plains",
+                "actual": "Fencing Ace"
+              },
+              {
+                "field": "$.players[0].board[6].damage",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c12",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[6].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].board[8].card",
+                "expected": "Daybreak Chaplain",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[0].board[8].id",
+                "expected": "p0c14",
+                "actual": "p0c13"
+              },
+              {
+                "field": "$.players[0].board[8].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 6,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].graveyard[4]",
+                "expected": "p0c10",
+                "actual": "p0c11"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "venom-strike-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 162,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "lifelink-with-lethal-combat",
+        "multiple-blockers",
+        "reach-is-not-evasion",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 107,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 162,
+            "action_prefix_sha256": "35343759ff55a96f7cd776d35d650b86609a1e8e98b0f328110d36571e914225",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 10,
+                "actual": 11
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Plains",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Serra Angel",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Trained Caracal",
+                "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Youthful Knight",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c15",
+                "actual": "p1c14"
+              },
+              {
+                "field": "$.players[1].board[9].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 6,
+                "actual": 5
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 107,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 162,
+            "action_prefix_sha256": "35343759ff55a96f7cd776d35d650b86609a1e8e98b0f328110d36571e914225",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 10,
+                "actual": 11
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Plains",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Serra Angel",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Trained Caracal",
+                "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Youthful Knight",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c15",
+                "actual": "p1c14"
+              },
+              {
+                "field": "$.players[1].board[9].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 6,
+                "actual": 5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "venom-venom-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 152,
+      "coverage": [
+        "cleanup-damage",
+        "deathtouch-trample-player-allocation",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "reach-is-not-evasion",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 106,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 152,
+            "action_prefix_sha256": "243c4c315b1ca3cdd6b3998a7e6b08f7fa42758d67976b3c62e635eae3135a9d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 106,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 152,
+            "action_prefix_sha256": "243c4c315b1ca3cdd6b3998a7e6b08f7fa42758d67976b3c62e635eae3135a9d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "venom-raptor-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 149,
+      "coverage": [
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "explicit-colored-payment",
+        "haste-sick-attack",
+        "lethal",
+        "reach-is-not-evasion",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 98,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 149,
+            "action_prefix_sha256": "31efc8238493e6a78a7f8f4c08d9e8776c72269020e282c7523094067973839e",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 6,
+                "actual": 7
+              },
+              {
+                "field": "$.players[0].board[4].card",
+                "expected": "Forest",
+                "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[0].board[4].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[4].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[4].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[4].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 8,
+                "actual": 7
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Mountain",
+                "actual": "Charging Monstrosaur"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c09",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Charging Monstrosaur",
+                "actual": "Mountain"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[5].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Mountain",
+                "actual": "Charging Monstrosaur"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[6].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].graveyard[3]",
+                "expected": "p1c07",
+                "actual": "p1c08"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 98,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 149,
+            "action_prefix_sha256": "31efc8238493e6a78a7f8f4c08d9e8776c72269020e282c7523094067973839e",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 6,
+                "actual": 7
+              },
+              {
+                "field": "$.players[0].board[4].card",
+                "expected": "Forest",
+                "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[0].board[4].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[4].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[4].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].board[4].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 8,
+                "actual": 7
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Mountain",
+                "actual": "Charging Monstrosaur"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c09",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Charging Monstrosaur",
+                "actual": "Mountain"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[5].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Mountain",
+                "actual": "Charging Monstrosaur"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[6].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].graveyard[3]",
+                "expected": "p1c07",
+                "actual": "p1c08"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "venom-green-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 132,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "reach-is-not-evasion",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 89,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 132,
+            "action_prefix_sha256": "65cffa7e3619487e6e2b4680577a03b250bab20aa0c8c079759861fa230a77e9",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 10,
+                "actual": 11
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Forest",
+                "actual": "Runeclaw Bear"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[4].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[9].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 89,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 132,
+            "action_prefix_sha256": "65cffa7e3619487e6e2b4680577a03b250bab20aa0c8c079759861fa230a77e9",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 10,
+                "actual": 11
+              },
+              {
+                "field": "$.players[1].board[4].card",
+                "expected": "Forest",
+                "actual": "Runeclaw Bear"
+              },
+              {
+                "field": "$.players[1].board[4].damage",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[4].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[4].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Vastwood Gorger",
+                "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Vastwood Gorger"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[9].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "venom-white-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 144,
+      "coverage": [
+        "cleanup-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "reach-is-not-evasion",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 100,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 144,
+            "action_prefix_sha256": "95d8df5501deceab853433e99ab3fa7ab7a0715f887c623f8aac35a4793d9748",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 100,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 144,
+            "action_prefix_sha256": "95d8df5501deceab853433e99ab3fa7ab7a0715f887c623f8aac35a4793d9748",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "raptor-strike-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 100,
+      "coverage": [
+        "double-strike-early-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "haste-sick-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-with-lethal-combat",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 69,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 100,
+            "action_prefix_sha256": "bfa031d58d4d7ecac41fa852148da8de32471263f3ba4a2ae270d62f9cad9439",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 69,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 100,
+            "action_prefix_sha256": "bfa031d58d4d7ecac41fa852148da8de32471263f3ba4a2ae270d62f9cad9439",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "raptor-venom-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 178,
+      "coverage": [
+        "cleanup-damage",
+        "deathtouch-trample-player-allocation",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "explicit-colored-payment",
+        "haste-sick-attack",
+        "lethal",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 117,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 178,
+            "action_prefix_sha256": "acde178d7ffff9922dd5f197179a76d7f1b69a0af00e99e8dfd1442f8ef9fe61",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 1
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 117,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 178,
+            "action_prefix_sha256": "acde178d7ffff9922dd5f197179a76d7f1b69a0af00e99e8dfd1442f8ef9fe61",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "raptor-raptor-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 127,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-early-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "haste-sick-attack",
+        "lethal",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 127,
+            "action_prefix_sha256": "8d51f9822cc1e1f11d876bbb41a85b37f7bca902a783283489a03b38b67d3c3b",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 88,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 127,
+            "action_prefix_sha256": "8d51f9822cc1e1f11d876bbb41a85b37f7bca902a783283489a03b38b67d3c3b",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "raptor-green-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 190,
+      "coverage": [
+        "cleanup-damage",
+        "distributed-combat-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "explicit-colored-payment",
+        "haste-sick-attack",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 124,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 190,
+            "action_prefix_sha256": "114f26f0d23760dc0ebb7cc189ea5ee7c09d096b9a437bb217e82908997a9336",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 124,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 190,
+            "action_prefix_sha256": "114f26f0d23760dc0ebb7cc189ea5ee7c09d096b9a437bb217e82908997a9336",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "raptor-white-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 90,
+      "coverage": [
+        "double-strike-after-last-blocker-removal",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "lethal",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 61,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 90,
+            "action_prefix_sha256": "ad5612c0b9bce3ca2bdcda148a3cdaafec23bb13ce03339930d96000dcf730e0",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 1
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 61,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 90,
+            "action_prefix_sha256": "ad5612c0b9bce3ca2bdcda148a3cdaafec23bb13ce03339930d96000dcf730e0",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "green-strike-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 141,
+      "coverage": [
+        "cleanup-damage",
+        "distributed-combat-damage",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 96,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 141,
+            "action_prefix_sha256": "f37e5e1b5c2809ab71563e801cc238cd1128d6d985d45aaa36c67caeafcb51f9",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 9,
+                "actual": 10
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[6].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[8].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 96,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 141,
+            "action_prefix_sha256": "f37e5e1b5c2809ab71563e801cc238cd1128d6d985d45aaa36c67caeafcb51f9",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 9,
+                "actual": 10
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Rumbling Baloth",
+                "actual": "Centaur Courser"
+              },
+              {
+                "field": "$.players[0].board[6].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c11",
+                "actual": "p0c10"
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Forest",
+                "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c12",
+                "actual": "p0c11"
+              },
+              {
+                "field": "$.players[0].board[8].id",
+                "expected": "p0c13",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 5,
+                "actual": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "green-venom-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 269,
+      "coverage": [
+        "cleanup-damage",
+        "deathtouch-trample-player-allocation",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "reach-is-not-evasion",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 180,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 269,
+            "action_prefix_sha256": "497d126a234b426b90071a521378263bd8059b625dddfa4d79c0a3887c019cf4",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 14,
+                "actual": 13
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 180,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 269,
+            "action_prefix_sha256": "497d126a234b426b90071a521378263bd8059b625dddfa4d79c0a3887c019cf4",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 14,
+                "actual": 13
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "green-raptor-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 91,
+      "coverage": [
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "explicit-colored-payment",
+        "lethal",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 62,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 91,
+            "action_prefix_sha256": "90279fed67f20d2345714157ae6510db22442f4d175aed3361c43a4815c355e6",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 62,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 91,
+            "action_prefix_sha256": "90279fed67f20d2345714157ae6510db22442f4d175aed3361c43a4815c355e6",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "white-strike-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 139,
+      "coverage": [
+        "cleanup-damage",
+        "distributed-combat-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-with-lethal-combat",
+        "multiple-blockers",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 92,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 139,
+            "action_prefix_sha256": "b52df09dac7d1baf533ca077d0cf9d8f6825cb42734ba33556e226181792554e",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Plains",
+                "actual": "Tundra Wolves"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Trained Caracal",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Plains",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Serra Angel",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Trained Caracal",
+                "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 92,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 139,
+            "action_prefix_sha256": "b52df09dac7d1baf533ca077d0cf9d8f6825cb42734ba33556e226181792554e",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Plains",
+                "actual": "Tundra Wolves"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c09",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[5].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Trained Caracal",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c09"
+              },
+              {
+                "field": "$.players[1].board[6].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Plains",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Serra Angel",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Trained Caracal",
+                "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "white-venom-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 169,
+      "coverage": [
+        "cleanup-damage",
+        "distributed-combat-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 106,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 169,
+            "action_prefix_sha256": "4ef25428d2b35403cc2a7e77007ae0cc6979c66e8145b81fe37be515549be574",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 7,
+                "actual": 8
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 8,
+                "actual": 7
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 106,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 169,
+            "action_prefix_sha256": "4ef25428d2b35403cc2a7e77007ae0cc6979c66e8145b81fe37be515549be574",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 7,
+                "actual": 8
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 8,
+                "actual": 7
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "white-raptor-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 58,
+      "coverage": [
+        "explicit-colored-payment",
+        "lethal",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 41,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 58,
+            "action_prefix_sha256": "e14c909a13538e60d4d4394dcd0ffebb5de8cb18d4a1ecdae7f1abac158f095d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 41,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 58,
+            "action_prefix_sha256": "e14c909a13538e60d4d4394dcd0ffebb5de8cb18d4a1ecdae7f1abac158f095d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-strike-seed-0-bot",
+      "kind": "complete-game",
+      "actions": 214,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-after-last-blocker-removal",
+        "double-strike-early-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "flying-blocks-flying",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 149,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 214,
+            "action_prefix_sha256": "5c36f87b1f157f521e209e45e5d34897ca5cc81516de3a19bcdb441b36cdfe8c",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 149,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 214,
+            "action_prefix_sha256": "5c36f87b1f157f521e209e45e5d34897ca5cc81516de3a19bcdb441b36cdfe8c",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-strike-seed-2-bot",
+      "kind": "complete-game",
+      "actions": 205,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "lifelink-with-lethal-combat",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 129,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 205,
+            "action_prefix_sha256": "d8fcbc7f7462ac26c10c5cfe8d667c0433a95e434ac78ed00327603d946ada81",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 6
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 129,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 205,
+            "action_prefix_sha256": "d8fcbc7f7462ac26c10c5cfe8d667c0433a95e434ac78ed00327603d946ada81",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 6
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "strike-strike-seed-3-bot",
+      "kind": "complete-game",
+      "actions": 143,
+      "coverage": [
+        "cleanup-damage",
+        "double-strike-early-allocation",
+        "double-strike-normal-allocation",
+        "early-state-based-removal",
+        "explicit-colored-payment",
+        "first-strike-allocation",
+        "flying-attack",
+        "lethal",
+        "lifelink-life-gain",
+        "lifelink-on-dying-creature",
+        "lifelink-with-lethal-combat",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "surviving-normal-step-choices",
+        "untap",
+        "vigilance-untapped-attack"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 94,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 143,
+            "action_prefix_sha256": "97988646330f96e9641ed8abd801d3451962335a6bea746f84920998c9e4f9a7",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 6
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Youthful Knight",
+                "actual": "Daybreak Chaplain"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c08",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Daybreak Chaplain",
+                "actual": "Youthful Knight"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Plains",
+                "actual": "Daybreak Chaplain"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Fencing Ace",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Trained Caracal",
+                "actual": "Fencing Ace"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Plains",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].graveyard[2]",
+                "expected": "p1c07",
+                "actual": "p1c09"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 94,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 143,
+            "action_prefix_sha256": "97988646330f96e9641ed8abd801d3451962335a6bea746f84920998c9e4f9a7",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 6
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 11,
+                "actual": 12
+              },
+              {
+                "field": "$.players[1].board[5].card",
+                "expected": "Youthful Knight",
+                "actual": "Daybreak Chaplain"
+              },
+              {
+                "field": "$.players[1].board[5].damage",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[5].id",
+                "expected": "p1c08",
+                "actual": "p1c07"
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Daybreak Chaplain",
+                "actual": "Youthful Knight"
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c10",
+                "actual": "p1c08"
+              },
+              {
+                "field": "$.players[1].board[7].card",
+                "expected": "Plains",
+                "actual": "Daybreak Chaplain"
+              },
+              {
+                "field": "$.players[1].board[7].id",
+                "expected": "p1c11",
+                "actual": "p1c10"
+              },
+              {
+                "field": "$.players[1].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[8].card",
+                "expected": "Fencing Ace",
+                "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[8].id",
+                "expected": "p1c12",
+                "actual": "p1c11"
+              },
+              {
+                "field": "$.players[1].board[8].tapped",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[1].board[9].card",
+                "expected": "Trained Caracal",
+                "actual": "Fencing Ace"
+              },
+              {
+                "field": "$.players[1].board[9].id",
+                "expected": "p1c13",
+                "actual": "p1c12"
+              },
+              {
+                "field": "$.players[1].board[10].card",
+                "expected": "Plains",
+                "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[1].board[10].id",
+                "expected": "p1c14",
+                "actual": "p1c13"
+              },
+              {
+                "field": "$.players[1].board[10].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].graveyard[2]",
+                "expected": "p1c07",
+                "actual": "p1c09"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "venom-venom-seed-3-bot",
+      "kind": "complete-game",
+      "actions": 181,
+      "coverage": [
+        "cleanup-damage",
+        "deathtouch-trample-multiple-blockers",
+        "deathtouch-trample-player-allocation",
+        "distributed-combat-damage",
+        "explicit-colored-payment",
+        "lethal",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "summoning-eligibility",
+        "trample-player-allocation",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 117,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 181,
+            "action_prefix_sha256": "913ad641ea71bfcd01998979f842ada1b9d0461bec7f1bf654c15664fe5fed08",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Brawn",
+                "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c14",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Giant Spider",
+                "actual": "Brawn"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c15",
+                "actual": "p0c14"
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Greater Basilisk",
+                "actual": "Giant Spider"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c16",
+                "actual": "p0c15"
+              },
+              {
+                "field": "$.players[0].board[7].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 9,
+                "actual": 8
+              },
+              {
+                "field": "$.players[0].graveyard[7]",
+                "expected": "p0c12",
+                "actual": "p0c13"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 7,
+                "actual": 8
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Moss Viper",
+                "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[1].board[6].damage",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c17",
+                "actual": "p1c15"
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 11,
+                "actual": 10
+              },
+              {
+                "field": "$.players[1].graveyard[9]",
+                "expected": "p1c15",
+                "actual": "p1c16"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 117,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 181,
+            "action_prefix_sha256": "913ad641ea71bfcd01998979f842ada1b9d0461bec7f1bf654c15664fe5fed08",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[5].card",
+                "expected": "Brawn",
+                "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[0].board[5].damage",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.players[0].board[5].id",
+                "expected": "p0c14",
+                "actual": "p0c12"
+              },
+              {
+                "field": "$.players[0].board[6].card",
+                "expected": "Giant Spider",
+                "actual": "Brawn"
+              },
+              {
+                "field": "$.players[0].board[6].id",
+                "expected": "p0c15",
+                "actual": "p0c14"
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Greater Basilisk",
+                "actual": "Giant Spider"
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c16",
+                "actual": "p0c15"
+              },
+              {
+                "field": "$.players[0].board[7].summoning_sick",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[7].tapped",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 9,
+                "actual": 8
+              },
+              {
+                "field": "$.players[0].graveyard[7]",
+                "expected": "p0c12",
+                "actual": "p0c13"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 7,
+                "actual": 8
+              },
+              {
+                "field": "$.players[1].board[6].card",
+                "expected": "Moss Viper",
+                "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[1].board[6].damage",
+                "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[6].id",
+                "expected": "p1c17",
+                "actual": "p1c15"
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 11,
+                "actual": 10
+              },
+              {
+                "field": "$.players[1].graveyard[9]",
+                "expected": "p1c15",
+                "actual": "p1c16"
               }
             ]
           }

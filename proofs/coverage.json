@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "original green/white decks, Bear Cub fixture and flying/reach/haste forty-card fixtures; all 36 ordered pairings; intrinsic flying, reach, vigilance and haste only",
+  "scope": "nine fixed forty-card constructors; all 81 ordered pairings; 34 approved definitions; flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch, lifelink and the Forest-conditioned graveyard trample grant",
   "trust": [
     "Lean kernel",
     "pinned Charon/Aeneas translation",
@@ -113,6 +113,36 @@
       "rust": "mtg_engine::cards::Card",
       "generated": [
         "mtg_engine.cards.Card"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::RAPTOR_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.RAPTOR_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::VENOM_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.VENOM_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::STRIKE_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.STRIKE_FIXTURE_DECK"
       ],
       "status": "extracted",
       "specs": [],
@@ -295,6 +325,346 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::cards::DEFINITION_33",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_33"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_32",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_32"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_31",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_31"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_30",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_30"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_29",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_29"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_28",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_28"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_27",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_27"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_26",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_26"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_25",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_25"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_24",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_24"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_23",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_23"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_22",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_22"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_21",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_21"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_20",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_20"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_19",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_19"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_18",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_18"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_17",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_17"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_16",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_16"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_15",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_15"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_14",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_14"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_13",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_13"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_12",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_12"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_11",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_11"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_10",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_10"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_9",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_9"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_8",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_8"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_7",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_7"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_6",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_6"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_5",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_5"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_4",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_4"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_3",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_3"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_2",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_2"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_1",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_1"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_0",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_0"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::cards::CATALOG",
       "generated": [
         "mtg_engine.cards.CATALOG"
@@ -334,6 +704,26 @@
       "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::keywords",
       "generated": [
         "mtg_engine.cards.Card.keywords"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_BOUND",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_BOUND"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::grants_graveyard_trample",
+      "generated": [
+        "mtg_engine.cards.Card.grants_graveyard_trample"
       ],
       "status": "extracted",
       "specs": [],
@@ -438,6 +828,56 @@
       "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::taps_to_attack",
       "generated": [
         "mtg_engine.keywords.Keywords.taps_to_attack"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::early_damage",
+      "generated": [
+        "mtg_engine.keywords.Keywords.early_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::deals_in_step",
+      "generated": [
+        "mtg_engine.keywords.Keywords.deals_in_step"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::deathtouch_hit",
+      "generated": [
+        "mtg_engine.keywords.Keywords.deathtouch_hit"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::lifelink_gain",
+      "generated": [
+        "mtg_engine.keywords.Keywords.lifelink_gain"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::lethal_assignment",
+      "generated": [
+        "mtg_engine.keywords.Keywords.lethal_assignment"
       ],
       "status": "extracted",
       "specs": [],
@@ -679,6 +1119,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::{mtg_engine::Combat}::player_damage",
+      "generated": [
+        "mtg_engine.Combat.player_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::is_mulligan",
       "generated": [
         "mtg_engine.is_mulligan"
@@ -738,6 +1188,46 @@
       "rust": "mtg_engine::add_block_action",
       "generated": [
         "mtg_engine.add_block_action"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::DamageLedger",
+      "generated": [
+        "mtg_engine.DamageLedger"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::DamageLedger}::new",
+      "generated": [
+        "mtg_engine.DamageLedger.new"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::DamageLedger}::creature",
+      "generated": [
+        "mtg_engine.DamageLedger.creature"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::DamageLedger}::player",
+      "generated": [
+        "mtg_engine.DamageLedger.player"
       ],
       "status": "extracted",
       "specs": [],
@@ -972,6 +1462,42 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::{mtg_engine::Game}::attacker_trample",
+      "generated": [
+        "mtg_engine.Game.attacker_trample_loop0.body",
+        "mtg_engine.Game.attacker_trample_loop0",
+        "mtg_engine.Game.attacker_trample_loop1.body",
+        "mtg_engine.Game.attacker_trample_loop1",
+        "mtg_engine.Game.attacker_trample"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::can_assign_player",
+      "generated": [
+        "mtg_engine.Game.can_assign_player_loop.body",
+        "mtg_engine.Game.can_assign_player_loop",
+        "mtg_engine.Game.can_assign_player"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::deals_damage",
+      "generated": [
+        "mtg_engine.Game.deals_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::pending_damage",
       "generated": [
         "mtg_engine.Game.pending_damage_loop0_loop0.body",
@@ -1103,13 +1629,51 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::{mtg_engine::Game}::resolve_damage_step",
+      "generated": [
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0",
+        "mtg_engine.Game.resolve_damage_step"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::surviving_combat",
+      "generated": [
+        "mtg_engine.Game.surviving_combat_loop0_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0_loop0",
+        "mtg_engine.Game.surviving_combat_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0",
+        "mtg_engine.Game.surviving_combat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::advance_damage",
       "generated": [
-        "mtg_engine.Game.advance_damage_loop0_loop0.body",
-        "mtg_engine.Game.advance_damage_loop0_loop0",
-        "mtg_engine.Game.advance_damage_loop0.body",
-        "mtg_engine.Game.advance_damage_loop0",
         "mtg_engine.Game.advance_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::begin_damage",
+      "generated": [
+        "mtg_engine.Game.begin_damage_loop0_loop0.body",
+        "mtg_engine.Game.begin_damage_loop0_loop0",
+        "mtg_engine.Game.begin_damage_loop0.body",
+        "mtg_engine.Game.begin_damage_loop0",
+        "mtg_engine.Game.begin_damage"
       ],
       "status": "extracted",
       "specs": [],
@@ -1326,7 +1890,45 @@
         "mtg_engine.cards.REGISTRY_FIXTURE_DECK",
         "mtg_engine.cards.HASTE_FIXTURE_DECK",
         "mtg_engine.cards.FLYING_FIXTURE_DECK",
-        "mtg_engine.cards.REACH_FIXTURE_DECK"
+        "mtg_engine.cards.REACH_FIXTURE_DECK",
+        "mtg_engine.cards.STRIKE_FIXTURE_DECK",
+        "mtg_engine.cards.VENOM_FIXTURE_DECK",
+        "mtg_engine.cards.RAPTOR_FIXTURE_DECK",
+        "mtg_engine.cards.DEFINITION_0",
+        "mtg_engine.cards.DEFINITION_1",
+        "mtg_engine.cards.DEFINITION_2",
+        "mtg_engine.cards.DEFINITION_3",
+        "mtg_engine.cards.DEFINITION_4",
+        "mtg_engine.cards.DEFINITION_5",
+        "mtg_engine.cards.DEFINITION_6",
+        "mtg_engine.cards.DEFINITION_7",
+        "mtg_engine.cards.DEFINITION_8",
+        "mtg_engine.cards.DEFINITION_9",
+        "mtg_engine.cards.DEFINITION_10",
+        "mtg_engine.cards.DEFINITION_11",
+        "mtg_engine.cards.DEFINITION_12",
+        "mtg_engine.cards.DEFINITION_13",
+        "mtg_engine.cards.DEFINITION_14",
+        "mtg_engine.cards.DEFINITION_15",
+        "mtg_engine.cards.DEFINITION_16",
+        "mtg_engine.cards.DEFINITION_17",
+        "mtg_engine.cards.DEFINITION_18",
+        "mtg_engine.cards.DEFINITION_19",
+        "mtg_engine.cards.DEFINITION_20",
+        "mtg_engine.cards.DEFINITION_21",
+        "mtg_engine.cards.DEFINITION_22",
+        "mtg_engine.cards.DEFINITION_23",
+        "mtg_engine.cards.DEFINITION_24",
+        "mtg_engine.cards.DEFINITION_25",
+        "mtg_engine.cards.DEFINITION_26",
+        "mtg_engine.cards.DEFINITION_27",
+        "mtg_engine.cards.DEFINITION_28",
+        "mtg_engine.cards.DEFINITION_29",
+        "mtg_engine.cards.DEFINITION_30",
+        "mtg_engine.cards.DEFINITION_31",
+        "mtg_engine.cards.DEFINITION_32",
+        "mtg_engine.cards.DEFINITION_33",
+        "mtg_engine.cards.DEFINITION_BOUND"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -1345,7 +1947,9 @@
         "Catalog.card",
         "Catalog.deck",
         "Catalog.registry_well_formed",
-        "Catalog.deck_data"
+        "Catalog.deck_data",
+        "Catalog.definition_data",
+        "Catalog.definition_count"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -1811,10 +2415,10 @@
         "mtg_engine.Game.pending_damage_loop0.body",
         "mtg_engine.Game.pending_damage_loop0",
         "mtg_engine.Game.pending_damage",
-        "mtg_engine.Game.advance_damage_loop0_loop0.body",
-        "mtg_engine.Game.advance_damage_loop0_loop0",
-        "mtg_engine.Game.advance_damage_loop0.body",
-        "mtg_engine.Game.advance_damage_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0",
         "mtg_engine.Game.advance_damage",
         "mtg_engine.Game.apply_loop0_loop0.body",
         "mtg_engine.Game.apply_loop0_loop0",
@@ -1828,7 +2432,38 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply",
+        "mtg_engine.keywords.Keywords.early_damage",
+        "mtg_engine.keywords.Keywords.deals_in_step",
+        "mtg_engine.keywords.Keywords.deathtouch_hit",
+        "mtg_engine.keywords.Keywords.lifelink_gain",
+        "mtg_engine.keywords.Keywords.lethal_assignment",
+        "mtg_engine.Combat.player_damage",
+        "mtg_engine.DamageLedger",
+        "mtg_engine.DamageLedger.new",
+        "mtg_engine.DamageLedger.creature",
+        "mtg_engine.DamageLedger.player",
+        "mtg_engine.Game.attacker_trample_loop0.body",
+        "mtg_engine.Game.attacker_trample_loop0",
+        "mtg_engine.Game.attacker_trample_loop1.body",
+        "mtg_engine.Game.attacker_trample_loop1",
+        "mtg_engine.Game.attacker_trample",
+        "mtg_engine.Game.can_assign_player_loop.body",
+        "mtg_engine.Game.can_assign_player_loop",
+        "mtg_engine.Game.can_assign_player",
+        "mtg_engine.Game.deals_damage",
+        "mtg_engine.Game.resolve_damage_step",
+        "mtg_engine.Game.surviving_combat_loop0_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0_loop0",
+        "mtg_engine.Game.surviving_combat_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0",
+        "mtg_engine.Game.surviving_combat",
+        "mtg_engine.Game.begin_damage_loop0_loop0.body",
+        "mtg_engine.Game.begin_damage_loop0_loop0",
+        "mtg_engine.Game.begin_damage_loop0.body",
+        "mtg_engine.Game.begin_damage_loop0",
+        "mtg_engine.Game.begin_damage",
+        "mtg_engine.cards.Card.grants_graveyard_trample"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -1882,7 +2517,11 @@
         "InterfaceMenu.Menu",
         "InterfaceSafety.Domain",
         "InterfaceAPI.Legal",
-        "InterfaceIndices.Bounded"
+        "InterfaceIndices.Bounded",
+        "AdvancedAdvance.Transition",
+        "AdvancedResolve.Effect",
+        "AdvancedGrant.available",
+        "AdvancedAllocationLegality.PlayerSafe"
       ],
       "theorems": [
         "Composition.initialized_history",
@@ -1890,7 +2529,15 @@
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
         "Representation.redraw_round_body",
-        "ReachableDecisions.allocations"
+        "ReachableDecisions.allocations",
+        "AdvancedKeywords.early_refines",
+        "AdvancedKeywords.participation_refines",
+        "AdvancedKeywords.lethal_refines",
+        "AdvancedKeywords.deathtouch_refines",
+        "AdvancedKeywords.lifelink_refines",
+        "AdvancedGrant.grant_card",
+        "AdvancedLedger.new_refines",
+        "AdvancedAllocationLegality.initialized"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -1982,10 +2629,10 @@
         "mtg_engine.mtg_kernel.lethal",
         "mtg_engine.Game.impl.outcome",
         "mtg_engine.Game.cleanup",
-        "mtg_engine.Game.advance_damage_loop0_loop0.body",
-        "mtg_engine.Game.advance_damage_loop0_loop0",
-        "mtg_engine.Game.advance_damage_loop0.body",
-        "mtg_engine.Game.advance_damage_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0",
         "mtg_engine.Game.advance_damage",
         "mtg_engine.Game.apply_loop0_loop0.body",
         "mtg_engine.Game.apply_loop0_loop0",
@@ -2437,7 +3084,7 @@
         "Opening.sample"
       ],
       "assumptions": [
-        "Threshold value \u2264 40"
+        "Threshold value ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact accepted output and advanced generator state; at most two draws"
@@ -2451,7 +3098,7 @@
         "List.Perm"
       ],
       "assumptions": [
-        "1 < index \u2264 pile length \u2264 40"
+        "1 < index ≤ pile length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "One Fisher-Yates iteration terminates, preserves cards and decreases index"
@@ -2465,7 +3112,7 @@
         "List.Perm"
       ],
       "assumptions": [
-        "Pile length \u2264 40"
+        "Pile length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Total shuffle and permutation for every U64 seed"
@@ -2479,7 +3126,7 @@
         "List.reverse"
       ],
       "assumptions": [
-        "Nonempty pile of length \u2264 40"
+        "Nonempty pile of length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact last-card removal"
@@ -2493,7 +3140,7 @@
         "List.reverse"
       ],
       "assumptions": [
-        "7 \u2264 library length \u2264 40"
+        "7 ≤ library length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Seven-card draw with exact remaining-library/hand order"
@@ -2543,7 +3190,7 @@
         "List.eraseIdx"
       ],
       "assumptions": [
-        "Valid selected index; pile length \u2264 40"
+        "Valid selected index; pile length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Ordered selected-card removal"
@@ -2617,7 +3264,7 @@
         "List.append"
       ],
       "assumptions": [
-        "Combined library/hand length \u2264 40"
+        "Combined library/hand length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Ordered return of hand before redraw"
@@ -2785,7 +3432,7 @@
         "ShuffleExact.run"
       ],
       "assumptions": [
-        "1 < index \u2264 pile length \u2264 40"
+        "1 < index ≤ pile length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact swap indices, ordered pile and RNG for one iteration"
@@ -2799,7 +3446,7 @@
         "ShuffleExact.run"
       ],
       "assumptions": [
-        "Index \u2264 pile length \u2264 40"
+        "Index ≤ pile length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Total descending shuffle loop equals independent ordered-pile/RNG model"
@@ -2813,7 +3460,7 @@
         "ShuffleExact.shuffle"
       ],
       "assumptions": [
-        "Pile length \u2264 40"
+        "Pile length ≤ 40"
       ],
       "status": "proved-refinement",
       "scope": "Total shuffle equals independent deterministic model in both ordered pile and RNG; also permutation"
@@ -2879,7 +3526,7 @@
         "Mana.scanned"
       ],
       "assumptions": [
-        "Board length \u226440; board card IDs <14"
+        "Board length ≤40; board card IDs <14"
       ],
       "status": "proved-refinement",
       "scope": "Total terminating colored scan returns exactly the first requested matching untapped basic-land positions, or all such positions when insufficient."
@@ -2894,7 +3541,7 @@
         "Mana.remainingAt"
       ],
       "assumptions": [
-        "Board length \u226440; supported board cards; total cost \u22646; prior length \u2264total"
+        "Board length ≤40; supported board cards; total cost ≤6; prior length ≤total"
       ],
       "status": "proved-refinement",
       "scope": "Total terminating generic scan takes the outstanding count of untapped basic lands excluding the prior selected positions."
@@ -2909,7 +3556,7 @@
         "Mana.paymentSpec"
       ],
       "assumptions": [
-        "Supported card; board length \u226440; supported board cards"
+        "Supported card; board length ≤40; supported board cards"
       ],
       "status": "proved-refinement",
       "scope": "Actual payment succeeds iff both matching-color and total available-land counts suffice; exact ordered result, distinct eligible indices, exact total and colored requirement. Includes both insufficient-color and insufficient-total rejection."
@@ -2923,7 +3570,7 @@
         "Deployment.tapSeat"
       ],
       "assumptions": [
-        "Payment length \u22646; every payment index in board bounds"
+        "Payment length ≤6; every payment index in board bounds"
       ],
       "status": "proved-refinement",
       "scope": "Exact full-seat result: only selected board positions become tapped; all cards, IDs, damage, sickness and other zones/life are unchanged. No index failure; total termination."
@@ -2937,7 +3584,7 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length \u226440"
+        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length ≤40"
       ],
       "status": "proved-refinement",
       "scope": "Exact main-phase menu in original hand order; PlayLand iff land and land allowance remains; Cast iff creature and payable; Pass and Concede appended."
@@ -3022,7 +3669,7 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "DeploymentAPI.Domain; index \u2265hand length"
+        "DeploymentAPI.Domain; index ≥hand length"
       ],
       "status": "proved-refinement",
       "scope": "Both PlayLand and Cast reject every out-of-range usize index without mutation."
@@ -3094,7 +3741,7 @@
         "Mana.Payable"
       ],
       "assumptions": [
-        "Supported card and board; board length \u226440; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
+        "Supported card and board; board length ≤40; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
       ],
       "status": "proved-refinement",
       "scope": "Every successful production selection has the same remaining affordability for every future same-color card as any explicit distinct eligible payment of the exact total. Non-payment permanent fields are framed by tap_payment_refines; unused mana wasting remains outside meaningful choices."
@@ -3123,7 +3770,7 @@
         "CombatMenus.attacks"
       ],
       "assumptions": [
-        "Attack phase, no outcome, actor board and combat lengths \u226440 and approved catalog cards."
+        "Attack phase, no outcome, actor board and combat lengths ≤40 and approved catalog cards."
       ],
       "status": "proved-refinement",
       "scope": "Exact ordered menu of untapped creatures satisfying control eligibility and not already declared, plus FinishAttacks and Concede."
@@ -3137,7 +3784,7 @@
         "CombatMenus.blocks"
       ],
       "assumptions": [
-        "Block phase, no outcome, actor board and combat lengths \u226440 and catalog cards.",
+        "Block phase, no outcome, actor board and combat lengths ≤40 and catalog cards.",
         "Active-board lookup and combat domain, derived from the initialized invariant."
       ],
       "status": "proved-refinement",
@@ -3152,7 +3799,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length \u226440."
+        "Combat length ≤40."
       ],
       "status": "proved-refinement",
       "scope": "Total scan returns true iff the blocker ID occurs in a combat record."
@@ -3166,7 +3813,7 @@
         "List.map"
       ],
       "assumptions": [
-        "Selected combat blocker length \u226440."
+        "Selected combat blocker length ≤40."
       ],
       "status": "proved-refinement",
       "scope": "Inner allocation menu lists every blocker of the selected attacker; composed with CombatPending.pending_checked and CombatAssign.assign for selection and the exported transition."
@@ -3180,7 +3827,7 @@
         "CombatAllocation.total"
       ],
       "assumptions": [
-        "Assigned vector length \u226440 and natural sum \u22645, derived from initialized validity by CombatPending.assignment_bound and preserved by CombatInvariant.assign_valid."
+        "Assigned vector length ≤40 and natural sum ≤5, derived from initialized validity by CombatPending.assignment_bound and preserved by CombatInvariant.assign_valid."
       ],
       "status": "proved-refinement",
       "scope": "Total inner pending-damage accumulation equals the natural sum, with bounded additions and safe indexing."
@@ -3194,7 +3841,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Selected board length \u226440; target exists and is the unique permanent with its ID."
+        "Selected board length ≤40; target exists and is the unique permanent with its ID."
       ],
       "status": "proved-refinement",
       "scope": "Total production lookup returns that permanent; no successful-execution premise."
@@ -3208,7 +3855,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Actor index <2, selected board length \u226440, and an ID-matching permanent exists."
+        "Actor index <2, selected board length ≤40, and an ID-matching permanent exists."
       ],
       "status": "proved-refinement",
       "scope": "Total attack search returns an in-range index whose permanent has the requested ID."
@@ -3222,7 +3869,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length \u226440 and an attacker-ID-matching record exists."
+        "Combat length ≤40 and an attacker-ID-matching record exists."
       ],
       "status": "proved-refinement",
       "scope": "Total combat search returns an in-range index with the requested attacker ID."
@@ -3252,7 +3899,7 @@
         "CombatAPI.newCombat"
       ],
       "assumptions": [
-        "AttackDomain, combat length \u226440, requested Attack is in the menu."
+        "AttackDomain, combat length ≤40, requested Attack is in the menu."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed vigilance-dependent tapping and append of one empty unblocked record; exact frame. CombatInvariant.attack_valid derives eligibility from initialized ID uniqueness and proves invariant preservation."
@@ -3282,7 +3929,7 @@
         "CombatAPI.blockMenu"
       ],
       "assumptions": [
-        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length \u226440 and each blocker/assigned length \u226440; requested Block in menu."
+        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length ≤40 and each blocker/assigned length ≤40; requested Block in menu."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed append of blocker and zero assignment, blocked flag set, all other game fields unchanged."
@@ -3422,49 +4069,49 @@
     {
       "theorem": "CombatLedger.blockers_loop",
       "rust_declarations": [
-        "mtg_engine.Game.advance_damage_loop0_loop0"
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0"
       ],
       "specs": [
-        "CombatSnapshot.Domain",
-        "CombatLedger.contribution"
+        "AdvancedAccumulate.Domain",
+        "AdvancedAccumulate.events",
+        "AdvancedEvents.record"
       ],
       "assumptions": [
-        "Structural snapshot domain, combat membership, initial ledger entries at most 16000."
+        "Supported cards/identities and bounded assignments, blocker list and initial ledger."
       ],
       "status": "proved-refinement",
-      "scope": "Every blocker receives assigned damage and deals full snapshot power to its attacker; exact ledger addition and bounded operations."
+      "scope": "Actual blocker loop records step-eligible simultaneous damage, positive deathtouch and both controllers’ lifelink, with bounded additions."
     },
     {
       "theorem": "CombatAccumulate.accumulate",
       "rust_declarations": [
-        "mtg_engine.Game.advance_damage_loop0"
+        "mtg_engine.Game.resolve_damage_step_loop0"
       ],
       "specs": [
-        "CombatSnapshot.Domain",
-        "CombatAccumulate.hits",
-        "CombatAccumulate.face"
+        "AdvancedAccumulate.Domain",
+        "AdvancedAccumulate.allEvents",
+        "AdvancedEvents.record"
       ],
       "assumptions": [
-        "Structural snapshot domain derived from initialized validity."
+        "Supported cards/identities, combat and assignment bounds; empty bounded initial ledger."
       ],
       "status": "proved-refinement",
-      "scope": "Entire combat ledger and player-damage accumulation from the original game; only unblocked records contribute to player damage, including blocked records with no blockers."
+      "scope": "Actual outer loop records all eligible sources and player damage, including trample through historically blocked attackers."
     },
     {
       "theorem": "CombatResolution.resolve",
       "rust_declarations": [
-        "mtg_engine.Game.advance_damage"
+        "mtg_engine.Game.resolve_damage_step"
       ],
       "specs": [
-        "CombatSnapshot.Domain",
-        "CombatPending.Next",
-        "CombatResolution.Effect"
+        "AdvancedResolve.Domain",
+        "AdvancedResolve.Effect"
       ],
       "assumptions": [
-        "Structural snapshot domain and no pending allocation."
+        "Per-step numeric, card, identity, assignment and life bounds."
       ],
       "status": "proved-refinement",
-      "scope": "Whole resolution: exact ledger, saturating defender life loss, both marking passes before either death pass, ordered survivors/graveyards, outcome, cleared combat, Main2 and frame."
+      "scope": "Complete damage step: simultaneous ledger, gains before life loss, both marking passes before deaths, ordered survivors/graveyards and lethal outcome. Phase advancement is a separate theorem."
     },
     {
       "theorem": "CombatFinish.advance",
@@ -3472,14 +4119,14 @@
         "mtg_engine.Game.advance_damage"
       ],
       "specs": [
-        "CombatSnapshot.Domain",
-        "CombatFinish.Advance"
+        "AdvancedAdvance.Domain",
+        "AdvancedAdvance.Transition"
       ],
       "assumptions": [
-        "Structural snapshot domain."
+        "Initialized reachable damage-step domain."
       ],
       "status": "proved-refinement",
-      "scope": "Either an incomplete allocation leaves the game unchanged, or whole snapshot resolution occurs."
+      "scope": "Covers pending, normal, early-terminal, early-pending and early-normal branches; state-based removal precedes surviving normal-step participation."
     },
     {
       "theorem": "CombatFinish.finish_blocks",
@@ -3623,14 +4270,14 @@
       ],
       "specs": [
         "CombatReach.Bounded",
-        "CombatAllocationPlan.Fits",
-        "CombatAllocationPlan.Resolved"
+        "AdvancedAllocationTargets.Fits",
+        "AdvancedAllocationTargets.Resolved"
       ],
       "assumptions": [
-        "Initialized invariant, Damage, no outcome; any target distribution componentwise above current assignments and with full per-attacker power sums."
+        "Initialized invariant, Damage, no outcome, fitting legal target with blocker/player columns."
       ],
       "status": "proved-refinement",
-      "scope": "Constructs a bounded successful history of actual Assign transitions reaching exactly that distribution and whole snapshot resolution. Targets are natural amounts with no toughness or ordering restriction."
+      "scope": "Constructs at most 201 actual Assign/AssignPlayer transitions to complete one step. Blocker overassignment is allowed; the player column requires trample and lethal blocker allocations."
     },
     {
       "theorem": "CombatAllocationPlan.finish_complete",
@@ -3639,14 +4286,14 @@
       ],
       "specs": [
         "CombatReach.Bounded",
-        "CombatAllocationPlan.LegalTarget",
-        "CombatAllocationPlan.Resolved"
+        "AdvancedAllocationTargets.Plan",
+        "AdvancedAllocationTargets.Finished"
       ],
       "assumptions": [
-        "Initialized invariant, Block, no outcome; any natural amount per attacker/blocker pair summing to each blocked attacker power."
+        "Initialized invariant, Block, no outcome, legal state-dependent plan for both damage steps."
       ],
       "status": "proved-refinement",
-      "scope": "Constructs FinishBlocks and all necessary Assign transitions, then resolves the exact target distribution with the original snapshot and preserved invariant. Includes empty blockers and overassignment. At most 202 transitions under the two-deck bound."
+      "scope": "Constructs FinishBlocks and all necessary blocker/player assignments through both steps, including surviving normal-step choices. At most 403 transitions; canonical plan existence is separately constructed."
     },
     {
       "theorem": "TurnSeats.clear_loop",
@@ -3796,7 +4443,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All seeds and all 36 ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
+      "scope": "All seeds and all 81 ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
     },
     {
       "theorem": "TurnOpening.first_draw_skip",
@@ -4890,7 +5537,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every completed successful assignment batch preserves the combat snapshot and yields a complete legal allocation matrix and exact simultaneous resolution. target_legal connects the matrix to the prior legal-target specification; constructive target completeness is retained in ReachableDecisions and DecisionTrace."
+      "scope": "Every completed actual assignment batch reconstructs legal blocker/player matrices and exact step effects, retaining survivor pruning and a separate normal-step matrix when required. Conditions follow from initialized and preserved API invariants."
     },
     {
       "theorem": "ManaWaste.initialized",
@@ -4993,12 +5640,12 @@
       ],
       "specs": [
         "AllocationBatch.Prefix",
-        "CombatAllocationPlan.LegalTarget",
-        "CombatAllocationPlan.Resolved"
+        "AdvancedAllocationTargets.Fits",
+        "AllocationBatch.Resolved"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every completed FinishBlocks/Assign batch constructs a legal target from its actual matrix and has exact simultaneous resolution, including immediate empty/unblocked resolution. Completeness for every legal target and bounded boundary observations is retained in DecisionTrace.initialized."
+      "scope": "Every completed FinishBlocks/Assign/AssignPlayer batch reconstructs legal matrices from its actual trace and exact simultaneous effects for both steps, including immediate resolution. No pre-supplied target or invariant is required."
     },
     {
       "theorem": "Ruleset.checked",
@@ -5019,7 +5666,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Final composition over every finite typed history, all seeds and all 36 ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
+      "scope": "Final composition over every finite typed history, all seeds and all 81 ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
     },
     {
       "theorem": "Catalog.registry_well_formed",
@@ -5046,14 +5693,17 @@
         "mtg_engine.cards.REGISTRY_FIXTURE_DECK",
         "mtg_engine.cards.REACH_FIXTURE_DECK",
         "mtg_engine.cards.FLYING_FIXTURE_DECK",
-        "mtg_engine.cards.HASTE_FIXTURE_DECK"
+        "mtg_engine.cards.HASTE_FIXTURE_DECK",
+        "mtg_engine.cards.STRIKE_FIXTURE_DECK",
+        "mtg_engine.cards.VENOM_FIXTURE_DECK",
+        "mtg_engine.cards.RAPTOR_FIXTURE_DECK"
       ],
       "specs": [
         "Foundation.deckList"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All six actual data arrays equal independently specified ordered forty-card recipes."
+      "scope": "All nine actual data arrays equal independently specified ordered forty-card recipes."
     },
     {
       "theorem": "Keywords.characteristics_refines",
@@ -5064,7 +5714,7 @@
         "Keywords.characteristics"
       ],
       "assumptions": [
-        "Definition handle is within the approved 22-row registry."
+        "Definition handle is within the approved 34-row registry."
       ],
       "status": "proved-refinement",
       "scope": "Exact intrinsic keyword interpretation of the actual extracted registry."
@@ -5126,7 +5776,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length \u226440."
+        "Combat length ≤40."
       ],
       "status": "proved-refinement",
       "scope": "Exact duplicate-attacker exclusion independently of tapped status."
@@ -5144,6 +5794,239 @@
       ],
       "status": "proved-refinement",
       "scope": "Pairwise flying/reach legality through actual production permanent lookup."
+    },
+    {
+      "theorem": "Catalog.definition_data",
+      "rust_declarations": [
+        "mtg_engine.cards.CATALOG",
+        "mtg_engine.cards.DEFINITION_0",
+        "mtg_engine.cards.DEFINITION_1",
+        "mtg_engine.cards.DEFINITION_2",
+        "mtg_engine.cards.DEFINITION_3",
+        "mtg_engine.cards.DEFINITION_4",
+        "mtg_engine.cards.DEFINITION_5",
+        "mtg_engine.cards.DEFINITION_6",
+        "mtg_engine.cards.DEFINITION_7",
+        "mtg_engine.cards.DEFINITION_8",
+        "mtg_engine.cards.DEFINITION_9",
+        "mtg_engine.cards.DEFINITION_10",
+        "mtg_engine.cards.DEFINITION_11",
+        "mtg_engine.cards.DEFINITION_12",
+        "mtg_engine.cards.DEFINITION_13",
+        "mtg_engine.cards.DEFINITION_14",
+        "mtg_engine.cards.DEFINITION_15",
+        "mtg_engine.cards.DEFINITION_16",
+        "mtg_engine.cards.DEFINITION_17",
+        "mtg_engine.cards.DEFINITION_18",
+        "mtg_engine.cards.DEFINITION_19",
+        "mtg_engine.cards.DEFINITION_20",
+        "mtg_engine.cards.DEFINITION_21",
+        "mtg_engine.cards.DEFINITION_22",
+        "mtg_engine.cards.DEFINITION_23",
+        "mtg_engine.cards.DEFINITION_24",
+        "mtg_engine.cards.DEFINITION_25",
+        "mtg_engine.cards.DEFINITION_26",
+        "mtg_engine.cards.DEFINITION_27",
+        "mtg_engine.cards.DEFINITION_28",
+        "mtg_engine.cards.DEFINITION_29",
+        "mtg_engine.cards.DEFINITION_30",
+        "mtg_engine.cards.DEFINITION_31",
+        "mtg_engine.cards.DEFINITION_32",
+        "mtg_engine.cards.DEFINITION_33"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact binding of extracted immutable table to every named definition constant; independent facts are checked by Catalog.registry_well_formed and Foundation."
+    },
+    {
+      "theorem": "Catalog.definition_count",
+      "rust_declarations": [
+        "mtg_engine.cards.DEFINITION_BOUND",
+        "mtg_engine.cards.CATALOG"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "The extracted safe-query guard equals the actual table extent, 34."
+    },
+    {
+      "theorem": "AdvancedKeywords.early_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.early_damage"
+      ],
+      "specs": [
+        "Bool.or"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "First strike or double strike requires the early damage step."
+    },
+    {
+      "theorem": "AdvancedKeywords.participation_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.deals_in_step"
+      ],
+      "specs": [
+        "AdvancedKeywords.participates"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Early eligibility snapshot controls normal-step participation, including double strike."
+    },
+    {
+      "theorem": "AdvancedKeywords.lethal_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.lethal_assignment"
+      ],
+      "specs": [
+        "AdvancedKeywords.lethalAllocation"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Unordered lethal threshold includes marked damage and positive deathtouch damage."
+    },
+    {
+      "theorem": "AdvancedKeywords.deathtouch_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.deathtouch_hit"
+      ],
+      "specs": [
+        "Bool.and"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only positive deathtouch damage marks a creature for lethal state-based removal."
+    },
+    {
+      "theorem": "AdvancedKeywords.lifelink_refines",
+      "rust_declarations": [
+        "mtg_engine.keywords.Keywords.lifelink_gain"
+      ],
+      "specs": [
+        "ite"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Lifelink credits actual damage; generic loss of life has no such credit."
+    },
+    {
+      "theorem": "AdvancedGrant.grant_card",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.grants_graveyard_trample"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Total typed static-program recognition, including safe rejection of out-of-range handles."
+    },
+    {
+      "theorem": "AdvancedGrant.attacker_trample",
+      "rust_declarations": [
+        "mtg_engine.Game.attacker_trample"
+      ],
+      "specs": [
+        "AdvancedGrant.available"
+      ],
+      "assumptions": [
+        "Source and active board cards belong to the approved 34-definition registry."
+      ],
+      "status": "proved-refinement",
+      "scope": "Printed trample or a grant in the active graveyard with a controlled Forest; evaluated separately for each damage step."
+    },
+    {
+      "theorem": "AdvancedParticipation.deals_damage",
+      "rust_declarations": [
+        "mtg_engine.Game.deals_damage"
+      ],
+      "specs": [
+        "AdvancedParticipation.eligible"
+      ],
+      "assumptions": [
+        "Participant card belongs to the approved registry."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual participant eligibility uses the preserved early snapshot and current double strike."
+    },
+    {
+      "theorem": "AdvancedLedger.new_refines",
+      "rust_declarations": [
+        "mtg_engine.DamageLedger.new"
+      ],
+      "specs": [
+        "AdvancedLedger.abstract"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "The simultaneous damage, deathtouch, life-gain and face ledgers start empty."
+    },
+    {
+      "theorem": "AdvancedLedger.creature_refines",
+      "rust_declarations": [
+        "mtg_engine.DamageLedger.creature"
+      ],
+      "specs": [
+        "AdvancedLedger.creature"
+      ],
+      "assumptions": [
+        "Controller and target indices valid; damage and gain sums fit u16."
+      ],
+      "status": "proved-refinement",
+      "scope": "Creature damage independently records positive deathtouch and lifelink credit before deaths."
+    },
+    {
+      "theorem": "AdvancedLedger.player_refines",
+      "rust_declarations": [
+        "mtg_engine.DamageLedger.player"
+      ],
+      "specs": [
+        "AdvancedLedger.player"
+      ],
+      "assumptions": [
+        "Controller valid; face damage and life-gain sums fit u16."
+      ],
+      "status": "proved-refinement",
+      "scope": "Player damage and lifelink credit accumulate simultaneously."
+    },
+    {
+      "theorem": "AdvancedResolve.resolve",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_damage_step"
+      ],
+      "specs": [
+        "AdvancedResolve.Effect"
+      ],
+      "assumptions": [
+        "AdvancedResolve.Domain: card, identity, assignment, life and numeric bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Complete actual damage step: eligible sources, simultaneous ledger, gains and damage, deathtouch/lethal removal, and life outcomes."
+    },
+    {
+      "theorem": "AdvancedAdvance.advance",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [
+        "AdvancedAdvance.Transition"
+      ],
+      "assumptions": [
+        "AdvancedAdvance.Domain, derived for initialized reachable combat."
+      ],
+      "status": "proved-refinement",
+      "scope": "Pending, normal, early-terminal, early-pending and early-normal branches; state-based actions precede surviving normal-step participation."
+    },
+    {
+      "theorem": "AdvancedAllocationLegality.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "AdvancedAllocationLegality.PlayerSafe"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every actual initialized API history preserves the lethal-allocation requirement for positive player damage."
     }
   ],
   "upstream_identifiers": [
@@ -5232,6 +6115,7 @@
     "ManaExpanded.initialized_available",
     "PrioritySpell.initialized",
     "AllocationMatrix.initialized_finish",
-    "Ruleset.checked"
+    "Ruleset.checked",
+    "AdvancedAllocationLegality.initialized"
   ]
 }

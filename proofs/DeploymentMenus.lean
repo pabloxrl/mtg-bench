@@ -33,9 +33,9 @@ theorem menuPrefix_bound (g : Game) (s : Seat) (n : Nat) : (menuPrefix g s n).le
     omega
 
 @[step] theorem menu_loop1 (g : Game) (seat : Seat)
-    (hh : seat.hand.length ≤ 40) (hc : ∀ c ∈ seat.hand.val, c.val < 32)
+    (hh : seat.hand.length ≤ 40) (hc : ∀ c ∈ seat.hand.val, c.val < 34)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
-    (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 32) :
+    (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34) :
     Game.legal_actions_loop1 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize ⦃ r => r.val = menuPrefix g seat seat.hand.length ⦄ := by
@@ -51,7 +51,7 @@ theorem menuPrefix_bound (g : Game) (s : Seat) (n : Nat) : (menuPrefix g s n).le
     · have hidx : i.val < seat.hand.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step
-      have hcard : c.val < 32 := hc c (by rw [c_post]; exact List.getElem_mem _)
+      have hcard : c.val < 34 := hc c (by rw [c_post]; exact List.getElem_mem _)
       rw [land_refines c hcard]
       simp only [bind_ok]
       split_ifs with hland hplayed
@@ -72,9 +72,9 @@ theorem menuPrefix_bound (g : Game) (s : Seat) (n : Nat) : (menuPrefix g s n).le
   · simp [menuPrefix]
 
 @[step] theorem menu_loop5 (g : Game) (seat : Seat)
-    (hh : seat.hand.length ≤ 40) (hc : ∀ c ∈ seat.hand.val, c.val < 32)
+    (hh : seat.hand.length ≤ 40) (hc : ∀ c ∈ seat.hand.val, c.val < 34)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
-    (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 32) :
+    (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34) :
     Game.legal_actions_loop5 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize ⦃ r => r.val = menuPrefix g seat seat.hand.length ⦄ := by
@@ -90,7 +90,7 @@ theorem menuPrefix_bound (g : Game) (s : Seat) (n : Nat) : (menuPrefix g s n).le
     · have hidx : i.val < seat.hand.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step
-      have hcard : c.val < 32 := hc c (by rw [c_post]; exact List.getElem_mem _)
+      have hcard : c.val < 34 := hc c (by rw [c_post]; exact List.getElem_mem _)
       rw [land_refines c hcard]
       simp only [bind_ok]
       split_ifs with hland hplayed
@@ -117,9 +117,9 @@ def menu (g : Game) : List Action :=
 @[step] theorem main_menu (g : Game) (ho : g.outcome = none)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2)
     (hh : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 40)
-    (hc : ∀ c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.val, c.val < 32)
+    (hc : ∀ c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.val, c.val < 34)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
-    (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 32) :
+    (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34) :
     Game.legal_actions g ⦃ r => r.val = menu g ⦄ := by
   unfold Game.legal_actions
   simp only [ho, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]

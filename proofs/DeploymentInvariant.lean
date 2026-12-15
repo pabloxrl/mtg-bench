@@ -150,10 +150,11 @@ theorem cast_valid {decks g} (h : Inv decks g)
   rintro ⟨result, g'⟩ ⟨hr, ids, hpay, he⟩
   exact ⟨hr, preserves h d i false ids g' hi he, ids, hpay, he⟩
 
+set_option maxHeartbeats 1000000 in
 theorem deck_color (white : mtg_engine.cards.Deck) (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
     (Mana.facts c).color = TwoDeck.deckColor white := by
   have hbound := DeploymentState.deck_supported white c.val hc
-  have hfinite : ∀ i : Fin 32, i.val ∈ TwoDeck.deck white →
+  have hfinite : ∀ i : Fin 34, i.val ∈ TwoDeck.deck white →
       (cards.CATALOG.val[i.val]!).color = (TwoDeck.deckColor white) := by
     cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, TwoDeck.deckColor, cards.CATALOG, List.range_succ]
   exact hfinite ⟨c.val, hbound⟩ hc

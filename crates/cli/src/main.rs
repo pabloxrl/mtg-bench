@@ -133,10 +133,20 @@ fn show(o: &Observation) {
             .collect::<Vec<_>>()
             .join(", ")
     );
+    if o.phase == Phase::Damage {
+        println!(
+            "Combat damage step: {}",
+            if o.first_damage_step {
+                "early (first strike / double strike)"
+            } else {
+                "normal"
+            }
+        );
+    }
     for c in &o.combat {
         println!(
-            "Attacker #{}: blockers {:?}, damage assigned {:?}",
-            c.attacker, c.blockers, c.assigned
+            "Attacker #{}: blockers {:?}, damage assigned {:?}, player damage {}",
+            c.attacker, c.blockers, c.assigned, c.assigned_player
         );
     }
     let explanation=match o.phase {
@@ -172,11 +182,15 @@ fn deck_name(deck: Deck) -> &'static str {
         Deck::ReachFixture => "reach",
         Deck::FlyingFixture => "flying",
         Deck::HasteFixture => "haste",
+        Deck::StrikeFixture => "strike",
+        Deck::VenomFixture => "venom",
+        Deck::RaptorFixture => "raptor",
     }
 }
 fn list_decks() {
     println!("1. green — Bigger on the Inside: build toward larger creatures.");
     println!("2. white — First to the Field: deploy small creatures early.");
+    println!("Fixtures: fixture, flying, reach, haste, strike, venom, raptor.");
     println!("Each has 40 cards: 16 basic lands and 24 creatures. Mirrors are welcome.");
 }
 fn inspect_deck(deck: Deck) {
@@ -219,7 +233,10 @@ fn pick_deck(seat: &str) -> Result<Option<Deck>, String> {
                 inspect_deck(Deck::Green);
                 inspect_deck(Deck::White);
             }
-            _ => println!("Choose 1 (green) or 2 (white); help lists cards, quit cancels."),
+            name => match Deck::parse(name) {
+                Ok(deck) => return Ok(Some(deck)),
+                Err(_) => println!("Choose 1 (green), 2 (white), or a fixture name; help lists decks, quit cancels."),
+            },
         }
     }
 }
@@ -227,7 +244,7 @@ fn help() {
     println!(
         "Tiny table — 40-card teaching decks
 
-cargo run -p mtg-cli -- decks [green|white]
+cargo run -p mtg-cli -- decks [DECK]
 cargo run -p mtg-cli -- play [SEED]
 cargo run -p mtg-cli -- play SEED DECK DECK
 cargo run -p mtg-cli -- demo SEED DECK DECK
@@ -235,7 +252,8 @@ cargo run --release -p mtg-cli -- bench GAMES FIRST_SEED DECK DECK
 cargo run -p mtg-cli -- replay MATCH.txt
 
 play [SEED] asks for your deck and the bot's deck; default seed is 42.
-Explicit deck arguments skip the picker. Decks: green or white; mirrors work.
+Explicit deck arguments skip the picker. Decks: green, white, fixture, flying,
+reach, haste, strike, venom, raptor; mirrors work.
 Player 1 is human and starts. Enter numbered legal actions; Concede ends a game.
 Piped setup reads the same two choices; EOF cancels setup or truncates a game.
 play/demo print replay headers and choices; recordings reconstruct hidden state.
@@ -258,7 +276,7 @@ fn run() -> Result<(), String> {
         match args.len() {
             1 => list_decks(),
             2 => inspect_deck(Deck::parse(&args[1])?),
-            _ => return Err("usage: decks [green|white]".into()),
+            _ => return Err("usage: decks [DECK]".into()),
         }
         return Ok(());
     }

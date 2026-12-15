@@ -27,7 +27,7 @@
         "produced_mana": [
           "G"
         ],
-        "type_line": "Basic Land \u2014 Forest"
+        "type_line": "Basic Land — Forest"
       }
     },
     {
@@ -49,7 +49,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature \u2014 Bear"
+        "type_line": "Creature — Bear"
       }
     },
     {
@@ -71,7 +71,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature \u2014 Bear"
+        "type_line": "Creature — Bear"
       }
     },
     {
@@ -93,7 +93,7 @@
         "oracle_text": "",
         "power": "3",
         "toughness": "3",
-        "type_line": "Creature \u2014 Centaur Warrior"
+        "type_line": "Creature — Centaur Warrior"
       }
     },
     {
@@ -115,7 +115,7 @@
         "oracle_text": "",
         "power": "3",
         "toughness": "3",
-        "type_line": "Creature \u2014 Centaur Warrior"
+        "type_line": "Creature — Centaur Warrior"
       }
     },
     {
@@ -137,7 +137,7 @@
         "oracle_text": "",
         "power": "4",
         "toughness": "4",
-        "type_line": "Creature \u2014 Beast"
+        "type_line": "Creature — Beast"
       }
     },
     {
@@ -159,7 +159,7 @@
         "oracle_text": "",
         "power": "5",
         "toughness": "6",
-        "type_line": "Creature \u2014 Wurm"
+        "type_line": "Creature — Wurm"
       }
     },
     {
@@ -180,7 +180,7 @@
         "produced_mana": [
           "W"
         ],
-        "type_line": "Basic Land \u2014 Plains"
+        "type_line": "Basic Land — Plains"
       }
     },
     {
@@ -202,7 +202,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "1",
-        "type_line": "Creature \u2014 Cat"
+        "type_line": "Creature — Cat"
       }
     },
     {
@@ -224,7 +224,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "1",
-        "type_line": "Creature \u2014 Human Soldier"
+        "type_line": "Creature — Human Soldier"
       }
     },
     {
@@ -246,7 +246,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature \u2014 Cat"
+        "type_line": "Creature — Cat"
       }
     },
     {
@@ -268,7 +268,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature \u2014 Human Advisor"
+        "type_line": "Creature — Human Advisor"
       }
     },
     {
@@ -290,7 +290,7 @@
         "oracle_text": "",
         "power": "2",
         "toughness": "4",
-        "type_line": "Creature \u2014 Ox"
+        "type_line": "Creature — Ox"
       }
     },
     {
@@ -312,7 +312,7 @@
         "oracle_text": "",
         "power": "3",
         "toughness": "5",
-        "type_line": "Creature \u2014 Elephant"
+        "type_line": "Creature — Elephant"
       }
     },
     {
@@ -324,7 +324,7 @@
         "layout": "normal",
         "mana_cost": "{1}{G}",
         "cmc": 2.0,
-        "type_line": "Creature \u2014 Bear",
+        "type_line": "Creature — Bear",
         "oracle_text": "",
         "power": "2",
         "toughness": "2",
@@ -359,7 +359,7 @@
         "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
         "power": "4",
         "toughness": "4",
-        "type_line": "Creature \u2014 Angel"
+        "type_line": "Creature — Angel"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Serra+Angel",
@@ -390,7 +390,7 @@
         "oracle_text": "Flying, vigilance",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature \u2014 Griffin"
+        "type_line": "Creature — Griffin"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Abbey+Griffin",
@@ -420,7 +420,7 @@
         "oracle_text": "Reach (This creature can block creatures with flying.)",
         "power": "1",
         "toughness": "3",
-        "type_line": "Creature \u2014 Spider"
+        "type_line": "Creature — Spider"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Canopy+Spider",
@@ -450,7 +450,7 @@
         "oracle_text": "Reach (This creature can block creatures with flying.)",
         "power": "2",
         "toughness": "4",
-        "type_line": "Creature \u2014 Spider"
+        "type_line": "Creature — Spider"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Giant+Spider",
@@ -477,7 +477,7 @@
         "produced_mana": [
           "R"
         ],
-        "type_line": "Basic Land \u2014 Mountain"
+        "type_line": "Basic Land — Mountain"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Mountain",
@@ -507,7 +507,7 @@
         "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
         "power": "1",
         "toughness": "1",
-        "type_line": "Creature \u2014 Goblin Berserker"
+        "type_line": "Creature — Goblin Berserker"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Raging+Goblin",
@@ -537,7 +537,7 @@
         "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
         "power": "2",
         "toughness": "2",
-        "type_line": "Creature \u2014 Goblin Warrior"
+        "type_line": "Creature — Goblin Warrior"
       },
       "source": {
         "url": "https://api.scryfall.com/cards/named?exact=Goblin+Chariot",
@@ -554,7 +554,7 @@
         "layout": "normal",
         "mana_cost": "{1}{W}",
         "cmc": 2.0,
-        "type_line": "Creature \u2014 Human Knight",
+        "type_line": "Creature — Human Knight",
         "oracle_text": "First strike",
         "power": "2",
         "toughness": "1",
@@ -584,7 +584,7 @@
         "layout": "normal",
         "mana_cost": "{W}",
         "cmc": 1.0,
-        "type_line": "Creature \u2014 Wolf",
+        "type_line": "Creature — Wolf",
         "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)",
         "power": "1",
         "toughness": "1",
@@ -614,7 +614,7 @@
         "layout": "normal",
         "mana_cost": "{1}{W}",
         "cmc": 2.0,
-        "type_line": "Creature \u2014 Human Soldier",
+        "type_line": "Creature — Human Soldier",
         "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
         "power": "1",
         "toughness": "1",
@@ -644,7 +644,7 @@
         "layout": "normal",
         "mana_cost": "{3}{R}",
         "cmc": 4.0,
-        "type_line": "Creature \u2014 Dinosaur Beast",
+        "type_line": "Creature — Dinosaur Beast",
         "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
         "power": "2",
         "toughness": "1",
@@ -674,7 +674,7 @@
         "layout": "normal",
         "mana_cost": "{4}{G}",
         "cmc": 5.0,
-        "type_line": "Creature \u2014 Rhino",
+        "type_line": "Creature — Rhino",
         "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
         "power": "4",
         "toughness": "4",
@@ -704,7 +704,7 @@
         "layout": "normal",
         "mana_cost": "{4}{R}",
         "cmc": 5.0,
-        "type_line": "Creature \u2014 Dinosaur",
+        "type_line": "Creature — Dinosaur",
         "oracle_text": "Trample, haste",
         "power": "5",
         "toughness": "5",
@@ -735,7 +735,7 @@
         "layout": "normal",
         "mana_cost": "{G}",
         "cmc": 1.0,
-        "type_line": "Creature \u2014 Scorpion",
+        "type_line": "Creature — Scorpion",
         "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
         "power": "1",
         "toughness": "1",
@@ -765,7 +765,7 @@
         "layout": "normal",
         "mana_cost": "{G}",
         "cmc": 1.0,
-        "type_line": "Creature \u2014 Snake",
+        "type_line": "Creature — Snake",
         "oracle_text": "Deathtouch",
         "power": "1",
         "toughness": "1",
@@ -795,7 +795,7 @@
         "layout": "normal",
         "mana_cost": "{1}{W}",
         "cmc": 2.0,
-        "type_line": "Creature \u2014 Human Cleric",
+        "type_line": "Creature — Human Cleric",
         "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
         "power": "1",
         "toughness": "3",
@@ -825,7 +825,7 @@
         "layout": "normal",
         "mana_cost": "{W}",
         "cmc": 1.0,
-        "type_line": "Creature \u2014 Cat",
+        "type_line": "Creature — Cat",
         "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
         "power": "1",
         "toughness": "1",
@@ -846,6 +846,66 @@
         "response_sha256": "e595e827ff8c74a4940e1568e5f162ed798a487edd0749ecc24b419c0a2c6c42"
       },
       "engine_id": 31
+    },
+    {
+      "oracle_id": "00876e98-d062-4a12-85e6-86a2b20cf867",
+      "card_version": "4fb2f4c3b81a0945e3611ea471be7f151b78de7f25a3b3789932894763b885e8",
+      "gameplay": {
+        "name": "Brawn",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Incarnation",
+        "oracle_text": "Trample\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample.",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Trample"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Brawn",
+        "printing_id": "8c05568e-fa50-46e9-aec4-1ba5e814029e",
+        "observed_at": "2026-12-15T02:34:48.698866+00:00",
+        "response_sha256": "e1732c79adea1215683cb9149003fa178abb9260f5c1790a13e4704564ecfbc7"
+      },
+      "engine_id": 32
+    },
+    {
+      "oracle_id": "6e42e7dc-acd9-4125-a90d-75fd8da204b3",
+      "card_version": "a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf",
+      "gameplay": {
+        "name": "Greater Basilisk",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature — Basilisk",
+        "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+        "power": "3",
+        "toughness": "5",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ]
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Greater+Basilisk",
+        "printing_id": "886e40d7-5677-493d-9ea4-205f50d2aefe",
+        "observed_at": "2026-12-15T02:34:48.698992+00:00",
+        "response_sha256": "5146d5efd6827c98787407998940f057272df0acb004f55caf598fdfa08bdb85"
+      },
+      "engine_id": 33
     }
   ],
   "fixture_source": {

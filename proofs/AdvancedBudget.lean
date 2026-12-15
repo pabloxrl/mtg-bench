@@ -132,7 +132,7 @@ theorem combat_active (g : Game) (h : Domain g) (c : Combat)
       unfold playerAmount
       simp only [hempty, List.isEmpty_nil, ↓reduceIte]
       split_ifs <;> simp [spent, controller, amount] <;> omega
-    · have hface : playerAmount c a = c.assigned_player.val := by simp [playerAmount, hempty]
+    · have hface : playerAmount g c a = c.assigned_player.val := by simp [playerAmount, hempty]
       split_ifs <;> simp only [spent_single, spent_nil, controller, amount, hface, ↓reduceIte, Nat.zero_add] <;> omega
 
 theorem combat_defender (g : Game) (h : Domain g) (c : Combat) :

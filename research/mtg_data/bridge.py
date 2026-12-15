@@ -56,7 +56,7 @@ def contract(root):
             if game.get(field) != fact[field]:
                 raise s.SnapshotError(f"Pinned source {field} changed for {fact['name']}; review required.")
         land = game["type_line"].startswith("Basic Land — ")
-        if (game.get("layout") != "normal" or game.get("card_faces") or any(k not in ("Flying", "Reach", "Vigilance", "Haste") for k in game.get("keywords", []))
+        if (game.get("layout") != "normal" or game.get("card_faces") or any(k not in ("Flying", "Reach", "Vigilance", "Haste", "First strike", "Double strike", "Trample", "Deathtouch", "Lifelink") for k in game.get("keywords", []))
                 or game.get("colors") != ([] if land else [color]) or game.get("color_identity") != [color]
                 or game.get("cmc") != generic + int(expected[3])
                 or (land and game.get("produced_mana") != [color])
@@ -118,7 +118,7 @@ def inspect_card(directory, root, selector, require_supported=False):
             legality = e.rows(db, "SELECT DISTINCT platform,status,observed_at,source_updated_at FROM standard_legality WHERE oracle_id=? AND card_version=? ORDER BY platform,status,observed_at,source_updated_at", [card["oracle_id"], card["card_version"]])
         status = {"name": card["name"], "oracle_id": card["oracle_id"], "card_version": card["card_version"],
                   "implementation_status": "unsupported", "proof_status": "none", "standard_legality": legality,
-                  "reason": "Outside the explicit 14-card two-deck allowlist; catalog presence, Standard legality and vector similarity do not implement or prove behavior."}
+                  "reason": "Outside the explicit approved registry; catalog presence, Standard legality and vector similarity do not implement or prove behavior."}
         if require_supported:
             raise s.SnapshotError(f"Unsupported engine import: {card['name']}. {status['reason']}")
     return {"bridge_manifest_hash": manifest["manifest_hash"], "catalog": manifest["catalog"], **status}

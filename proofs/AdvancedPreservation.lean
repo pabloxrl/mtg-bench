@@ -53,7 +53,7 @@ theorem killed_capacity {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r 
   omega
 
 theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r dt)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 32)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 34)
     (hland : ∀ p ∈ s.board.val, (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) → p.damage.val ≤ 240) :
     ∀ p ∈ r.board.val, p.damage.val ≤ 240 := by
   intro p hp
@@ -67,7 +67,7 @@ theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed 
   · apply hland p hm
     simpa only [Bool.or_eq_true, beq_iff_eq, or_assoc] using hl
   · have hb : (Mana.facts p.card).toughness.val ≤ 6 := by
-      have all : ∀ i : Fin 32, (cards.CATALOG.val[i.val]!).toughness.val ≤ 6 := by
+      have all : ∀ i : Fin 34, (cards.CATALOG.val[i.val]!).toughness.val ≤ 6 := by
         intro i; fin_cases i <;> decide +kernel
       exact all ⟨p.card.val, hc p hm⟩
     omega
@@ -95,7 +95,7 @@ theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedAccum
 def SeatSafe (s : Seat) : Prop :=
   s.board.length ≤ 40 ∧
   (∀ a ∈ s.board.val, ∀ b ∈ s.board.val, a.id = b.id → a = b) ∧
-  (∀ p ∈ s.board.val, p.card.val < 32) ∧
+  (∀ p ∈ s.board.val, p.card.val < 34) ∧
   (∀ p ∈ s.board.val, p.id.val < 80)
 
 theorem marked_safe {s r : Seat} {damage : Array U16 80#usize}

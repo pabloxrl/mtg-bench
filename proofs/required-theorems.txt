@@ -208,3 +208,21 @@ Keywords.tapping_refines
 Keywords.tap_symbol_refines
 AttackEligibility.used
 FlyingLegality.refines
+
+# GH-33 advanced combat and registry obligations
+Catalog.definition_data
+Catalog.definition_count
+AdvancedKeywords.early_refines
+AdvancedKeywords.participation_refines
+AdvancedKeywords.lethal_refines
+AdvancedKeywords.deathtouch_refines
+AdvancedKeywords.lifelink_refines
+AdvancedGrant.grant_card
+AdvancedGrant.attacker_trample
+AdvancedParticipation.deals_damage
+AdvancedLedger.new_refines
+AdvancedLedger.creature_refines
+AdvancedLedger.player_refines
+AdvancedResolve.resolve
+AdvancedAdvance.advance
+AdvancedAllocationLegality.initialized

@@ -27,7 +27,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
 
 @[step] theorem attack_loop (g : Game) (seat : Seat) (hcombat : g.combat.length ≤ 40)
     (hb : seat.board.length ≤ 40)
-    (hc : ∀ p ∈ seat.board.val, p.card.val < 32) :
+    (hc : ∀ p ∈ seat.board.val, p.card.val < 34) :
     Game.legal_actions_loop2 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = attacks g.combat.val seat.board.val ⦄ := by
@@ -47,7 +47,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
     · have hidx : i.val < seat.board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
-      have hcard : p.card.val < 32 := hc p (by rw [hp]; exact List.getElem_mem _)
+      have hcard : p.card.val < 34 := hc p (by rw [hp]; exact List.getElem_mem _)
       rw [land_refines p.card hcard]
       simp only [bind_ok]
       split_ifs with hland htapped
@@ -67,7 +67,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
     (hp : g.phase = .Attack) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-      p.card.val < 32) :
+      p.card.val < 34) :
     Game.legal_actions g ⦃ r =>
       r.val = attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishAttacks, .Concede] ⦄ := by
@@ -164,7 +164,7 @@ def targets (ab : List Permanent) (card : cards.Card) (cs : List Combat) : List 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 200000 in
 @[step] theorem block_targets (g : Game) (d : FlyingLegality.Domain g)
-    (a : alloc.vec.Vec Action) (id : U8) (card : cards.Card) (hcard : card.val < 32)
+    (a : alloc.vec.Vec Action) (id : U8) (card : cards.Card) (hcard : card.val < 34)
     (hc : g.combat.length ≤ 40) (ha : a.length ≤ 1600) :
     Game.legal_actions_loop3_loop0 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
@@ -249,7 +249,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
 
 @[step] theorem block_loop (g : Game) (d : FlyingLegality.Domain g) (seat : Seat)
     (hb : seat.board.length ≤ 40) (hc : g.combat.length ≤ 40)
-    (hcards : ∀ p ∈ seat.board.val, p.card.val < 32) :
+    (hcards : ∀ p ∈ seat.board.val, p.card.val < 34) :
     Game.legal_actions_loop3 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize
@@ -275,7 +275,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
       simp only [clone_permanent, bind_ok]
-      have hcard : p.card.val < 32 := hcards p (by rw [hp]; exact List.getElem_mem _)
+      have hcard : p.card.val < 34 := hcards p (by rw [hp]; exact List.getElem_mem _)
       rw [land_refines p.card hcard]
       simp only [bind_ok]
       split_ifs with hland htapped
@@ -293,7 +293,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
     (hp : g.phase = .Block) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-      p.card.val < 32) :
+      p.card.val < 34) :
     Game.legal_actions g ⦃ r =>
       r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishBlocks, .Concede] ⦄ := by

@@ -16,16 +16,16 @@ def DefinitionWF (f : cards.Facts) : Prop :=
   f.rules_date = toStr "2026-12-13" ∧
   (match f.card_type with
     | .BasicLand => f.stats = none ∧ f.generic.val = 0 ∧ f.colored.val = 0 ∧
-        match f.ability with | .BasicMana c => c = f.color | .Vanilla | .Keywords _ => False
+        match f.ability with | .BasicMana c => c = f.color | .Vanilla | .Keywords _ | .GraveyardTrample _ => False
     | .Creature => f.stats = some (f.power,f.toughness) ∧ 0 < f.toughness.val ∧
-        match f.ability with | .Vanilla | .Keywords _ => True | .BasicMana _ => False)
+        match f.ability with | .Vanilla | .Keywords _ | .GraveyardTrample _ => True | .BasicMana _ => False)
 
 /-- The approved registry boundary is finite and revision-bound, not an axiom
 about arbitrary parsed data. This checks the actual extracted executable table. -/
 theorem registry_well_formed :
     (cards.CATALOG.val.map (·.oracle_id)).Nodup ∧
     (cards.CATALOG.val.map (·.name)).Nodup ∧
-    ∀ i : Fin 32, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
+    ∀ i : Fin 34, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
       DefinitionWF f ∧ ∃ (kind : registry.CardType) (layout : registry.Layout)
         (ability : registry.Ability) (cost : registry.ManaCost),
         f.card_type = kind ∧ f.layout = layout ∧ f.ability = ability ∧ f.cost = cost := by
@@ -61,20 +61,20 @@ theorem card_clone (c : cards.Card) : cards.Card.Insts.CoreCloneClone.clone c = 
 
 /-- Audit the actual extracted constant as well as its lookup function. -/
 theorem table :
-    cards.CATALOG.val.length = 32 ∧
+    cards.CATALOG.val.length = 34 ∧
     cards.CATALOG.val.map (fun (f : cards.Facts) =>
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val)) = Foundation.numericFacts := by
   decide +kernel
 
 /-- Closed-index facts and land classification, with exact numeric facts, names
-and colors. Fin 32 is the public supported card domain, not a per-move premise. -/
-theorem card (id : Fin 32) :
+and colors. Fin 34 is the public supported card domain, not a per-move premise. -/
+theorem card (id : Fin 34) :
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val) = Foundation.numericFacts[id.val]!) ∧
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       f.name = toStr Foundation.cardNames[id.val]!
         (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
-      f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29) then .Green else .White)) ∧
+      f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29 || id.val = 32 || id.val = 33) then .Green else .White)) ∧
     cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) = .ok (id.val = 0 || id.val = 7 || id.val = 19) := by
   exact ⟨Foundation.catalog_refines id,Foundation.catalog_identity_refines id,Foundation.land_refines id⟩
 
@@ -98,7 +98,20 @@ theorem deck_data :
     cards.REGISTRY_FIXTURE_DECK.val = Foundation.deckList .RegistryFixture ∧
     cards.REACH_FIXTURE_DECK.val = Foundation.deckList .ReachFixture ∧
     cards.FLYING_FIXTURE_DECK.val = Foundation.deckList .FlyingFixture ∧
-    cards.HASTE_FIXTURE_DECK.val = Foundation.deckList .HasteFixture := by
-  simp [cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, Foundation.deckList]
+    cards.HASTE_FIXTURE_DECK.val = Foundation.deckList .HasteFixture ∧
+    cards.STRIKE_FIXTURE_DECK.val = Foundation.deckList .StrikeFixture ∧
+    cards.VENOM_FIXTURE_DECK.val = Foundation.deckList .VenomFixture ∧
+    cards.RAPTOR_FIXTURE_DECK.val = Foundation.deckList .RaptorFixture := by
+  simp [cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, cards.STRIKE_FIXTURE_DECK, cards.VENOM_FIXTURE_DECK, cards.RAPTOR_FIXTURE_DECK, Foundation.deckList]
+
+/-- The small extracted data constants are exactly the executable table entries. -/
+theorem definition_data : cards.CATALOG.val =
+    [cards.DEFINITION_0, cards.DEFINITION_1, cards.DEFINITION_2, cards.DEFINITION_3, cards.DEFINITION_4, cards.DEFINITION_5, cards.DEFINITION_6, cards.DEFINITION_7, cards.DEFINITION_8, cards.DEFINITION_9, cards.DEFINITION_10, cards.DEFINITION_11, cards.DEFINITION_12, cards.DEFINITION_13, cards.DEFINITION_14, cards.DEFINITION_15, cards.DEFINITION_16, cards.DEFINITION_17, cards.DEFINITION_18, cards.DEFINITION_19, cards.DEFINITION_20, cards.DEFINITION_21, cards.DEFINITION_22, cards.DEFINITION_23, cards.DEFINITION_24, cards.DEFINITION_25, cards.DEFINITION_26, cards.DEFINITION_27, cards.DEFINITION_28, cards.DEFINITION_29, cards.DEFINITION_30, cards.DEFINITION_31, cards.DEFINITION_32, cards.DEFINITION_33] := by
+  simp [cards.CATALOG]
+
+/-- The safe query guard agrees with the actual extracted table extent. -/
+theorem definition_count : cards.DEFINITION_BOUND.val = cards.CATALOG.val.length ∧
+    cards.CATALOG.val.length = 34 := by
+  decide +kernel
 
 end Catalog

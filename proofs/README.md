@@ -188,7 +188,7 @@ require the unchanged full verification and independent review gates.
 
 ## Intrinsic combat (GH-32)
 
-The current domain has 22 exact definitions and six fixed forty-card constructors,
+The GH-32 domain has 22 exact definitions and six fixed forty-card constructors,
 covering all 36 ordered pairings. `Keywords`, `AttackEligibility` and
 `FlyingLegality` refine the actual extracted intrinsic abilities and lookup
 helpers. The initialized composition derives their conditions and preserves
@@ -199,3 +199,19 @@ distinguish these supported forms from future effects and arbitrary card data.
 The tap-symbol predicate is refined; no creature activated action is supplied
 by this stage. All prior proof, freshness, dependency and exact-candidate delivery
 gates remain mandatory.
+
+
+## Advanced combat (GH-33)
+
+The supported registry has 34 definitions and nine forty-card constructors. Shared
+first/double-strike participation, per-step simultaneous ledgers, survivor pruning,
+trample/deathtouch allocation, lifelink and the Forest-conditioned graveyard grant
+are extracted from the actual Rust implementation. Named data constants avoid a
+single oversized table elaboration; `Catalog.definition_data` binds every constant
+to the executable table, and `Catalog.definition_count` binds its safe-query guard.
+`RegistryData` only provides simplification attributes for those extracted data.
+
+The complete proof graph is checked for this domain. See the
+[advanced combat evidence](../docs/proof-combat-advanced.md) for the actual source,
+initialized composition, axiom/dependency audits and reference discrepancies.
+All prior required roots and coverage/dependency/axiom/freshness gates remain.

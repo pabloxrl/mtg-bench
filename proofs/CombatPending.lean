@@ -25,9 +25,9 @@ def Next (g : Game) (r : Option Usize) : Prop :=
       ∃ c, g.combat.val[i.val]? = some c ∧ Pending g c ∧
         ∀ j < i.val, ∀ d, g.combat.val[j]? = some d → ¬Pending g d
 
-theorem power_facts (c : cards.Card) (hc : c.val < 32) :
+theorem power_facts (c : cards.Card) (hc : c.val < 34) :
     (facts c).power.val = TwoDeck.power c.val ∧ TwoDeck.power c.val ≤ 5 := by
-  have hf : ∀ i : Fin 32,
+  have hf : ∀ i : Fin 34,
       (cards.CATALOG.val[i.val]!).power.val = TwoDeck.power i.val ∧ TwoDeck.power i.val ≤ 5 := by
     intro i; fin_cases i <;> decide +kernel
   exact hf ⟨c.val, hc⟩
@@ -46,7 +46,7 @@ theorem power_lookup {decks g} (h : Inv decks g) (p : Permanent) (hp : p ∈ boa
     simp [he]
 
 theorem attacker {decks g} (h : Inv decks g) (c : Combat) (hc : c ∈ g.combat.val) :
-    ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 32 ∧
+    ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 34 ∧
       c.assigned_player.val + total c.assigned.val ≤ TwoDeck.power p.card.val := by
   have he := (CombatState.entries h.valid (TwoDeck.combat c) (List.mem_map.mpr ⟨c, hc, rfl⟩)).1
   obtain ⟨a, ha, hid, hland, ht, hs, hsum⟩ := he
@@ -74,9 +74,9 @@ theorem assignment_bound {decks g} (h : Inv decks g) (c : Combat) (hc : c ∈ g.
 structure Domain (g : Game) : Prop where
   combat_bound : g.combat.length ≤ 40
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40
-  active_cards : ∀ p ∈ board g, p.card.val < 32
+  active_cards : ∀ p ∈ board g, p.card.val < 34
   unique : ∀ p ∈ board g, ∀ q ∈ board g, p.id = q.id → p = q
-  attackers : ∀ c ∈ g.combat.val, ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 32 ∧
+  attackers : ∀ c ∈ g.combat.val, ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 34 ∧
     c.assigned_player.val + total c.assigned.val ≤ TwoDeck.power p.card.val
   assignments : ∀ c ∈ g.combat.val, c.assigned.length ≤ 40 ∧ c.assigned_player.val + total c.assigned.val ≤ 5
 

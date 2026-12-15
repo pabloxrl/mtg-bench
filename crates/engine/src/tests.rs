@@ -982,65 +982,20 @@ fn damage_keyword_queries_cover_zero_damage_and_combined_trample_deathtouch() {
     .deals_in_step(false, true));
 }
 
-// Development fixtures exercise the production transitions with real definitions.
-// They are deliberately not Deck variants or CLI choices until composition proofs
-// cover their constructors. Each recipe is forty cards, including sixteen lands.
+// Production constructors: all nine supported fixture recipes have forty cards.
 fn advanced_fixture(seed: u64, recipes: [usize; 2]) -> Game {
-    let mut g = Game::new(seed, [Deck::Green, Deck::Green]);
-    g.rng = seed;
-    for (p, recipe) in recipes.into_iter().enumerate() {
-        let (land, creatures): (&str, &[(&str, usize)]) = match recipe {
-            0 => (
-                "Plains",
-                &[
-                    ("Youthful Knight", 4),
-                    ("Tundra Wolves", 4),
-                    ("Fencing Ace", 4),
-                    ("Daybreak Chaplain", 4),
-                    ("Trained Caracal", 4),
-                    ("Serra Angel", 4),
-                ],
-            ),
-            1 => (
-                "Forest",
-                &[
-                    ("Sedge Scorpion", 8),
-                    ("Moss Viper", 8),
-                    ("Stampeding Rhino", 8),
-                ],
-            ),
-            2 => (
-                "Mountain",
-                &[("Ridgetop Raptor", 12), ("Charging Monstrosaur", 12)],
-            ),
-            _ => {
-                let deck = match recipe {
-                    3 => Deck::Green,
-                    4 => Deck::White,
-                    5 => Deck::FlyingFixture,
-                    6 => Deck::ReachFixture,
-                    7 => Deck::HasteFixture,
-                    _ => Deck::RegistryFixture,
-                };
-                g.seats[p] = Seat::new(deck, &mut g.rng);
-                continue;
-            }
-        };
-        let mut library = vec![card(land); 16];
-        for &(name, count) in creatures {
-            library.extend(vec![card(name); count]);
-        }
-        assert_eq!(library.len(), 40);
-        shuffle(&mut library, &mut g.rng);
-        g.seats[p] = Seat {
-            life: 20,
-            hand: draw_seven(&mut library),
-            library,
-            graveyard: vec![],
-            board: vec![],
-        };
-    }
-    g
+    let decks = [
+        Deck::StrikeFixture,
+        Deck::VenomFixture,
+        Deck::RaptorFixture,
+        Deck::Green,
+        Deck::White,
+        Deck::FlyingFixture,
+        Deck::ReachFixture,
+        Deck::HasteFixture,
+        Deck::RegistryFixture,
+    ];
+    Game::new(seed, [decks[recipes[0]], decks[recipes[1]]])
 }
 #[test]
 fn advanced_forty_card_fixture_complete_games_and_replay() {
@@ -1082,4 +1037,74 @@ fn advanced_forty_card_fixture_complete_games_and_replay() {
             }
         }
     }
+}
+
+#[test]
+fn graveyard_grant_enables_deathtouch_trample_against_multiple_blockers() {
+    for forest in [false, true] {
+        for own_grave in [false, true] {
+            let mut g = ready();
+            if forest {
+                put(&mut g, Player::One, "Forest");
+            }
+            g.seats[if own_grave { 0 } else { 1 }]
+                .graveyard
+                .push(card("Brawn"));
+            let a = put(&mut g, Player::One, "Greater Basilisk");
+            let b = put(&mut g, Player::Two, "Giant Spider");
+            let c = put(&mut g, Player::Two, "Grizzly Bears");
+            start_combat(&mut g, &[a], &[(b, a), (c, a)]);
+            let face = Action::AssignPlayer { attacker: a };
+            assert!(!g.legal_actions().contains(&face));
+            assign(&mut g, a, c, 1);
+            assert!(!g.legal_actions().contains(&face));
+            assign(&mut g, a, b, 1);
+            assert_eq!(g.legal_actions().contains(&face), forest && own_grave);
+            if forest && own_grave {
+                g.apply(Player::One, face).unwrap();
+                assert_eq!(g.seats[1].life, 19);
+            } else {
+                let before = g.clone();
+                assert!(g.apply(Player::One, face).is_err());
+                assert_eq!(g, before);
+                assign(&mut g, a, b, 1);
+                assert_eq!(g.seats[1].life, 20);
+            }
+            assert!(g.permanent(Player::Two, b).is_none());
+            assert!(g.permanent(Player::Two, c).is_none());
+            assert_eq!(g.permanent(Player::One, a).unwrap().damage, 4);
+        }
+    }
+}
+
+#[test]
+fn graveyard_grant_begins_between_damage_steps() {
+    // All cards belong to the venom/strike compositions. Brawn dies during the
+    // automatically resolved early step; the Basilisk gets trample for normal.
+    let mut g = ready();
+    put(&mut g, Player::One, "Forest");
+    let brawn = put(&mut g, Player::One, "Brawn");
+    let basilisk = put(&mut g, Player::One, "Greater Basilisk");
+    let knight = put(&mut g, Player::Two, "Youthful Knight");
+    let wolves = put(&mut g, Player::Two, "Tundra Wolves");
+    let other_wolves = put(&mut g, Player::Two, "Tundra Wolves");
+    assert!(!g.attacker_trample(card("Greater Basilisk")));
+    start_combat(
+        &mut g,
+        &[brawn, basilisk],
+        &[(knight, brawn), (wolves, brawn), (other_wolves, basilisk)],
+    );
+    assert!(g.permanent(Player::One, brawn).is_none());
+    assert_eq!(g.phase, Phase::Damage);
+    assert!(!g.first_damage_step);
+    assert!(g.attacker_trample(card("Greater Basilisk")));
+    assert_eq!(g.permanent(Player::One, basilisk).unwrap().damage, 1);
+    assign(&mut g, basilisk, other_wolves, 1);
+    for _ in 0..2 {
+        g.apply(Player::One, Action::AssignPlayer { attacker: basilisk })
+            .unwrap();
+    }
+    assert_eq!(g.phase, Phase::Main2);
+    assert_eq!(g.seats[1].life, 18);
+    assert!(g.permanent(Player::Two, other_wolves).is_none());
 }

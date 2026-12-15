@@ -25,7 +25,23 @@ public final class ForgeAdapter {
     static JsonObject scenario;
     static Game game;
     static int cursor, callbacks;
-    static int blockPrefix=-1;
+    static final Map<String,Integer> damagePrefixes = new HashMap<>();
+    static final Set<String> sampledDamage = new HashSet<>();
+    static final Map<String,Map<String,Map<String,Integer>>> stepAllocations = new HashMap<>();
+    static boolean allocationAction() { return kind().equals("Assign") || kind().equals("AssignPlayer"); }
+    static void collectAllocations(int attackerSeat) {
+        stepAllocations.clear(); damagePrefixes.clear(); sampledDamage.clear();
+        while (cursor<scenario.getAsJsonArray("actions").size() && allocationAction()) {
+            JsonObject action=next();
+            if (action.get("player").getAsInt()!=attackerSeat) throw new IllegalStateException("Wrong allocating player");
+            String step=action.has("damage_step") ? action.get("damage_step").getAsString() : "normal";
+            damagePrefixes.putIfAbsent(step,cursor);
+            stepAllocations.computeIfAbsent(step,k->new HashMap<>())
+                .computeIfAbsent(action.get("attacker").getAsString(),k->new HashMap<>())
+                .merge(kind().equals("AssignPlayer") ? "player" : action.get("blocker").getAsString(),1,Integer::sum);
+            consume(cursor);
+        }
+    }
     static final BitSet consumed=new BitSet();
     static final Map<Integer,Deque<JsonArray>> permutations=new HashMap<>();
     static void consume(int index) {
@@ -47,7 +63,6 @@ public final class ForgeAdapter {
     static final Map<String,Integer> ids = new LinkedHashMap<>();
     static final Map<Integer,String> copies = new HashMap<>();
     static final List<Object> checkpoints = new ArrayList<>();
-    static final Map<String,Map<String,Integer>> allocations = new HashMap<>();
     static JsonObject next() {
         if (cursor >= scenario.getAsJsonArray("actions").size()) throw new IllegalStateException("Trace exhausted");
         return scenario.getAsJsonArray("actions").get(cursor).getAsJsonObject();
@@ -152,9 +167,7 @@ public final class ForgeAdapter {
                 Player defender=game.getPlayers().get(next().get("player").getAsInt());
                 if (!CombatUtil.canBlock(defender,game.getCombat())) consume(cursor);
             }
-            if (game.getStack().isEmpty() && game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS) && blockPrefix>=0) {
-                Map<String,Object> state=rawState(); state.put("action_prefix_length",blockPrefix); checkpoints.add(state);
-            }
+
             if (game.getStack().isEmpty() && game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_ATTACKERS) &&
                 game.getCombat()!=null && !game.getCombat().getAttackers().isEmpty()) checkpoints.add(rawState());
             if (game.getStack().isEmpty() && game.getPhaseHandler().getPlayerTurn()==player &&
@@ -221,7 +234,7 @@ public final class ForgeAdapter {
             return remaining.isPaid();
         }
         @Override public void declareAttackers(Player p,Combat combat) {
-            blockPrefix=-1;
+            damagePrefixes.clear(); sampledDamage.clear(); stepAllocations.clear();
             while (kind().equals("Attack")) {
                 if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong attacking player");
                 Card c=card(next().get("card").getAsString());
@@ -251,21 +264,32 @@ public final class ForgeAdapter {
                 combat.addBlocker(attacker,blocker); consume(cursor);
             }
             if (!kind().equals("FinishBlocks")) throw new IllegalStateException("Missing FinishBlocks"); consume(cursor);
-            blockPrefix=cursor<scenario.getAsJsonArray("actions").size() && kind().equals("Assign") ? cursor : -1;
-            allocations.clear();
-            while (cursor<scenario.getAsJsonArray("actions").size() && kind().equals("Assign")) {
-                if (next().get("player").getAsInt()!=1-seat) throw new IllegalStateException("Wrong allocating player");
-                allocations.computeIfAbsent(next().get("attacker").getAsString(),k->new HashMap<>())
-                    .merge(next().get("blocker").getAsString(),1,Integer::sum); consume(cursor);
-            }
+            collectAllocations(1-seat);
         }
+
         @Override public Map<Card,Integer> assignCombatDamage(Card attacker,CardCollectionView blockers,CardCollectionView remaining,int damage,GameEntity defender,boolean override) {
+            String step=game.getPhaseHandler().is(PhaseType.COMBAT_FIRST_STRIKE_DAMAGE) ? "early" : "normal";
+            if (damagePrefixes.containsKey(step) && sampledDamage.add(step)) {
+                Map<String,Object> state=rawState(); state.put("action_prefix_length",damagePrefixes.get(step));
+                state.put("before_damage",true); state.put("first_damage_step",step.equals("early")); checkpoints.add(state);
+            }
             Map<Card,Integer> result=new LinkedHashMap<>();
             if (blockers.isEmpty()) { result.put(null,damage); return result; }
-            Map<String,Integer> choice=allocations.get(stable(attacker));
+            Map<String,Integer> choice=stepAllocations.getOrDefault(step,Collections.emptyMap()).get(stable(attacker));
             if (choice==null && blockers.size()==1) { result.put(blockers.get(0),damage); return result; }
             if (choice==null) throw new IllegalStateException("Missing damage allocation");
             for (Card blocker:blockers) result.put(blocker,choice.getOrDefault(stable(blocker),0));
+            int face=choice.getOrDefault("player",0);
+            if (face>0) {
+                if (!attacker.hasKeyword(forge.game.keyword.Keyword.TRAMPLE)) throw new IllegalStateException("Native source lacks trample");
+                for (Card blocker:blockers) {
+                    int lethal=blocker.getExcessDamageValue(attacker.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH));
+                    if (result.get(blocker)<lethal) throw new IllegalStateException("Native lethal allocation not met");
+                }
+            }
+            result.put(null,face);
+            if (result.values().stream().mapToInt(Integer::intValue).sum()!=damage)
+                throw new IllegalStateException("Allocation does not exhaust native combat damage");
             return result;
         }
         @Override public CardCollectionView chooseCardsToDiscardToMaximumHandSize(int count) {
@@ -309,6 +333,7 @@ public final class ForgeAdapter {
         List<RegisteredPlayer> registrations=new ArrayList<>();
         for (int p=0;p<2;p++) registrations.add(new RegisteredPlayer(new Deck()).setPlayer(new Lobby(p)));
         GameRules rules=new GameRules(GameType.Constructed);
+        rules.setOrderCombatants(false); // CR 510.1c after the November 2024 revision
         game=new Game(registrations,rules,new Match(rules,registrations,"controlled"));
         for (int p=0;p<2;p++) {
             Player player=game.getPlayers().get(p);

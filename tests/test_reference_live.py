@@ -80,6 +80,34 @@ class LiveComparisonTests(unittest.TestCase):
         self.assertTrue(any(d['field'].endswith('.summoning_sick')
                             for d in result['first_divergence']['differences']))
 
+    def test_damage_step_identity_and_between_step_checkpoint(self):
+        early = dict(self.scenario['checkpoints'][0], phase='Damage', first_damage_step=True)
+        normal = dict(early, first_damage_step=False)
+        self.scenario['actions'] = [{'kind': 'Assign'}, {'kind': 'AssignPlayer'}]
+        self.scenario['checkpoints'] = [early, normal, self.scenario['checkpoints'][-1]]
+        self.raw['action_prefix_length'] = self.raw['terminal']['action_prefix_length'] = 2
+        observed = self.raw['raw_checkpoints'][0]
+        observed.update(step='FIRST_COMBAT_DAMAGE', before_damage=True, first_damage_step=True)
+        with self.assertRaisesRegex(ComparisonFailure, r'\[1\]'):
+            compare_live(self.scenario, self.raw, 'xmage')
+        second = deepcopy(observed)
+        second.update(action_prefix_length=1, step='COMBAT_DAMAGE', first_damage_step=False)
+        self.raw['raw_checkpoints'].append(second)
+        self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
+        second['first_damage_step'] = True
+        result = compare_live(self.scenario, self.raw, 'xmage')
+        self.assertEqual(result['first_divergence']['checkpoint'], 1)
+        self.assertEqual(result['first_divergence']['differences'][0]['field'], '$.first_damage_step')
+
+    def test_early_lethal_native_phase_is_terminal_not_another_allocation(self):
+        self.scenario['checkpoints'][-1]['phase'] = 'Main2'
+        self.raw['terminal']['step'] = 'FIRST_COMBAT_DAMAGE'
+        self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
+        self.raw['terminal']['combat'] = [{'attacker': 'a', 'blockers': [], 'blocked': True}]
+        result = compare_live(self.scenario, self.raw, 'xmage')
+        self.assertEqual(result['first_divergence']['checkpoint'], 1)
+        self.assertEqual(result['first_divergence']['differences'][0]['field'], '$.combat.length')
+
     def test_terminal_combat_not_discarded(self):
         self.raw['terminal']['combat'] = [{'attacker': 'a', 'blockers': [], 'blocked': False}]
         self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['first_divergence']['checkpoint'], 1)

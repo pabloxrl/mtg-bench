@@ -96,6 +96,12 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
     simp only [CombatPending.Pending,CombatPending.attackPower,CombatPending.board,AdvancedParticipation.eligible,e.first_step,e.early,e.active,hb]
+  have ht : ∀ source, AdvancedGrant.available g source = AdvancedGrant.available h source := by
+    intro source
+    have hg := e.graveyards g.active
+    change (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).graveyard =
+      (TwoDeck.atPlayer h.seats (TwoDeck.player g.active)).graveyard at hg
+    simp only [AdvancedGrant.available,← e.active,hb,hg]
   have choices : ∀ c, AdvancedMenus.choices g c = AdvancedMenus.choices h c := by
     intro c
     have hl : ∀ source, AdvancedTrample.lethalAt g c source = AdvancedTrample.lethalAt h c source := by
@@ -103,7 +109,7 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
       funext j
       simp only [AdvancedTrample.lethalAt,AdvancedSurvivors.board,e.active,hb]
     simp only [AdvancedMenus.choices,AdvancedTrample.permitted,AdvancedTrample.allLethal,
-      hl,AdvancedSurvivors.board,e.active,hb]
+      hl,ht,AdvancedSurvivors.board,e.active,hb]
     rfl
   have next : ∀ i, CombatPending.Next g i → CombatPending.Next h i := by
     intro i hi

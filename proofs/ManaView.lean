@@ -76,19 +76,30 @@ theorem lethal_equal {g h} (e : Same g h) (c : Combat) (source : cards.Card) (j 
     cases hh : (TwoDeck.atPlayer h.seats (TwoDeck.player (Foundation.other g.active))).board.val.find? (fun p => p.id == c.blockers.val[j]!) <;>
     simpa only [hg,hh,Option.map_none,Option.map_some,Option.getD_none,Option.getD_some] using result
 
+theorem trample_equal {g h} (e : Same g h) (source : cards.Card) :
+    AdvancedGrant.available g source = AdvancedGrant.available h source := by
+  have hb := congrArg (fun ps : List Permanent => ps.any (fun p => p.card.val == 0)) (e.boards g.active).1
+  simp only [board,List.any_map,Function.comp_def,card] at hb
+  have hg := e.graveyard g.active
+  unfold AdvancedGrant.available
+  rw [← e.active]
+  change (_ || ((TurnCleanup.seatAt g g.active).graveyard.val.any _ && (ManaGame.boardAt g g.active).any _)) =
+    (_ || ((TurnCleanup.seatAt h g.active).graveyard.val.any _ && (ManaGame.boardAt h g.active).any _))
+  rw [hg,hb]
+
 theorem permitted_equal {g h} (e : Same g h) (c : Combat) :
     AdvancedTrample.permitted g c = AdvancedTrample.permitted h c := by
   have hall : ∀ source n, AdvancedTrample.allLethal g c source n = AdvancedTrample.allLethal h c source n := by
     intros; unfold AdvancedTrample.allLethal
     congr 1; funext j; exact lethal_equal e c _ j
   have he := lookup_equal e g.active c.attacker
-  have he' := congrArg (fun o => o.map (fun p => TwoDeck.trample p.card.val &&
+  have he' := congrArg (fun o => o.map (fun p => AdvancedGrant.available g p.card &&
     AdvancedTrample.allLethal g c p.card c.blockers.length)) he
   simp only [Option.map_map,Function.comp_def,card] at he'
   unfold AdvancedTrample.permitted
   rw [← e.active]
   have result := congrArg (fun o : Option Bool => o.getD false) he'
-  simp only [ManaGame.boardAt,TurnCleanup.seatAt,AdvancedSurvivors.board,hall] at result ⊢
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,AdvancedSurvivors.board,hall,trample_equal e] at result ⊢
   cases hg : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) <;>
     cases hh : (TwoDeck.atPlayer h.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) <;>
     simpa only [hg,hh,Option.map_none,Option.map_some,Option.getD_none,Option.getD_some] using result

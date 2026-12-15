@@ -10,8 +10,9 @@ this stage does not introduce zone-change triggers or last-known information.
 `data/registry-reviewed.json` assigns executable operations to exact Oracle IDs and
 content revisions, plus ordered forty-card deck recipes referencing those IDs.
 The original source catalog and separately fetched printings are identified
-explicitly. The overlay supports vanilla creatures, the four intrinsic combat
-keywords described below, and intrinsic basic-land mana, never arbitrary Oracle prose.
+explicitly. The overlay supports vanilla creatures, the nine intrinsic combat
+keywords described below, intrinsic basic-land mana, and the exact typed
+graveyard/Forest trample program. Arbitrary Oracle prose is rejected.
 
 Run `./scripts/compile-registry` to compile the overlay into
 `crates/engine/src/registry.tsv`, `decks.tsv` and `registry_data.rs`. The latter contains data
@@ -69,7 +70,7 @@ No handwritten replacement for generated Lean is used.
 
 The supported registry is deliberately finite and revision-bound. Catalog proofs
 check exact facts/identities and explicit well-formedness of the extracted table.
-The composition specification distinguishes all six constructors and constrains
+The composition specification distinguishes all nine constructors and constrains
 reachable card IDs to that table. Initialization, conservation, bounded resources,
 observations and whole-game composition must pass for every fixture as well as both
 original decks. This is not a theorem about arbitrary loaded registries, arbitrary
@@ -132,3 +133,25 @@ each, alternating the existing deterministic bot and random legal-action policy.
 Every game must terminate without truncation, preserve invariants and rejected-call
 atomicity, and replay identically. These tests supplement the required extracted
 refinement and actual reference-engine gates; they do not substitute for them.
+
+
+## Advanced combat fixtures (GH-33)
+
+Shared typed operations add first strike, double strike, trample, deathtouch and
+lifelink. The static `graveyard_trample_if_forest` operation may follow intrinsic
+keywords. Its compiler accepts only the exact reviewed condition and effect;
+changed zones, land conditions and beneficiaries are rejected. Basic-land
+subtypes must match their mana color, binding the Forest condition to the actual
+supported definitions. See [advanced combat](proof-combat-advanced.md) for proof
+status, initialized composition and live reference boundaries.
+
+| Fixture command | Forty-card composition |
+| --- | --- |
+| `strike` | 16 Plains; four each Youthful Knight, Tundra Wolves, Fencing Ace, Daybreak Chaplain, Trained Caracal, Serra Angel |
+| `venom` | 16 Forest; four each Sedge Scorpion, Moss Viper, Stampeding Rhino, Brawn, Greater Basilisk, Giant Spider |
+| `raptor` | 16 Mountain; 12 Ridgetop Raptor; 12 Charging Monstrosaur |
+
+These remain mechanic fixtures, not the five final milestone decks. All six
+predecessor recipes retain their order. The research bridge fixture adds exact
+gameplay projections and printing identities from the retained source records;
+it does not invent legality observations for these twelve additions.

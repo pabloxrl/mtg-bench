@@ -41,6 +41,46 @@ def coverage(scenario):
             targets.add(action['blocker'])
             if len(targets) > 1:
                 seen.add('distributed-combat-damage')
+        if action['kind'] in ('Assign', 'AssignPlayer'):
+            source = _CARD_KEYWORDS[scenario['cards'][action['attacker']]]
+            if before.get('first_damage_step'):
+                if 'First strike' in source:
+                    seen.add('first-strike-allocation')
+                if 'Double strike' in source:
+                    seen.add('double-strike-early-allocation')
+            elif 'Double strike' in source and action['attacker'] in before.get('early_participants', []):
+                seen.add('double-strike-normal-allocation')
+            if action['kind'] == 'AssignPlayer':
+                seen.add('trample-player-allocation')
+                if 'Deathtouch' in source:
+                    seen.add('deathtouch-trample-player-allocation')
+                    group = next(c for c in before['combat'] if c['attacker'] == action['attacker'])
+                    if len(group['blockers']) > 1:
+                        seen.add('deathtouch-trample-multiple-blockers')
+        if before.get('first_damage_step') and not after.get('first_damage_step'):
+            before_ids = {c['id'] for board in before['boards'] for c in board}
+            after_ids = {c['id'] for board in after['boards'] for c in board}
+            if before_ids - after_ids:
+                seen.add('early-state-based-removal')
+            if after['phase'] == 'Damage':
+                seen.add('surviving-normal-step-choices')
+            for group in before['combat']:
+                if (group['blocked'] and group['blockers'] and
+                    not (set(group['blockers']) & after_ids) and group['attacker'] in after_ids and
+                    'Double strike' in _CARD_KEYWORDS[scenario['cards'][group['attacker']]]):
+                    seen.add('double-strike-after-last-blocker-removal')
+        if before['phase'] in ('Block', 'Damage'):
+            for player in (0, 1):
+                if after['life'][player] > before['life'][player]:
+                    seen.add('lifelink-life-gain')
+                    if after['outcome'] and after['outcome']['reason'] == 'Life':
+                        seen.add('lifelink-with-lethal-combat')
+                dead = set(after['zones'][player]['graveyard']) - set(before['zones'][player]['graveyard'])
+                for cid in dead:
+                    if 'Lifelink' in _CARD_KEYWORDS[scenario['cards'][cid]] and after['life'][player] > before['life'][player]:
+                        seen.add('lifelink-on-dying-creature')
+                    if scenario['cards'][cid] == 'Brawn' and before.get('first_damage_step'):
+                        seen.add('graveyard-trample-grant-between-steps')
         if action['kind'] == 'Mulligan':
             seen.add('mulligan-declaration')
             mulligans[action['player']] += 1

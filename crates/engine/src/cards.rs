@@ -14,6 +14,9 @@ pub enum Deck {
     ReachFixture,
     FlyingFixture,
     HasteFixture,
+    StrikeFixture,
+    VenomFixture,
+    RaptorFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
@@ -24,7 +27,10 @@ impl Deck {
             "reach" => Ok(Self::ReachFixture),
             "flying" => Ok(Self::FlyingFixture),
             "haste" => Ok(Self::HasteFixture),
-            _ => Err(format!("unsupported deck: {s}; choose green or white")),
+            "strike" => Ok(Self::StrikeFixture),
+            "venom" => Ok(Self::VenomFixture),
+            "raptor" => Ok(Self::RaptorFixture),
+            _ => Err(format!("unsupported deck: {s}; choose green, white, fixture, flying, reach, haste, strike, venom or raptor")),
         }
     }
     pub fn cards(self) -> Vec<Card> {
@@ -35,6 +41,9 @@ impl Deck {
             Self::ReachFixture => REACH_FIXTURE_DECK,
             Self::FlyingFixture => FLYING_FIXTURE_DECK,
             Self::HasteFixture => HASTE_FIXTURE_DECK,
+            Self::StrikeFixture => STRIKE_FIXTURE_DECK,
+            Self::VenomFixture => VENOM_FIXTURE_DECK,
+            Self::RaptorFixture => RAPTOR_FIXTURE_DECK,
         };
         Vec::from(definitions)
     }
@@ -74,11 +83,16 @@ impl Card {
     pub fn facts(self) -> Facts {
         CATALOG[self.0]
     }
+    /// Intrinsic keywords from the definition. Combat also evaluates supported
+    /// continuous grants from the current public game state.
     pub fn keywords(self) -> crate::keywords::Keywords {
         match self.facts().ability {
-            Ability::Keywords(value) => value,
+            Ability::Keywords(value) | Ability::GraveyardTrample(value) => value,
             _ => crate::keywords::Keywords::NONE,
         }
+    }
+    pub fn grants_graveyard_trample(self) -> bool {
+        self.0 < DEFINITION_BOUND && matches!(self.facts().ability, Ability::GraveyardTrample(_))
     }
     pub fn is_land(self) -> bool {
         matches!(self.facts().card_type, CardType::BasicLand)
@@ -118,6 +132,7 @@ impl Facts {
 // Rust itself validates the shipped artifact and its complete generated table.
 // This constant is not a game transition: the extracted boundary is the resulting
 // immutable table, with a finite checked identity and well-formedness proof.
+const _: () = assert!(DEFINITION_BOUND == DEFINITION_COUNT);
 const _: () = match crate::registry::load_reviewed(ARTIFACT) {
     Ok(_) => (),
     Err(_) => panic!("shipped registry is invalid or generated definitions drifted"),
@@ -131,7 +146,10 @@ const _: () = assert!(crate::registry::valid_decks(
         REGISTRY_FIXTURE_DECK,
         REACH_FIXTURE_DECK,
         FLYING_FIXTURE_DECK,
-        HASTE_FIXTURE_DECK
+        HASTE_FIXTURE_DECK,
+        STRIKE_FIXTURE_DECK,
+        VENOM_FIXTURE_DECK,
+        RAPTOR_FIXTURE_DECK
     ],
     DEFINITION_COUNT,
 ));

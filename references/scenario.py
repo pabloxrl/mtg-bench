@@ -59,7 +59,10 @@ def compile_trace(name, states, actions):
                 'zones': deepcopy(zones), 'boards': boards,
                 'combat': [{'attacker': permanent_ids[c['attacker']],
                             'blockers': [permanent_ids[b] for b in c['blockers']],
-                            'blocked': c['blocked'], 'assigned': c['assigned']} for c in state['combat']],
+                            'blocked': c['blocked'], 'assigned': c['assigned'],
+                            'assigned_player': c['assigned_player']} for c in state['combat']],
+                'first_damage_step': state['first_damage_step'],
+                'early_participants': [permanent_ids[i] for i in state['early_participants']],
                 'outcome': None if outcome is None else {
                     'winner': ['One', 'Two'].index(outcome['winner']), 'reason': outcome['reason']}}
 
@@ -108,8 +111,12 @@ def compile_trace(name, states, actions):
             action['card'] = permanent_ids[raw['value']]
         elif kind in ('Block', 'Assign'):
             action.update({key: permanent_ids[raw[key]] for key in ('attacker', 'blocker')})
+        elif kind == 'AssignPlayer':
+            action['attacker'] = permanent_ids[raw['attacker']]
         elif kind not in ('Keep', 'Mulligan', 'Pass', 'FinishAttacks', 'FinishBlocks', 'Concede'):
             raise ValueError(f'Unsupported action {kind}')
+        if kind in ('Assign', 'AssignPlayer'):
+            action['damage_step'] = 'early' if before['first_damage_step'] else 'normal'
         # A mulligan round may redraw either or both players. Record actual complete
         # permutations, not a purported cross-language RNG seed.
         shuffles = {}

@@ -10,14 +10,14 @@ def allowed (board : List Permanent) (blocker : cards.Card) (attacker : U8) : Bo
 
 structure Domain (g : Game) : Prop where
   bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40
-  cards : ∀ a ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, a.card.val < 32
+  cards : ∀ a ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, a.card.val < 34
   unique : ∀ a ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
     ∀ b ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, a.id = b.id → a = b
   attackers : ∀ c ∈ g.combat.val,
     ∃ a ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, a.id = c.attacker
 
 @[step] theorem refines (g : Game) (d : Domain g) (blocker : cards.Card)
-    (hb : blocker.val < 32) (c : Combat) (hc : c ∈ g.combat.val) :
+    (hb : blocker.val < 34) (c : Combat) (hc : c ∈ g.combat.val) :
     Game.flying_block_legal g blocker c.attacker ⦃ r =>
       r = allowed (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val blocker c.attacker ⦄ := by
   obtain ⟨a, ha, hid⟩ := d.attackers c hc

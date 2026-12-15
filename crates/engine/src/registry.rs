@@ -19,6 +19,8 @@ pub enum Ability {
     Vanilla,
     Keywords(crate::keywords::Keywords),
     BasicMana(Color),
+    /// Intrinsic keywords plus the graveyard/Forest-conditioned team grant.
+    GraveyardTrample(crate::keywords::Keywords),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ManaCost {
@@ -470,7 +472,8 @@ pub(crate) const fn compiled_matches<const N: usize>(
         }
         match (a.ability, b.ability) {
             (Ability::Vanilla, Ability::Vanilla) => {}
-            (Ability::Keywords(a), Ability::Keywords(b)) => {
+            (Ability::Keywords(a), Ability::Keywords(b))
+            | (Ability::GraveyardTrample(a), Ability::GraveyardTrample(b)) => {
                 if a.flying != b.flying
                     || a.reach != b.reach
                     || a.vigilance != b.vigilance
@@ -506,16 +509,18 @@ pub(crate) const fn compiled_matches<const N: usize>(
 /// Validate every generated constructor against the portable reviewed recipes.
 pub(crate) const fn valid_decks(
     text: &str,
-    decks: &[[crate::cards::Card; 40]; 6],
+    decks: &[[crate::cards::Card; 40]; 9],
     definitions: usize,
 ) -> bool {
     if text.len() > 4096 {
         return false;
     }
-    let names = ["green", "white", "fixture", "reach", "flying", "haste"];
+    let names = [
+        "green", "white", "fixture", "reach", "flying", "haste", "strike", "venom", "raptor",
+    ];
     let mut rest = text;
     let mut d = 0;
-    while d < 6 {
+    while d < 9 {
         let (line, tail, newline) = split(rest, b'\n');
         if !newline {
             return false;
@@ -554,7 +559,9 @@ pub(crate) const fn valid_decks(
 mod tests;
 
 /// Canonical comma-separated intrinsic keywords, in flying/reach/vigilance/haste
-/// then first_strike/double_strike/trample/deathtouch/lifelink order. Unknown, repeated, empty and reordered operations fail closed.
+/// then first_strike/double_strike/trample/deathtouch/lifelink order, followed by
+/// the optional graveyard_trample_if_forest static program. Unknown, repeated,
+/// empty and reordered operations fail closed.
 pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
     if same(text, "vanilla") {
         return Ok(Ability::Vanilla);
@@ -562,6 +569,7 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
     let mut keywords = crate::keywords::Keywords::NONE;
     let mut rest = text;
     let mut last = 0;
+    let mut graveyard_trample = false;
     loop {
         let (word, tail, more) = split(rest, b',');
         let order = if same(word, "flying") {
@@ -591,6 +599,9 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
         } else if same(word, "lifelink") {
             keywords.lifelink = true;
             9
+        } else if same(word, "graveyard_trample_if_forest") {
+            graveyard_trample = true;
+            10
         } else {
             return Err(RegistryError::Operation);
         };
@@ -603,5 +614,9 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
         }
         rest = tail;
     }
-    Ok(Ability::Keywords(keywords))
+    if graveyard_trample {
+        Ok(Ability::GraveyardTrample(keywords))
+    } else {
+        Ok(Ability::Keywords(keywords))
+    }
 }

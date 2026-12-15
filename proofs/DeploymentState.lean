@@ -37,10 +37,10 @@ def deploySeat (s : Seat) (i id : Nat) (ids : List Nat) : Seat :=
 
 theorem deck_length (white : mtg_engine.cards.Deck) : (deck white).length = 40 := by cases white <;> decide +kernel
 
-theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 32 := by
+theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 34 := by
   cases white <;> decide +kernel
 
-theorem positive_toughness : ∀ c : Fin 32, land c.val ∨ 0 < toughness c.val := by
+theorem positive_toughness : ∀ c : Fin 34, land c.val ∨ 0 < toughness c.val := by
   intro c; fin_cases c <;> simp [land, toughness]
 
 theorem seat_total {white s} (h : seatValid white s) :
@@ -48,7 +48,7 @@ theorem seat_total {white s} (h : seatValid white s) :
   have he := h.1.length_eq
   simpa [allCards, deck_length, Nat.add_assoc] using he
 
-theorem hand_supported {white s} (h : seatValid white s) {c : Nat} (hc : c ∈ s.hand) : c < 32 := by
+theorem hand_supported {white s} (h : seatValid white s) {c : Nat} (hc : c ∈ s.hand) : c < 34 := by
   apply deck_supported white c
   apply h.1.mem_iff.mp
   simp [allCards, hc]
@@ -69,7 +69,7 @@ theorem move_conserves (s : Seat) (i id : Nat) (ids : List Nat) (hi : i < s.hand
 theorem seat_preserved {white s} (h : seatValid white s) (i id : Nat) (ids : List Nat)
     (hi : i < s.hand.length) : seatValid white (deploySeat s i id ids) := by
   have ht := seat_total h
-  have hc : s.hand[i]! < 32 := hand_supported h (by simp [hi])
+  have hc : s.hand[i]! < 34 := hand_supported h (by simp [hi])
   have hpos := positive_toughness ⟨s.hand[i]!, hc⟩
   refine ⟨(move_conserves s i id ids hi).trans h.1, h.2.1, ?_, h.2.2.2.1,
     h.2.2.2.2.1, ?_, ?_⟩

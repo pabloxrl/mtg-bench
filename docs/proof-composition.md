@@ -1,8 +1,10 @@
-# Composed rules refinement and release audit (GH-9)
+# Composed rules refinement and release audit
 
-The candidate covers the existing green and white teaching decks, all four ordered
-pairings and every finite typed caller/action history. All twelve required rows
-now cite initialized composition proofs. Release acceptance still requires the
+The original GH-9 milestone covered green and white teaching decks and their four
+ordered pairings. The GH-33 extension covers nine fixed forty-card constructors
+and all 81 ordered pairings; its [evidence and scope](proof-combat-advanced.md)
+separate checked refinement from exact-candidate delivery gates. All twelve required rows retain
+initialized composition obligations for every finite typed caller/action history. Release acceptance still requires the
 full verification helper and fresh independent review on the exact committed
 candidate. A passing structural registry check alone is not release evidence.
 
@@ -110,7 +112,7 @@ legal with stack depth one. `PrioritySpell.initialized` connects every reachable
 cast to that decomposition and every closed quiet window, including optional
 mana activations. It proves the conservative 162-event bound, preserves explicit
 resource accounting and composes all subsequent instrumented histories and
-actual observations. This is the single vanilla-spell case of the closed pool.
+actual observations. This covers creature-spell resolution without responses in the closed pool.
 
 `AttackBatch` and `BlockBatch` prove both directions of the complete-choice
 language, including empty choices, every attacker ordering and multiple blockers
@@ -191,7 +193,7 @@ waived by registry status or by earlier evidence.
 
 ## Intrinsic-combat extension (GH-32)
 
-The extension's exact domain is the reviewed 22 definitions and six fixed
+The GH-32 extension's exact domain is the reviewed 22 definitions and six fixed
 forty-card recipes, including all 36 ordered pairings. `Keywords` relates the
 actual extracted data lookup and shared predicates to the independent intrinsic
 keyword interpretation. `AttackEligibility` relates declaration-history lookup;
@@ -215,3 +217,29 @@ in this stage. No theorem for these fixed definitions authorizes arbitrary
 research rows or other ability programs. The GH-9 evidence above is historical;
 GH-32 requires its own full verification and independent review of the final
 committed revision before integration.
+
+
+## Advanced combat extension (GH-33)
+
+The new domain contains 34 definitions and nine constructors (81 ordered pairs).
+An early-eligibility snapshot determines participation independently of damage
+amount. The shared transition relation includes pending allocation, normal damage,
+early terminal damage, early damage followed by normal choices, and automatic
+normal resolution. Survivors retain historical blocked status. Each step records
+all damage and lifelink gains before state-based removal and lethal-life checks.
+The static graveyard grant is re-evaluated in the surviving state.
+
+Initialized and preserved game invariants supply card, identity, assignment,
+life-clock and numeric bounds. Legal target matrices have blocker and player
+columns; only the player column requires trample and lethal blocker assignments.
+A complete step takes at most 201 actual API actions, two steps 402, and
+FinishBlocks plus completion 403. Canonical plans establish existence, while
+reverse batch proofs reconstruct matrices from actual API histories. Normal-step
+choices are retained after early deaths instead of assuming a fixed initial matrix.
+
+The public-information and resource-equivalence proofs must transport both the
+early snapshot and the public graveyard/Forest condition. Generic life loss remains
+a separate kernel operation; simultaneous combat credits lifelink before applying
+loss, with signed terminal-outcome agreement. See [checked evidence and delivery
+gates](proof-combat-advanced.md). Every new candidate still requires full
+verification and fresh independent review before integration.

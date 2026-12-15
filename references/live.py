@@ -21,6 +21,8 @@ def compare_live(scenario, raw, engine):
     for index, state in enumerate(scenario['checkpoints']):
         if state['phase'] in ('Main1', 'Main2'):
             required.add(index)
+        elif index and state['phase'] == 'Damage' and scenario['checkpoints'][index-1].get('first_damage_step') != state.get('first_damage_step'):
+            required.add(index)
         elif index and scenario['actions'][index-1]['kind'] in ('FinishAttacks', 'FinishBlocks'):
             if state['phase'] in ('Block', 'Damage'):
                 required.add(index)
@@ -38,7 +40,10 @@ def compare_live(scenario, raw, engine):
                  'POSTCOMBAT_MAIN': 'Main2', 'MAIN2': 'Main2',
                  'DECLARE_ATTACKERS': 'Block', 'COMBAT_DECLARE_ATTACKERS': 'Block',
                  'DECLARE_BLOCKERS': 'Damage', 'COMBAT_DECLARE_BLOCKERS': 'Damage',
-                 'COMBAT_DAMAGE': 'Main2', 'DRAW': 'Main1'}.get(native_phase)
+                 'COMBAT_DAMAGE': 'Main2', 'FIRST_COMBAT_DAMAGE': 'Main2',
+                 'COMBAT_FIRST_STRIKE_DAMAGE': 'Main2', 'DRAW': 'Main1'}.get(native_phase)
+        if observed.get('before_damage'):
+            phase = 'Damage'
         if phase is None:
             raise ComparisonFailure(f'{engine}: unsupported checkpoint phase {native_phase}')
         def combat(values):
@@ -51,6 +56,9 @@ def compare_live(scenario, raw, engine):
                'active': observed['active'],
                'actor': 1-observed['active'] if phase == 'Block' else observed['active'],
                'combat': combat(observed['combat'])}
+        if observed.get('before_damage'):
+            want['first_damage_step'] = expected.get('first_damage_step', False)
+            got['first_damage_step'] = observed['first_damage_step']
         diff = differences(want, got)
         if diff:
             divergent = {'checkpoint': index, 'action_prefix': scenario['actions'][:index], 'differences': diff}
