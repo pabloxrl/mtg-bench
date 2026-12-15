@@ -69,7 +69,7 @@ excluded.update(('crates/engine/src/registry.rs', name) for name in (
     'same', 'split', 'number', 'color', 'parse_cost', 'hex_revision', 'oracle_id',
     'valid_date', 'valid_decks', 'row_count', 'definitions', 'load', 'load_reviewed', 'compiled_matches', 'parse_ability'))
 for path in ['crates/engine/src/lib.rs', 'crates/engine/src/cards.rs', 'crates/engine/src/registry.rs',
-             'crates/engine/src/registry_data.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
+             'crates/engine/src/registry_data.rs', 'crates/engine/src/interaction.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
     for number, line in enumerate(Path(path).read_text().splitlines(), 1):
         match = re.match(r'\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s+(\w+)', line)
         if match and match[1] != 'exhaustive_small_domain':

@@ -226,3 +226,17 @@ AdvancedLedger.player_refines
 AdvancedResolve.resolve
 AdvancedAdvance.advance
 AdvancedAllocationLegality.initialized
+
+# GH-34 interaction components; not a whole-game stack claim.
+InteractionPriority.new_refines
+InteractionPriority.holder_refines
+InteractionPriority.acted_refines
+InteractionPriority.pass_refines
+InteractionPriority.two_passes
+InteractionPriority.action_interrupts
+InteractionPriority.timing_refines
+InteractionMana.empty_refines
+InteractionMana.add_refines
+InteractionMana.pay_total
+InteractionMana.pay_refines
+InteractionMana.pay_accepts_iff

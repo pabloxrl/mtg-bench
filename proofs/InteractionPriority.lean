@@ -1,0 +1,96 @@
+import generated.MtgEngine
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace InteractionPriority
+
+-- Component refinement only. Game still uses its existing protocol; these
+-- results are not an initialized whole-game stack theorem.
+def other : Player → Player
+  | .One => .Two
+  | .Two => .One
+
+def same : Player → Player → Bool
+  | .One, .One | .Two, .Two => true
+  | _, _ => false
+
+def pass (w : interaction.PriorityWindow) (p : Player) (empty : Bool) :
+    Option interaction.PassResult × interaction.PriorityWindow :=
+  if same p w.holder then
+    if w.passed then
+      (some (if empty then .Advance else .Resolve),
+        { w with holder := w.active, passed := false })
+    else (some .Waiting, { w with holder := other w.holder, passed := true })
+  else (none, w)
+
+@[simp] theorem player_eq (a b : Player) :
+    Player.Insts.CoreCmpPartialEqPlayer.eq a b = .ok (same a b) := by
+  cases a <;> cases b <;>
+    simp [Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant, same]
+
+@[simp] theorem player_ne (a b : Player) :
+    core.cmp.PartialEq.ne.trait_default Player.Insts.CoreCmpPartialEqPlayer a b =
+      .ok (!(same a b)) := by
+  simp [core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
+    player_eq]
+
+@[simp] theorem other_refines (p : Player) : Player.other p = .ok (other p) := by
+  cases p <;> simp [Player.other, same, other]
+
+@[simp] theorem new_refines (p : Player) :
+    interaction.PriorityWindow.new p = .ok ⟨p,p,false⟩ := rfl
+
+@[simp] theorem holder_refines (w : interaction.PriorityWindow) :
+    interaction.PriorityWindow.impl.holder w = .ok w.holder := rfl
+
+@[simp] theorem acted_refines (w : interaction.PriorityWindow) (p : Player) :
+    interaction.PriorityWindow.acted w p =
+      .ok (if same p w.holder then (true, { w with passed := false }) else (false,w)) := by
+  simp only [interaction.PriorityWindow.acted, player_ne, bind_ok]
+  cases same p w.holder <;> rfl
+
+@[simp] theorem pass_refines (w : interaction.PriorityWindow) (p : Player) (empty : Bool) :
+    interaction.PriorityWindow.pass w p empty = .ok (pass w p empty) := by
+  simp only [interaction.PriorityWindow.pass, player_ne, bind_ok, pass]
+  cases same p w.holder <;> cases w.passed <;> cases empty <;> simp
+
+theorem rejected_pass_unchanged (w : interaction.PriorityWindow) (p : Player)
+    (empty : Bool) (h : same p w.holder = false) :
+    interaction.PriorityWindow.pass w p empty = .ok (none,w) := by
+  simp [pass,h]
+
+theorem rejected_action_unchanged (w : interaction.PriorityWindow) (p : Player)
+    (h : same p w.holder = false) :
+    interaction.PriorityWindow.acted w p = .ok (false,w) := by simp [h]
+
+/-- The actual extracted calls require two successive passes. A nonempty
+stack resolves one object; an empty stack advances. Either resets the holder. -/
+theorem two_passes (active holder : Player) (empty : Bool) :
+    (do let (_, w) ← interaction.PriorityWindow.pass ⟨active,holder,false⟩ holder empty
+        interaction.PriorityWindow.pass w (other holder) empty) =
+      .ok (some (if empty then interaction.PassResult.Advance else .Resolve),
+        (⟨active,active,false⟩ : interaction.PriorityWindow)) := by
+  cases holder <;> cases empty <;> simp [pass,same,other]
+
+/-- Any successful action interrupts the pass sequence, including an immediate
+mana ability. Casting/activation retains the current holder, even when inactive. -/
+theorem action_interrupts (active holder : Player) (passed empty : Bool) :
+    (do let (_, w) ← interaction.PriorityWindow.acted ⟨active,holder,passed⟩ holder
+        interaction.PriorityWindow.pass w holder empty) =
+      .ok (some interaction.PassResult.Waiting,
+        (⟨active,other holder,true⟩ : interaction.PriorityWindow)) := by
+  cases holder <;> simp [pass,same]
+
+def main : Phase → Bool
+  | .Main1 | .Main2 => true
+  | _ => false
+
+@[simp] theorem timing_refines (w : interaction.PriorityWindow) (p : Player)
+    (phase : Phase) (empty : Bool) :
+    interaction.PriorityWindow.sorcery_timing w p phase empty =
+      .ok (same p w.holder && same p w.active && empty && main phase) := by
+  simp only [interaction.PriorityWindow.sorcery_timing, player_eq, bind_ok]
+  cases same p w.holder <;> cases same p w.active <;> cases empty <;> cases phase <;>
+    simp [Phase.Insts.CoreCmpPartialEqPhase.eq, Phase.read_discriminant, main]
+
+end InteractionPriority

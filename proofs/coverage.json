@@ -795,6 +795,173 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::interaction::PassResult",
+      "generated": [
+        "mtg_engine.interaction.PassResult"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::PriorityWindow",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::new",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.new"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionPriority.new_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::holder",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.impl.holder"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionPriority.holder_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Player> for mtg_engine::Player}::eq",
+      "generated": [
+        "mtg_engine.Player.Insts.CoreCmpPartialEqPlayer.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::acted",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.acted"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionPriority.acted_refines",
+        "InteractionPriority.action_interrupts"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Player}::other",
+      "generated": [
+        "mtg_engine.Player.other"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.other"
+      ],
+      "theorems": [
+        "Foundation.player_other_refines",
+        "Foundation.player_other_involution"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::pass",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.pass"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionPriority.pass_refines",
+        "InteractionPriority.two_passes"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Phase> for mtg_engine::Phase}::eq",
+      "generated": [
+        "mtg_engine.Phase.Insts.CoreCmpPartialEqPhase.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::sorcery_timing",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.sorcery_timing"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionPriority.timing_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::ManaPool",
+      "generated": [
+        "mtg_engine.interaction.ManaPool"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::empty",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.empty"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionMana.empty_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::add",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.add"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionMana.add_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::pay",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.pay_loop.body",
+        "mtg_engine.interaction.ManaPool.pay_loop",
+        "mtg_engine.interaction.ManaPool.pay"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionMana.pay_total",
+        "InteractionMana.pay_refines",
+        "InteractionMana.pay_accepts_iff"
+      ],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::control_eligible",
       "generated": [
         "mtg_engine.keywords.Keywords.control_eligible"
@@ -895,16 +1062,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Player> for mtg_engine::Player}::eq",
-      "generated": [
-        "mtg_engine.Player.Insts.CoreCmpPartialEqPlayer.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{mtg_engine::Player}::index",
       "generated": [
         "mtg_engine.Player.index"
@@ -919,34 +1076,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{mtg_engine::Player}::other",
-      "generated": [
-        "mtg_engine.Player.other"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.other"
-      ],
-      "theorems": [
-        "Foundation.player_other_refines",
-        "Foundation.player_other_involution"
-      ],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Phase}::clone",
       "generated": [
         "mtg_engine.Phase.Insts.CoreCloneClone.clone"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Phase> for mtg_engine::Phase}::eq",
-      "generated": [
-        "mtg_engine.Phase.Insts.CoreCmpPartialEqPhase.eq"
       ],
       "status": "extracted",
       "specs": [],
@@ -3084,7 +3216,7 @@
         "Opening.sample"
       ],
       "assumptions": [
-        "Threshold value ≤ 40"
+        "Threshold value \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact accepted output and advanced generator state; at most two draws"
@@ -3098,7 +3230,7 @@
         "List.Perm"
       ],
       "assumptions": [
-        "1 < index ≤ pile length ≤ 40"
+        "1 < index \u2264 pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "One Fisher-Yates iteration terminates, preserves cards and decreases index"
@@ -3112,7 +3244,7 @@
         "List.Perm"
       ],
       "assumptions": [
-        "Pile length ≤ 40"
+        "Pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Total shuffle and permutation for every U64 seed"
@@ -3126,7 +3258,7 @@
         "List.reverse"
       ],
       "assumptions": [
-        "Nonempty pile of length ≤ 40"
+        "Nonempty pile of length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact last-card removal"
@@ -3140,7 +3272,7 @@
         "List.reverse"
       ],
       "assumptions": [
-        "7 ≤ library length ≤ 40"
+        "7 \u2264 library length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Seven-card draw with exact remaining-library/hand order"
@@ -3190,7 +3322,7 @@
         "List.eraseIdx"
       ],
       "assumptions": [
-        "Valid selected index; pile length ≤ 40"
+        "Valid selected index; pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Ordered selected-card removal"
@@ -3264,7 +3396,7 @@
         "List.append"
       ],
       "assumptions": [
-        "Combined library/hand length ≤ 40"
+        "Combined library/hand length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Ordered return of hand before redraw"
@@ -3432,7 +3564,7 @@
         "ShuffleExact.run"
       ],
       "assumptions": [
-        "1 < index ≤ pile length ≤ 40"
+        "1 < index \u2264 pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Exact swap indices, ordered pile and RNG for one iteration"
@@ -3446,7 +3578,7 @@
         "ShuffleExact.run"
       ],
       "assumptions": [
-        "Index ≤ pile length ≤ 40"
+        "Index \u2264 pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Total descending shuffle loop equals independent ordered-pile/RNG model"
@@ -3460,7 +3592,7 @@
         "ShuffleExact.shuffle"
       ],
       "assumptions": [
-        "Pile length ≤ 40"
+        "Pile length \u2264 40"
       ],
       "status": "proved-refinement",
       "scope": "Total shuffle equals independent deterministic model in both ordered pile and RNG; also permutation"
@@ -3526,7 +3658,7 @@
         "Mana.scanned"
       ],
       "assumptions": [
-        "Board length ≤40; board card IDs <14"
+        "Board length \u226440; board card IDs <14"
       ],
       "status": "proved-refinement",
       "scope": "Total terminating colored scan returns exactly the first requested matching untapped basic-land positions, or all such positions when insufficient."
@@ -3541,7 +3673,7 @@
         "Mana.remainingAt"
       ],
       "assumptions": [
-        "Board length ≤40; supported board cards; total cost ≤6; prior length ≤total"
+        "Board length \u226440; supported board cards; total cost \u22646; prior length \u2264total"
       ],
       "status": "proved-refinement",
       "scope": "Total terminating generic scan takes the outstanding count of untapped basic lands excluding the prior selected positions."
@@ -3556,7 +3688,7 @@
         "Mana.paymentSpec"
       ],
       "assumptions": [
-        "Supported card; board length ≤40; supported board cards"
+        "Supported card; board length \u226440; supported board cards"
       ],
       "status": "proved-refinement",
       "scope": "Actual payment succeeds iff both matching-color and total available-land counts suffice; exact ordered result, distinct eligible indices, exact total and colored requirement. Includes both insufficient-color and insufficient-total rejection."
@@ -3570,7 +3702,7 @@
         "Deployment.tapSeat"
       ],
       "assumptions": [
-        "Payment length ≤6; every payment index in board bounds"
+        "Payment length \u22646; every payment index in board bounds"
       ],
       "status": "proved-refinement",
       "scope": "Exact full-seat result: only selected board positions become tapped; all cards, IDs, damage, sickness and other zones/life are unchanged. No index failure; total termination."
@@ -3584,7 +3716,7 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length ≤40"
+        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length \u226440"
       ],
       "status": "proved-refinement",
       "scope": "Exact main-phase menu in original hand order; PlayLand iff land and land allowance remains; Cast iff creature and payable; Pass and Concede appended."
@@ -3669,7 +3801,7 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "DeploymentAPI.Domain; index ≥hand length"
+        "DeploymentAPI.Domain; index \u2265hand length"
       ],
       "status": "proved-refinement",
       "scope": "Both PlayLand and Cast reject every out-of-range usize index without mutation."
@@ -3741,7 +3873,7 @@
         "Mana.Payable"
       ],
       "assumptions": [
-        "Supported card and board; board length ≤40; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
+        "Supported card and board; board length \u226440; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
       ],
       "status": "proved-refinement",
       "scope": "Every successful production selection has the same remaining affordability for every future same-color card as any explicit distinct eligible payment of the exact total. Non-payment permanent fields are framed by tap_payment_refines; unused mana wasting remains outside meaningful choices."
@@ -3770,7 +3902,7 @@
         "CombatMenus.attacks"
       ],
       "assumptions": [
-        "Attack phase, no outcome, actor board and combat lengths ≤40 and approved catalog cards."
+        "Attack phase, no outcome, actor board and combat lengths \u226440 and approved catalog cards."
       ],
       "status": "proved-refinement",
       "scope": "Exact ordered menu of untapped creatures satisfying control eligibility and not already declared, plus FinishAttacks and Concede."
@@ -3784,7 +3916,7 @@
         "CombatMenus.blocks"
       ],
       "assumptions": [
-        "Block phase, no outcome, actor board and combat lengths ≤40 and catalog cards.",
+        "Block phase, no outcome, actor board and combat lengths \u226440 and catalog cards.",
         "Active-board lookup and combat domain, derived from the initialized invariant."
       ],
       "status": "proved-refinement",
@@ -3799,7 +3931,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length ≤40."
+        "Combat length \u226440."
       ],
       "status": "proved-refinement",
       "scope": "Total scan returns true iff the blocker ID occurs in a combat record."
@@ -3813,7 +3945,7 @@
         "List.map"
       ],
       "assumptions": [
-        "Selected combat blocker length ≤40."
+        "Selected combat blocker length \u226440."
       ],
       "status": "proved-refinement",
       "scope": "Inner allocation menu lists every blocker of the selected attacker; composed with CombatPending.pending_checked and CombatAssign.assign for selection and the exported transition."
@@ -3827,7 +3959,7 @@
         "CombatAllocation.total"
       ],
       "assumptions": [
-        "Assigned vector length ≤40 and natural sum ≤5, derived from initialized validity by CombatPending.assignment_bound and preserved by CombatInvariant.assign_valid."
+        "Assigned vector length \u226440 and natural sum \u22645, derived from initialized validity by CombatPending.assignment_bound and preserved by CombatInvariant.assign_valid."
       ],
       "status": "proved-refinement",
       "scope": "Total inner pending-damage accumulation equals the natural sum, with bounded additions and safe indexing."
@@ -3841,7 +3973,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Selected board length ≤40; target exists and is the unique permanent with its ID."
+        "Selected board length \u226440; target exists and is the unique permanent with its ID."
       ],
       "status": "proved-refinement",
       "scope": "Total production lookup returns that permanent; no successful-execution premise."
@@ -3855,7 +3987,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Actor index <2, selected board length ≤40, and an ID-matching permanent exists."
+        "Actor index <2, selected board length \u226440, and an ID-matching permanent exists."
       ],
       "status": "proved-refinement",
       "scope": "Total attack search returns an in-range index whose permanent has the requested ID."
@@ -3869,7 +4001,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length ≤40 and an attacker-ID-matching record exists."
+        "Combat length \u226440 and an attacker-ID-matching record exists."
       ],
       "status": "proved-refinement",
       "scope": "Total combat search returns an in-range index with the requested attacker ID."
@@ -3899,7 +4031,7 @@
         "CombatAPI.newCombat"
       ],
       "assumptions": [
-        "AttackDomain, combat length ≤40, requested Attack is in the menu."
+        "AttackDomain, combat length \u226440, requested Attack is in the menu."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed vigilance-dependent tapping and append of one empty unblocked record; exact frame. CombatInvariant.attack_valid derives eligibility from initialized ID uniqueness and proves invariant preservation."
@@ -3929,7 +4061,7 @@
         "CombatAPI.blockMenu"
       ],
       "assumptions": [
-        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length ≤40 and each blocker/assigned length ≤40; requested Block in menu."
+        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length \u226440 and each blocker/assigned length \u226440; requested Block in menu."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed append of blocker and zero assignment, blocked flag set, all other game fields unchanged."
@@ -4080,7 +4212,7 @@
         "Supported cards/identities and bounded assignments, blocker list and initial ledger."
       ],
       "status": "proved-refinement",
-      "scope": "Actual blocker loop records step-eligible simultaneous damage, positive deathtouch and both controllers’ lifelink, with bounded additions."
+      "scope": "Actual blocker loop records step-eligible simultaneous damage, positive deathtouch and both controllers\u2019 lifelink, with bounded additions."
     },
     {
       "theorem": "CombatAccumulate.accumulate",
@@ -5776,7 +5908,7 @@
         "List.Mem"
       ],
       "assumptions": [
-        "Combat length ≤40."
+        "Combat length \u226440."
       ],
       "status": "proved-refinement",
       "scope": "Exact duplicate-attacker exclusion independently of tapped status."
@@ -6027,6 +6159,126 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Every actual initialized API history preserves the lethal-allocation requirement for positive player damage."
+    },
+    {
+      "theorem": "InteractionPriority.new_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.new"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialization makes the active player the first priority holder, with no pending pass. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionPriority.holder_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.impl.holder"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Read-only exact holder observation. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionPriority.acted_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.acted"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Only the holder can act; accepted actions retain priority and clear consecutive passes. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionPriority.pass_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.pass"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact two-player priority operation, including unchanged wrong-player rejection and one-object resolution request. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionPriority.two_passes",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.pass"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Two consecutive passes request one resolution or an empty-stack advance, restoring active-player priority. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionPriority.action_interrupts",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.acted"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "An accepted action interrupts the pass sequence, including for the nonactive holder. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionPriority.timing_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.PriorityWindow.sorcery_timing"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Noninstant timing requires active-player priority, a main phase, and an empty stack. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionMana.empty_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.ManaPool.empty"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All six mana quantities are initialized to zero. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionMana.add_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.ManaPool.add"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact single-kind addition or invalid-kind/overflow rejection for all representable inputs. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionMana.pay_total",
+      "rust_declarations": [
+        "mtg_engine.interaction.ManaPool.pay"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Totality for every representable pool, colored/generic cost and payment, including overflow-safe accumulation. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionMana.pay_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.ManaPool.pay"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact generic cost, colored symbols and conservation of unspent mana on success; rejected payments violate legality. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionMana.pay_accepts_iff",
+      "rust_declarations": [
+        "mtg_engine.interaction.ManaPool.pay"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Acceptance if and only if the complete announced payment is legal. Component only: not yet used by Game and not whole-game stack refinement."
     }
   ],
   "upstream_identifiers": [
@@ -6066,6 +6318,7 @@
     "Aeneas.Std.core.cmp.impls.PartialEqU8.eq",
     "Aeneas.Std.core.cmp.impls.PartialEqUsize.eq",
     "Aeneas.Std.core.convert.FromSame",
+    "Aeneas.Std.core.num.U16.MAX",
     "Aeneas.Std.core.num.U16.saturating_sub",
     "Aeneas.Std.core.num.U64.wrapping_add",
     "Aeneas.Std.core.num.U64.wrapping_mul",
