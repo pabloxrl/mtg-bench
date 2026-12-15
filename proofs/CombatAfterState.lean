@@ -9,13 +9,15 @@ def finish (s : State) (seats : Player → Seat) : State :=
     actor := s.active
     phase := .main2
     combat := []
+    firstDamageStep := false
+    earlyParticipants := []
     outcome := if (seats (other s.active)).life = 0 then some (s.active,.life) else none}
 
 theorem finish_valid {decks s} (h : Valid decks s)
     (hp : s.phase = .block ∨ s.phase = .damage) (ho : s.outcome = none)
     (seats : Player → Seat) (hs : ∀ p, seatValid (decks p) (seats p))
     (hi : (boardIds (finish s seats)).Sublist (boardIds s))
-    (hlife : (seats s.active).life = (s.seats s.active).life) :
+    (hlife : (s.seats s.active).life ≤ (seats s.active).life) :
     Valid decks (finish s seats) := by
   have hn := hi.nodup h.2.1
   have hib : ∀ id ∈ boardIds (finish s seats), id < s.nextId := by
@@ -34,12 +36,12 @@ theorem finish_valid {decks s} (h : Valid decks s)
     | some (winner, .concession) => winner = other (finish s seats).actor ∧ ∀ p, 0 < ((finish s seats).seats p).life := by
     unfold finish
     split_ifs with hz
-    · exact ⟨rfl,rfl,hz,hlife ▸ halive⟩
+    · exact ⟨rfl,rfl,hz,lt_of_lt_of_le halive hlife⟩
     · intro p
       have hpCases : p = s.active ∨ p = other s.active := by cases p <;> cases s.active <;> simp [other]
       rcases hpCases with he | he
       · rw [he]
-        exact hlife ▸ halive
+        exact lt_of_lt_of_le halive hlife
       · rw [he]
         exact Nat.pos_of_ne_zero hz
   unfold Valid at h ⊢

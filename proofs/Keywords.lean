@@ -21,7 +21,7 @@ def characteristics (id : Nat) : keywords.Keywords :=
       Array.index_usize, characteristics, flying, reach, vigilance, haste, keywords.Keywords.NONE, TwoDeck.flying, TwoDeck.reach, TwoDeck.vigilance, TwoDeck.haste, TwoDeck.firstStrike, TwoDeck.doubleStrike, TwoDeck.trample, TwoDeck.deathtouch, TwoDeck.lifelink]
   exact all ⟨id.val, h⟩
 
-@[simp] theorem characteristics_refines (id : cards.Card) (h : id.val < 22) :
+@[simp] theorem characteristics_refines (id : cards.Card) (h : id.val < 32) :
     cards.Card.keywords id = .ok (characteristics id.val) :=
   characteristics_all_refines id (by omega)
 

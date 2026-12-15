@@ -55,15 +55,15 @@ theorem catalog_identity_all_refines (id : Fin 32) :
       f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29) then .Green else .White) := by
   fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, cardNames]
 
-theorem catalog_refines (id : Fin 22) :
+theorem catalog_refines (id : Fin 32) :
     ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val, f.colored.val, f.power.val, f.toughness.val) = numericFacts[id.val]! :=
   catalog_all_refines ⟨id.val, by omega⟩
 
-theorem catalog_identity_refines (id : Fin 22) :
+theorem catalog_identity_refines (id : Fin 32) :
     ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       f.name = toStr cardNames[id.val]! (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
-      f.color = (if id.val ≥ 19 then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18) then .Green else .White) := by
+      f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29) then .Green else .White) := by
   fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, cardNames]
 
 /-- The primitives reached through the actual engine extraction retain the
@@ -99,7 +99,7 @@ theorem land_all_refines (id : Fin 32) :
       .ok (id.val = 0 || id.val = 7 || id.val = 19) := by
   fin_cases id <;> simp [cards.Card.is_land, cards.Card.facts, cards.CATALOG, Array.index_usize]
 
-theorem land_refines (id : Fin 22) :
+theorem land_refines (id : Fin 32) :
     cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) =
       .ok (id.val = 0 || id.val = 7 || id.val = 19) :=
   land_all_refines ⟨id.val, by omega⟩

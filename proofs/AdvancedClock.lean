@@ -107,4 +107,34 @@ theorem cleanup_ceiling (g r : Game) (hp : g.phase = .Cleanup)
   simp [ceiling, allowance, hp, hrp, ht]
   omega
 
+theorem ceiling_abstract (g : Game) : ceiling g = TwoDeck.lifeCeiling (TwoDeck.abstract g) := by
+  cases hp : g.phase <;>
+    simp [ceiling, allowance, TwoDeck.lifeCeiling, TwoDeck.combatAllowance, TwoDeck.abstract,
+      TwoDeck.phase, hp]
+
+theorem abstract_clock (g : Game) :
+    TwoDeck.LifeClock (TwoDeck.abstract g) ↔
+      LifeValid g ∧ (g.first_damage_step = true → g.early_participants.val ≠ []) := by
+  change ((∀ p, (TwoDeck.seat (TwoDeck.atPlayer g.seats p)).life ≤
+    TwoDeck.lifeCeiling (TwoDeck.abstract g)) ∧
+    (g.first_damage_step = true → (g.early_participants.val.map (fun x => x.val)) ≠ [])) ↔ _
+  rw [← ceiling_abstract]
+  constructor
+  · rintro ⟨hl,hf⟩
+    refine ⟨?_, ?_⟩
+    · intro p
+      cases p
+      · exact hl .one
+      · exact hl .two
+    · intro ht he
+      exact hf ht (by rw [he]; rfl)
+  · rintro ⟨hl,hf⟩
+    refine ⟨?_, ?_⟩
+    · intro p
+      cases p
+      · exact hl .One
+      · exact hl .Two
+    · intro ht he
+      exact hf ht (List.map_eq_nil_iff.mp he)
+
 end AdvancedClock

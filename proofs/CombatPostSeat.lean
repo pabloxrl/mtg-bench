@@ -5,9 +5,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace CombatPostSeat
 open CombatResolution CombatConservation CombatMark CombatDeaths
 
-theorem toughness_facts (c : cards.Card) (hc : c.val < 22) :
+theorem toughness_facts (c : cards.Card) (hc : c.val < 32) :
     (Mana.facts c).toughness.val = TwoDeck.toughness c.val ∧ TwoDeck.toughness c.val ≤ 6 := by
-  have hf : ∀ i : Fin 22,
+  have hf : ∀ i : Fin 32,
       (cards.CATALOG.val[i.val]!).toughness.val = TwoDeck.toughness i.val ∧ TwoDeck.toughness i.val ≤ 6 := by
     intro i; fin_cases i <;> decide +kernel
   exact hf ⟨c.val,hc⟩
@@ -57,7 +57,7 @@ theorem seat_valid {white initial mid after damage}
     have horig := h.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
     have hcard : raw.card.val = p.card.val := congrArg TwoDeck.Permanent.card he
     have hdamage : raw.damage.val = p.damage.val + amount damage p.id.val := congrArg TwoDeck.Permanent.damage he
-    have hcb : raw.card.val < 22 := by rw [hcard]; exact horig.1
+    have hcb : raw.card.val < 32 := by rw [hcard]; exact horig.1
     have hsurvive : TwoDeck.land raw.card.val ∨ raw.damage.val < TwoDeck.toughness raw.card.val := by
       have ht := (toughness_facts raw.card hcb).1
       simp [dead,ht] at hdead

@@ -96,8 +96,33 @@ board, allocation, graveyard and numeric conditions from the first checked step
 and pruning. `AdvancedAdvance.advance` checks the actual extracted two-step
 orchestrator against an independent sequencing relation, including early lethal
 termination and a return for normal-step allocation choices. It preserves the
-phase-dependent life bound. Its input domain still needs initialization and
-preservation from all typed API actions; no whole-game claim follows yet.
+phase-dependent life bound.
+
+The shared state invariant now counts player-directed allocations, records
+step eligibility in its pending-choice condition, and requires zero player
+allocation before damage begins. Its auxiliary seat life bound is 40000; the
+stronger `LifeClock` bounds actual life by the current turn and damage-step
+allowance. `DeploymentInvariant.initialized` initializes that clock for the six
+existing public forty-card constructors. Opening, deployment, attack and block
+preservation have been rechecked against this strengthened invariant and the
+32-definition catalog.
+
+`AdvancedGameDomain` derives all safety premises for damage advancement from
+that game invariant, including global blocker count and exclusion of lands.
+Its checked initializer establishes the complete domain for the first step
+from a preserved block-phase state. `AdvancedFinish.finish_blocks` refines the
+actual extracted API action through initialization and the two-step sequencing
+relation, preserving the life clock. It does not yet prove the entire game
+invariant for every sequencing outcome.
+
+`AdvancedConservation`, `AdvancedPostSeat` and `AdvancedEffectFacts` establish
+card conservation, surviving identities, seat validity and active-controller
+life monotonicity for each simultaneous step. `AdvancedPostGame.finish_effect`
+preserves the game invariant when a complete step from a valid damage state
+finishes combat. `AdvancedSurvivorRelations` transports nonparticipant exclusion
+through pruning. The intermediate normal-step pending boundary, two-effect
+composition, player-allocation API action and downstream whole-game consumers
+still require integration; no whole-game claim follows yet.
 
 All these modules are included in `scripts/check-engine`; no predecessor proof
 or acceptance check has been removed. The existing transition/composition chain

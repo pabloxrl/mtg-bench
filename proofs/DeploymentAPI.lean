@@ -17,9 +17,9 @@ structure Domain (g : Game) : Prop where
   outcome : g.outcome = none
   actor : g.actor = g.active
   hand_bound : (seat g).hand.length ≤ 40
-  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 22
+  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 32
   board_bound : (seat g).board.length ≤ 40
-  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 22
+  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 32
 
 @[step] theorem domain_menu (g : Game) (h : Domain g) :
     Game.legal_actions g ⦃ r => r.val = menu g ⦄ := by
@@ -64,7 +64,7 @@ theorem play_land (g : Game) (h : Domain g) (i : Usize) (hid : g.next_id.val < 8
   dsimp only [seat, OpeningRound.get, actorFin] at hh hi_raw
   step
   step
-  have hc : c.val < 22 := h.hand_cards c (by simpa [seat, OpeningRound.get, actorFin, s1_post, c_post] using (List.getElem_mem (l := s1.hand.val) (i := i.val) (by scalar_tac)))
+  have hc : c.val < 32 := h.hand_cards c (by simpa [seat, OpeningRound.get, actorFin, s1_post, c_post] using (List.getElem_mem (l := s1.hand.val) (i := i.val) (by scalar_tac)))
   rw [land_refines c hc]
   have hec : c = (seat g).hand.val[i.val]! := by
     have hic : i.val < (seat g).hand.val.length := by simpa using hi
@@ -121,7 +121,7 @@ theorem cast_creature (g : Game) (h : Domain g) (i : Usize) (hid : g.next_id.val
     have hic : i.val < (seat g).hand.val.length := by simpa using hi
     rw [getElem!_pos (seat g).hand.val i.val hic]
     simpa only [seat, OpeningRound.get, actorFin, s1_post] using c_post
-  have hc : c.val < 22 := h.hand_cards c (by simp [seat, OpeningRound.get, actorFin, s1_post, c_post])
+  have hc : c.val < 32 := h.hand_cards c (by simp [seat, OpeningRound.get, actorFin, s1_post, c_post])
   rw [land_refines c hc]
   have hland : ¬(c.val = 0 ∨ c.val = 7 ∨ c.val = 19) := by rw [hec]; exact hl
   simp only [hland, decide_false, bind_ok, Bool.false_eq_true, ↓reduceIte]

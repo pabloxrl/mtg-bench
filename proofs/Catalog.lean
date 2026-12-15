@@ -23,7 +23,7 @@ about arbitrary parsed data. This checks the actual extracted executable table. 
 theorem registry_well_formed :
     (cards.CATALOG.val.map (·.oracle_id)).Nodup ∧
     (cards.CATALOG.val.map (·.name)).Nodup ∧
-    ∀ i : Fin 22, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
+    ∀ i : Fin 32, let f := cards.CATALOG.val[i.val]'(by simpa [cards.CATALOG] using i.isLt)
       DefinitionWF f ∧ ∃ (kind : registry.CardType) (layout : registry.Layout)
         (ability : registry.Ability) (cost : registry.ManaCost),
         f.card_type = kind ∧ f.layout = layout ∧ f.ability = ability ∧ f.cost = cost := by
@@ -65,8 +65,8 @@ theorem table :
   decide +kernel
 
 /-- Closed-index facts and land classification, with exact numeric facts, names
-and colors. Fin 22 is the public supported card domain, not a per-move premise. -/
-theorem card (id : Fin 22) :
+and colors. Fin 32 is the public supported card domain, not a per-move premise. -/
+theorem card (id : Fin 32) :
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val) = Foundation.numericFacts[id.val]!) ∧
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧

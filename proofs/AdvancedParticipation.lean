@@ -18,4 +18,16 @@ def eligible (g : Game) (p : Permanent) : Bool :=
   rw [AdvancedKeywords.participation_refines]
   rfl
 
+theorem eligible_abstract (g : Game) (p : Permanent) :
+    eligible g p = TwoDeck.dealsDamage (TwoDeck.abstract g) (TwoDeck.permanent p) := by
+  have hm : p.id.val ∈ g.early_participants.val.map UScalar.val ↔ p.id ∈ g.early_participants.val := by
+    constructor
+    · intro hh
+      obtain ⟨q,hq,he⟩ := List.mem_map.mp hh
+      have eq : q = p.id := by scalar_tac
+      simpa [eq] using hq
+    · intro hp
+      exact List.mem_map.mpr ⟨p.id,hp,rfl⟩
+  simp only [eligible, TwoDeck.dealsDamage, TwoDeck.abstract, TwoDeck.permanent, hm]
+
 end AdvancedParticipation

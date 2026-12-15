@@ -53,6 +53,7 @@ structure Base (decks : Fin 2 → cards.Deck) (g : Game) : Prop where
   outcome : g.outcome = none
   kept : ∀ p, OpeningRound.get g.kept p = true → (OpeningRound.get g.bottom p).val = 0 ∧ OpeningRound.get g.declarations p = none
   declarations : ∀ p, OpeningRound.get g.declarations p = some .Mulligan → (OpeningRound.get g.mulligans p).val < 7
+  first_snapshot : g.first_damage_step = true → g.early_participants.val ≠ []
 
 def Stage (g : Game) : Prop :=
   match g.phase with
@@ -97,7 +98,7 @@ theorem advance_inv {decks g} (h : Base decks g)
   split_ifs
   all_goals
     constructor
-    · exact ⟨h.seats, h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.kept, h.declarations⟩
+    · exact ⟨h.seats, h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.kept, h.declarations, h.first_snapshot⟩
     · simp [Stage, actorFin, actorIndex, OpeningRound.get, pending, first] at hd ⊢
       all_goals simp_all
 
@@ -161,6 +162,7 @@ theorem bottom_effect_preserves {decks g index g'} (h : Inv decks g)
         omega
       · simpa only [get_set_actor, heq, ↓reduceIte] using h.kept p hk
     · exact h.declarations
+    · exact h.first_snapshot
   · exact hd
 
 theorem declared_base {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan) (m : Bool)
@@ -194,6 +196,7 @@ theorem declared_base {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan) (m 
       · exact hlegal hm
     · simp only [declared, get_set_actor, heq, ↓reduceIte] at hd
       exact h.declarations p hd
+  · exact h.first_snapshot
 
 theorem pending_index (g : Game) (i : Usize) (h : pending g = some i) : i = 0#usize ∨ i = 1#usize := by
   unfold pending first at h
@@ -233,13 +236,14 @@ theorem declaration_effect_preserves {decks g m g'} (h : Inv decks g)
           · simpa only [hbot] using hstage.1 p
           · fin_cases p <;> simp [OpeningRound.get, Array.repeat]
       · simp [OpeningRound.get, Array.repeat]
+      · exact h.first_snapshot
     · simp [OpeningRound.get, Array.repeat]
   | some i =>
     simp only [hn] at he
     subst g'
     constructor
     · exact ⟨hb.seats, hb.active, hb.turn, hb.nextId, hb.land, hb.combat,
-        hb.outcome, hb.kept, hb.declarations⟩
+        hb.outcome, hb.kept, hb.declarations, hb.first_snapshot⟩
     · simp only [Stage, declared, hp]
       refine ⟨hstage.1, ?_⟩
       have hi := pending_index (declared g m) i hn

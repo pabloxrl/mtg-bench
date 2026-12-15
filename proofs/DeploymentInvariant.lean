@@ -1,6 +1,7 @@
 import DeploymentAPI
 import DeploymentState
 import ManaChoices
+import AdvancedClock
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -10,6 +11,7 @@ open DeploymentAPI Deployment Opening OpeningRound OpeningActions OpeningInvaria
 structure Inv (decks : TwoDeck.Player → cards.Deck) (g : Game) : Prop where
   valid : TwoDeck.Valid decks (TwoDeck.abstract g)
   budget : DeploymentState.Budget (TwoDeck.abstract g)
+  clock : TwoDeck.LifeClock (TwoDeck.abstract g)
 
 theorem abstract_tapped (board : List mtg_engine.Permanent) (ids : List Nat) :
     (tapped board ids).map TwoDeck.permanent =
@@ -67,8 +69,14 @@ theorem opening_budget {decks g} (h : OpeningInvariant.Inv decks g) :
     h.nextId, hb0, hg0, hb1, hg1]
 
 theorem from_opening {decks g} (h : OpeningInvariant.Inv decks g) :
-    Inv (fun p => deckWhite (decks (finPlayer p))) g :=
-  ⟨OpeningInvariant.valid h, opening_budget h⟩
+    Inv (fun p => deckWhite (decks (finPlayer p))) g := by
+  refine ⟨OpeningInvariant.valid h, opening_budget h, ?_⟩
+  apply (AdvancedClock.abstract_clock g).mpr
+  refine ⟨AdvancedClock.initial g ?_, h.first_snapshot⟩
+  intro p
+  cases p
+  · simpa [AdvancedResolve.seatAt, TwoDeck.atPlayer, TwoDeck.player, OpeningRound.get] using (h.seats 0).life
+  · simpa [AdvancedResolve.seatAt, TwoDeck.atPlayer, TwoDeck.player, OpeningRound.get] using (h.seats 1).life
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Inv (fun p => deckWhite (get decks (finPlayer p))) g ⦄ := by
@@ -113,6 +121,8 @@ theorem preserves {decks g} (h : Inv decks g) (d : Domain g)
     · simpa [TwoDeck.abstract, TwoDeck.seat, ← d.actor] using hi
   · rw [hab]
     exact DeploymentState.budget_preserved _ _ _ _ h.budget
+  · rw [hab]
+    exact DeploymentState.clock_preserved _ _ _ _ h.clock
 
 theorem play_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
@@ -143,7 +153,7 @@ theorem cast_valid {decks g} (h : Inv decks g)
 theorem deck_color (white : mtg_engine.cards.Deck) (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
     (Mana.facts c).color = TwoDeck.deckColor white := by
   have hbound := DeploymentState.deck_supported white c.val hc
-  have hfinite : ∀ i : Fin 22, i.val ∈ TwoDeck.deck white →
+  have hfinite : ∀ i : Fin 32, i.val ∈ TwoDeck.deck white →
       (cards.CATALOG.val[i.val]!).color = (TwoDeck.deckColor white) := by
     cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, TwoDeck.deckColor, cards.CATALOG, List.range_succ]
   exact hfinite ⟨c.val, hbound⟩ hc

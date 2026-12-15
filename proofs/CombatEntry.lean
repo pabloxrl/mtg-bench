@@ -35,9 +35,11 @@ theorem enter_attack_valid {decks g} (h : Inv decks g)
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (enter_attack g (DeploymentInvariant.domain h (Or.inl hp) ho) hp)
   rintro ⟨result, g'⟩ ⟨hr, rfl⟩
-  refine ⟨hr, ?_, h.budget⟩
-  apply CombatState.enter_attack_valid h.valid
-  · simp [TwoDeck.abstract, TwoDeck.phase, hp]
-  · simp [TwoDeck.abstract, ho]
+  refine ⟨hr, ?_, h.budget, ?_⟩
+  · apply CombatState.enter_attack_valid h.valid
+    · simp [TwoDeck.abstract, TwoDeck.phase, hp]
+    · simp [TwoDeck.abstract, ho]
+  · simpa [TwoDeck.LifeClock, TwoDeck.abstract, TwoDeck.lifeCeiling,
+      TwoDeck.combatAllowance, TwoDeck.phase, hp] using h.clock
 
 end CombatInvariant

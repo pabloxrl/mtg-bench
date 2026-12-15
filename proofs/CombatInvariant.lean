@@ -121,7 +121,7 @@ theorem attack_valid {decks g} (h : Inv decks g)
   have hpa : p = a := board_id_unique h g.actor p a (by simpa using hpm)
     (by simpa using ham) (hpid.trans hid.symm)
   have hab := abstract_attack g n p board combat ha hnp hb (by simpa [hpid] using hc)
-  refine ⟨hr, ?_, ?_⟩
+  refine ⟨hr, ?_, ?_, ?_⟩
   · rw [hab]
     apply CombatState.attack_valid h.valid (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
       (by simp [TwoDeck.abstract, ho]) n.val (TwoDeck.permanent p)
@@ -133,6 +133,8 @@ theorem attack_valid {decks g} (h : Inv decks g)
     · simpa [TwoDeck.abstract, TwoDeck.combat, List.map_map, Function.comp_def, TwoDeck.permanent, hpa] using hfresh
   · rw [hab]
     exact CombatState.attack_budget _ _ _ h.budget
+  · rw [hab]
+    exact CombatState.attack_clock _ _ _ h.clock
 
 theorem abstract_finish_attacks (g : Game) :
     TwoDeck.abstract (if g.combat.val = [] then {g with phase := .Main2}
@@ -149,12 +151,14 @@ theorem finish_attacks_valid {decks g} (h : Inv decks g)
     Game.apply g g.actor .FinishAttacks ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (CombatAPI.finish_attacks g (attack_domain h hp ho))
   rintro ⟨result, g'⟩ ⟨hr, rfl⟩
-  refine ⟨hr, ?_, ?_⟩
+  refine ⟨hr, ?_, ?_, ?_⟩
   · rw [abstract_finish_attacks]
     apply CombatState.finish_attacks_valid h.valid
     · simp [TwoDeck.abstract, TwoDeck.phase, hp]
     · simp [TwoDeck.abstract, ho]
   · rw [abstract_finish_attacks]
     exact CombatState.finish_attacks_budget _ h.budget
+  · rw [abstract_finish_attacks]
+    exact CombatState.finish_attacks_clock _ (by simp [TwoDeck.abstract, TwoDeck.phase, hp]) h.clock
 
 end CombatInvariant

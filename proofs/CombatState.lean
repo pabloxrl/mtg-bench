@@ -85,13 +85,13 @@ theorem id_unique {decks s} (h : Valid decks s) (p : Player) (a b : Permanent)
 
 abbrev Entry (s : State) (c : Combat) : Prop :=
     (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
-      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assigned.sum ≤ power a.card) ∧
+      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assignedPlayer + c.assigned.sum ≤ power a.card) ∧
     c.assigned.length = c.blockers.length ∧
     (c.blockers ≠ [] → c.blocked = true) ∧
     (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,
       b.id = id ∧ ¬land b.card ∧ b.tapped = false) ∧
-    (s.phase = .attack → c.blockers = [] ∧ c.blocked = false) ∧
-    (s.phase = .block → c.assigned.sum = 0)
+    (s.phase = .attack → c.blockers = [] ∧ c.blocked = false ∧ c.assignedPlayer = 0) ∧
+    (s.phase = .block → c.assignedPlayer + c.assigned.sum = 0)
 
 set_option maxHeartbeats 2000000 in
 theorem attack_valid {decks s} (h : Valid decks s)
@@ -181,7 +181,7 @@ theorem finish_attacks_valid {decks s} (h : Valid decks s)
     obtain ⟨ha, hl, hb, hbs, hat, hbl⟩ := he c hc
     have hcb := (hat hp).1
     have hzero : c.assigned = [] := List.eq_nil_of_length_eq_zero (by simpa [hcb] using hl)
-    exact ⟨ha, hl, hb, hbs, by simp, by simp [hzero]⟩
+    exact ⟨ha, hl, hb, hbs, by simp, by simp [hzero, (hat hp).2.2]⟩
   unfold Valid at h ⊢
   rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
   unfold finishAttacks
@@ -213,5 +213,26 @@ theorem tap_single (board : List Permanent) (i : Nat) (a : Permanent)
     by_cases hji : j = i
     · subst j; simp [he]
     · simp [hji, Ne.symm hji]
+
+theorem attack_clock (s : State) (i : Nat) (a : Permanent) (h : LifeClock s) :
+    LifeClock (attack s i a) := by
+  refine ⟨?_, h.2⟩
+  intro p
+  have hp := h.1 p
+  simp only [attack, lifeCeiling, combatAllowance, tapSeat]
+  split_ifs <;> exact hp
+
+theorem finish_attacks_clock (s : State) (hp : s.phase = .attack) (h : LifeClock s) :
+    LifeClock (finishAttacks s) := by
+  unfold finishAttacks
+  split
+  · refine ⟨?_, h.2⟩
+    intro p
+    have hl := h.1 p
+    simp [lifeCeiling, combatAllowance, hp] at hl ⊢
+    omega
+  · refine ⟨?_, h.2⟩
+    intro p
+    simpa [lifeCeiling, combatAllowance, hp] using h.1 p
 
 end CombatState

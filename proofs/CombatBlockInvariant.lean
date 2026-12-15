@@ -31,7 +31,7 @@ theorem block_valid {decks g} (h : Inv decks g)
   apply WP.spec_mono (CombatAPI.block g (block_domain h hp ho) blocker attacker hm)
   rintro ⟨result, g'⟩ ⟨hr, n, c, blockers, assigned, combat, hn, hnc, hcid, hbs, has, hcs, rfl⟩
   have hab := abstract_block g n c blocker blockers assigned combat hbs has hcs
-  refine ⟨hr, ?_, ?_⟩
+  refine ⟨hr, ?_, ?_, ?_⟩
   · rw [hab, ← hid]
     apply CombatState.block_valid h.valid (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
       (by simp [TwoDeck.abstract, ho]) n.val (TwoDeck.combat c)
@@ -53,5 +53,6 @@ theorem block_valid {decks g} (h : Inv decks g)
       exact hn (hxid ▸ hx)
   · rw [hab]
     exact CombatState.block_budget _ _ _ _ h.budget
+  · exact h.clock
 
 end CombatInvariant

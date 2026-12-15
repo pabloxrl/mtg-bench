@@ -117,10 +117,10 @@ theorem language (l r : Nat) (es : List Event) :
 
 /-- Connect the resource cost to the actual extracted payment decision for a
 monocolored supported board, without assuming that payment succeeds. -/
-theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 22)
+theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 32)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
-      p.card.val < 22)
+      p.card.val < 32)
     (hm : ManaChoices.Monocolor
       (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (Mana.facts c).color) :
     Game.payment g c ⦃ result => result.isSome = true ↔

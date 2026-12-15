@@ -8,7 +8,7 @@ def ready (s : State) : State := {s with phase := .damage, actor := s.active}
 theorem ready_valid {decks s} (h : Valid decks s)
     (hp : s.phase = .block ∨ s.phase = .damage) (ho : s.outcome = none)
     (hpending : ∃ c ∈ s.combat, c.blockers ≠ [] ∧
-      ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ c.assigned.sum < power a.card) :
+      ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ dealsDamage s a = true ∧ c.assignedPlayer + c.assigned.sum < power a.card) :
     Valid decks (ready s) := by
   have hentries : ∀ c ∈ s.combat, Entry (ready s) c := by
     intro c hc
@@ -19,7 +19,7 @@ theorem ready_valid {decks s} (h : Valid decks s)
   have hsettled := (h14 (by rcases hp with hp | hp <;> simp [hp])
     (by rcases hp with hp | hp <;> simp [hp])).1
   refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,?_,?_,?_,h17,h18,hentries,?_,?_⟩
-  all_goals simp_all [ready]
+  all_goals simp_all [ready, dealsDamage]
   all_goals rcases hp with hp | hp <;> simp_all
 
 end CombatState

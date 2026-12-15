@@ -48,6 +48,20 @@ structure State where
   bottom : Player → Nat
   outcome : Option (Player × Loss)
 
+/-- A controller can gain at most 200 life in either combat damage step.
+    Completed turns and the current combat boundary supply separate allowances. -/
+def combatAllowance (s : State) : Nat :=
+  match s.phase with
+  | .main2 | .cleanup => 400
+  | .damage => if !s.firstDamageStep && !s.earlyParticipants.isEmpty then 200 else 0
+  | _ => 0
+
+def lifeCeiling (s : State) : Nat := 20 + 400*(s.turn-1) + combatAllowance s
+
+def LifeClock (s : State) : Prop :=
+  (∀ p, (s.seats p).life ≤ lifeCeiling s) ∧
+  (s.firstDamageStep = true → s.earlyParticipants ≠ [])
+
 def other : Player → Player | .one => .two | .two => .one
 def deck (white : mtg_engine.cards.Deck) : List Nat :=
   match white with
@@ -76,12 +90,16 @@ def doubleStrike (id : Nat) : Bool := id == 24 || id == 25
 def trample (id : Nat) : Bool := id == 26 || id == 27
 def deathtouch (id : Nat) : Bool := id == 28 || id == 29
 def lifelink (id : Nat) : Bool := id == 30 || id == 31
+def dealsDamage (s : State) (p : Permanent) : Bool :=
+  if s.firstDamageStep then decide (p.id ∈ s.earlyParticipants)
+  else !decide (p.id ∈ s.earlyParticipants) || doubleStrike p.card
+
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
 def seatValid (white : mtg_engine.cards.Deck) (s : Seat) : Prop :=
-  (allCards s).Perm (deck white) ∧ s.life ≤ 20 ∧
+  (allCards s).Perm (deck white) ∧ s.life ≤ 40000 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
-  ∀ p ∈ s.board, p.card < 22 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
+  ∀ p ∈ s.board, p.card < 32 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/
@@ -109,15 +127,15 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
   (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
   (∀ c ∈ s.combat,
     (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
-      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assigned.sum ≤ power a.card) ∧
+      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assignedPlayer + c.assigned.sum ≤ power a.card) ∧
     c.assigned.length = c.blockers.length ∧
     (c.blockers ≠ [] → c.blocked = true) ∧
     (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,
       b.id = id ∧ ¬land b.card ∧ b.tapped = false) ∧
-    (s.phase = .attack → c.blockers = [] ∧ c.blocked = false) ∧
-    (s.phase = .block → c.assigned.sum = 0)) ∧
+    (s.phase = .attack → c.blockers = [] ∧ c.blocked = false ∧ c.assignedPlayer = 0) ∧
+    (s.phase = .block → c.assignedPlayer + c.assigned.sum = 0)) ∧
   (s.phase = .damage → ∃ c ∈ s.combat, c.blockers ≠ [] ∧
-    ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ c.assigned.sum < power a.card) ∧
+    ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ dealsDamage s a = true ∧ c.assignedPlayer + c.assigned.sum < power a.card) ∧
   (match s.outcome with
     | none => ∀ p, 0 < (s.seats p).life
     | some (winner, .life) => winner = s.active ∧ s.phase = .main2 ∧
