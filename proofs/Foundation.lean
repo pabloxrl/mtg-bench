@@ -37,9 +37,9 @@ def deckList (d : cards.Deck) : List cards.Card :=
 /-- Finite closed catalog, independently specified as natural-number facts. -/
 def numericFacts : List (Nat × Nat × Nat × Nat) :=
   [(0,0,0,0), (1,1,2,2), (1,1,2,2), (2,1,3,3), (2,1,3,3), (2,2,4,4), (5,1,5,6),
-   (0,0,0,0), (0,1,2,1), (0,1,2,1), (1,1,2,2), (1,1,2,2), (3,1,2,4), (4,1,3,5), (1,1,2,2), (3,2,4,4), (3,1,2,2), (1,1,1,3), (3,1,2,4), (0,0,0,0), (0,1,1,1), (2,1,2,2)]
+   (0,0,0,0), (0,1,2,1), (0,1,2,1), (1,1,2,2), (1,1,2,2), (3,1,2,4), (4,1,3,5), (1,1,2,2), (3,2,4,4), (3,1,2,2), (1,1,1,3), (3,1,2,4), (0,0,0,0), (0,1,1,1), (2,1,2,2), (1,1,2,1), (0,1,1,1), (1,1,1,1), (3,1,2,1), (4,1,4,4), (4,1,5,5), (0,1,1,1), (0,1,1,1), (1,1,1,3), (0,1,1,1)]
 
-theorem catalog_refines (id : Fin 22) :
+theorem catalog_all_refines (id : Fin 32) :
     ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       (f.generic.val, f.colored.val, f.power.val, f.toughness.val) = numericFacts[id.val]! := by
   fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, numericFacts]
@@ -47,7 +47,18 @@ theorem catalog_refines (id : Fin 22) :
 def cardNames : List String :=
   ["Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser", "Nessian Courser",
    "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions", "Elite Vanguard",
-   "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider", "Mountain", "Raging Goblin", "Goblin Chariot"]
+   "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider", "Mountain", "Raging Goblin", "Goblin Chariot", "Youthful Knight", "Tundra Wolves", "Fencing Ace", "Ridgetop Raptor", "Stampeding Rhino", "Charging Monstrosaur", "Sedge Scorpion", "Moss Viper", "Daybreak Chaplain", "Trained Caracal"]
+
+theorem catalog_identity_all_refines (id : Fin 32) :
+    ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
+      f.name = toStr cardNames[id.val]! (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
+      f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29) then .Green else .White) := by
+  fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, cardNames]
+
+theorem catalog_refines (id : Fin 22) :
+    ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
+      (f.generic.val, f.colored.val, f.power.val, f.toughness.val) = numericFacts[id.val]! :=
+  catalog_all_refines ⟨id.val, by omega⟩
 
 theorem catalog_identity_refines (id : Fin 22) :
     ∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
@@ -83,10 +94,15 @@ theorem player_index_refines (p : Player) :
     Player.index p = .ok (match p with | .One => 0#usize | .Two => 1#usize) := by
   cases p <;> simp [Player.index, Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
 
-theorem land_refines (id : Fin 22) :
+theorem land_all_refines (id : Fin 32) :
     cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) =
       .ok (id.val = 0 || id.val = 7 || id.val = 19) := by
   fin_cases id <;> simp [cards.Card.is_land, cards.Card.facts, cards.CATALOG, Array.index_usize]
+
+theorem land_refines (id : Fin 22) :
+    cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) =
+      .ok (id.val = 0 || id.val = 7 || id.val = 19) :=
+  land_all_refines ⟨id.val, by omega⟩
 
 theorem deck_size_and_lands (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val.length = 40 ∧

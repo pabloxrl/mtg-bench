@@ -1,3 +1,4 @@
+import CombatSupport
 import AttackEligibility
 import FlyingLegality
 
@@ -28,7 +29,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
     (hb : seat.board.length ≤ 40)
     (hc : ∀ p ∈ seat.board.val, p.card.val < 22) :
     Game.legal_actions_loop2 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
+      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = attacks g.combat.val seat.board.val ⦄ := by
   unfold Game.legal_actions_loop2
   apply loop.spec_decr_nat
@@ -122,32 +123,6 @@ theorem attack_mem (cs : List Combat) (board : List Permanent) (id : U8) :
       simpa [hend] using ha
   · simp
 
-theorem contains_ids (xs : Slice U8) (a : U8) :
-    core.slice.Slice.contains core.cmp.PartialEqU8 xs a =
-      .ok (decide (a ∈ xs.val)) := by
-  unfold core.slice.Slice.contains
-  change List.anyM (core.cmp.PartialEqU8.eq a) xs.val = _
-  generalize xs.val = l
-  induction l with
-  | nil => simp [List.anyM, pure_tc_eq]
-  | cons x l ih =>
-    by_cases h : a = x <;> simp [List.anyM, core.cmp.PartialEqU8, ih, h, pure_tc_eq, lift]
-
-@[step] theorem clone_vec {α : Type} (inst : core.clone.Clone α) (v : alloc.vec.Vec α)
-    (h : ∀ x ∈ v.val, inst.clone x = .ok x) :
-    alloc.vec.CloneVec.clone inst v ⦃ r => r = v ⦄ := by
-  unfold alloc.vec.CloneVec.clone
-  step with Slice.clone_spec h
-  rw [← s_post]
-
-@[step] theorem clone_combat (c : Combat) :
-    Combat.Insts.CoreCloneClone.clone c ⦃ r => r = c ⦄ := by
-  unfold Combat.Insts.CoreCloneClone.clone
-  simp only [core.clone.impls.CloneU8.clone, core.clone.impls.CloneBool.clone, lift, bind_ok]
-  step with clone_vec core.clone.CloneU8 c.blockers (by intros; rfl)
-  step with clone_vec core.clone.CloneU16 c.assigned (by intros; rfl)
-  simp_all
-
 @[step] theorem blocker_used (g : Game) (id : U8) (hb : g.combat.length ≤ 40) :
     Game.blocker_used g id ⦃ r => r = decide (∃ c ∈ g.combat.val, id ∈ c.blockers.val) ⦄ := by
   unfold Game.blocker_used Game.blocker_used_loop
@@ -192,7 +167,7 @@ set_option maxHeartbeats 200000 in
     (a : alloc.vec.Vec Action) (id : U8) (card : cards.Card) (hcard : card.val < 22)
     (hc : g.combat.length ≤ 40) (ha : a.length ≤ 1600) :
     Game.legal_actions_loop3_loop0 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.kept g.declarations g.mulligans g.bottom g.outcome
+      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       a id card 0#usize
       ⦃ r => r.val = a.val ++ (targets
         (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val card g.combat.val).map
@@ -276,7 +251,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
     (hb : seat.board.length ≤ 40) (hc : g.combat.length ≤ 40)
     (hcards : ∀ p ∈ seat.board.val, p.card.val < 22) :
     Game.legal_actions_loop3 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.kept g.declarations g.mulligans g.bottom g.outcome
+      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val seat.board.val ⦄ := by
   unfold Game.legal_actions_loop3

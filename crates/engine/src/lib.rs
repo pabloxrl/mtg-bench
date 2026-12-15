@@ -139,6 +139,21 @@ pub struct Game {
     bottom: [u8; 2],
     outcome: Option<Outcome>,
 }
+impl Combat {
+    // Being blocked persists after the last blocker leaves combat. Trample is
+    // what permits the remaining damage to reach the defending player.
+    fn player_damage(&self, power: u16, trample: bool) -> u16 {
+        if self.blockers.is_empty() {
+            if !self.blocked || trample {
+                power
+            } else {
+                0
+            }
+        } else {
+            self.assigned_player
+        }
+    }
+}
 fn is_mulligan(declaration: Option<MulliganDeclaration>) -> bool {
     match declaration {
         Some(value) => value == MulliganDeclaration::Mulligan,
@@ -177,6 +192,36 @@ fn draw_seven(library: &mut Vec<Card>) -> Vec<Card> {
 fn add_block_action(actions: &mut Vec<Action>, blocker: u8, attacker: u8, allowed: bool) {
     if allowed {
         actions.push(Action::Block { blocker, attacker });
+    }
+}
+
+/// Damage is collected before any state-based action. The same source semantics
+/// apply on both sides of combat; a source dying in this step still contributes.
+struct DamageLedger {
+    damage: [u16; 80],
+    deathtouch: [bool; 80],
+    gain: [u16; 2],
+    face: u16,
+}
+impl DamageLedger {
+    fn new() -> Self {
+        Self {
+            damage: [0; 80],
+            deathtouch: [false; 80],
+            gain: [0; 2],
+            face: 0,
+        }
+    }
+    fn creature(&mut self, controller: usize, target: u8, source: keywords::Keywords, amount: u16) {
+        self.damage[target as usize] += amount;
+        if source.deathtouch_hit(amount) {
+            self.deathtouch[target as usize] = true;
+        }
+        self.gain[controller] += source.lifelink_gain(amount);
+    }
+    fn player(&mut self, controller: usize, source: keywords::Keywords, amount: u16) {
+        self.face += amount;
+        self.gain[controller] += source.lifelink_gain(amount);
     }
 }
 
@@ -813,10 +858,7 @@ impl Game {
         self.combat = combat;
     }
     fn resolve_damage_step(&mut self) {
-        let mut damage = [0u16; 80];
-        let mut deathtouch = [false; 80];
-        let mut gain = [0u16; 2];
-        let mut face = 0;
+        let mut ledger = DamageLedger::new();
         let active = self.active.index();
         let defender = self.active.other().index();
         let mut c_index = 0;
@@ -826,36 +868,19 @@ impl Game {
                 let ak = a.card.keywords();
                 let a_deals = self.deals_damage(&a);
                 if a_deals {
-                    let player_damage = if c.blockers.is_empty() {
-                        if !c.blocked || ak.trample {
-                            a.card.facts().power
-                        } else {
-                            0
-                        }
-                    } else {
-                        c.assigned_player
-                    };
-                    face += player_damage;
-                    gain[active] += ak.lifelink_gain(player_damage);
+                    let player_damage = c.player_damage(a.card.facts().power, ak.trample);
+                    ledger.player(active, ak, player_damage);
                 }
                 let mut j = 0;
                 while j < c.blockers.len() {
                     if let Some(b) = self.permanent(self.active.other(), c.blockers[j]) {
                         if a_deals {
                             let amount = c.assigned[j];
-                            damage[b.id as usize] += amount;
-                            if ak.deathtouch_hit(amount) {
-                                deathtouch[b.id as usize] = true;
-                            }
-                            gain[active] += ak.lifelink_gain(amount);
+                            ledger.creature(active, b.id, ak, amount);
                         }
                         if self.deals_damage(&b) {
                             let amount = b.card.facts().power;
-                            damage[a.id as usize] += amount;
-                            if b.card.keywords().deathtouch_hit(amount) {
-                                deathtouch[a.id as usize] = true;
-                            }
-                            gain[defender] += b.card.keywords().lifelink_gain(amount);
+                            ledger.creature(defender, a.id, b.card.keywords(), amount);
                         }
                     }
                     j += 1;
@@ -866,12 +891,15 @@ impl Game {
         // Lifelink is a damage result, not a trigger or generic life-loss result.
         // Apply simultaneous gains before truncating terminal negative life:
         // max(0, life + gain - damage), never max(0, life - damage) + gain.
-        self.seats[active].life += gain[active];
-        self.seats[defender].life = lose_life(self.seats[defender].life + gain[defender], face);
-        self.seats[0].mark_damage(&damage);
-        self.seats[1].mark_damage(&damage);
-        self.seats[0].remove_lethal(&deathtouch);
-        self.seats[1].remove_lethal(&deathtouch);
+        self.seats[active].life += ledger.gain[active];
+        self.seats[defender].life = lose_life(
+            self.seats[defender].life + ledger.gain[defender],
+            ledger.face,
+        );
+        self.seats[0].mark_damage(&ledger.damage);
+        self.seats[1].mark_damage(&ledger.damage);
+        self.seats[0].remove_lethal(&ledger.deathtouch);
+        self.seats[1].remove_lethal(&ledger.deathtouch);
         if self.seats[defender].life == 0 {
             self.outcome = Some(Outcome {
                 winner: self.active,

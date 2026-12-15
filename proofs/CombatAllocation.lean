@@ -13,14 +13,14 @@ theorem total_take_le (xs : List U16) (n : Nat) : total (xs.take n) ≤ total xs
   omega
 
 @[step] theorem assigned_sum (c : Combat)
-    (hl : c.assigned.length ≤ 40) (hs : total c.assigned.val ≤ 5) :
-    Game.pending_damage_loop0_loop0 c 0#u16 0#usize
-      ⦃ r => r.1 = c.attacker ∧ r.2.1 = c.blockers ∧ r.2.2.val = total c.assigned.val ⦄ := by
+    (hl : c.assigned.length ≤ 40) (hs : c.assigned_player.val + total c.assigned.val ≤ 5) :
+    Game.pending_damage_loop0_loop0 c.assigned c.assigned_player 0#usize
+      ⦃ r => r.val = c.assigned_player.val + total c.assigned.val ⦄ := by
   unfold Game.pending_damage_loop0_loop0
   apply loop.spec_decr_nat
     (fun x => c.assigned.length - x.2.val)
     (fun x => x.2.val ≤ c.assigned.length ∧
-      x.1.val = total (c.assigned.val.take x.2.val))
+      x.1.val = c.assigned_player.val + total (c.assigned.val.take x.2.val))
   · rintro ⟨assigned, j⟩ ⟨hj, ha⟩
     dsimp only at hj ha
     unfold Game.pending_damage_loop0_loop0.body

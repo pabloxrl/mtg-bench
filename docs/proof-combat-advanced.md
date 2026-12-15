@@ -3,8 +3,9 @@
 This branch is work in progress, not a verified release. The previous whole-game
 proofs have not yet been updated for the changed state and transitions. The
 existing required proof and freshness gates remain mandatory and must fail until
-that work is complete. `AdvancedKeywords.lean` establishes primitive refinements;
-it does not establish initialized or preserved whole-game composition.
+that work is complete. New conditional refinements cover the extracted damage-step
+implementation, but do not yet establish initialized or preserved whole-game
+composition.
 
 ## Runtime changes
 
@@ -60,6 +61,37 @@ The actual GH-32 executable at `7be5edef343c1bef81c591095c4cd5fb213d4b0b`
 produced `tests/fixtures/combat-basic-v2-replay.txt`. CLI smoke checks preserve
 its full choice sequence, alongside the retained GH-31 and original recordings.
 Historical registry fingerprints authorize only their original deck sets.
+
+## Checked damage-step components
+
+The genuinely regenerated extraction is checked against independent specifications
+in `AdvancedBegin`, `AdvancedParticipation`, `AdvancedPending` and
+`AdvancedTrample`: eligibility snapshots, participation, pending assignments and
+unordered trample thresholds. The definition and keyword theorems now cover all
+32 registry definitions; predecessor theorems retain their narrower statements.
+
+`AdvancedLedger` and `AdvancedEvents` refine the runtime's shared damage ledger.
+`AdvancedAccumulate` checks both extracted accumulation loops against an event
+specification over the unchanged damage-step snapshot. `AdvancedDeaths`,
+`AdvancedStateBased` and `AdvancedSurvivors` check marking, simultaneous deaths,
+ordered graveyard updates, card conservation and survivor pruning, including
+historically blocked attackers. `AdvancedResolve.resolve` checks the complete
+extracted `Game.resolve_damage_step`, including life gains before saturated life
+loss, both players' state-based actions and the resulting outcome. Its premises
+include registry bounds, unique board IDs, finite combat allocations and numeric
+safety. Those premises still need connection to initialized and preserved game
+invariants; the theorem alone is not a verified game claim.
+
+`AdvancedBudget` establishes a tighter lifelink bound of 200 per controller per
+damage step when aggregate allocations and the total blocker count satisfy the
+stated bounds. `AdvancedPreservation` transports board identity, capacity and
+life-growth facts across the checked damage step. `AdvancedMenus` checks the
+actual damage-phase menu, including optional player allocation followed by all
+blocker choices. This is separate from the coarse arithmetic safety bound used
+inside the loop proof and is needed for two-step and whole-game composition.
+All these modules are included in `scripts/check-engine`; no predecessor proof
+or acceptance check has been removed. The existing transition/composition chain
+still needs adaptation before full verification can pass.
 
 ## Remaining acceptance work
 

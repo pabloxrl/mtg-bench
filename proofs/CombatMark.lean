@@ -1,4 +1,4 @@
-import CombatDeaths
+import Mana
 
 open Aeneas Aeneas.Std mtg_engine
 

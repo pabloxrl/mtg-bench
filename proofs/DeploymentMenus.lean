@@ -37,7 +37,7 @@ theorem menuPrefix_bound (g : Game) (s : Seat) (n : Nat) : (menuPrefix g s n).le
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 22) :
     Game.legal_actions_loop1 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.kept g.declarations g.mulligans g.bottom g.outcome
+      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize ⦃ r => r.val = menuPrefix g seat seat.hand.length ⦄ := by
   unfold Game.legal_actions_loop1
   apply loop.spec_decr_nat
@@ -76,7 +76,7 @@ theorem menuPrefix_bound (g : Game) (s : Seat) (n : Nat) : (menuPrefix g s n).le
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hbc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 22) :
     Game.legal_actions_loop5 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.kept g.declarations g.mulligans g.bottom g.outcome
+      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize ⦃ r => r.val = menuPrefix g seat seat.hand.length ⦄ := by
   unfold Game.legal_actions_loop5
   apply loop.spec_decr_nat

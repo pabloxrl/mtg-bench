@@ -29,6 +29,7 @@ structure Combat where
   blockers : List Nat
   blocked : Bool
   assigned : List Nat
+  assignedPlayer : Nat
 structure State where
   seats : Player → Seat
   active : Player
@@ -39,6 +40,8 @@ structure State where
   nextId : Nat
   landPlayed : Bool
   combat : List Combat
+  firstDamageStep : Bool
+  earlyParticipants : List Nat
   kept : Player → Bool
   declarations : Player → Option Bool -- true means mulligan
   mulligans : Player → Nat
@@ -62,12 +65,17 @@ def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
 
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
 def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19
-def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2] : List Nat)[c]!
-def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2] : List Nat)[c]!
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1] : List Nat)[c]!
 def flying (id : Nat) : Bool := id == 15 || id == 16
 def reach (id : Nat) : Bool := id == 17 || id == 18
 def vigilance (id : Nat) : Bool := id == 15 || id == 16
-def haste (id : Nat) : Bool := id == 20 || id == 21
+def haste (id : Nat) : Bool := id == 20 || id == 21 || id == 27
+def firstStrike (id : Nat) : Bool := id == 22 || id == 23
+def doubleStrike (id : Nat) : Bool := id == 24 || id == 25
+def trample (id : Nat) : Bool := id == 26 || id == 27
+def deathtouch (id : Nat) : Bool := id == 28 || id == 29
+def lifelink (id : Nat) : Bool := id == 30 || id == 31
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
 def seatValid (white : mtg_engine.cards.Deck) (s : Seat) : Prop :=
@@ -131,7 +139,7 @@ def seat (s : mtg_engine.Seat) : Seat :=
   ⟨s.life.val, s.hand.val.map (·.val), s.library.val.map (·.val),
     s.graveyard.val.map (·.val), s.board.val.map permanent⟩
 def combat (c : mtg_engine.Combat) : Combat :=
-  ⟨c.attacker.val, c.blockers.val.map (·.val), c.blocked, c.assigned.val.map (·.val)⟩
+  ⟨c.attacker.val, c.blockers.val.map (·.val), c.blocked, c.assigned.val.map (·.val), c.assigned_player.val⟩
 def atPlayer {α} (a : Array α 2#usize) (p : Player) : α :=
   match p with | .one => a[0] | .two => a[1]
 def abstract (g : mtg_engine.Game) : State := {
@@ -139,6 +147,8 @@ def abstract (g : mtg_engine.Game) : State := {
   active := player g.active, actor := player g.actor, turn := g.turn.val
   phase := phase g.phase, rng := g.rng.val, nextId := g.next_id.val
   landPlayed := g.land_played, combat := g.combat.val.map combat
+  firstDamageStep := g.first_damage_step
+  earlyParticipants := g.early_participants.val.map (·.val)
   kept := atPlayer g.kept
   declarations := fun p => (atPlayer g.declarations p).map (fun d =>
     match d with | .Keep => false | .Mulligan => true)
