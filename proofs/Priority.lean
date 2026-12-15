@@ -197,7 +197,7 @@ theorem menu_cast_main {g actions i} (hm : InterfaceMenu.Menu g actions)
       split_ifs at hcast <;> simp_all
     | Damage =>
       simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp at ha
+      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp [AdvancedMenus.choices] at ha
     | Cleanup =>
       simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
       rw [hm] at ha; simp at ha
@@ -228,7 +228,7 @@ theorem menu_land_main {g actions i} (hm : InterfaceMenu.Menu g actions)
       split_ifs at hcast <;> simp_all
     | Damage =>
       simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp at ha
+      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp [AdvancedMenus.choices] at ha
     | Cleanup =>
       simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
       rw [hm] at ha; simp at ha

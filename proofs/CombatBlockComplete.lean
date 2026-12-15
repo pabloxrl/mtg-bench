@@ -1,3 +1,4 @@
+import CombatFinish
 import CombatReach
 import CombatFinishInvariant
 
@@ -78,7 +79,7 @@ theorem complete_finish {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho 
     Reach Game.apply (choices.length+1) g (fun r => Inv decks r ∧
       ∃ declared, Inv decks declared ∧ declared.phase = .Block ∧
         (pairs declared.combat.val).Perm (pairs g.combat.val ++ choices) ∧
-        CombatFinish.Advance {declared with phase := .Damage, actor := declared.active} r) := by
+        CombatFinish.Started declared r) := by
   apply CombatReach.bind (complete h hp ho choices hl)
   rintro declared ⟨hv,hp',ho',hpair⟩
   refine ⟨.FinishBlocks,?_⟩

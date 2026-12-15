@@ -109,8 +109,8 @@ theorem menus {a b} (h : Equivalent a b) (ab : List Permanent) (cs : List Combat
 @[simp] theorem damage (p : Permanent) : (permanent p).damage = p.damage := by
   unfold permanent; split <;> rfl
 
-@[simp] theorem dead (p : Permanent) : CombatDeaths.dead (permanent p) = CombatDeaths.dead p := by
-  simp only [CombatDeaths.dead,card,damage]
+@[simp] theorem dead (dt : Array Bool 80#usize) (p : Permanent) : AdvancedDeaths.dead dt (permanent p) = AdvancedDeaths.dead dt p := by
+  simp only [AdvancedDeaths.dead,card,damage,id]
 
 @[simp] theorem land_flag (p : Permanent) : land (permanent p) = land p := by
   simp only [land,card]
@@ -135,20 +135,20 @@ theorem power_board (ps : List Permanent) (target : U8) : power (board ps) targe
 theorem power_equal {a b} (h : Equivalent a b) (target : U8) : power a target = power b target := by
   rw [← power_board a,← power_board b,h.1]
 
-theorem survivors_board (ps : List Permanent) :
-    board (CombatDeaths.survivors ps) = CombatDeaths.survivors (board ps) := by
-  simp only [board,CombatDeaths.survivors,List.filter_map,Function.comp_def,dead]
+theorem survivors_board (ps : List Permanent) (dt : Array Bool 80#usize) :
+    board (AdvancedDeaths.survivors dt ps) = AdvancedDeaths.survivors dt (board ps) := by
+  simp only [board,AdvancedDeaths.survivors,List.filter_map,Function.comp_def,dead]
 
-theorem deaths_board (ps : List Permanent) : CombatDeaths.deaths (board ps) = CombatDeaths.deaths ps := by
-  simp only [CombatDeaths.deaths,board,List.filter_map,Function.comp_def,dead,List.map_map,card]
+theorem deaths_board (ps : List Permanent) (dt : Array Bool 80#usize) : AdvancedDeaths.deaths dt (board ps) = AdvancedDeaths.deaths dt ps := by
+  simp only [AdvancedDeaths.deaths,board,List.filter_map,Function.comp_def,dead,List.map_map,card]
 
-theorem survivors_equal {a b} (h : Equivalent a b) :
-    Equivalent (CombatDeaths.survivors a) (CombatDeaths.survivors b) ∧
-      CombatDeaths.deaths a = CombatDeaths.deaths b := by
+theorem survivors_equal {a b} (h : Equivalent a b) (dt : Array Bool 80#usize) :
+    Equivalent (AdvancedDeaths.survivors dt a) (AdvancedDeaths.survivors dt b) ∧
+      AdvancedDeaths.deaths dt a = AdvancedDeaths.deaths dt b := by
   refine ⟨⟨?_,?_⟩,?_⟩
   · rw [survivors_board,survivors_board,h.1]
   · rw [ready_survivors,ready_survivors,h.2]
-  · rw [← deaths_board a,← deaths_board b,h.1]
+  · rw [← deaths_board a dt,← deaths_board b dt,h.1]
 
 theorem clear_permanent (p : Permanent) :
     permanent (TurnSeats.cleared p) = TurnSeats.cleared (permanent p) := by
@@ -219,14 +219,14 @@ def Stable (a b : List Permanent) : Prop :=
   (∀ target, power a target = power b target) ∧
   Equivalent (a.map TurnSeats.cleared) (b.map TurnSeats.cleared) ∧
   Equivalent (a.map TurnSeats.ready) (b.map TurnSeats.ready) ∧
-  Equivalent (CombatDeaths.survivors a) (CombatDeaths.survivors b) ∧
-  CombatDeaths.deaths a = CombatDeaths.deaths b ∧
+  (∀ dt, Equivalent (AdvancedDeaths.survivors dt a) (AdvancedDeaths.survivors dt b)) ∧
+  (∀ dt, AdvancedDeaths.deaths dt a = AdvancedDeaths.deaths dt b) ∧
   ∀ c, ManaChoices.Monocolor a (facts c).color → ManaChoices.Monocolor b (facts c).color →
     (Payable a c ↔ Payable b c)
 
 theorem stable {a b} (h : Equivalent a b) : Stable a b :=
   ⟨h,menus h,power_equal h,cleared_equal h,untapped_equal h,
-    (survivors_equal h).1,(survivors_equal h).2,payable_equal h⟩
+    (fun dt => (survivors_equal h dt).1),(fun dt => (survivors_equal h dt).2),payable_equal h⟩
 
 def Payment (g : Game) (c : cards.Card) (result : Option (alloc.vec.Vec Usize)) : Prop :=
   let ps := (TurnCleanup.seatAt g g.active).board.val

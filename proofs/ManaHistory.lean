@@ -105,7 +105,7 @@ theorem menu_attack_phase {g actions i} (hm : InterfaceMenu.Menu g actions)
       split_ifs at hcast <;> simp_all
     | Damage =>
       simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp at ha
+      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp [AdvancedMenus.choices] at ha
     | Cleanup =>
       simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
       rw [hm] at ha; simp at ha
@@ -118,7 +118,7 @@ def events (g : Game) (a : Action) (r : Game) (p : Player) : List ManaTrace.Even
   | .Pass => if g.phase = .Main1 then [.boundary] else cleanupEvents g r p
   | .Discard _ => if r.turn = g.turn then [] else cleanupEvents g r p
   | .FinishAttacks | .FinishBlocks => [.boundary]
-  | .Assign _ _ => if r.phase = .Main2 then [.boundary] else []
+  | .Assign _ _ | .AssignPlayer _ => if r.phase = .Main2 then [.boundary] else []
   | _ => []
 
 theorem counts_boundary {g r} (h : Counts g r) (p : Player) :
@@ -167,9 +167,18 @@ theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (actor : Playe
       simp only [Composition.Effect] at he
       split at he <;> rw [he] <;> exact .boundary (.nil _)
     | FinishBlocks =>
-      exact counts_boundary (advanced he) p
+      obtain ⟨initial,_,hf,had⟩ := he
+      have hc := advanced had
+      rw [hf] at hc
+      exact counts_boundary hc p
     | Assign attacker blocker =>
-      obtain ⟨i,k,c,v,hc,hatt,hb,hk,hv,ht,had⟩ := he
+      obtain ⟨i,k,c,v,hc,hatt,hb,hk,hv,had⟩ := he
+      have hc := advanced had p
+      have hf : Counts g r.2 := by intro q; exact advanced had q
+      simp only [events]
+      split <;> first | exact counts_boundary hf p | exact counts_trace hf p
+    | AssignPlayer attacker =>
+      obtain ⟨i,c,v,hc,hatt,hpermit,hv,had⟩ := he
       have hc := advanced had p
       have hf : Counts g r.2 := by intro q; exact advanced had q
       simp only [events]

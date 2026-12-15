@@ -80,7 +80,7 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
 
 @[step] theorem seat_checked (s : Seat) (ids : alloc.vec.Vec U8)
     (hc : s.hand.length + s.library.length + s.board.length + s.graveyard.length = 40)
-    (hl : s.life.val ≤ 20) (hsize : ids.length + s.board.length ≤ 80)
+    (hsize : ids.length + s.board.length ≤ 80)
     (hn : (ids.val ++ s.board.val.map Permanent.id).Nodup)
     (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 32 ∧
       (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val)) :
@@ -95,26 +95,27 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
   step as ⟨n2,h2⟩
   step as ⟨n3,h3⟩
   have he : n3 = 40#usize := by apply UScalar.eq_of_val_eq; scalar_tac
-  have hle : ¬ s.life > 20#u16 := by scalar_tac
-  simp only [he,bne_self_eq_false,Bool.false_eq_true,hle,↓reduceIte]
+  simp only [he,bne_self_eq_false,Bool.false_eq_true,↓reduceIte]
   exact loop_checked s.board ids hb hsize hn hv
 
 open TurnCleanup in
 theorem seat_properties {decks g} (h : DeploymentInvariant.Inv decks g) (player : Player) :
     let s := seatAt g player
     (s.hand.length + s.library.length + s.board.length + s.graveyard.length = 40) ∧
-    s.life.val ≤ 20 ∧
+    s.life.val ≤ 20 + 400*g.turn.val ∧
     ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 32 ∧
       (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val) := by
   have hs := h.valid.1 (TwoDeck.player player)
   have hc := hs.1.length_eq
   rw [DeploymentState.deck_length] at hc
   simp only [TwoDeck.abstract,TwoDeck.seat,TwoDeck.allCards,List.length_append,List.length_map] at hc
-  refine ⟨by dsimp [seatAt]; omega,hs.2.1,?_⟩
+  have hl := (AdvancedClock.abstract_clock g).mp h.clock |>.1 player
+  have hceil := AdvancedClock.ceiling_bound g h.valid.2.2.2.2.1
+  refine ⟨by dsimp [seatAt]; omega,Nat.le_trans hl hceil,?_⟩
   intro p hp
   have hv := hs.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
   refine ⟨CombatSnapshot.board_id_bound h player p hp,hv.1,?_⟩
-  rw [(CombatPostSeat.toughness_facts p.card hv.1).1]
+  rw [AdvancedTrample.toughness_facts p.card hv.1]
   simpa only [TwoDeck.permanent,TwoDeck.land,or_assoc] using hv.2.2
 
 open TurnCleanup in
@@ -142,7 +143,7 @@ theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
     simpa [TurnCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player] using hs0
   simp only [← hs0,he0]
   step with seat_checked (TurnCleanup.seatAt g .One) (alloc.vec.Vec.new U8)
-    p0.1 p0.2.1 (by simpa [alloc.vec.Vec.new] using Nat.le_trans ((hb .One).2.2.2) (by decide : 40 ≤ 80))
+    p0.1 (by simpa [alloc.vec.Vec.new] using Nat.le_trans ((hb .One).2.2.2) (by decide : 40 ≤ 80))
     (by simpa [alloc.vec.Vec.new] using (List.nodup_append.mp hn).1) p0.2.2
     as ⟨r0,ids,h0,hids⟩
   simp only [h0,core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
@@ -153,12 +154,19 @@ theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
   have hi : ids.length = (TurnCleanup.seatAt g .One).board.length := by
     have he := congrArg List.length hids
     simpa [alloc.vec.Vec.new] using he
-  step with seat_checked (TurnCleanup.seatAt g .Two) ids p1.1 p1.2.1
+  step with seat_checked (TurnCleanup.seatAt g .Two) ids p1.1
     (by rw [hi]; have := (hb .One).2.2.2; have := (hb .Two).2.2.2; omega)
     (by simpa [hids,alloc.vec.Vec.new] using hn) p1.2.2 as ⟨r1,ids1,h1,hids1⟩
   have hn80 : ¬ g.next_id > 80#u8 := by scalar_tac
   have ht83 : ¬ g.turn > 83#u16 := by scalar_tac
-  simp [h1,core.result.Result.Insts.CoreOpsTry.branch,hn80,ht83]
+  simp only [h1,core.result.Result.Insts.CoreOpsTry.branch,bind_ok,hn80,ht83,↓reduceIte]
+  step as ⟨scaled,hscaled⟩
+  step as ⟨ceiling,hceiling⟩
+  have hl0 : ¬ (TurnCleanup.seatAt g .One).life > ceiling := by have := p0.2.1; scalar_tac
+  simp only [hl0,↓reduceIte]
+  step as ⟨ceiling1,hceiling1⟩
+  have hl1 : ¬ (TurnCleanup.seatAt g .Two).life > ceiling1 := by have := p1.2.1; scalar_tac
+  simp [hl1]
 
 /-- No caller supplies a diagnostic precondition after initialization. -/
 theorem initialized_checked (seed : U64) (decks : Array cards.Deck 2#usize)

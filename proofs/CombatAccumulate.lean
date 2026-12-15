@@ -53,69 +53,21 @@ theorem face_bound {g} (h : Domain g) (n : Nat) (hn : n ≤ g.combat.val.length)
     rw [face_succ g n (by omega)]
     split_ifs <;> omega
 
-@[step] theorem accumulate (g : Game) (h : Domain g) :
-    Game.advance_damage_loop0 g (Array.repeat 80#usize 0#u16) 0#u16 0#usize ⦃ r =>
-      r.1 = g.seats ∧ r.2.1 = g.active ∧ r.2.2.1 = g.actor ∧ r.2.2.2.1 = g.turn ∧
-      r.2.2.2.2.1 = g.rng ∧ r.2.2.2.2.2.1 = g.next_id ∧ r.2.2.2.2.2.2.1 = g.land_played ∧
-      r.2.2.2.2.2.2.2.1 = g.kept ∧ r.2.2.2.2.2.2.2.2.1 = g.declarations ∧
-      r.2.2.2.2.2.2.2.2.2.1 = g.mulligans ∧ r.2.2.2.2.2.2.2.2.2.2.1 = g.bottom ∧
-      r.2.2.2.2.2.2.2.2.2.2.2.1 = g.outcome ∧
-      (∀ k < 80, amount r.2.2.2.2.2.2.2.2.2.2.2.2.1 k = hits g g.combat.length k) ∧
-      r.2.2.2.2.2.2.2.2.2.2.2.2.2.val = face g g.combat.length ⦄ := by
-  unfold Game.advance_damage_loop0
-  apply loop.spec_decr_nat
-    (fun x => g.combat.length - x.2.2.val)
-    (fun x => x.2.2.val ≤ g.combat.length ∧
-      (∀ k < 80, amount x.1 k = hits g x.2.2.val k) ∧ x.2.1.val = face g x.2.2.val)
-  · rintro ⟨damage, f, j⟩ ⟨hj, hd, hf⟩
-    dsimp only at hj hd hf
-    unfold Game.advance_damage_loop0.body
-    by_cases hlt : j < alloc.vec.Vec.len g.combat
-    · have hidx : j.val < g.combat.val.length := by scalar_tac
-      simp only [hlt, ↓reduceIte]
-      step as ⟨c, hc⟩
-      have hcm : c ∈ g.combat.val := by rw [hc]; exact List.getElem_mem _
-      step with CombatMenus.clone_combat c as ⟨c1, hc1⟩
-      subst c1
-      obtain ⟨p,hp,hpid,hcard,_⟩ := h.attackers c hcm
-      rw [← hpid]
-      step with CombatLookup.permanent g g.active p (h.boards _) hp
-        (fun q hq hqid => h.unique_boards _ q hq p hp hqid) as ⟨o, ho⟩
-      simp only [ho, core.option.Option.unwrap, Result.ofOption, bind_ok]
-      rw [Mana.facts_refines p.card hcard]
-      simp only [bind_ok]
-      have hpval : (Mana.facts p.card).power.val = powerAt g g.active c.attacker := by
-        rw [← hpid, power_lookup h _ p hp, (CombatPending.power_facts p.card hcard).1]
-      have hfb := face_bound h j.val (by scalar_tac)
-      have hj40 : j.val ≤ 40 := by have := h.combat_bound; scalar_tac
-      have hpb := attacker_power h c hcm
-      have hface : (if c.blocked then Result.ok f else f + (Mana.facts p.card).power) ⦃ r =>
-          r.val = f.val + (if c.blocked then 0 else powerAt g g.active c.attacker) ⦄ := by
-        cases c.blocked <;> simp only [Bool.false_eq_true, ↓reduceIte, WP.spec_ok]
-        · step as ⟨r, hr⟩; simpa [hpval] using hr
-        · omega
-      step with hface as ⟨f1, hf1⟩
-      have hb : ∀ k < 80, amount damage k ≤ 16000 := by
-        intro k hk
-        have hh := hits_bound h j.val k (by scalar_tac)
-        rw [hd k hk]; omega
-      rw [hpid]
-      step with blockers_loop g h c hcm damage hb as ⟨damage1, hd1⟩
-      step as ⟨next, hnext⟩
-      refine ⟨by scalar_tac, ?_, ?_, by scalar_tac⟩
-      · intro k hk
-        rw [hd1 k hk, hd k hk, hnext, hits_succ g j.val k hidx, ← hc]
-      · rw [hnext, face_succ g j.val hidx, ← hc]
-        omega
-    · simp only [hlt, ↓reduceIte, WP.spec_ok]
-      have he : j.val = g.combat.length := by scalar_tac
-      simp only [← he, hf, and_self, true_and]
-      exact ⟨hd, trivial⟩
-  · refine ⟨by simp, ?_, by simp [face]⟩
-    intro k hk
-    change ((List.replicate 80 0#u16)[k]!).val = 0
-    rw [getElem!_pos (List.replicate 80 0#u16) k (by simpa using hk)]
-    rw [List.getElem_replicate]
-    rfl
+open AdvancedLedger AdvancedEvents AdvancedAccumulate in
+/-- All combatants contribute to one simultaneous damage ledger before any
+    state-based removal. -/
+@[step] theorem accumulate (g : Game) (h : AdvancedAccumulate.Domain g) (hc : g.combat.length ≤ 40)
+    (hentries : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧
+      c.assigned.length = c.blockers.length ∧ c.assigned_player.val ≤ 5 ∧
+      ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 5)
+    (initial : DamageLedger) (hinit : Bounded (abstract initial) 0) :
+    Game.resolve_damage_step_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
+      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.mulligans g.bottom g.outcome initial
+      (match g.active with | .One => 0#usize | .Two => 1#usize)
+      (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize) 0#usize ⦃ r =>
+      abstract r = record (abstract initial) (allEvents g g.combat.length) ∧
+      Bounded (abstract r) (405*g.combat.length) ⦄ :=
+  AdvancedAccumulate.accumulate g h hc hentries initial hinit
 
 end CombatAccumulate

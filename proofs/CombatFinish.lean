@@ -1,44 +1,30 @@
 import CombatResolution
+import AdvancedFinish
 
 open Aeneas Aeneas.Std mtg_engine
-
 namespace CombatFinish
-open CombatSnapshot CombatResolution
 
-def Advance (g r : Game) : Prop :=
-  (CombatPending.Next g none ∧ Effect g r) ∨
-  (∃ i, CombatPending.Next g (some i) ∧ r = g)
+/-- One required damage step may lead to another step, or to a new allocation
+    choice after state-based removal. -/
+abbrev Advance := AdvancedAdvance.Transition
 
-@[step] theorem advance (g : Game) (h : Domain g) :
-    Game.advance_damage g ⦃ r => Advance g r ⦄ := by
-  classical
-  by_cases hn : CombatPending.Next g none
-  · apply WP.spec_mono (resolve g h hn)
-    intro r hr
-    exact Or.inl ⟨hn,hr⟩
-  · unfold Game.advance_damage
-    step with CombatPending.pending_domain h.toDomain as ⟨pending,hpending⟩
-    cases pending with
-    | none => exact False.elim (hn hpending)
-    | some i =>
-      simp only [core.option.Option.is_some, Option.isSome, ↓reduceIte, WP.spec_ok]
-      exact Or.inr ⟨i,hpending,rfl⟩
+/-- Starting combat initializes the eligibility snapshot before advancing. -/
+def Started (g r : Game) : Prop := ∃ initial,
+  initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
+  initial = {AdvancedGameDomain.prepare g with
+    early_participants := initial.early_participants
+    first_damage_step := !initial.early_participants.val.isEmpty} ∧
+  Advance initial r
+
+@[step] theorem advance (g : Game) (h : AdvancedAdvance.Domain g) :
+    Game.advance_damage g ⦃ r => Advance g r ∧ AdvancedClock.LifeValid r ⦄ :=
+  AdvancedAdvance.advance g h
 
 @[step] theorem finish_blocks {decks g} (h : CombatInvariant.Inv decks g)
     (hp : g.phase = .Block) (ho : g.outcome = none) :
-    Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧
-      Advance {g with phase := .Damage, actor := g.active} r.2 ⦄ := by
-  unfold Game.apply
-  simp only [ho, core.option.Option.is_some, Option.isSome_none,
-    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
-  step with CombatAPI.block_domain_menu g (CombatInvariant.block_domain h hp ho) as ⟨actions,ha⟩
-  rw [OpeningActions.contains_refines]
-  have hm : Action.FinishBlocks ∈ actions.val := by simp [ha, CombatAPI.blockMenu]
-  simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
-  rw [Foundation.player_index_refines]
-  simp only [bind_ok]
-  rw [← ho]
-  step with advance {g with phase := .Damage, actor := g.active} ((domain h).phase_actor .Damage g.active)
-  simp_all
+    Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧ Started g r.2 ⦄ := by
+  apply WP.spec_mono (AdvancedFinish.finish_blocks h hp ho)
+  rintro ⟨result,r⟩ ⟨hok,initial,hs,hf,he,_⟩
+  exact ⟨hok,initial,hs,hf,he⟩
 
 end CombatFinish

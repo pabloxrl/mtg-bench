@@ -1,21 +1,22 @@
 import CombatResolution
+import CombatDeaths
 
 open Aeneas Aeneas.Std mtg_engine
 
 namespace CombatConservation
-open CombatDeaths CombatResolution CombatMark
+open AdvancedDeaths AdvancedResolve CombatMark
 
 theorem partition (ps : List Permanent) :
-    ((survivors ps).map Permanent.card ++ deaths ps).Perm (ps.map Permanent.card) := by
+    ((CombatDeaths.survivors ps).map Permanent.card ++ CombatDeaths.deaths ps).Perm (ps.map Permanent.card) := by
   induction ps with
-  | nil => simp [survivors,deaths]
+  | nil => simp [CombatDeaths.survivors,CombatDeaths.deaths]
   | cons p ps ih =>
-    cases hd : dead p
-    · simpa [survivors,deaths,hd] using ih.cons p.card
-    · simp only [survivors, deaths, List.filter_cons, hd, Bool.not_true, Bool.false_eq_true,
+    cases hd : CombatDeaths.dead p
+    · simpa [CombatDeaths.survivors,CombatDeaths.deaths,hd] using ih.cons p.card
+    · simp only [CombatDeaths.survivors, CombatDeaths.deaths, List.filter_cons, hd, Bool.not_true, Bool.false_eq_true,
         ↓reduceIte, List.map_cons]
       apply List.Perm.trans List.perm_append_comm
-      simpa [survivors,deaths] using (List.perm_append_comm.trans ih).cons p.card
+      simpa [CombatDeaths.survivors,CombatDeaths.deaths] using (List.perm_append_comm.trans ih).cons p.card
 
 theorem marked_cards {initial after damage} (h : Marked initial after damage) :
     after.board.val.map Permanent.card = initial.board.val.map Permanent.card := by
@@ -33,15 +34,15 @@ theorem marked_cards {initial after damage} (h : Marked initial after damage) :
       List.getElem?_eq_getElem (by simpa using hj), Option.map_some, Option.some.injEq] at he'
     scalar_tac
 
-theorem killed_conserves {initial after} (h : Killed initial after) :
+theorem killed_conserves {initial after dt} (h : Killed initial after dt) :
     (after.board.val.map Permanent.card ++ after.graveyard.val).Perm
       (initial.board.val.map Permanent.card ++ initial.graveyard.val) := by
   rw [h.board,h.graveyard]
   apply List.Perm.trans (List.Perm.append_left _ List.perm_append_comm)
-  simpa only [List.append_assoc] using (partition initial.board.val).append_right initial.graveyard.val
+  simpa only [List.append_assoc] using (AdvancedDeaths.partition dt initial.board.val).append_right initial.graveyard.val
 
-theorem seat_conserves {initial markedSeat after damage}
-    (hm : Marked initial markedSeat damage) (hk : Killed markedSeat after) :
+theorem seat_conserves {initial markedSeat after damage dt}
+    (hm : Marked initial markedSeat damage) (hk : Killed markedSeat after dt) :
     (after.board.val.map Permanent.card ++ after.graveyard.val).Perm
       (initial.board.val.map Permanent.card ++ initial.graveyard.val) := by
   simpa [marked_cards hm, hm.graveyard] using killed_conserves hk

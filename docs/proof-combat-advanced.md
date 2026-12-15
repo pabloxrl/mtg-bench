@@ -156,6 +156,24 @@ All these modules are included in `scripts/check-engine`; no predecessor proof
 or acceptance check has been removed. Remaining proof consumers and their
 coverage/dependency bindings must pass before full verification can succeed.
 
+## Allocation completion and legacy consumers
+
+The shared target relation now includes blocker and player columns. Checked
+completion constructs legal extracted API actions, preserves target bounds, and
+uses a strictly increasing assigned-damage measure. A damage step completes
+within 201 actions; both steps complete within 402, and FinishBlocks plus both
+steps within 403. Targets may adapt to survivors between steps. A constructed
+canonical plan proves existence from initialized invariants, without assuming
+plan existence or an extra damage-domain premise.
+
+The legacy allocation entry points and ReachableDecisions use these generalized
+results. Catalog, diagnostics, conservation, post-seat validity, resource counts,
+resource histories, allocation substeps and deathtouch-aware board projection
+compile. A fresh 64-root audit, including actual initialized histories and these
+completion roots, reports only propext, Classical.choice and Quot.sound. This is
+partial kernel evidence; remaining resource-equivalence and batch consumers,
+registry bindings, advanced constructors and live references remain unfinished.
+
 ## Remaining acceptance work
 
 - Extend independent state/menu/effect specifications, constructor and preserved

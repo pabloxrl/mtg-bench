@@ -1,4 +1,6 @@
 import Priority
+import CombatResolution
+import CombatFinish
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -104,27 +106,27 @@ theorem marked {a b damage} (h : CombatResolution.Marked a b damage) :
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
 
-theorem lands_survivors (board : List Permanent) : lands (CombatDeaths.survivors board) = lands board := by
-  simp only [lands,CombatDeaths.survivors,List.filter_filter]
+theorem lands_survivors (board : List Permanent) (dt : Array Bool 80#usize) : lands (AdvancedDeaths.survivors dt board) = lands board := by
+  simp only [lands,AdvancedDeaths.survivors,List.filter_filter]
   congr 1
   apply List.filter_congr
   intro p hp
-  simp only [land,CombatDeaths.dead]
+  simp only [land,AdvancedDeaths.dead]
   cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 <;> simp [hl]
 
-theorem ready_survivors (board : List Permanent) : ready (CombatDeaths.survivors board) = ready board := by
-  simp only [ready,CombatDeaths.survivors,List.filter_filter]
+theorem ready_survivors (board : List Permanent) (dt : Array Bool 80#usize) : ready (AdvancedDeaths.survivors dt board) = ready board := by
+  simp only [ready,AdvancedDeaths.survivors,List.filter_filter]
   congr 1
   apply List.filter_congr
   intro p hp
-  simp only [available,CombatDeaths.dead]
+  simp only [available,AdvancedDeaths.dead]
   cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 <;> simp [hl]
 
 /-- State-based creature deaths cannot remove or tap a basic land. -/
-theorem killed {a b} (h : CombatResolution.Killed a b) :
+theorem killed {a b dt} (h : CombatResolution.Killed a b dt) :
     lands b.board.val = lands a.board.val ∧ ready b.board.val = ready a.board.val := by
   rw [h.board]
-  exact ⟨lands_survivors _,ready_survivors _⟩
+  exact ⟨lands_survivors _ _,ready_survivors _ _⟩
 
 /-- The production deployment effect updates only the acting seat's board. -/
 theorem deployed {g i isLand ids after} (h : DeploymentAPI.Effect g i isLand ids after) (p : Player) :
@@ -144,25 +146,36 @@ def Counts (g r : Game) : Prop := ∀ p,
 
 /-- Simultaneous combat damage and deaths preserve both players' land resources. -/
 theorem resolved {g r} (h : CombatResolution.Effect g r) : Counts g r := by
-  obtain ⟨damage,f,life,m0,m1,out0,out1,hd,hf,hl,hm0,hm1,hk0,hk1,rfl⟩ := h
+  obtain ⟨ledger,al,dl,m0,m1,out0,out1,hd,hf,hl,hm0,hm1,hk0,hk1,rfl⟩ := h
   have h0 := marked hm0
   have h1 := marked hm1
   have k0 := killed hk0
   have k1 := killed hk1
-  have b0 := (CombatResolution.hurt_properties g life .One).1
-  have b1 := (CombatResolution.hurt_properties g life .Two).1
-  change (TwoDeck.atPlayer (CombatResolution.hurtSeats g life) .one).board = _ at b0
-  change (TwoDeck.atPlayer (CombatResolution.hurtSeats g life) .two).board = _ at b1
+  have b0 := (CombatResolution.hurt_properties g al dl .One).1
+  have b1 := (CombatResolution.hurt_properties g al dl .Two).1
+  change (TwoDeck.atPlayer (CombatResolution.hurtSeats g al dl) .one).board = _ at b0
+  change (TwoDeck.atPlayer (CombatResolution.hurtSeats g al dl) .two).board = _ at b1
   rw [b0] at h0
   rw [b1] at h1
   intro p
   cases p <;> simp only [TurnCleanup.seatAt,TwoDeck.player,TwoDeck.atPlayer,
-    Array.set_val_eq,List.getElem_set] <;> simp_all [CombatSnapshot.seatAt,TwoDeck.atPlayer,TwoDeck.player]
+    Array.set_val_eq,List.getElem_set] <;> simp_all [AdvancedResolve.seatAt,CombatSnapshot.seatAt,TwoDeck.atPlayer,TwoDeck.player]
 
- theorem advanced {g r} (h : CombatFinish.Advance g r) : Counts g r := by
-  rcases h with ⟨_,h⟩ | ⟨_,_,rfl⟩
-  · exact resolved h
-  · intro p; exact ⟨rfl,rfl⟩
+theorem Counts.trans {g m r} (h : Counts g m) (j : Counts m r) : Counts g r := by
+  intro p
+  exact ⟨(j p).1.trans (h p).1,(j p).2.trans (h p).2⟩
+
+theorem advanced {g r} (h : CombatFinish.Advance g r) : Counts g r := by
+  cases h with
+  | pending => intro p; exact ⟨rfl,rfl⟩
+  | normal first _ _ he => exact resolved (r := first) he
+  | early_terminal first _ _ he _ => exact resolved (r := first) he
+  | early_pending first second i hn hf he ho hr hp =>
+    rw [hr.1]
+    exact resolved (r := first) he
+  | early_normal first second last hn hf he ho hr hp hl =>
+    have hfirst : Counts g second := by rw [hr.1]; exact resolved (r := first) he
+    exact Counts.trans hfirst (resolved (r := last) hl)
 
 /-- Cleanup either waits for discards or untaps precisely the next player. -/
 theorem cleaned {g r} (h : TurnCleanup.Effect g r) (p : Player) :

@@ -7,7 +7,7 @@ namespace Substeps
 /-- Incremental choices within a declaration/allocation, excluding its explicit
 finish boundary. These do not grant the opponent a priority window. -/
 def Micro : Action → Prop
-  | .Attack _ | .Block _ _ | .Assign _ _ => True
+  | .Attack _ | .Block _ _ | .Assign _ _ | .AssignPlayer _ => True
   | _ => False
 
 theorem effect_owner {g a after} (hm : Micro a) (h : Composition.Effect g a after) :
@@ -21,11 +21,13 @@ theorem effect_owner {g a after} (hm : Micro a) (h : Composition.Effect g a afte
     obtain ⟨n,c,blockers,assigned,combat,hn,hc,hid,hb,has,hcomb,rfl⟩ := h
     exact ⟨rfl,rfl,rfl,rfl⟩
   case Assign attacker blocker =>
-    obtain ⟨i,k,c,v,hc,ha,hb,hk,hv,ht,hadvance⟩ := h
-    rcases hadvance with ⟨_,hresolve⟩ | ⟨_,_,rfl⟩
-    · obtain ⟨damage,f,life,m0,m1,out0,out1,hd,hf,hl,hm0,hm1,hk0,hk1,rfl⟩ := hresolve
-      exact ⟨rfl,rfl,rfl,rfl⟩
-    · exact ⟨rfl,rfl,rfl,rfl⟩
+    obtain ⟨i,k,c,v,hc,ha,hb,hk,hv,hadvance⟩ := h
+    have hc := AdvancedFrame.control hadvance
+    exact hc
+  case AssignPlayer attacker =>
+    obtain ⟨i,c,v,hc,ha,hpermit,hv,hadvance⟩ := h
+    have hc := AdvancedFrame.control hadvance
+    exact hc
 
 /-- Successful micro choices and rejected attempts preserve the decision owner;
 the actual boundary actions are deliberately absent from Micro. -/

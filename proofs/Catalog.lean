@@ -2,6 +2,8 @@ import Mana
 
 open Aeneas Aeneas.Std mtg_engine
 
+set_option maxRecDepth 10000
+set_option maxHeartbeats 1000000
 namespace Catalog
 
 
@@ -28,10 +30,10 @@ theorem registry_well_formed :
         (ability : registry.Ability) (cost : registry.ManaCost),
         f.card_type = kind ∧ f.layout = layout ∧ f.ability = ability ∧ f.cost = cost := by
   refine ⟨?_, ?_, ?_⟩
-  · apply List.Nodup.of_map (fun s : Str => (s.val.take 3).map (·.val))
+  · apply List.Nodup.of_map (fun s : Str => (s.val.take 4).map (·.val))
     simp only [cards.CATALOG]
     decide +kernel
-  · apply List.Nodup.of_map (fun s : Str => (s.val.take 3).map (·.val))
+  · apply List.Nodup.of_map (fun s : Str => (s.val.take 4).map (·.val))
     simp only [cards.CATALOG]
     decide +kernel
   intro i
@@ -59,7 +61,7 @@ theorem card_clone (c : cards.Card) : cards.Card.Insts.CoreCloneClone.clone c = 
 
 /-- Audit the actual extracted constant as well as its lookup function. -/
 theorem table :
-    cards.CATALOG.val.length = 22 ∧
+    cards.CATALOG.val.length = 32 ∧
     cards.CATALOG.val.map (fun (f : cards.Facts) =>
       (f.generic.val,f.colored.val,f.power.val,f.toughness.val)) = Foundation.numericFacts := by
   decide +kernel
@@ -72,7 +74,7 @@ theorem card (id : Fin 32) :
     (∃ f, cards.Card.facts (Usize.ofNat id.val (by scalar_tac)) = .ok f ∧
       f.name = toStr Foundation.cardNames[id.val]!
         (by fin_cases id <;> rw [U32.max_eq] <;> decide +kernel) ∧
-      f.color = (if id.val ≥ 19 then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18) then .Green else .White)) ∧
+      f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29) then .Green else .White)) ∧
     cards.Card.is_land (Usize.ofNat id.val (by scalar_tac)) = .ok (id.val = 0 || id.val = 7 || id.val = 19) := by
   exact ⟨Foundation.catalog_refines id,Foundation.catalog_identity_refines id,Foundation.land_refines id⟩
 

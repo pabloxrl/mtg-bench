@@ -33,7 +33,7 @@ theorem blocks (seed : U64) (decks : Array cards.Deck 2#usize)
           ∃ declared : Game, declared.phase = .Block ∧
             (CombatBlockComplete.pairs declared.combat.val).Perm
               (CombatBlockComplete.pairs g.combat.val ++ choices) ∧
-            CombatFinish.Advance {declared with phase := .Damage, actor := declared.active} after) ⦄ := by
+            CombatFinish.Started declared after) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,hh,hg⟩ choices hl hp ho
   apply CombatReach.mono (CombatBlockComplete.complete_finish hg.state.toInv hp ho choices hl)
@@ -46,12 +46,13 @@ first order or upper bound by blocker toughness is imposed on the distribution. 
 theorem allocations (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
-      ∀ target, CombatAllocationPlan.LegalTarget g target →
+      ∀ plan, CombatAllocationPlan.LegalPlan (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) plan →
         g.phase = .Block → g.outcome = none →
-        CombatReach.Bounded Game.apply 202 g (CombatAllocationPlan.Resolved g target) ⦄ := by
+        CombatReach.Bounded Game.apply 403 g
+          (fun r => CombatAllocationPlan.Finished g plan r ∧ r.phase = .Main2) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,hh,hg⟩ target ht hp ho
-  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg.state.toInv hp ho ht)
+  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg.state.toInv hp ho target ht)
   intro after h; exact h.2
 
 end ReachableDecisions
