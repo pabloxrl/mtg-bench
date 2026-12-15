@@ -31,18 +31,26 @@ theorem block {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho : g.outcom
 theorem finish_blocks {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none) :
     Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (WP.spec_and (CombatInvariant.finish_blocks_valid h.toInv hp ho)
-    (CombatFinish.finish_blocks h.toInv hp ho))
-  rintro ⟨result,r⟩ ⟨⟨hok,hi⟩,⟨_,he⟩⟩
-  have hf : Frame g r := by simpa only [Frame] using advance_frame he
-  exact ⟨hok,hi,frame_budget h.draws ho hf⟩
+    (AdvancedFinish.finish_blocks h.toInv hp ho))
+  rintro ⟨result,r⟩ ⟨⟨hok,hi⟩,⟨_,initial,_,hf,he,_⟩⟩
+  have hframe := advance_frame he
+  rw [hf] at hframe
+  exact ⟨hok,hi,frame_budget h.draws ho hframe⟩
 
 theorem assign {decks g} (h : Inv decks g) (hp : g.phase = .Damage) (ho : g.outcome = none)
     (attacker blocker : U8) (actions : List Action) (hm : CombatAssignMenu.Menu g actions)
     (ha : Action.Assign attacker blocker ∈ actions) :
     Game.apply g g.actor (.Assign attacker blocker) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  apply WP.spec_mono (WP.spec_and (CombatInvariant.assign_valid h.toInv hp ho attacker blocker actions hm ha)
-    (CombatAssign.assign h.toInv hp ho attacker blocker actions hm ha))
-  rintro ⟨result,r⟩ ⟨⟨hok,hi⟩,⟨_,he⟩⟩
+  apply WP.spec_mono (AdvancedAssignBlocker.assign h.toInv hp ho attacker blocker actions hm ha)
+  rintro ⟨result,r⟩ ⟨hok,hi,i,k,c,v,_,_,_,_,_,he⟩
+  exact ⟨hok,hi,frame_budget h.draws ho (assign_frame he)⟩
+
+theorem assign_player {decks g} (h : Inv decks g) (hp : g.phase = .Damage) (ho : g.outcome = none)
+    (attacker : U8) (actions : List Action) (hm : CombatAssignMenu.Menu g actions)
+    (ha : Action.AssignPlayer attacker ∈ actions) :
+    Game.apply g g.actor (.AssignPlayer attacker) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (AdvancedAssignPlayer.assign h.toInv hp ho attacker actions hm ha)
+  rintro ⟨result,r⟩ ⟨hok,hi,i,c,v,_,_,_,_,he⟩
   exact ⟨hok,hi,frame_budget h.draws ho (assign_frame he)⟩
 
 end TurnCombat

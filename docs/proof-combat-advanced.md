@@ -79,8 +79,8 @@ historically blocked attackers. `AdvancedResolve.resolve` checks the complete
 extracted `Game.resolve_damage_step`, including life gains before saturated life
 loss, both players' state-based actions and the resulting outcome. Its premises
 include registry bounds, unique board IDs, finite combat allocations and numeric
-safety. Those premises still need connection to initialized and preserved game
-invariants; the theorem alone is not a verified game claim.
+safety. `AdvancedGameDomain` derives these premises from the initialized and
+preserved game invariant; the step theorem alone is not a verified game claim.
 
 `AdvancedBudget` establishes a tighter lifelink bound of 200 per controller per
 damage step when aggregate allocations and the total blocker count satisfy the
@@ -125,13 +125,36 @@ card conservation, surviving identities, seat validity and active-controller
 life monotonicity for each simultaneous step. `AdvancedPostGame.finish_effect`
 preserves the game invariant when a complete step from a valid damage state
 finishes combat. `AdvancedSurvivorRelations` transports nonparticipant exclusion
-through pruning. The per-point blocker/player allocation API actions and
-downstream whole-game consumers still require integration; no whole-game claim
-follows yet.
+through pruning.
+
+`AdvancedAllocationDomain`, `AdvancedAllocationState` and
+`AdvancedAllocationInvariant` check allocation updates against the same initialized
+invariant. `AdvancedAssignBlocker.assign` and `AdvancedAssignPlayer.assign` refine
+the actual API actions, including legal-menu membership, exact counter increments,
+the player-assignment lethal threshold, and every resulting damage-step path.
+`AdvancedTransitionInvariant` composes those paths without assuming a fresh
+invariant after an early step. `AdvancedFrame` preserves turn and library data
+through both steps. Cleanup and discard preserve the life clock.
+
+The updated `TurnCombat`, interface safety, observation and `Composition` modules
+compile against these refinements. `Composition.initialized_history`,
+`initialized_observation`, `initialized_api` and `initialized_information` now
+include both allocation actions and the independent two-step effect relation.
+Their constructors still range over the six existing public forty-card decks;
+this does not yet establish constructor coverage for the three internal advanced
+fixtures. The public-information relation includes the early-participant snapshot
+and current damage-step flag, and trample choices depend only on public boards.
+A fresh 40-root axiom audit including these composition roots reports only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+The legacy `CombatDeaths.remove_checked` boundary has been generalized to the
+actual deathtouch ledger and its initialized ID bounds. Remaining old allocation,
+resource-equivalence and batch consumers still require migration. Full coverage,
+source binding and verification remain incomplete.
 
 All these modules are included in `scripts/check-engine`; no predecessor proof
-or acceptance check has been removed. The existing transition/composition chain
-still needs adaptation before full verification can pass.
+or acceptance check has been removed. Remaining proof consumers and their
+coverage/dependency bindings must pass before full verification can succeed.
 
 ## Remaining acceptance work
 

@@ -14,6 +14,8 @@ structure Same (v : Player) (g h : Game) : Prop where
   outcome : g.outcome = h.outcome
   land : g.land_played = h.land_played
   combat : g.combat = h.combat
+  first_step : g.first_damage_step = h.first_damage_step
+  early : g.early_participants = h.early_participants
   kept : g.kept = h.kept
   declarations : g.declarations = h.declarations
   mulligans : g.mulligans = h.mulligans
@@ -93,7 +95,16 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
     simp only [e.active,hb]
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
-    simp only [CombatPending.Pending,CombatPending.attackPower,CombatPending.board,e.active,hb]
+    simp only [CombatPending.Pending,CombatPending.attackPower,CombatPending.board,AdvancedParticipation.eligible,e.first_step,e.early,e.active,hb]
+  have choices : ∀ c, AdvancedMenus.choices g c = AdvancedMenus.choices h c := by
+    intro c
+    have hl : ∀ source, AdvancedTrample.lethalAt g c source = AdvancedTrample.lethalAt h c source := by
+      intro source
+      funext j
+      simp only [AdvancedTrample.lethalAt,AdvancedSurvivors.board,e.active,hb]
+    simp only [AdvancedMenus.choices,AdvancedTrample.permitted,AdvancedTrample.allLethal,
+      hl,AdvancedSurvivors.board,e.active,hb]
+    rfl
   have next : ∀ i, CombatPending.Next g i → CombatPending.Next h i := by
     intro i hi
     cases i with
@@ -116,7 +127,7 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
   · simpa [CombatAPI.blockMenu,e.combat,e.active,ha,hb] using hm
   · rcases hm with ⟨hi,he⟩ | ⟨i,c,hi,hc,he⟩
     · exact Or.inl ⟨next none hi,he⟩
-    · exact Or.inr ⟨i,c,next (some i) hi,by simpa [e.combat] using hc,he⟩
+    · exact Or.inr ⟨i,c,next (some i) hi,by simpa [e.combat] using hc,by simpa only [choices] using he⟩
   · simpa [DeploymentMenus.menu,DeploymentMenus.menuPrefix,hchoice,hhand] using hm
   · simpa [hhand] using hm
 

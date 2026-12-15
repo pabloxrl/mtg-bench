@@ -40,7 +40,7 @@ theorem menu_concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
   | Damage =>
     apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho)
     intro r hr
-    rcases hr with ⟨_,hr⟩ | ⟨i,c,_,_,hr⟩ <;> simp [hr]
+    rcases hr with ⟨_,hr⟩ | ⟨i,c,_,_,hr⟩ <;> simp [hr,AdvancedMenus.choices]
   | Cleanup =>
     apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho hh)
     intro r hr; simp [hr]
@@ -57,7 +57,7 @@ theorem concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
 
 theorem concession_valid {decks g} (h : Inv decks g) (ho : g.outcome = none) :
     Inv decks {g with outcome := some {winner := Foundation.other g.actor, reason := .Concession}} := by
-  refine ⟨?_,h.budget⟩
+  refine ⟨?_,h.budget,h.clock⟩
   have hv := h.valid
   unfold TwoDeck.Valid at hv ⊢
   rcases hv with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩

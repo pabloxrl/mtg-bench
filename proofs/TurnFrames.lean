@@ -1,5 +1,6 @@
 import TurnOutcomes
 import TurnDiscard
+import AdvancedFrame
 
 open Aeneas Aeneas.Std mtg_engine
 namespace TurnFrames
@@ -37,23 +38,15 @@ theorem attack_frame (g : Game) (board : alloc.vec.Vec Permanent) (combat : allo
   cases p <;> cases ha : g.actor <;>
     simp [TwoDeck.atPlayer,seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq]
 
-theorem resolution_frame {g r} (he : CombatResolution.Effect g r) : Frame g r := by
-  obtain ⟨damage,f,life,m0,m1,out0,out1,_,_,_,hm0,hm1,hk0,hk1,rfl⟩ := he
-  refine ⟨rfl,?_⟩
-  intro p
-  cases p <;> cases ha : g.active <;>
-    simp [TwoDeck.atPlayer,Array.set_val_eq,hk0.library,hk1.library,
-      hm0.library,hm1.library,CombatResolution.hurtSeats,CombatSnapshot.seatAt,
-      TwoDeck.player,actorIndex,Foundation.other,ha]
+theorem resolution_frame {g r} (he : AdvancedResolve.Effect g r) : Frame g r :=
+  AdvancedFrame.resolution he
 
-theorem advance_frame {g r} (he : CombatFinish.Advance g r) : Frame g r := by
-  rcases he with ⟨_,he⟩ | ⟨_,_,rfl⟩
-  · exact resolution_frame he
-  · exact ⟨rfl,fun _ => rfl⟩
+theorem advance_frame {g r} (he : AdvancedAdvance.Transition g r) : Frame g r :=
+  AdvancedFrame.advance he
 
-theorem assign_frame {g r a b} (he : CombatAssign.Effect g a b r) : Frame g r := by
-  obtain ⟨i,k,c,v,_,_,_,_,_,_,he⟩ := he
-  simpa only [Frame] using advance_frame he
+theorem assign_frame {g r i c xs face}
+    (he : AdvancedAdvance.Transition (AdvancedAllocationDomain.allocate g i c xs face) r) : Frame g r :=
+  AdvancedFrame.advance (g := AdvancedAllocationDomain.allocate g i c xs face) he
 
 /-- The extra draw bound accompanies the already checked production deployment
     effects; it is not assumed afresh after a cast or land play. -/

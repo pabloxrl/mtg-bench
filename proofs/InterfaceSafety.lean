@@ -108,15 +108,13 @@ theorem accepted {decks g} (h : Domain decks g) (ho : g.outcome = none)
     | _ => simp_all [CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices]
   | Damage =>
     simp only [hp] at hm
-    have hm' := hm
-    rcases hm' with ⟨_,he⟩ | ⟨i,c,_,_,he⟩
-    · simp_all
-    · rw [he] at ha
-      simp only [List.mem_append,List.mem_singleton] at ha
-      rcases ha with ha | ha
-      · obtain ⟨b,_,rfl⟩ := List.mem_map.mp ha
-        exact TurnCombat.assign hv hp ho c.attacker b actions hm (by rw [he]; simp_all)
-      · exact False.elim (hc ha)
+    cases a with
+    | Assign attacker blocker => exact TurnCombat.assign hv hp ho attacker blocker actions hm ha
+    | AssignPlayer attacker => exact TurnCombat.assign_player hv hp ho attacker actions hm ha
+    | Concede => exact False.elim (hc rfl)
+    | _ =>
+      rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩ <;>
+        simp [AdvancedMenus.choices] at ha
   | Cleanup =>
     simp only [hp] at hm
     rw [hm] at ha

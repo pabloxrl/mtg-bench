@@ -29,7 +29,7 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.o
     (hg : graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!]) :
     Inv decks (normalized g hand graveyard) := by
   have hab := abstract_discard g i hand graveyard hh hg
-  refine ⟨⟨?_,?_⟩,?_⟩
+  refine ⟨⟨?_,?_,?_⟩,?_⟩
   · rw [hab]
     apply TurnDiscardState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
       (by simp [TwoDeck.abstract,ho]) i.val
@@ -41,6 +41,11 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.o
     cases ha : g.actor <;>
       simp [DeploymentState.Budget,DeploymentState.used,TurnDiscardState.discard,
         TurnDiscardState.discardSeat,TwoDeck.abstract,TwoDeck.player,ha] at hb ⊢ <;> omega
+  · have hc := h.clock
+    rw [hab]
+    cases ha : g.actor <;> simpa [TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance,
+      TurnDiscardState.discard,TurnDiscardState.discardSeat,
+      TwoDeck.abstract,TwoDeck.phase,TwoDeck.player,ha,hp] using hc
   · have hb := h.draws
     rw [hab]
     cases ha : g.actor <;>

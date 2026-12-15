@@ -73,10 +73,7 @@ theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
       rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩
       · simp [Bounded]
       · intro a ha
-        simp only [List.mem_append,List.mem_singleton] at ha
-        rcases ha with ha | rfl
-        · obtain ⟨b,_,rfl⟩ := List.mem_map.mp ha; trivial
-        · trivial
+        cases a <;> simp_all [Bounded,AdvancedMenus.choices]
     case Cleanup =>
       subst actions
       intro a ha

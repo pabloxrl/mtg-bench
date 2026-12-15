@@ -1,4 +1,5 @@
 import CombatMenus
+import AdvancedDeaths
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -33,67 +34,23 @@ theorem survivors_length (ps : List Permanent) : (survivors ps).length ≤ ps.le
 theorem deaths_length (ps : List Permanent) : (deaths ps).length ≤ ps.length := by
   simp only [deaths, List.length_map]; exact List.length_filter_le _ _
 
-@[step] theorem remove_loop (s : Seat) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 32) :
-    Seat.remove_lethal_loop s (alloc.vec.Vec.new Permanent) 0#usize ⦃ r =>
+/-- The state-based action now also consumes the simultaneous deathtouch
+    ledger. The toughness-only filters above remain useful special cases. -/
+@[step] theorem remove_loop (s : Seat) (dt : Array Bool 80#usize)
+    (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 32) (hi : ∀ p ∈ s.board.val, p.id.val < 80) :
+    Seat.remove_lethal_loop s dt (alloc.vec.Vec.new Permanent) 0#usize ⦃ r =>
       r.1 = s.life ∧ r.2.1 = s.hand ∧ r.2.2.1 = s.library ∧
-      r.2.2.2.1.val = s.graveyard.val ++ deaths s.board.val ∧ r.2.2.2.2.val = survivors s.board.val ⦄ := by
-  unfold Seat.remove_lethal_loop
-  apply loop.spec_decr_nat
-    (fun x => s.board.length - x.2.2.val)
-    (fun x => x.2.2.val ≤ s.board.length ∧ x.1.life = s.life ∧ x.1.hand = s.hand ∧
-      x.1.library = s.library ∧ x.1.board = s.board ∧
-      x.1.graveyard.val = s.graveyard.val ++ deaths (s.board.val.take x.2.2.val) ∧
-      x.2.1.val = survivors (s.board.val.take x.2.2.val))
-  · rintro ⟨seat, alive, i⟩ ⟨hi, hlife, hhand, hlib, hboard, hgrave, halive⟩
-    dsimp only at hi hlife hhand hlib hboard hgrave halive
-    have hgl : seat.graveyard.length ≤ 80 := by
-      change seat.graveyard.val.length ≤ 80
-      rw [hgrave, List.length_append]
-      have := deaths_length (s.board.val.take i.val)
-      have := List.length_take_le i.val s.board.val
-      have hg' : s.graveyard.val.length ≤ 40 := hg
-      have hi' : i.val ≤ 40 := le_trans hi hb
-      omega
-    have hal : alive.length ≤ 40 := by
-      change alive.val.length ≤ 40
-      rw [halive]
-      have := survivors_length (s.board.val.take i.val)
-      have := List.length_take_le i.val s.board.val
-      have hi' : i.val ≤ 40 := le_trans hi hb
-      omega
-    unfold Seat.remove_lethal_loop.body
-    by_cases hlt : i < alloc.vec.Vec.len seat.board
-    · have hidx : i.val < s.board.val.length := by rw [hboard] at hlt; scalar_tac
-      simp only [hlt, ↓reduceIte]
-      step as ⟨p, hp⟩
-      have hp' : p = s.board.val[i.val] := by simpa [hboard] using hp
-      have hcard : p.card.val < 32 := hc p (by rw [hp']; exact List.getElem_mem _)
-      simp only [clone_permanent, bind_ok]
-      rw [land_refines p.card hcard]
-      simp only [bind_ok]
-      split_ifs with hland
-      all_goals try
-        rw [facts_refines p.card hcard]
-        simp only [bind_ok]
-        rw [Foundation.engine_lethal_refines]
-        simp only [bind_ok, MtgSpec.lethal]
-        split_ifs
-      all_goals step
-      all_goals step
-      all_goals simp_all [survivors_succ, deaths_succ, dead, List.append_assoc]
-      all_goals scalar_tac
-    · simp only [hlt, ↓reduceIte, WP.spec_ok]
-      have he : i.val = s.board.length := by rw [hboard] at hlt; scalar_tac
-      simpa [he] using And.intro hlife (And.intro hhand (And.intro hlib (And.intro hgrave halive)))
-  · simp [survivors, deaths]
+      r.2.2.2.1.val = s.graveyard.val ++ AdvancedDeaths.deaths dt s.board.val ∧
+      r.2.2.2.2.val = AdvancedDeaths.survivors dt s.board.val ⦄ :=
+  AdvancedDeaths.remove_loop s dt hb hg hc hi
 
-@[step] theorem remove_checked (s : Seat) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 32) :
-    Seat.remove_lethal s ⦃ r => r.life = s.life ∧ r.hand = s.hand ∧ r.library = s.library ∧
-      r.graveyard.val = s.graveyard.val ++ deaths s.board.val ∧ r.board.val = survivors s.board.val ⦄ := by
-  unfold Seat.remove_lethal
-  step with remove_loop s hb hg hc
-  simp_all
+@[step] theorem remove_checked (s : Seat) (dt : Array Bool 80#usize)
+    (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 32) (hi : ∀ p ∈ s.board.val, p.id.val < 80) :
+    Seat.remove_lethal s dt ⦃ r => r.life = s.life ∧ r.hand = s.hand ∧ r.library = s.library ∧
+      r.graveyard.val = s.graveyard.val ++ AdvancedDeaths.deaths dt s.board.val ∧
+      r.board.val = AdvancedDeaths.survivors dt s.board.val ⦄ :=
+  AdvancedDeaths.remove_checked s dt hb hg hc hi
 
 end CombatDeaths

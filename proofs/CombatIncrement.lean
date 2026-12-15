@@ -8,11 +8,11 @@ open CombatSnapshot CombatAllocation
 theorem domain_update {g : Game} (h : Domain g) (i : Usize) (c : Combat)
     (hc : c ∈ g.combat.val) (assigned : alloc.vec.Vec U16)
     (hlen : assigned.length = c.assigned.length)
-    (hsum : total assigned.val ≤ CombatPending.attackPower g c.attacker) :
+    (hsum : c.assigned_player.val + total assigned.val ≤ CombatPending.attackPower g c.attacker) :
     Domain {g with combat := g.combat.set i {c with assigned}} := by
   have hatt : ∀ d ∈ (g.combat.set i {c with assigned}).val,
       ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 32 ∧
-        total d.assigned.val ≤ TwoDeck.power p.card.val := by
+        d.assigned_player.val + total d.assigned.val ≤ TwoDeck.power p.card.val := by
     intro d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl
@@ -22,7 +22,7 @@ theorem domain_update {g : Game} (h : Domain g) (i : Usize) (c : Combat)
       have he := CombatPending.power_lookup_domain h.toDomain p hp
       simpa [← hid, he] using hsum
   have hass : ∀ d ∈ (g.combat.set i {c with assigned}).val,
-      d.assigned.length ≤ 40 ∧ total d.assigned.val ≤ 5 := by
+      d.assigned.length ≤ 40 ∧ d.assigned_player.val + total d.assigned.val ≤ 5 := by
     intro d hd
     have ha := hatt d hd
     obtain ⟨p,hp,hid,hcard,hs⟩ := ha
@@ -32,7 +32,7 @@ theorem domain_update {g : Game} (h : Domain g) (i : Usize) (c : Combat)
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl
     · exact (h.assignments d hd).1
     · simpa [hlen] using (h.assignments c hc).1
-  refine ⟨⟨?_, h.board_bound, h.unique, hatt, hass⟩,
+  refine ⟨⟨?_, h.board_bound, h.active_cards, h.unique, hatt, hass⟩,
     h.boards,h.graves,h.cards,h.ids,h.marked_bound,h.unique_boards,?_⟩
   · simpa [alloc.vec.Vec.length, alloc.vec.Vec.set_val_eq] using h.combat_bound
   · intro d hd

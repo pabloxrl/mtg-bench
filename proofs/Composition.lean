@@ -31,8 +31,22 @@ def Effect (g : Game) (a : Action) (after : Game) : Prop :=
       blockers.val = c.blockers.val ++ [blocker] ∧ assigned.val = c.assigned.val ++ [0#u16] ∧
       combat.val = g.combat.val.set n.val {c with blockers, assigned, blocked := true} ∧
       after = {g with combat}
-  | .FinishBlocks => CombatFinish.Advance {g with phase := .Damage, actor := g.active} after
-  | .Assign attacker blocker => CombatAssign.Effect g attacker blocker after
+  | .FinishBlocks => ∃ initial,
+      initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
+      initial = {AdvancedGameDomain.prepare g with
+        early_participants := initial.early_participants
+        first_damage_step := !initial.early_participants.val.isEmpty} ∧
+      AdvancedAdvance.Transition initial after
+  | .Assign attacker blocker => ∃ (i k : Usize) (c : Combat) (v : U16),
+      g.combat.val[i.val]? = some c ∧ c.attacker = attacker ∧
+      c.blockers.val[k.val]? = some blocker ∧ k.val < c.assigned.val.length ∧
+      v.val = c.assigned.val[k.val]!.val + 1 ∧
+      AdvancedAdvance.Transition
+        (AdvancedAllocationDomain.allocate g i c (c.assigned.set k v) c.assigned_player) after
+  | .AssignPlayer attacker => ∃ (i : Usize) (c : Combat) (v : U16),
+      g.combat.val[i.val]? = some c ∧ c.attacker = attacker ∧
+      AdvancedTrample.permitted g c = true ∧ v.val = c.assigned_player.val + 1 ∧
+      AdvancedAdvance.Transition (AdvancedAllocationDomain.allocate g i c c.assigned v) after
   | .Discard i => ∃ hand graveyard, hand.val = (seat g).hand.val.eraseIdx i.val ∧
       graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!] ∧
       TurnCleanup.Effect (TurnAPI.discarded g hand graveyard) after
@@ -145,23 +159,25 @@ theorem accepted_effect {decks g} (h : Domain decks g) (ho : g.outcome = none)
       rintro ⟨result,r⟩ ⟨_,he⟩
       exact he
     | FinishBlocks =>
-      apply WP.spec_mono (CombatFinish.finish_blocks hv.toInv hp ho)
-      rintro ⟨result,r⟩ ⟨_,he⟩
-      exact he
+      apply WP.spec_mono (AdvancedFinish.finish_blocks hv.toInv hp ho)
+      rintro ⟨result,r⟩ ⟨_,initial,hs,hf,he,_⟩
+      exact ⟨initial,hs,hf,he⟩
     | _ => simp_all [CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices]
   | Damage =>
     simp only [hp] at hm
-    have hm' := hm
-    rcases hm' with ⟨_,he⟩ | ⟨i,c,_,_,he⟩
-    · simp_all
-    · rw [he] at ha
-      simp only [List.mem_append,List.mem_singleton] at ha
-      rcases ha with ha | ha
-      · obtain ⟨b,_,rfl⟩ := List.mem_map.mp ha
-        apply WP.spec_mono (CombatAssign.assign hv.toInv hp ho c.attacker b actions hm (by rw [he]; simp_all))
-        rintro ⟨result,r⟩ ⟨_,he⟩
-        exact he
-      · exact False.elim (hc ha)
+    cases a with
+    | Assign attacker blocker =>
+      apply WP.spec_mono (AdvancedAssignBlocker.assign hv.toInv hp ho attacker blocker actions hm ha)
+      rintro ⟨result,r⟩ ⟨_,_,he⟩
+      exact he
+    | AssignPlayer attacker =>
+      apply WP.spec_mono (AdvancedAssignPlayer.assign hv.toInv hp ho attacker actions hm ha)
+      rintro ⟨result,r⟩ ⟨_,_,he⟩
+      exact he
+    | Concede => exact False.elim (hc rfl)
+    | _ =>
+      rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩ <;>
+        simp [AdvancedMenus.choices] at ha
   | Cleanup =>
     simp only [hp] at hm
     rw [hm] at ha

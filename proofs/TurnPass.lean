@@ -1,5 +1,6 @@
 import TurnAPI
 import TurnBudget
+import TurnClock
 import CombatEntry
 
 open Aeneas Aeneas.Std mtg_engine
@@ -10,7 +11,11 @@ theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (ho : g.
     (he : Effect {g with phase := .Cleanup} r) : Inv decks r := by
   have ht := TurnState.live_turn_bound h.draws (by simp [TwoDeck.abstract,ho])
   have hbudget := TurnBudget.effect_budget (g := {g with phase := .Cleanup}) ho he h.draws h.budget
-  refine ⟨⟨?_,hbudget.2⟩,hbudget.1⟩
+  have hc : TwoDeck.LifeClock (TwoDeck.abstract {g with phase := .Cleanup}) := by
+    simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,
+      TwoDeck.combatAllowance,TwoDeck.phase,hp] using h.clock
+  have hclock := TurnClock.effect (g := {g with phase := .Cleanup}) rfl h.valid.2.2.2.2.1 hc he
+  refine ⟨⟨?_,hbudget.2,hclock⟩,hbudget.1⟩
   have hsphase : seatAt {g with phase := .Cleanup} g.active = seatAt g g.active := rfl
   by_cases hlarge : 7 < (seatAt g g.active).hand.length
   · have heq : r = {g with phase := .Cleanup} := by simpa only [Effect, hsphase, if_pos hlarge] using he
@@ -44,8 +49,10 @@ theorem pass_main1 {decks g} (h : Inv decks g) (hp : g.phase = .Main1) (ho : g.o
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (CombatInvariant.enter_attack g (DeploymentInvariant.domain h.toInv (Or.inl hp) ho) hp)
   rintro ⟨result,r⟩ ⟨hok,rfl⟩
-  refine ⟨hok,⟨?_,h.budget⟩,h.draws⟩
-  exact CombatState.enter_attack_valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
-    (by simp [TwoDeck.abstract,ho])
+  refine ⟨hok,⟨?_,h.budget,?_⟩,h.draws⟩
+  · exact CombatState.enter_attack_valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
+      (by simp [TwoDeck.abstract,ho])
+  · simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,
+      TwoDeck.combatAllowance,TwoDeck.phase,hp] using h.clock
 
 end TurnPass

@@ -1,6 +1,7 @@
 import AdvancedStart
 import AdvancedPrunedEntries
 import AdvancedSurvivorRelations
+import AdvancedAllocationDomain
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedEarly
@@ -19,13 +20,12 @@ structure Second (decks : TwoDeck.Player → cards.Deck) (g r : Game) : Prop whe
 
 /-- The state after early damage and pruning has all reusable game properties,
     whether it pauses for normal assignments or immediately resolves normally. -/
-theorem after_early {decks g initial first second}
-    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)
-    (hi : initial = {AdvancedGameDomain.prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty})
+theorem after_early_general {decks g initial first second}
+    (h : CombatInvariant.Inv decks g) (hd : AdvancedAdvance.Domain initial)
+    (hdata : Data decks g initial) (hbasis : AdvancedAllocationDomain.Basis g initial)
+    (halive : ∀ p, 0 < (seatAt initial p).life.val)
     (hf : initial.first_damage_step = true) (he : Effect initial first)
     (hout : first.outcome = none) (hr : Pruned first second) : Second decks g second := by
-  have hd := AdvancedGameDomain.started_domain h hp hi
-  have hdata := initialized h hi
   obtain ⟨hsecond,hlife⟩ := second_domain hd.toResolve hd.life_clock hd.turn_min hd.turn_max hd.phase hf
     (hd.snapshot hf) hd.capacity hd.lands_outside hd.blockers_count hd.allocations he hr.1 hr.2
   have ht : second.turn = initial.turn := by
@@ -39,10 +39,11 @@ theorem after_early {decks g initial first second}
     exact hb
   have hfirstData := AdvancedCombatData.effect hdata hd.toResolve he hfirstBound hd.lands_outside
   have hsecondData := AdvancedCombatData.pruned hfirstData hr
-  have hcombat : first.combat = g.combat := by rw [effect_combat he,hi]
   have hentries : second.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries second g.combat.val := by
-    rw [hr.2,hcombat,hr.1]
-    rfl
+    calc
+      second.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries (nextStep first) first.combat.val := hr.2
+      _ = AdvancedSurvivors.entries second initial.combat.val := by rw [hr.1,effect_combat he]; rfl
+      _ = AdvancedSurvivors.entries second g.combat.val := hbasis second
   have ha : second.active = g.active := by rw [hsecondData.frame]
   have hphase : second.phase = .Damage := by rw [hsecondData.frame]
   have hgroups := AdvancedPrunedEntries.retained h hsecondData.origins ha hphase hentries
@@ -57,10 +58,20 @@ theorem after_early {decks g initial first second}
     exact AdvancedSurvivorRelations.outside_list second second g.combat.val p.id hentries hex
   · rw [hr.1]
     exact hout
-  · have hinit : ∀ p, 0 < (seatAt initial p).life.val := by rw [hi]; exact AdvancedStart.alive (g := g) h ho
-    have hfAlive := AdvancedEffectFacts.alive he hinit hout
+  · have hfAlive := AdvancedEffectFacts.alive he halive hout
     rw [hr.1]
     exact hfAlive
+
+theorem after_early {decks g initial first second}
+    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)
+    (hi : initial = {AdvancedGameDomain.prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty})
+    (hf : initial.first_damage_step = true) (he : Effect initial first)
+    (hout : first.outcome = none) (hr : Pruned first second) : Second decks g second := by
+  have hd := AdvancedGameDomain.started_domain h hp hi
+  have hdata := initialized h hi
+  have hbasis : AdvancedAllocationDomain.Basis g initial := by intro post; rw [hi]
+  have halive : ∀ p, 0 < (seatAt initial p).life.val := by rw [hi]; exact AdvancedStart.alive (g := g) h ho
+  exact after_early_general h hd hdata hbasis halive hf he hout hr
 
 theorem pending_valid {decks g initial first second i}
     (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)

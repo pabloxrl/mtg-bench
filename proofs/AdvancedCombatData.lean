@@ -61,4 +61,32 @@ theorem pruned {decks g first second} (h : Data decks g first)
   rw [h.frame]
   rfl
 
+theorem damage_actor {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) :
+    g.actor = g.active := by
+  rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,h14,_,_,_,_,_,_,_⟩
+  have he := (h14 (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
+    (by simp [TwoDeck.abstract,TwoDeck.phase,hp])).2
+  have hn : TwoDeck.player g.actor = TwoDeck.player g.active := by
+    simpa [TwoDeck.abstract,TwoDeck.phase,hp] using he
+  cases ha : g.actor <;> cases hb : g.active <;> simp_all [TwoDeck.player]
+
+theorem current {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) : Data decks g g := by
+  have ha := damage_actor h hp
+  refine ⟨?_,?_,?_,h.budget,le_rfl,?_⟩
+  · unfold Frame
+    cases g
+    simp_all
+  · intro p
+    exact h.valid.1 (TwoDeck.player p)
+  · intro p
+    exact List.Sublist.refl _
+  · intro player q hq
+    exact ⟨q,hq,SameAttributes.refl q⟩
+
+theorem combat {decks g r} (h : Data decks g r) (cs : alloc.vec.Vec Combat) :
+    Data decks g {r with combat := cs} := by
+  refine ⟨?_,h.seats,h.ids,h.budget,h.active_life,h.origins⟩
+  unfold Frame
+  rw [h.frame]
+
 end AdvancedCombatData

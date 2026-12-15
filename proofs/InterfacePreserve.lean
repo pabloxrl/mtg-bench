@@ -121,23 +121,25 @@ theorem stage {decks g} (h : Domain decks g) (ho : g.outcome = none)
       rintro ⟨result,r⟩ ⟨_,n,c,blockers,assigned,combat,_,_,_,_,_,_,rfl⟩
       exact from_closed (by simp [Closed,hp])
     | FinishBlocks =>
-      apply WP.spec_mono (CombatFinish.finish_blocks hv.toInv hp ho)
-      rintro ⟨result,r⟩ ⟨_,he⟩
-      exact from_closed (InterfaceClosed.advance he (by simp [Closed]))
+      apply WP.spec_mono (AdvancedFinish.finish_blocks hv.toInv hp ho)
+      rintro ⟨result,r⟩ ⟨_,initial,_,hf,he,_⟩
+      exact from_closed (InterfaceClosed.advance he (by rw [hf]; simp [Closed]))
     | _ => simp_all [CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices]
   | Damage =>
     simp only [hp] at hm
-    have hm' := hm
-    rcases hm' with ⟨_,he⟩ | ⟨i,c,_,_,he⟩
-    · simp_all
-    · rw [he] at ha
-      simp only [List.mem_append,List.mem_singleton] at ha
-      rcases ha with ha | ha
-      · obtain ⟨b,_,rfl⟩ := List.mem_map.mp ha
-        apply WP.spec_mono (CombatAssign.assign hv.toInv hp ho c.attacker b actions hm (by rw [he]; simp_all))
-        rintro ⟨result,r⟩ ⟨_,he⟩
-        exact from_closed (InterfaceClosed.assign he (by simp [Closed,hp]))
-      · exact False.elim (hc ha)
+    cases a with
+    | Assign attacker blocker =>
+      apply WP.spec_mono (AdvancedAssignBlocker.assign hv.toInv hp ho attacker blocker actions hm ha)
+      rintro ⟨result,r⟩ ⟨_,_,i,k,c,v,_,_,_,_,_,he⟩
+      exact from_closed (InterfaceClosed.assign he (by simp [Closed,hp]))
+    | AssignPlayer attacker =>
+      apply WP.spec_mono (AdvancedAssignPlayer.assign hv.toInv hp ho attacker actions hm ha)
+      rintro ⟨result,r⟩ ⟨_,_,i,c,v,_,_,_,_,he⟩
+      exact from_closed (InterfaceClosed.assign he (by simp [Closed,hp]))
+    | Concede => exact False.elim (hc rfl)
+    | _ =>
+      rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩ <;>
+        simp [AdvancedMenus.choices] at ha
   | Cleanup =>
     simp only [hp] at hm
     rw [hm] at ha

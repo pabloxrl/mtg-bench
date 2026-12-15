@@ -1,4 +1,5 @@
 import CombatSnapshot
+import AdvancedMenus
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -8,49 +9,25 @@ open CombatPending CombatMenus
 def Menu (g : Game) (actions : List Action) : Prop :=
   (Next g none ∧ actions = [.Concede]) ∨
   ∃ (i : Usize) (c : Combat), Next g (some i) ∧ g.combat.val[i.val]? = some c ∧
-    actions = c.blockers.val.map (fun b => Action.Assign c.attacker b) ++ [.Concede]
+    actions = AdvancedMenus.choices g c
 
 @[step] theorem menu (g : Game) (h : CombatSnapshot.Domain g)
     (hp : g.phase = .Damage) (ho : g.outcome = none) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
-  unfold Game.legal_actions
-  simp only [ho, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
-  rw [OpeningTransition.player_index_exact]
-  simp only [bind_ok]
-  have hb := OpeningTransition.actor_index_bound g.actor
-  step
-  simp only [hp]
-  step with pending_domain h.toDomain as ⟨pending, hn⟩
-  cases pending with
-  | none =>
-    simp only
-    step
-    left
-    exact ⟨hn, by simp_all⟩
-  | some i =>
-    obtain ⟨hi,c,hc,hpending,hfirst⟩ := hn
-    have hcm : c ∈ g.combat.val := List.mem_of_getElem? hc
-    simp only
-    step as ⟨found, hfound⟩
-    have he : found = c := by
-      rw [List.getElem?_eq_getElem hi] at hc
-      exact hfound.trans (Option.some.inj hc)
-    rw [he]
-    step with assignment_loop c (h.references c hcm).2.1 as ⟨actions, ha⟩
-    have hlen : actions.length ≤ 40 := by
-      change actions.val.length ≤ 40
-      rw [ha, List.length_map]
-      exact (h.references c hcm).2.1
-    step as ⟨result, hr⟩
-    right
-    refine ⟨i,c,⟨hi,c,hc,hpending,hfirst⟩,hc,?_⟩
-    simp_all
+  have hb : AdvancedAccumulate.Domain g := ⟨h.boards,h.unique_boards,h.cards,h.ids⟩
+  apply WP.spec_mono (AdvancedMenus.menu g hb h.combat_bound
+    (fun c hc => ⟨(h.references c hc).2.1,(h.references c hc).1,(h.assignments c hc).2⟩) hp ho)
+  intro actions hm
+  rcases hm with ⟨hn,ha⟩ | ⟨i,c,hn,hc,ha⟩
+  · exact Or.inl ⟨(next_equiv h.toDomain none).mpr hn,ha⟩
+  · exact Or.inr ⟨i,c,(next_equiv h.toDomain (some i)).mpr hn,hc,ha⟩
 
 @[step] theorem blocker_index (c : Combat) (id : U8) (hb : c.blockers.length ≤ 40)
     (hm : id ∈ c.blockers.val) :
     Game.apply_loop3 id c 0#usize ⦃ r =>
       r.1 = c.attacker ∧ r.2.1 = c.blockers ∧ r.2.2.1 = c.blocked ∧ r.2.2.2.1 = c.assigned ∧
-      r.2.2.2.2.val < c.blockers.val.length ∧ c.blockers.val[r.2.2.2.2.val]? = some id ⦄ := by
+      r.2.2.2.2.1 = c.assigned_player ∧
+      r.2.2.2.2.2.val < c.blockers.val.length ∧ c.blockers.val[r.2.2.2.2.2.val]? = some id ⦄ := by
   obtain ⟨n,hn,he⟩ := List.getElem_of_mem hm
   unfold Game.apply_loop3
   apply loop.spec_decr_nat (fun i => c.blockers.length - i.val) (fun i => i.val ≤ n)
@@ -60,7 +37,7 @@ def Menu (g : Game) (actions : List Action) : Prop :=
     step as ⟨bid,hbid⟩
     by_cases hid : bid = id
     · simp only [hid, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, WP.spec_ok]
-      refine ⟨trivial,trivial,trivial,trivial,hidx,?_⟩
+      refine ⟨trivial,trivial,trivial,trivial,trivial,hidx,?_⟩
       simp only [List.getElem?_eq_getElem hidx]
       rw [← hbid, hid]
     · have hbool : (bid != id) = true := by simpa using hid
@@ -72,5 +49,66 @@ def Menu (g : Game) (actions : List Action) : Prop :=
       step
       constructor <;> scalar_tac
   · simp
+
+theorem next_unique {g : Game} {i j : Option Usize}
+    (hi : Next g i) (hj : Next g j) : i = j := by
+  cases i with
+  | none =>
+    cases j with
+    | none => rfl
+    | some j =>
+      obtain ⟨_,c,hc,hp,_⟩ := hj
+      exact False.elim (hi c (List.mem_of_getElem? hc) hp)
+  | some i =>
+    cases j with
+    | none =>
+      obtain ⟨_,c,hc,hp,_⟩ := hi
+      exact False.elim (hj c (List.mem_of_getElem? hc) hp)
+    | some j =>
+      obtain ⟨_,c,hc,hp,hfirst⟩ := hi
+      obtain ⟨_,d,hd,hq,hsecond⟩ := hj
+      have he : i.val = j.val := by
+        by_contra hn
+        rcases lt_or_gt_of_ne hn with hl | hl
+        · exact hsecond i.val hl c hc hp
+        · exact hfirst j.val hl d hd hq
+      exact congrArg some (by scalar_tac)
+
+theorem unique {g : Game} {a b : List Action} (ha : Menu g a) (hb : Menu g b) : a = b := by
+  rcases ha with ⟨hn,rfl⟩ | ⟨i,c,hi,hc,rfl⟩
+  · rcases hb with ⟨_,rfl⟩ | ⟨j,d,hj,hd,rfl⟩
+    · rfl
+    · have he := next_unique hn hj; contradiction
+  · rcases hb with ⟨hn,rfl⟩ | ⟨j,d,hj,hd,rfl⟩
+    · have he := next_unique hi hn; contradiction
+    · have he := Option.some.inj (next_unique hi hj)
+      subst j
+      have hcd := Option.some.inj (hc.symm.trans hd)
+      subst d
+      rfl
+
+theorem assign_mem (g : Game) (c : Combat) (a b : U8) :
+    Action.Assign a b ∈ AdvancedMenus.choices g c ↔ c.attacker = a ∧ b ∈ c.blockers.val := by
+  have hm : Action.Assign a b ∈ c.blockers.val.map (fun bid => Action.Assign c.attacker bid) ↔
+      c.attacker = a ∧ b ∈ c.blockers.val := by
+    rw [List.mem_map]
+    constructor
+    · rintro ⟨bid,hbid,he⟩
+      have hi := Action.Assign.inj he
+      exact ⟨hi.1,hi.2 ▸ hbid⟩
+    · rintro ⟨ha,hb⟩
+      exact ⟨b,hb,by rw [ha]⟩
+  unfold AdvancedMenus.choices
+  split <;> simp [hm]
+
+theorem player_mem (g : Game) (c : Combat) (a : U8) :
+    Action.AssignPlayer a ∈ AdvancedMenus.choices g c ↔
+      c.attacker = a ∧ AdvancedTrample.permitted g c = true := by
+  unfold AdvancedMenus.choices
+  split
+  · rename_i ht
+    simp [ht]
+    exact eq_comm
+  · simp_all
 
 end CombatAssignMenu
