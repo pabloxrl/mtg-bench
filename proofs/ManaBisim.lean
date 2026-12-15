@@ -24,6 +24,8 @@ theorem symm {g h} (e : Same g h) : Same h g := by
   · intro p; exact (e.library p).symm
   · intro p; exact (e.graveyard p).symm
   · intro p; exact ⟨(e.boards p).1.symm,(e.boards p).2.symm⟩
+  · exact e.first_step.symm
+  · exact e.early.symm
 
 theorem seat_eq {s t : Seat} (hl : s.life = t.life) (hh : s.hand = t.hand)
     (hlib : s.library = t.library) (hg : s.graveyard = t.graveyard) (hb : s.board = t.board) : s = t := by
@@ -48,7 +50,7 @@ theorem game_eq {g h} (e : Same g h)
       · exact hs .Two
   cases g; cases h
   simp only [Game.mk.injEq]
-  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.combat,
+  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.combat,e.first_step,e.early,
     e.kept,e.declarations,e.mulligans,e.bottom,e.outcome⟩
 
 theorem opening_eq {decks g h} (e : Same g h) (hg : InterfaceSafety.Domain decks g)
@@ -107,7 +109,7 @@ theorem opening_phase {g actions a} (hm : InterfaceMenu.Menu g actions)
     | Damage =>
       simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
       rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;>
-        cases a <;> simp_all [Opening]
+        cases a <;> simp_all [Opening,AdvancedMenus.choices]
     | Cleanup =>
       simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
       rw [hm] at ha
@@ -149,6 +151,7 @@ theorem effects {decks decks' g h a ga hb} (e : Same g h)
   | Block _ _ => exact ManaDecisions.block e hg.state.toInv ha hb'
   | FinishBlocks => exact ManaDecisions.finish_blocks e ha hb'
   | Assign _ _ => exact ManaDecisions.assign e hg.state.toInv ha hb'
+  | AssignPlayer _ => exact ManaDecisions.assign_player e hg.state.toInv ha hb'
   | Discard _ => exact ManaBoundary.discard e ha hb'
   | Concede => exact ManaBoundary.concede e ha hb'
 

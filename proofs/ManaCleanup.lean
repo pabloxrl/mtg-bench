@@ -74,6 +74,8 @@ theorem outputs {g h} (e : Same g h) {s0 s1 t0 t1 n m turn turn' outcome outcome
   · intro p; exact (hs p).library
   · intro p; exact (hs p).graveyard
   · intro p; exact (hs p).board
+  · exact e.first_step
+  · exact e.early
 
 set_option maxHeartbeats 3000000 in
 theorem cleanup {g h a b} (e : Same g h)

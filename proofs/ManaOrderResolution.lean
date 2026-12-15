@@ -45,30 +45,79 @@ theorem marked {a b m n damage} (e : Seats a b)
     rw [hm,hn]
     exact e.board.2
 
-theorem killed {a b m n} (e : Seats a b)
-    (ha : CombatResolution.Killed a m) (hb : CombatResolution.Killed b n) : Seats m n := by
+theorem killed {a b m n dt} (e : Seats a b)
+    (ha : CombatResolution.Killed a m dt) (hb : CombatResolution.Killed b n dt) : Seats m n := by
   refine ⟨ha.life.trans (e.life.trans hb.life.symm),ha.hand.trans (e.hand.trans hb.hand.symm),
     ha.library.trans (e.library.trans hb.library.symm),?_,?_⟩
   · apply alloc.vec.Vec.ext
-    rw [ha.graveyard,hb.graveyard,e.graveyard,(ManaOrder.survivors e.board).2]
+    rw [ha.graveyard,hb.graveyard,e.graveyard,(ManaOrder.survivors e.board dt).2]
   · rw [ha.board,hb.board]
-    exact (ManaOrder.survivors e.board).1
+    exact (ManaOrder.survivors e.board dt).1
 
 theorem power {g h} (e : State g h) (p : Player) (target : U8) :
     CombatSnapshot.powerAt g p target = CombatSnapshot.powerAt h p target :=
   ManaOrder.power (e.boards p) target
 
-theorem ledger {g h} (e : State g h) (n k : Nat) :
-    CombatAccumulate.hits g n k = CombatAccumulate.hits h n k ∧
-      CombatAccumulate.face g n = CombatAccumulate.face h n := by
-  have hp := power e
-  constructor
-  · simp only [CombatAccumulate.hits,CombatLedger.contribution,CombatLedger.point,e.combat,hp,e.active]
-  · simp only [CombatAccumulate.face,e.combat,hp,e.active]
+theorem lookup_observation {g h} (e : State g h) (player : Player) (target : U8)
+    {α : Type} (fallback : α) (f k : Permanent → α)
+    (hf : ∀ a b, permanent a = permanent b → f a = k b) :
+    (match (ManaGame.boardAt g player).find? (fun p => p.id == target) with
+      | none => fallback | some a => f a) =
+    (match (ManaGame.boardAt h player).find? (fun p => p.id == target) with
+      | none => fallback | some b => k b) := by
+  have he := lookup_equal e player target
+  cases hg : (ManaGame.boardAt g player).find? (fun p => p.id == target) <;>
+    cases hh : (ManaGame.boardAt h player).find? (fun p => p.id == target) <;>
+    simp only [hg,hh,Option.map_none,Option.map_some,Option.some.injEq,
+      Option.noConfusion] at he ⊢
+  all_goals first | contradiction | exact hf _ _ he
 
-theorem hurt {g h} (e : State g h) (life : U16) (p : Player) :
-    Seats (TwoDeck.atPlayer (CombatResolution.hurtSeats g life) (TwoDeck.player p))
-      (TwoDeck.atPlayer (CombatResolution.hurtSeats h life) (TwoDeck.player p)) := by
+theorem attributes {g h} (e : State g h) {a b : Permanent}
+    (he : permanent a = permanent b) :
+    a.id = b.id ∧ a.card = b.card ∧
+      AdvancedParticipation.eligible g a = AdvancedParticipation.eligible h b := by
+  have hi := congrArg Permanent.id he
+  have hc := congrArg Permanent.card he
+  simp only [ManaObservation.id,card] at hi hc
+  exact ⟨hi,hc,by simp only [AdvancedParticipation.eligible,hi,hc,e.first_step,e.early]⟩
+
+theorem blocker_events {g h} (e : State g h) (c : Combat) {a b : Permanent}
+    (he : permanent a = permanent b) :
+    AdvancedEvents.blockerEvents g c a = AdvancedEvents.blockerEvents h c b := by
+  funext k
+  have hat := attributes e he
+  unfold AdvancedEvents.blockerEvents
+  rw [← e.active]
+  apply lookup_observation e (Foundation.other g.active) _ []
+  intro x y hxy
+  have hxy' := attributes e hxy
+  simp only [hat.1,hat.2.1,hat.2.2,hxy'.1,hxy'.2.1,hxy'.2.2]
+
+theorem combat_events {g h} (e : State g h) (c : Combat) :
+    AdvancedAccumulate.combatEvents g c = AdvancedAccumulate.combatEvents h c := by
+  unfold AdvancedAccumulate.combatEvents
+  rw [← e.active]
+  apply lookup_observation e g.active _ []
+  intro a b he
+  have hat := attributes e he
+  have hb : ∀ n, AdvancedAccumulate.events g c a n = AdvancedAccumulate.events h c b n := by
+    intro n
+    unfold AdvancedAccumulate.events
+    rw [blocker_events e c he]
+  simp only [hat.2.2,hb,AdvancedAccumulate.playerAmount,hat.2.1]
+
+theorem ledger {g h} (e : State g h) (n : Nat) :
+    AdvancedAccumulate.allEvents g n = AdvancedAccumulate.allEvents h n := by
+  unfold AdvancedAccumulate.allEvents
+  rw [e.combat]
+  congr 1
+  funext c
+  exact combat_events e c
+
+
+theorem hurt {g h} (e : State g h) (activeLife life : U16) (p : Player) :
+    Seats (TwoDeck.atPlayer (CombatResolution.hurtSeats g activeLife life) (TwoDeck.player p))
+      (TwoDeck.atPlayer (CombatResolution.hurtSeats h activeLife life) (TwoDeck.player p)) := by
   have hl := e.life p
   have hh := e.hand p
   have hlib := e.library p
@@ -76,54 +125,72 @@ theorem hurt {g h} (e : State g h) (life : U16) (p : Player) :
   have hb := e.boards p
   have hact := e.active
   constructor <;> cases ha : g.active <;> cases ha' : h.active <;> cases p <;>
-    simp_all [CombatResolution.hurtSeats,CombatSnapshot.seatAt,TurnCleanup.seatAt,ManaGame.boardAt,
+    simp_all [CombatResolution.hurtSeats,AdvancedResolve.hurtSeats,AdvancedResolve.credited,AdvancedResolve.idx,AdvancedResolve.seatAt,CombatSnapshot.seatAt,TurnCleanup.seatAt,ManaGame.boardAt,
       TwoDeck.player,TwoDeck.atPlayer,Array.set_val_eq,OpeningTransition.actorIndex,Foundation.other]
 
-set_option maxHeartbeats 3000000 in
+theorem scalar_array_injective {n : Usize} {a b : Array U16 n}
+    (he : a.val.map UScalar.val = b.val.map UScalar.val) : a = b := by
+  apply Aeneas.Std.Array.ext
+  apply List.ext_getElem
+  · simp
+  · intro i hi hj
+    apply UScalar.eq_of_val_eq
+    have h := congrArg (fun xs : List Nat => xs[i]?) he
+    simpa only [List.getElem?_map,List.getElem?_eq_getElem hi,
+      List.getElem?_eq_getElem hj,Option.map_some,Option.some.injEq] using h
+
+
+theorem ledger_injective {a b : DamageLedger}
+    (he : AdvancedLedger.abstract a = AdvancedLedger.abstract b) : a = b := by
+  have hd := scalar_array_injective (congrArg AdvancedLedger.Ledger.damage he)
+  have hg := scalar_array_injective (congrArg AdvancedLedger.Ledger.gain he)
+  have ht : a.deathtouch = b.deathtouch := by
+    apply Aeneas.Std.Array.ext
+    exact congrArg AdvancedLedger.Ledger.deathtouch he
+  have hf : a.face = b.face := UScalar.eq_of_val_eq (congrArg AdvancedLedger.Ledger.face he)
+  cases a; cases b; simp_all [AdvancedLedger.abstract]
+
+set_option maxHeartbeats 500000 in
 theorem resolution {g h a b} (e : State g h)
     (ha : CombatResolution.Effect g a) (hb : CombatResolution.Effect h b) : State a b := by
-  obtain ⟨da,fa,la,ma0,ma1,oa0,oa1,hda,hfa,hla,hm0,hm1,ho0,ho1,rfl⟩ := ha
-  obtain ⟨db,fb,lb,mb0,mb1,ob0,ob1,hdb,hfb,hlb,hn0,hn1,hp0,hp1,rfl⟩ := hb
+  obtain ⟨da,aa,la,ma0,ma1,oa0,oa1,hda,haa,hla,hm0,hm1,ho0,ho1,rfl⟩ := ha
+  obtain ⟨db,ab,lb,mb0,mb1,ob0,ob1,hdb,hab,hlb,hn0,hn1,hp0,hp1,rfl⟩ := hb
   have hd : da = db := by
-    apply Aeneas.Std.Array.ext
-    apply List.ext_getElem
-    · simp
-    · intro k hka hkb
-      apply UScalar.eq_of_val_eq
-      have hk : k < 80 := by scalar_tac
-      have he : CombatMark.amount da k = CombatMark.amount db k := by
-        rw [hda k hk,hdb k hk,← e.combat]
-        exact (ledger e g.combat.length k).1
-      simpa only [CombatMark.amount,getElem!_pos da.val k hka,
-        getElem!_pos db.val k hkb] using he
-  have hf : fa = fb := by
+    apply ledger_injective
+    rw [hda,hdb,← e.combat,ledger e]
+  subst db
+  have hal : aa = ab := by
     apply UScalar.eq_of_val_eq
-    rw [hfa,hfb,← e.combat]
-    exact (ledger e g.combat.length 0).2
-  have hdef : (CombatSnapshot.seatAt g (Foundation.other g.active)).life =
-      (CombatSnapshot.seatAt h (Foundation.other h.active)).life := by
-    rw [← e.active]
-    exact e.life _
-  have hl : la = lb := by
+    rw [haa,hab,← e.active]
+    have he := e.life g.active
+    change (AdvancedResolve.seatAt g g.active).life = (AdvancedResolve.seatAt h g.active).life at he
+    rw [he]
+  have hdl : la = lb := by
     apply UScalar.eq_of_val_eq
-    rw [hla,hlb,hdef,hf]
-  subst db fb lb
-  have e0 := killed (marked (hurt e la .One) hm0 hn0) ho0 hp0
-  have e1 := killed (marked (hurt e la .Two) hm1 hn1) ho1 hp1
+    rw [hla,hlb,← e.active]
+    have he := e.life (Foundation.other g.active)
+    change (AdvancedResolve.seatAt g (Foundation.other g.active)).life =
+      (AdvancedResolve.seatAt h (Foundation.other g.active)).life at he
+    rw [he]
+  subst ab lb
+  have e0 := killed (marked (hurt e aa la .One) hm0 hn0) ho0 hp0
+  have e1 := killed (marked (hurt e aa la .Two) hm1 hn1) ho1 hp1
   constructor
   · exact e.actor
   · exact e.active
   · exact e.turn
-  · rfl
+  · exact e.phase
   · exact e.rng
   · exact e.nextId
   · exact e.land
-  · rfl
+  · exact e.combat
   · exact e.kept
   · exact e.declarations
   · exact e.mulligans
   · exact e.bottom
   · simp only [e.active,e.outcome]
+  all_goals try exact e.first_step
+  all_goals try exact e.early
   all_goals
     intro p
     cases p <;>

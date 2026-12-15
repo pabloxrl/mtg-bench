@@ -29,7 +29,7 @@ theorem game_eq {g h} (e : State g h)
       · exact hs .Two
   cases g; cases h
   simp only [Game.mk.injEq]
-  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.combat,
+  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.combat,e.first_step,e.early,
     e.kept,e.declarations,e.mulligans,e.bottom,e.outcome⟩
 
 theorem opening_eq {decks g h} (e : State g h) (hg : InterfaceSafety.Domain decks g)
@@ -81,6 +81,7 @@ theorem effects {decks decks' g h a ga hb} (e : State g h)
   | Block _ _ => exact ManaOrderDecisions.block e hg.state.toInv ha hb'
   | FinishBlocks => exact ManaOrderDecisions.finish_blocks e ha hb'
   | Assign _ _ => exact ManaOrderDecisions.assign e hg.state.toInv ha hb'
+  | AssignPlayer _ => exact ManaOrderDecisions.assign_player e hg.state.toInv ha hb'
   | Discard _ => exact ManaOrderBoundary.discard e ha hb'
   | Concede => exact ManaOrderBoundary.concede e ha hb'
 

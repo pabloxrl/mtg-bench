@@ -62,13 +62,13 @@ theorem append {a b} (h : Covers a b) (p : Permanent) : Covers (a ++ [p]) (b ++ 
     exact congrArg (· ++ board [p]) h.1
   · rw [ready_append,ready_append]; exact Nat.add_le_add_right h.2 _
 
-theorem survivors {a b} (h : Covers a b) :
-    Covers (CombatDeaths.survivors a) (CombatDeaths.survivors b) ∧
-      CombatDeaths.deaths a = CombatDeaths.deaths b := by
+theorem survivors {a b} (h : Covers a b) (dt : Array Bool 80#usize) :
+    Covers (AdvancedDeaths.survivors dt a) (AdvancedDeaths.survivors dt b) ∧
+      AdvancedDeaths.deaths dt a = AdvancedDeaths.deaths dt b := by
   refine ⟨⟨?_,?_⟩,?_⟩
   · rw [survivors_board,survivors_board,h.1]
   · rw [ready_survivors,ready_survivors]; exact h.2
-  · rw [← deaths_board a,← deaths_board b,h.1]
+  · rw [← deaths_board a dt,← deaths_board b dt,h.1]
 
 theorem clear {a b} (h : Covers a b) :
     Covers (a.map TurnSeats.cleared) (b.map TurnSeats.cleared) := by
@@ -106,6 +106,64 @@ structure State (g h : Game) : Prop where
   library : ∀ p, (TurnCleanup.seatAt g p).library = (TurnCleanup.seatAt h p).library
   graveyard : ∀ p, (TurnCleanup.seatAt g p).graveyard = (TurnCleanup.seatAt h p).graveyard
   boards : ∀ p, Covers (ManaGame.boardAt g p) (ManaGame.boardAt h p)
+
+  first_step : g.first_damage_step = h.first_damage_step
+  early : g.early_participants = h.early_participants
+
+theorem lookup_equal {g h} (e : State g h) (player : Player) (target : U8) :
+    ((ManaGame.boardAt g player).find? (fun p => p.id == target)).map permanent =
+    ((ManaGame.boardAt h player).find? (fun p => p.id == target)).map permanent := by
+  rw [← ManaView.find_board,← ManaView.find_board,(e.boards player).1]
+
+theorem eligible_project (g : Game) (p : Permanent) :
+    AdvancedParticipation.eligible g (permanent p) = AdvancedParticipation.eligible g p := by
+  simp [AdvancedParticipation.eligible]
+
+theorem eligible_equal {g h} (e : State g h) (c : Combat) :
+    (∃ p ∈ ManaGame.boardAt g g.active, p.id = c.attacker ∧ AdvancedParticipation.eligible g p = true) ↔
+    (∃ p ∈ ManaGame.boardAt h h.active, p.id = c.attacker ∧ AdvancedParticipation.eligible h p = true) := by
+  have project (ps : List Permanent) (game : Game) :
+      (∃ p ∈ board ps, p.id = c.attacker ∧ AdvancedParticipation.eligible game p = true) ↔
+      (∃ p ∈ ps, p.id = c.attacker ∧ AdvancedParticipation.eligible game p = true) := by
+    simp only [board,List.mem_map,exists_exists_and_eq_and,ManaObservation.id,eligible_project]
+  rw [← project (ManaGame.boardAt g g.active) g,← project (ManaGame.boardAt h h.active) h,← e.active,(e.boards g.active).1]
+  simp only [AdvancedParticipation.eligible,e.first_step,e.early]
+
+theorem option_default (o : Option Permanent) (f : Permanent → Bool) :
+    (o.map f).getD false = (match o with | none => false | some p => f p) := by
+  cases o <;> rfl
+
+theorem lethal_equal {g h} (e : State g h) (c : Combat) (source : cards.Card) (j : Nat) :
+    AdvancedTrample.lethalAt g c source j = AdvancedTrample.lethalAt h c source j := by
+  have he := lookup_equal e (Foundation.other g.active) (c.blockers.val[j]!)
+  have he' := congrArg (fun o => o.map (fun p => AdvancedKeywords.lethalAllocation
+    (TwoDeck.deathtouch source.val) (TwoDeck.toughness p.card.val) p.damage.val
+    (c.assigned.val[j]!).val)) he
+  simp only [Option.map_map,Function.comp_def,card,damage] at he'
+  unfold AdvancedTrample.lethalAt
+  rw [← e.active]
+  have result := congrArg (fun o : Option Bool => o.getD false) he'
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,AdvancedSurvivors.board] at result ⊢
+  cases hg : (TwoDeck.atPlayer g.seats (TwoDeck.player (Foundation.other g.active))).board.val.find? (fun p => p.id == c.blockers.val[j]!) <;>
+    cases hh : (TwoDeck.atPlayer h.seats (TwoDeck.player (Foundation.other g.active))).board.val.find? (fun p => p.id == c.blockers.val[j]!) <;>
+    simpa only [hg,hh,Option.map_none,Option.map_some,Option.getD_none,Option.getD_some] using result
+
+theorem permitted_equal {g h} (e : State g h) (c : Combat) :
+    AdvancedTrample.permitted g c = AdvancedTrample.permitted h c := by
+  have hall : ∀ source n, AdvancedTrample.allLethal g c source n = AdvancedTrample.allLethal h c source n := by
+    intros; unfold AdvancedTrample.allLethal
+    congr 1; funext j; exact lethal_equal e c _ j
+  have he := lookup_equal e g.active c.attacker
+  have he' := congrArg (fun o => o.map (fun p => TwoDeck.trample p.card.val &&
+    AdvancedTrample.allLethal g c p.card c.blockers.length)) he
+  simp only [Option.map_map,Function.comp_def,card] at he'
+  unfold AdvancedTrample.permitted
+  rw [← e.active]
+  have result := congrArg (fun o : Option Bool => o.getD false) he'
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,AdvancedSurvivors.board,hall] at result ⊢
+  cases hg : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) <;>
+    cases hh : (TwoDeck.atPlayer h.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) <;>
+    simpa only [hg,hh,Option.map_none,Option.map_some,Option.getD_none,Option.getD_some] using result
 
 theorem main_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none) :
@@ -170,9 +228,11 @@ theorem other_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv dec
     intro c
     have he := power (e.boards g.active) c.attacker
     unfold CombatPending.Pending
-    change (_ ∧ _ < ManaObservation.power (ManaGame.boardAt g g.active) c.attacker) ↔
-      (_ ∧ _ < ManaObservation.power (ManaGame.boardAt h h.active) c.attacker)
-    rw [← e.active,he]
+    change (_ ∧ _ < ManaObservation.power (ManaGame.boardAt g g.active) c.attacker ∧ _) ↔
+      (_ ∧ _ < ManaObservation.power (ManaGame.boardAt h h.active) c.attacker ∧ _)
+    have elig := eligible_equal e c
+    change (∃ p ∈ CombatPending.board g, _) ↔ (∃ p ∈ CombatPending.board h, _) at elig
+    rw [elig,← e.active,he]
   have next : ∀ i, CombatPending.Next g i → CombatPending.Next h i := by
     intro i hi
     cases i with
@@ -198,7 +258,7 @@ theorem other_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv dec
     · exact hm.trans hb
     · rcases hm with ⟨hi,he⟩ | ⟨i,c,hi,hc,he⟩
       · exact Or.inl ⟨next none hi,he⟩
-      · exact Or.inr ⟨i,c,next (some i) hi,by simpa [e.combat] using hc,he⟩
+      · exact Or.inr ⟨i,c,next (some i) hi,by simpa [e.combat] using hc,he.trans (by simp only [AdvancedMenus.choices,permitted_equal e c])⟩
     · exact False.elim (hn.2 hp)
     · simpa only [hh] using hm
 

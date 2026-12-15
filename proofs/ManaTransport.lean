@@ -47,6 +47,8 @@ theorem deployment {g h i land a b ga hb} (e : Same g h)
   · exact e.mulligans
   · exact e.bottom
   · exact e.outcome
+  all_goals try exact e.first_step
+  all_goals try exact e.early
   all_goals
     intro p
     have hl := e.life p

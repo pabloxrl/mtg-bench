@@ -174,6 +174,23 @@ completion roots, reports only propext, Classical.choice and Quot.sound. This is
 partial kernel evidence; remaining resource-equivalence and batch consumers,
 registry bindings, advanced constructors and live references remain unfinished.
 
+## Mana observations and simultaneous life
+
+The full mana-equivalence and mana-budget ordering relations preserve the early
+snapshot and damage-step flag. Their menus include player allocations and lethal
+trample checks. Resolution relates the complete event ledger, both credited life
+totals and deathtouch-aware deaths; survivor pruning and all five advance paths
+preserve the relations. Initialized equivalent-payment futures and the reverse
+simulation for wasted mana compile against the extracted advanced combat API.
+
+The signed-life theorem now credits lifelink before each step's lethal check and
+composes checks across early and normal damage. DecisionTrace uses initialized
+strike snapshots and the 403-action completion result. A fresh 79-root audit,
+including these initialized roots, reports only the three standard logical
+axioms. Attack and block batch regressions also compile. Allocation matrix/batch
+reconstruction and exact coverage bindings remain unfinished; this is not full
+verification or advanced-deck constructor coverage.
+
 ## Remaining acceptance work
 
 - Extend independent state/menu/effect specifications, constructor and preserved

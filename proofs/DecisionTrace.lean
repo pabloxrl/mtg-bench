@@ -77,10 +77,10 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
           declared.phase = .Block ∧
           (CombatBlockComplete.pairs declared.combat.val).Perm
             (CombatBlockComplete.pairs g.combat.val ++ choices) ∧
-          CombatFinish.Advance {declared with phase := .Damage,actor := declared.active} after)) ∧
-      (∀ target, CombatAllocationPlan.LegalTarget g target →
+          CombatFinish.Started declared after)) ∧
+      (∀ target, CombatAllocationPlan.LegalPlan (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) target →
         g.phase = .Block → g.outcome = none →
-        Completes g 202 (CombatAllocationPlan.Resolved g target)) ⦄ := by
+        Completes g 403 (fun r => CombatAllocationPlan.Finished g target r ∧ r.phase = .Main2)) ⦄ := by
   apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks past)
     (WP.spec_and (ReachableDecisions.attacks seed decks past)
       (WP.spec_and (ReachableDecisions.blocks seed decks past)

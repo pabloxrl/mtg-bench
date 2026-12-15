@@ -56,6 +56,8 @@ theorem discarded {g h : Game} (e : Same g h) (hand grave : alloc.vec.Vec cards.
   · exact e.mulligans
   · exact e.bottom
   · exact e.outcome
+  all_goals try exact e.first_step
+  all_goals try exact e.early
   all_goals
     intro p
     have hl := e.life p

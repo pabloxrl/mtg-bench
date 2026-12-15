@@ -133,9 +133,18 @@ theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (actor : Playe
       simp only [Composition.Effect] at he
       split at he <;> rw [he] <;> exact .boundary (.nil _ _)
     | FinishBlocks =>
-      exact counts_boundary (advanced he) p
+      obtain ⟨initial,_,hf,had⟩ := he
+      have hc := advanced had
+      rw [hf] at hc
+      exact counts_boundary hc p
     | Assign attacker blocker =>
-      obtain ⟨i,k,c,v,hc,hatt,hb,hk,hv,ht,had⟩ := he
+      obtain ⟨i,k,c,v,hc,hatt,hb,hk,hv,had⟩ := he
+      have hc := advanced had p
+      have hf : Counts g r.2 := by intro q; exact advanced had q
+      simp only [events]
+      split <;> first | exact counts_boundary hf p | exact counts_trace hf p
+    | AssignPlayer attacker =>
+      obtain ⟨i,c,v,hc,hatt,hpermit,hv,had⟩ := he
       have hc := advanced had p
       have hf : Counts g r.2 := by intro q; exact advanced had q
       simp only [events]

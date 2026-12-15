@@ -242,7 +242,7 @@ theorem planning {decks g pools p a} (hg : InterfaceSafety.Domain decks g)
       exact can_spend _ _ hcost
     · simp only [hq,↓reduceIte]
       exact ⟨_,.nil _⟩
-  | Keep | Mulligan | Bottom _ | PlayLand _ | Pass | Attack _ | FinishAttacks | Block _ _ | FinishBlocks | Assign _ _ | Discard _ | Concede =>
+  | Keep | Mulligan | Bottom _ | PlayLand _ | Pass | Attack _ | FinishAttacks | Block _ _ | FinishBlocks | Assign _ _ | AssignPlayer _ | Discard _ | Concede =>
     apply nonspending
     intro n
     simp only [ManaHistory.events,ManaHistory.cleanupEvents]

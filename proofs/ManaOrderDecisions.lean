@@ -1,4 +1,4 @@
-import ManaOrderResolution
+import ManaOrderCombatState
 import CombatAllocationProgress
 
 open Aeneas Aeneas.Std mtg_engine
@@ -64,9 +64,11 @@ theorem next {g h} (e : State g h) (i : Option Usize) (hi : CombatPending.Next g
     intro c
     have he := ManaOrder.power (e.boards g.active) c.attacker
     unfold CombatPending.Pending
-    change (_ ∧ _ < ManaObservation.power (ManaGame.boardAt g g.active) c.attacker) ↔
-      (_ ∧ _ < ManaObservation.power (ManaGame.boardAt h h.active) c.attacker)
-    rw [← e.active,he]
+    change (_ ∧ _ < power (ManaGame.boardAt g g.active) c.attacker ∧ _) ↔
+      (_ ∧ _ < power (ManaGame.boardAt h h.active) c.attacker ∧ _)
+    have elig := eligible_equal e c
+    change (∃ p ∈ CombatPending.board g, _) ↔ (∃ p ∈ CombatPending.board h, _) at elig
+    rw [elig,← e.active,he]
   cases i with
   | none =>
     intro c hc hp
@@ -79,20 +81,35 @@ theorem next {g h} (e : State g h) (i : Option Usize) (hi : CombatPending.Next g
 
 theorem advance {g h a b} (e : State g h)
     (ha : CombatFinish.Advance g a) (hb : CombatFinish.Advance h b) : State a b := by
-  rcases ha with ⟨hn,ha⟩ | ⟨i,hi,rfl⟩
-  · rcases hb with ⟨_,hb⟩ | ⟨j,hj,rfl⟩
-    · exact ManaOrderResolution.resolution e ha hb
-    · have he := InterfaceInformation.next_unique (next e none hn) hj
-      contradiction
-  · rcases hb with ⟨hn,hb⟩ | ⟨j,hj,rfl⟩
-    · have he := InterfaceInformation.next_unique (next e (some i) hi) hn
-      contradiction
-    · exact e
+  cases ha <;> cases hb
+  all_goals try exact e
+  all_goals try
+    have hn := ManaOrderCombatState.next_unique ((ManaOrderCombatState.next e _).mp ‹AdvancedPending.Next g _›) ‹AdvancedPending.Next h _›
+    contradiction
+  all_goals try (have hf := e.first_step; simp_all only [Bool.false_eq_true,Bool.true_eq_false])
+  all_goals
+    have er := ManaOrderResolution.resolution e ‹AdvancedResolve.Effect g _› ‹AdvancedResolve.Effect h _›
+  all_goals try exact ManaOrderCombatState.finish er
+  all_goals try (have ho := er.outcome; contradiction)
+  all_goals try (have ho := er.outcome; simp_all only [ne_eq,not_true_eq_false])
+  all_goals
+    have ep := ManaOrderCombatState.pruned er ‹AdvancedAdvance.Pruned _ _› ‹AdvancedAdvance.Pruned _ _›
+  all_goals try exact ep
+  all_goals try
+    have hn := ManaOrderCombatState.next_unique ((ManaOrderCombatState.next ep _).mp ‹AdvancedPending.Next _ _›) ‹AdvancedPending.Next _ _›
+    contradiction
+  all_goals exact ManaOrderCombatState.finish (ManaOrderResolution.resolution ep ‹AdvancedResolve.Effect _ _› ‹AdvancedResolve.Effect _ _›)
 
 theorem finish_blocks {g h a b} (e : State g h)
     (ha : Composition.Effect g .FinishBlocks a) (hb : Composition.Effect h .FinishBlocks b) : State a b := by
+  obtain ⟨ga,hga,hframe,ha⟩ := ha
+  obtain ⟨hb',hhb,hframe',hb⟩ := hb
+  have hs : ga.early_participants = hb'.early_participants := by
+    apply alloc.vec.Vec.ext
+    rw [hga,hhb,ManaOrderCombatState.combat_early e,e.combat]
   apply advance _ ha hb
-  exact {e with phase := rfl,actor := e.active}
+  rw [hframe,hframe']
+  exact {e with phase := rfl,actor := e.active,early := hs,first_step := by rw [hs]}
 
 theorem block {decks g h a b blocker attacker} (e : State g h) (hg : CombatInvariant.Inv decks g)
     (ha : Composition.Effect g (.Block blocker attacker) a)
@@ -115,8 +132,8 @@ theorem block {decks g h a b blocker attacker} (e : State g h) (hg : CombatInvar
 theorem assign {decks g h a b attacker blocker} (e : State g h) (hg : CombatInvariant.Inv decks g)
     (ha : Composition.Effect g (.Assign attacker blocker) a)
     (hb : Composition.Effect h (.Assign attacker blocker) b) : State a b := by
-  obtain ⟨i,k,c,v,hic,hatt,hkc,hk,hv,ht,ha⟩ := ha
-  obtain ⟨j,l,d,w,hjd,hatt',hld,hl,hw,ht',hb⟩ := hb
+  obtain ⟨i,k,c,v,hic,hatt,hkc,hk,hv,ha⟩ := ha
+  obtain ⟨j,l,d,w,hjd,hatt',hld,hl,hw,hb⟩ := hb
   have hjd' : g.combat.val[j.val]? = some d := by rw [e.combat]; exact hjd
   have hij := combat_index hg hic hjd' (hatt.trans hatt'.symm)
   have heij : i = j := UScalar.eq_of_val_eq hij
@@ -130,7 +147,23 @@ theorem assign {decks g h a b attacker blocker} (e : State g h) (hg : CombatInva
   have hvw : v = w := UScalar.eq_of_val_eq (hv.trans hw.symm)
   subst w
   apply advance _ ha hb
-  exact {e with combat := by rw [e.combat]}
+  exact {e with combat := by simp only [AdvancedAllocationDomain.allocate,e.combat]}
+
+theorem assign_player {decks g h a b attacker} (e : State g h) (hg : CombatInvariant.Inv decks g)
+    (ha : Composition.Effect g (.AssignPlayer attacker) a)
+    (hb : Composition.Effect h (.AssignPlayer attacker) b) : State a b := by
+  obtain ⟨i,c,v,hic,hatt,hpermit,hv,ha⟩ := ha
+  obtain ⟨j,d,w,hjd,hatt',hpermit',hw,hb⟩ := hb
+  have hjd' : g.combat.val[j.val]? = some d := by rw [e.combat]; exact hjd
+  have hij := combat_index hg hic hjd' (hatt.trans hatt'.symm)
+  have heij : i = j := UScalar.eq_of_val_eq hij
+  subst j
+  have hcd : c = d := Option.some.inj (hic.symm.trans hjd')
+  subst d
+  have hvw : v = w := UScalar.eq_of_val_eq (hv.trans hw.symm)
+  subst w
+  apply advance _ ha hb
+  exact {e with combat := by simp only [AdvancedAllocationDomain.allocate,e.combat]}
 
 theorem board_update {g h} (e : State g h) (ba bb : alloc.vec.Vec Permanent)
     (ca cb : alloc.vec.Vec Combat) (he : Covers ba.val bb.val) (hc : ca = cb) :
@@ -150,6 +183,8 @@ theorem board_update {g h} (e : State g h) (ba bb : alloc.vec.Vec Permanent)
   · exact e.mulligans
   · exact e.bottom
   · exact e.outcome
+  all_goals try exact e.first_step
+  all_goals try exact e.early
   all_goals
     intro p
     have hl := e.life p
