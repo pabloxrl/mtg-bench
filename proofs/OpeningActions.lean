@@ -45,13 +45,32 @@ private theorem scalar_list_eq (xs ys : List U16) (hlen : xs.length = ys.length)
   cases a; cases b
   simp [Array.eq_iff]
 
+deriving instance DecidableEq for Player
+deriving instance DecidableEq for Target
+deriving instance DecidableEq for Targets
+
+@[simp] theorem target_eq (a b : Target) :
+    Target.Insts.CoreCmpPartialEqTarget.eq a b = .ok (decide (a = b)) := by
+  cases a <;> cases b <;>
+    simp [Target.Insts.CoreCmpPartialEqTarget.eq, Target.read_discriminant,
+      Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant,
+      lift, core.cmp.impls.PartialEqU8.eq]
+  all_goals cases ‹Player› <;> cases ‹Player› <;> simp
+
+@[simp] theorem targets_eq (a b : Targets) :
+    Targets.Insts.CoreCmpPartialEqTargets.eq a b = .ok (decide (a = b)) := by
+  cases a <;> cases b <;>
+    simp [Targets.Insts.CoreCmpPartialEqTargets.eq, Targets.read_discriminant]
+  all_goals split_ifs <;> simp_all
+
 deriving instance DecidableEq for Action
 
 @[simp] theorem action_eq (a b : Action) :
     Action.Insts.CoreCmpPartialEqAction.eq a b = .ok (decide (a = b)) := by
   cases a <;> cases b <;>
     simp [Action.Insts.CoreCmpPartialEqAction.eq, Action.read_discriminant,
-      lift, core.cmp.impls.PartialEqUsize.eq, core.cmp.impls.PartialEqU8.eq, mana_eq]
+      lift, core.cmp.impls.PartialEqUsize.eq, core.cmp.impls.PartialEqU8.eq, mana_eq,
+      targets_eq]
   all_goals split_ifs <;> simp_all
 
 @[step] theorem mulligan_menu_spec (g : Game)
