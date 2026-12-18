@@ -6335,6 +6335,21 @@
       ],
       "status": "proved-refinement",
       "scope": "Total actual mana-source search and eligibility of the selected object. Conditional component; whole-game invariant preservation remains pending."
+    },
+    {
+      "theorem": "InteractionActivation.activates",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InteractionManaMenu.menu",
+        "InteractionManaMenu.available"
+      ],
+      "assumptions": [
+        "Live game, actor holds priority, actual legal menu contains the activation, bounded valid battlefield with unique IDs, activation belongs to the mana menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact actual Game.apply mana-ability transition: one mana added, selected source tapped, passes reset, all other game fields preserved. Conditional component; initialized whole-game composition remains pending."
     }
   ],
   "upstream_identifiers": [
@@ -6343,6 +6358,7 @@
     "Aeneas.Std.Array.make",
     "Aeneas.Std.Array.repeat",
     "Aeneas.Std.Array.update",
+    "Aeneas.Std.Slice.index_usize",
     "Aeneas.Std.Slice.len",
     "Aeneas.Std.alloc.vec.CloneVec.clone",
     "Aeneas.Std.alloc.vec.FromVecArray.from",
@@ -6372,6 +6388,7 @@
     "Aeneas.Std.core.cmp.PartialEq.ne.trait_default",
     "Aeneas.Std.core.cmp.PartialEqU16",
     "Aeneas.Std.core.cmp.PartialEqU8",
+    "Aeneas.Std.core.cmp.PartialEqUsize",
     "Aeneas.Std.core.cmp.impls.PartialEqU8.eq",
     "Aeneas.Std.core.cmp.impls.PartialEqUsize.eq",
     "Aeneas.Std.core.convert.FromSame",

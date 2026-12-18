@@ -1,10 +1,10 @@
 # Explicit interaction migration (GH-34, in progress)
 
 The `interaction` module contains extracted priority-window and mana operations.
-These are component results. `Game` still uses the previous collapsed casting
-and payment protocol; this work does not yet satisfy GH-34 or expand playable
-cards, decks, spells or whole-game refinement. Existing coverage claims remain
-scoped to the current game protocol.
+These are component results. `Game` now executes explicit priority, stack,
+mana activation, payment and targeted damage transitions. The previous
+whole-game proofs have not yet been migrated to this protocol, so this work
+does not yet satisfy GH-34 or establish whole-game refinement for it.
 
 ## Checked component contracts
 
@@ -26,6 +26,17 @@ available quantity, and pays the exact generic amount with the excess over
 colored requirements. The resulting quantities conserve every unit not spent.
 The operations are immutable and failed calls return no updated pool.
 
+`InteractionManaMenu.lean` connects pool availability to the production
+`Game::mana_actions` menu. It proves exact action order, membership, overflow
+exclusion and total lookup of a selected source by object identifier.
+`InteractionActivation.lean` proves the exact `Game::apply(ActivateMana)` result:
+one mana is added, the selected land is tapped and consecutive passes reset.
+Every other field, including the stack and priority holder, is preserved.
+The explicit preconditions require a live game, actor-held priority, actual
+menu membership, at most 40 battlefield objects, valid battlefield definitions
+and unique object identifiers. Initialization and preservation of these
+conditions throughout the new game protocol remain separate obligations.
+
 The Lean specification uses natural-number quantities and a sum over the six
 mana kinds; the Rust implementation checks symbols and accumulates the generic
 remainder using a bounded loop. A preserved prefix invariant proves both
@@ -40,19 +51,17 @@ component proofs and do not establish whole-game or reference-engine support.
 
 ## Remaining integration obligations
 
-- Wire actual shared priority and a LIFO stack into `Game`, including creature
-  casting, combat windows, active/nonactive decision ownership and state-based
-  actions before priority. Primitive calls alone do not accomplish this.
-- Connect explicit mana activation/payment choices, step/phase emptying and
-  atomic casting to actual legal menus and transitions.
-- Select targets on announcement, retain object identities, and recheck them
-  at resolution, including all-illegal and partially legal targets.
-- Supply complete internal real-card response scenarios without expanding the
-  public spell pool before its required semantics and proofs pass.
+- Complete refinement of runtime stack casting, combat windows, step/phase
+  pool emptying, state-based actions and resolution. Migrate the obsolete
+  automatic-payment and immediate-creature-entry deployment proofs.
+- Complete target-resolution and internal real-card response composition
+  proofs, including all-illegal and partially legal targets. Runtime scenarios
+  and component proofs do not establish this composition.
 - Generalize initialized invariants, observations and whole-game composition;
   update the required rule coverage without weakening prior obligations.
-- Adapt CLI, bot, replay compatibility and real Forge/XMage synchronization to
-  the explicit choices; retain all previous deck and complete-game regressions.
+- Finish real Forge/XMage synchronization to the explicit choices and prove
+  the migrated observations. Preserve the adapted CLI, bot, replay compatibility
+  and complete-game regressions.
 - Complete full exact-candidate verification, fresh independent review and a
   verified PR for the separate integration controller. Component checks are
   not a delivery receipt.
