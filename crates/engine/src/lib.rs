@@ -82,14 +82,26 @@ pub enum Action {
     Mulligan,
     Bottom(usize),
     PlayLand(usize),
-    Cast(usize),
+    ActivateMana(u8),
+    CastPaid {
+        hand: usize,
+        payment: interaction::ManaPool,
+    },
     Pass,
     Attack(u8),
     FinishAttacks,
-    Block { blocker: u8, attacker: u8 },
+    Block {
+        blocker: u8,
+        attacker: u8,
+    },
     FinishBlocks,
-    Assign { attacker: u8, blocker: u8 },
-    AssignPlayer { attacker: u8 },
+    Assign {
+        attacker: u8,
+        blocker: u8,
+    },
+    AssignPlayer {
+        attacker: u8,
+    },
     Discard(usize),
     Concede,
 }
@@ -97,6 +109,26 @@ pub enum Action {
 pub enum MulliganDeclaration {
     Keep,
     Mulligan,
+}
+
+/// The next turn-based action occurs only after this priority window closes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PriorityPoint {
+    Upkeep,
+    Draw,
+    BeginningCombat,
+    AfterAttackers,
+    AfterBlockers,
+    AfterFirstDamage,
+    AfterDamage,
+    EndCombat,
+    EndStep,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StackSpell {
+    pub card: Card,
+    pub controller: Player,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -112,6 +144,9 @@ pub struct Observation {
     pub library_sizes: [usize; 2],
     pub boards: [Vec<Permanent>; 2],
     pub graveyards: [Vec<Card>; 2],
+    pub priority_point: Option<PriorityPoint>,
+    pub mana: [interaction::ManaPool; 2],
+    pub stack: Vec<StackSpell>,
     pub combat: Vec<Combat>,
     pub first_damage_step: bool,
     pub early_participants: Vec<u8>,
@@ -131,6 +166,10 @@ pub struct Game {
     rng: u64,
     next_id: u8,
     land_played: bool,
+    priority_point: Option<PriorityPoint>,
+    mana: [interaction::ManaPool; 2],
+    stack: Vec<StackSpell>,
+    priority: interaction::PriorityWindow,
     combat: Vec<Combat>,
     first_damage_step: bool,
     early_participants: Vec<u8>,
@@ -227,14 +266,6 @@ impl DamageLedger {
 }
 
 impl Seat {
-    fn tap_payment(&mut self, payment: &[usize]) {
-        let mut i = 0;
-        while i < payment.len() {
-            self.board[payment[i]].tapped = true;
-            i += 1;
-        }
-    }
-
     fn mark_damage(&mut self, damage: &[u16; 80]) {
         let mut i = 0;
         while i < self.board.len() {
@@ -274,8 +305,10 @@ impl Seat {
             i += 1;
         }
     }
-    fn check_invariants(&self, ids: &mut Vec<u8>) -> Result<(), InvariantError> {
-        if self.hand.len() + self.library.len() + self.board.len() + self.graveyard.len() != 40 {
+    fn check_invariants(&self, ids: &mut Vec<u8>, stacked: usize) -> Result<(), InvariantError> {
+        if self.hand.len() + self.library.len() + self.board.len() + self.graveyard.len() + stacked
+            != 40
+        {
             return Err(InvariantError::CardConservation);
         }
         let mut i = 0;
@@ -342,6 +375,10 @@ impl Game {
             rng,
             next_id: 0,
             land_played: false,
+            priority_point: None,
+            mana: [interaction::ManaPool::empty(); 2],
+            stack: vec![],
+            priority: interaction::PriorityWindow::new(Player::One),
             combat: vec![],
             first_damage_step: false,
             early_participants: vec![],
@@ -374,6 +411,9 @@ impl Game {
                 self.seats[0].graveyard.clone(),
                 self.seats[1].graveyard.clone(),
             ],
+            priority_point: self.priority_point,
+            mana: self.mana,
+            stack: self.stack.clone(),
             combat: self.combat.clone(),
             first_damage_step: self.first_damage_step,
             early_participants: self.early_participants.clone(),
@@ -399,7 +439,39 @@ impl Game {
         }
         None
     }
-    fn payment(&self, card: Card) -> Option<Vec<usize>> {
+    /// Expand a pre-priority replay menu into explicit actions. This adapter
+    /// is for historical recordings, never a legal-action mask for policies.
+    pub fn legacy_action_sequences(&self) -> Vec<Vec<Action>> {
+        if !matches!(self.phase, Phase::Main1 | Phase::Main2) {
+            return self.legal_actions().into_iter().map(|a| vec![a]).collect();
+        }
+        let seat = &self.seats[self.active.index()];
+        let mut menu = Vec::new();
+        for (hand, card) in seat.hand.iter().enumerate() {
+            if card.is_land() {
+                if !self.land_played {
+                    menu.push(vec![Action::PlayLand(hand)]);
+                }
+            } else if let Some(sources) = self.legacy_payment(*card) {
+                let mut payment = interaction::ManaPool::empty();
+                let mut sequence = Vec::new();
+                for index in sources {
+                    let source = &seat.board[index];
+                    payment = payment.add(mana_kind(source.card), 1).unwrap();
+                    sequence.push(Action::ActivateMana(source.id));
+                }
+                sequence.push(Action::CastPaid { hand, payment });
+                sequence.push(Action::Pass);
+                sequence.push(Action::Pass);
+                menu.push(sequence);
+            }
+        }
+        menu.push(vec![Action::Pass, Action::Pass]);
+        menu.push(vec![Action::Concede]);
+        menu
+    }
+
+    fn legacy_payment(&self, card: Card) -> Option<Vec<usize>> {
         let colored = card.facts().colored;
         let generic = card.facts().generic;
         let color = card.facts().color;
@@ -546,6 +618,19 @@ impl Game {
         if self.outcome.is_some() {
             return vec![];
         }
+        if self.priority_point.is_some() {
+            self.priority_actions()
+        } else {
+            self.decision_actions()
+        }
+    }
+    fn priority_actions(&self) -> Vec<Action> {
+        let mut actions = self.mana_actions();
+        actions.push(Action::Pass);
+        actions.push(Action::Concede);
+        actions
+    }
+    fn decision_actions(&self) -> Vec<Action> {
         let seat = &self.seats[self.actor.index()];
         let mut actions = vec![];
         match self.phase {
@@ -563,16 +648,32 @@ impl Game {
                 }
             }
             Phase::Main1 | Phase::Main2 => {
-                let mut i = 0;
-                while i < seat.hand.len() {
-                    let c = &seat.hand[i];
-                    if c.is_land() {
-                        if !self.land_played {
-                            actions.push(Action::PlayLand(i));
+                if self
+                    .priority
+                    .sorcery_timing(self.actor, self.phase, self.stack.is_empty())
+                {
+                    let mut i = 0;
+                    while i < seat.hand.len() {
+                        let c = &seat.hand[i];
+                        if c.is_land() {
+                            if !self.land_played {
+                                actions.push(Action::PlayLand(i));
+                            }
+                        } else {
+                            add_paid_casts(
+                                &mut actions,
+                                self.mana[self.actor.index()],
+                                c.facts().cost,
+                                i,
+                            );
                         }
-                    } else if self.payment(*c).is_some() {
-                        actions.push(Action::Cast(i));
+                        i += 1;
                     }
+                }
+                let mana_actions = self.mana_actions();
+                let mut i = 0;
+                while i < mana_actions.len() {
+                    actions.push(mana_actions[i].clone());
                     i += 1;
                 }
                 actions.push(Action::Pass);
@@ -697,15 +798,9 @@ impl Game {
                 self.bottom[i] -= 1;
                 self.advance_mulligan();
             }
-            Action::PlayLand(index) | Action::Cast(index) => {
-                let c = self.seats[i].hand[index];
-                if c.is_land() {
-                    self.land_played = true;
-                } else {
-                    let payment = self.payment(c).unwrap();
-                    self.seats[i].tap_payment(&payment);
-                }
-                remove_card(&mut self.seats[i].hand, index);
+            Action::PlayLand(index) => {
+                let c = remove_card(&mut self.seats[i].hand, index);
+                self.land_played = true;
                 self.seats[i].board.push(Permanent {
                     id: self.next_id,
                     card: c,
@@ -714,15 +809,51 @@ impl Game {
                     damage: 0,
                 });
                 self.next_id += 1;
+                self.priority.acted(player);
             }
-            Action::Pass => {
-                if self.phase == Phase::Main1 {
-                    self.phase = Phase::Attack;
-                } else {
-                    self.phase = Phase::Cleanup;
-                    self.cleanup();
+            Action::ActivateMana(id) => {
+                let mut n = 0;
+                while self.seats[i].board[n].id != id {
+                    n += 1;
                 }
+                let kind = mana_kind(self.seats[i].board[n].card);
+                self.mana[i] = self.mana[i].add(kind, 1).unwrap();
+                self.seats[i].board[n].tapped = true;
+                self.priority.acted(player);
             }
+            Action::CastPaid { hand, payment } => {
+                let c = self.seats[i].hand[hand];
+                self.mana[i] = self.mana[i].pay(c.facts().cost, payment).unwrap();
+                remove_card(&mut self.seats[i].hand, hand);
+                self.stack.push(StackSpell {
+                    card: c,
+                    controller: player,
+                });
+                self.priority.acted(player);
+            }
+            Action::Pass => match self.priority.pass(player, self.stack.is_empty()) {
+                Some(interaction::PassResult::Waiting) => {
+                    self.actor = self.priority.holder();
+                }
+                Some(interaction::PassResult::Resolve) => {
+                    let spell = self.stack.pop().unwrap();
+                    self.seats[spell.controller.index()].board.push(Permanent {
+                        id: self.next_id,
+                        card: spell.card,
+                        tapped: false,
+                        sick: true,
+                        damage: 0,
+                    });
+                    self.next_id += 1;
+                    self.actor = self.active;
+                }
+                Some(interaction::PassResult::Advance) => {
+                    self.mana = [interaction::ManaPool::empty(); 2];
+                    self.actor = self.active;
+                    self.advance_priority_window();
+                }
+                None => unreachable!("legal pass requires priority"),
+            },
             Action::Attack(id) => {
                 let mut n = 0;
                 while self.seats[i].board[n].id != id {
@@ -739,12 +870,7 @@ impl Game {
                 });
             }
             Action::FinishAttacks => {
-                if self.combat.is_empty() {
-                    self.phase = Phase::Main2;
-                } else {
-                    self.phase = Phase::Block;
-                    self.actor = self.active.other();
-                }
+                self.open_priority(PriorityPoint::AfterAttackers);
             }
             Action::Block { blocker, attacker } => {
                 let index = self.combat_index(attacker);
@@ -754,10 +880,7 @@ impl Game {
                 c.blocked = true;
             }
             Action::FinishBlocks => {
-                self.phase = Phase::Damage;
-                self.actor = self.active;
-                self.begin_damage();
-                self.advance_damage();
+                self.open_priority(PriorityPoint::AfterBlockers);
             }
             Action::Assign { attacker, blocker } => {
                 let index = self.combat_index(attacker);
@@ -827,7 +950,7 @@ impl Game {
             self.actor = if i == 0 { Player::One } else { Player::Two };
         } else {
             self.phase = Phase::Main1;
-            self.actor = self.active;
+            self.open_priority(PriorityPoint::Upkeep);
         }
     }
     fn begin_damage(&mut self) {
@@ -936,18 +1059,92 @@ impl Game {
             return;
         }
         self.resolve_damage_step();
-        if self.first_damage_step && self.outcome.is_none() {
+        if self.outcome.is_some() {
+            self.finish_combat();
+        } else if self.first_damage_step {
             self.first_damage_step = false;
             self.surviving_combat();
-            if self.pending_damage().is_some() {
-                return;
-            }
-            self.resolve_damage_step();
+            self.open_priority(PriorityPoint::AfterFirstDamage);
+        } else {
+            self.open_priority(PriorityPoint::AfterDamage);
         }
+    }
+    fn finish_combat(&mut self) {
         self.combat = Vec::new();
         self.early_participants = Vec::new();
         self.first_damage_step = false;
+        self.priority_point = None;
         self.phase = Phase::Main2;
+        self.actor = self.active;
+    }
+    fn open_priority(&mut self, point: PriorityPoint) {
+        self.priority = interaction::PriorityWindow::new(self.active);
+        self.actor = self.active;
+        self.priority_point = Some(point);
+    }
+    fn advance_priority_window(&mut self) {
+        let point = self.priority_point;
+        self.priority_point = None;
+        match point {
+            Some(PriorityPoint::Upkeep) => {
+                if self.turn == 1 {
+                    self.phase = Phase::Main1;
+                } else {
+                    self.draw_for_turn();
+                    if self.outcome.is_none() {
+                        self.open_priority(PriorityPoint::Draw);
+                    }
+                }
+            }
+            Some(PriorityPoint::Draw) => self.phase = Phase::Main1,
+            Some(PriorityPoint::BeginningCombat) => self.phase = Phase::Attack,
+            Some(PriorityPoint::AfterAttackers) => {
+                if self.combat.is_empty() {
+                    self.open_priority(PriorityPoint::EndCombat);
+                } else {
+                    self.phase = Phase::Block;
+                    self.actor = self.active.other();
+                }
+            }
+            Some(PriorityPoint::AfterBlockers) => {
+                self.phase = Phase::Damage;
+                self.begin_damage();
+                self.advance_damage();
+            }
+            Some(PriorityPoint::AfterFirstDamage) => self.advance_damage(),
+            Some(PriorityPoint::AfterDamage) => self.open_priority(PriorityPoint::EndCombat),
+            Some(PriorityPoint::EndCombat) => self.finish_combat(),
+            Some(PriorityPoint::EndStep) => {
+                self.phase = Phase::Cleanup;
+                self.cleanup();
+            }
+            None => {
+                if self.phase == Phase::Main1 {
+                    self.phase = Phase::Attack;
+                    self.open_priority(PriorityPoint::BeginningCombat);
+                } else {
+                    self.open_priority(PriorityPoint::EndStep);
+                }
+            }
+        }
+    }
+    fn mana_actions(&self) -> Vec<Action> {
+        let seat = &self.seats[self.actor.index()];
+        let mut actions = Vec::new();
+        let mut i = 0;
+        while i < seat.board.len() {
+            let p = &seat.board[i];
+            if p.card.is_land()
+                && !p.tapped
+                && self.mana[self.actor.index()]
+                    .add(mana_kind(p.card), 1)
+                    .is_some()
+            {
+                actions.push(Action::ActivateMana(p.id));
+            }
+            i += 1;
+        }
+        actions
     }
     fn cleanup(&mut self) {
         if self.seats[self.active.index()].hand.len() > 7 {
@@ -956,11 +1153,16 @@ impl Game {
         self.seats[0].clear_damage();
         self.seats[1].clear_damage();
         self.active = self.active.other();
+        self.priority = interaction::PriorityWindow::new(self.active);
         self.actor = self.active;
         self.turn += 1;
         self.land_played = false;
+        self.seats[self.active.index()].untap();
+        self.phase = Phase::Main1;
+        self.open_priority(PriorityPoint::Upkeep);
+    }
+    fn draw_for_turn(&mut self) {
         let seat = &mut self.seats[self.active.index()];
-        seat.untap();
         if let Some(c) = pop_card(&mut seat.library) {
             seat.hand.push(c);
         } else {
@@ -974,8 +1176,14 @@ impl Game {
     /// Useful for simulation checks; does not expose hidden card identities.
     pub fn check_invariants(&self) -> Result<(), InvariantError> {
         let mut ids = vec![];
-        self.seats[0].check_invariants(&mut ids)?;
-        self.seats[1].check_invariants(&mut ids)?;
+        let mut stacked = [0usize; 2];
+        let mut i = 0;
+        while i < self.stack.len() {
+            stacked[self.stack[i].controller.index()] += 1;
+            i += 1;
+        }
+        self.seats[0].check_invariants(&mut ids, stacked[0])?;
+        self.seats[1].check_invariants(&mut ids, stacked[1])?;
         if self.next_id > 80 || self.turn > 83 {
             return Err(InvariantError::Capacity);
         }
@@ -989,14 +1197,54 @@ impl Game {
 }
 
 /// A deliberately simple public-information policy, outside the rules transitions.
+fn add_paid_casts(
+    actions: &mut Vec<Action>,
+    pool: interaction::ManaPool,
+    cost: registry::ManaCost,
+    hand: usize,
+) {
+    let choices = interaction::payments(pool, cost);
+    let mut i = 0;
+    while i < choices.len() {
+        actions.push(Action::CastPaid {
+            hand,
+            payment: choices[i],
+        });
+        i += 1;
+    }
+}
+
+fn mana_kind(card: Card) -> usize {
+    match card.facts().color {
+        Color::White => 0,
+        Color::Red => 3,
+        Color::Green => 4,
+    }
+}
+
 pub fn bot(observation: &Observation) -> Option<Action> {
     let o = observation;
     let actions = &o.actions;
     if let Some(a) = actions.iter().find(|a| matches!(a, Action::PlayLand(_))) {
         return Some(a.clone());
     }
-    if let Some(a) = actions.iter().find(|a| matches!(a, Action::Cast(_))) {
+    if let Some(a) = actions
+        .iter()
+        .find(|a| matches!(a, Action::CastPaid { .. }))
+    {
         return Some(a.clone());
+    }
+    if o.priority_point.is_none()
+        && o.stack.is_empty()
+        && o.actor == o.active
+        && o.hand.iter().any(|c| !c.is_land())
+    {
+        if let Some(a) = actions
+            .iter()
+            .find(|a| matches!(a, Action::ActivateMana(_)))
+        {
+            return Some(a.clone());
+        }
     }
     if let Some(a) = actions.iter().find(|a| matches!(a, Action::Attack(_))) {
         return Some(a.clone());
@@ -1032,6 +1280,9 @@ pub fn bot(observation: &Observation) -> Option<Action> {
                 }
             }
         }
+    }
+    if let Some(a) = actions.iter().find(|a| matches!(a, Action::Pass)) {
+        return Some(a.clone());
     }
     actions.first().cloned()
 }

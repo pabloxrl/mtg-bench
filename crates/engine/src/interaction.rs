@@ -1,7 +1,7 @@
 //! Interaction operations for the explicit-stack migration.
 //!
-//! These operations do not yet replace `Game`'s collapsed interaction protocol.
-//! They confer no additional playable card or verified game-composition support.
+//! Game uses these operations for main-phase priority and explicit mana.
+//! Component proofs do not establish the pending whole-game refinement.
 use crate::{registry::ManaCost, Phase, Player};
 
 /// The result of passing in a two-player priority window. Resolution removes
@@ -135,3 +135,77 @@ impl ManaPool {
 #[cfg(test)]
 #[path = "interaction_tests.rs"]
 mod tests;
+
+/// Enumerate complete payments without selecting mana sources for the player.
+/// Colored requirements are reserved first; each remaining unit is assigned to
+/// a pool kind. This produces each payment once, including colorless generic.
+pub fn payments(pool: ManaPool, cost: ManaCost) -> Vec<ManaPool> {
+    let mut reserved = ManaPool::empty();
+    let mut i = 0;
+    while i < 5 {
+        if pool.amounts[i] < cost.symbols[i] {
+            return Vec::new();
+        }
+        reserved.amounts[i] = cost.symbols[i];
+        i += 1;
+    }
+    let mut frontier = vec![PartialPayment {
+        payment: reserved,
+        remaining: cost.generic,
+    }];
+    let mut kind = 0;
+    while kind < 6 {
+        frontier = expand_kind(pool, frontier, kind);
+        kind += 1;
+    }
+    let mut result = Vec::new();
+    let mut i = 0;
+    while i < frontier.len() {
+        if frontier[i].remaining == 0 {
+            result.push(frontier[i].payment);
+        }
+        i += 1;
+    }
+    result
+}
+
+#[derive(Clone, Copy)]
+struct PartialPayment {
+    payment: ManaPool,
+    remaining: u16,
+}
+
+fn expand_kind(pool: ManaPool, frontier: Vec<PartialPayment>, kind: usize) -> Vec<PartialPayment> {
+    let mut result = Vec::new();
+    let mut i = 0;
+    while i < frontier.len() {
+        append_allocations(pool, frontier[i], kind, &mut result);
+        i += 1;
+    }
+    result
+}
+
+fn append_allocations(
+    pool: ManaPool,
+    partial: PartialPayment,
+    kind: usize,
+    result: &mut Vec<PartialPayment>,
+) {
+    let available = pool.amounts[kind] - partial.payment.amounts[kind];
+    let limit = if available < partial.remaining {
+        available
+    } else {
+        partial.remaining
+    };
+    let mut amount = 0;
+    loop {
+        let mut next = partial;
+        next.payment.amounts[kind] += amount;
+        next.remaining -= amount;
+        result.push(next);
+        if amount == limit {
+            break;
+        }
+        amount += 1;
+    }
+}

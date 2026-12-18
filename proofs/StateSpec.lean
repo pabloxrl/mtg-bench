@@ -30,6 +30,11 @@ structure Combat where
   blocked : Bool
   assigned : List Nat
   assignedPlayer : Nat
+inductive PriorityPoint where
+  | upkeep | draw | beginningCombat | afterAttackers | afterBlockers
+  | afterFirstDamage | afterDamage | endCombat | endStep
+  deriving DecidableEq, Repr
+
 structure State where
   seats : Player → Seat
   active : Player
@@ -39,6 +44,12 @@ structure State where
   rng : Nat
   nextId : Nat
   landPlayed : Bool
+  mana : Player → List Nat
+  stack : List (Nat × Player)
+  priorityPoint : Option PriorityPoint
+  priorityActive : Player
+  priorityHolder : Player
+  priorityPassed : Bool
   combat : List Combat
   firstDamageStep : Bool
   earlyParticipants : List Nat
@@ -100,15 +111,16 @@ def dealsDamage (s : State) (p : Permanent) : Bool :=
 
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
-def seatValid (white : mtg_engine.cards.Deck) (s : Seat) : Prop :=
-  (allCards s).Perm (deck white) ∧ s.life ≤ 40000 ∧
+def seatValid (white : mtg_engine.cards.Deck) (s : Seat) (stacked : List Nat := []) : Prop :=
+  (allCards s ++ stacked).Perm (deck white) ∧ s.life ≤ 40000 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
   ∀ p ∈ s.board, p.card < 34 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/
 def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
-  (∀ p, seatValid (decks p) (s.seats p)) ∧
+  (∀ p, seatValid (decks p) (s.seats p)
+    ((s.stack.filter (fun spell => spell.2 == p)).map Prod.fst)) ∧
   (boardIds s).Nodup ∧ (∀ id ∈ boardIds s, id < s.nextId) ∧ s.nextId ≤ 80 ∧
   1 ≤ s.turn ∧ s.turn ≤ 83 ∧ s.rng < 2^64 ∧
   s.active = (if s.turn % 2 = 1 then .one else .two) ∧
@@ -125,7 +137,11 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
     s.turn = 1 ∧ s.combat = []) ∧
   (s.phase ≠ .mulligan → s.phase ≠ .bottom →
     (∀ p, s.kept p = true ∧ s.bottom p = 0 ∧ s.declarations p = none) ∧
-    s.actor = (if s.phase = .block then other s.active else s.active)) ∧
+    s.actor = (if s.priorityPoint.isSome ∨ s.phase = .main1 ∨ s.phase = .main2 then s.priorityHolder
+      else if s.phase = .block then other s.active else s.active)) ∧
+  s.priorityActive = s.active ∧
+  ((s.phase ≠ .main1 ∧ s.phase ≠ .main2) → s.stack = []) ∧
+  (∀ spell ∈ s.stack, spell.1 < 34 ∧ ¬land spell.1) ∧
   (s.phase = .cleanup → 7 < (s.seats s.active).hand.length) ∧
   ((s.phase = .main1 ∨ s.phase = .main2 ∨ s.phase = .cleanup) → s.combat = []) ∧
   (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
@@ -138,7 +154,7 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
       b.id = id ∧ ¬land b.card ∧ b.tapped = false) ∧
     (s.phase = .attack → c.blockers = [] ∧ c.blocked = false ∧ c.assignedPlayer = 0) ∧
     (s.phase = .block → c.assignedPlayer + c.assigned.sum = 0)) ∧
-  (s.phase = .damage → ∃ c ∈ s.combat, c.blockers ≠ [] ∧
+  (s.phase = .damage → s.priorityPoint = none → ∃ c ∈ s.combat, c.blockers ≠ [] ∧
     ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ dealsDamage s a = true ∧ c.assignedPlayer + c.assigned.sum < power a.card) ∧
   (match s.outcome with
     | none => ∀ p, 0 < (s.seats p).life
@@ -164,11 +180,22 @@ def combat (c : mtg_engine.Combat) : Combat :=
   ⟨c.attacker.val, c.blockers.val.map (·.val), c.blocked, c.assigned.val.map (·.val), c.assigned_player.val⟩
 def atPlayer {α} (a : Array α 2#usize) (p : Player) : α :=
   match p with | .one => a[0] | .two => a[1]
+def priorityPoint : mtg_engine.PriorityPoint → PriorityPoint
+  | .Upkeep => .upkeep | .Draw => .draw
+  | .BeginningCombat => .beginningCombat | .AfterAttackers => .afterAttackers
+  | .AfterBlockers => .afterBlockers | .AfterFirstDamage => .afterFirstDamage
+  | .AfterDamage => .afterDamage | .EndCombat => .endCombat | .EndStep => .endStep
 def abstract (g : mtg_engine.Game) : State := {
   seats := fun p => seat (atPlayer g.seats p)
   active := player g.active, actor := player g.actor, turn := g.turn.val
   phase := phase g.phase, rng := g.rng.val, nextId := g.next_id.val
   landPlayed := g.land_played, combat := g.combat.val.map combat
+  mana := fun p => (atPlayer g.mana p).amounts.val.map UScalar.val
+  stack := g.stack.val.map (fun spell => (spell.card.val, player spell.controller))
+  priorityPoint := g.priority_point.map priorityPoint
+  priorityActive := player g.priority.active
+  priorityHolder := player g.priority.holder
+  priorityPassed := g.priority.passed
   firstDamageStep := g.first_damage_step
   earlyParticipants := g.early_participants.val.map (·.val)
   kept := atPlayer g.kept

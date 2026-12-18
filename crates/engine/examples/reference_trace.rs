@@ -42,7 +42,10 @@ fn run() -> Result<(), String> {
                 let rejected = if card.is_land() {
                     Action::PlayLand(index)
                 } else {
-                    Action::Cast(index)
+                    Action::CastPaid {
+                        hand: index,
+                        payment: mtg_engine::interaction::ManaPool::empty(),
+                    }
                 };
                 if !probed[slot] && !observation.actions.contains(&rejected) {
                     let before = game.clone();

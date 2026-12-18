@@ -204,3 +204,43 @@ fn payments_match_independent_small_budget_oracle() {
         }
     }
 }
+
+#[test]
+fn payment_menu_is_complete_unique_and_sound() {
+    let cost = ManaCost {
+        generic: 2,
+        symbols: [1, 0, 0, 0, 1],
+    };
+    let pool = ManaPool {
+        amounts: [2, 1, 0, 0, 2, 1],
+    };
+    let menu = payments(pool, cost);
+    assert_eq!(menu.len(), 6);
+    for (i, payment) in menu.iter().enumerate() {
+        assert!(pool.pay(cost, *payment).is_some());
+        assert!(!menu[..i].contains(payment));
+    }
+    for white in 0..=2 {
+        for blue in 0..=1 {
+            for green in 0..=2 {
+                for colorless in 0..=1 {
+                    let choice = ManaPool {
+                        amounts: [white, blue, 0, 0, green, colorless],
+                    };
+                    assert_eq!(menu.contains(&choice), pool.pay(cost, choice).is_some());
+                }
+            }
+        }
+    }
+    assert!(payments(ManaPool::empty(), cost).is_empty());
+    assert_eq!(
+        payments(
+            pool,
+            ManaCost {
+                generic: 0,
+                symbols: [0; 5]
+            }
+        ),
+        vec![ManaPool::empty()]
+    );
+}

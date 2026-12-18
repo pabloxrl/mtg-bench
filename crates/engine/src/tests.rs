@@ -1,9 +1,30 @@
 use super::*;
 fn ready() -> Game {
     let mut g = Game::new(42, [Deck::Green, Deck::White]);
-    g.apply(Player::One, Action::Keep).unwrap();
-    g.apply(Player::Two, Action::Keep).unwrap();
+    g.apply_quiet(Player::One, Action::Keep).unwrap();
+    g.apply_quiet(Player::Two, Action::Keep).unwrap();
     g
+}
+// Complete one quiet window with both players' actual decisions.
+fn pass_window(g: &mut Game, first: Player) {
+    g.apply(first, Action::Pass).unwrap();
+    g.apply(first.other(), Action::Pass).unwrap();
+    quiet_windows(g);
+}
+// Older mechanic fixtures choose no responses. Every omitted quiet-window
+// decision is executed through the real runtime; focused priority tests below
+// use apply directly to inspect the intermediate states.
+fn quiet_windows(g: &mut Game) {
+    while g.priority_point.is_some() && g.outcome().is_none() {
+        g.apply(g.actor(), Action::Pass).unwrap();
+    }
+}
+impl Game {
+    fn apply_quiet(&mut self, player: Player, action: Action) -> Result<(), ActionError> {
+        self.apply(player, action)?;
+        quiet_windows(self);
+        Ok(())
+    }
 }
 fn card(n: &str) -> Card {
     Card::named(n).unwrap()
@@ -39,29 +60,29 @@ fn catalog_and_decks() {
 fn mulligan_rounds_bottom_order_and_zero() {
     let mut g = Game::new(7, [Deck::Green, Deck::White]);
     let original = g.seats[0].hand.clone();
-    g.apply(Player::One, Action::Mulligan).unwrap();
+    g.apply_quiet(Player::One, Action::Mulligan).unwrap();
     assert_eq!(g.seats[0].hand, original);
-    g.apply(Player::Two, Action::Keep).unwrap();
+    g.apply_quiet(Player::Two, Action::Keep).unwrap();
     assert_eq!(g.phase, Phase::Bottom);
     let c = g.seats[0].hand[2];
-    g.apply(Player::One, Action::Bottom(2)).unwrap();
+    g.apply_quiet(Player::One, Action::Bottom(2)).unwrap();
     assert_eq!(g.seats[0].library[0], c);
     assert_eq!(g.seats[0].hand.len(), 6);
     for count in 2..=7 {
-        g.apply(Player::One, Action::Mulligan).unwrap();
+        g.apply_quiet(Player::One, Action::Mulligan).unwrap();
         assert_eq!(g.seats[0].hand.len(), 7);
         let chosen = g.seats[0].hand[..count].to_vec();
         for _ in 0..count {
-            g.apply(Player::One, Action::Bottom(0)).unwrap();
+            g.apply_quiet(Player::One, Action::Bottom(0)).unwrap();
         }
         assert_eq!(&g.seats[0].library[..count], chosen.as_slice());
         assert_eq!(g.seats[0].hand.len(), 7 - count);
         g.check_invariants().unwrap();
     }
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::Mulligan).is_err());
+    assert!(g.apply_quiet(Player::One, Action::Mulligan).is_err());
     assert_eq!(g, before);
-    g.apply(Player::One, Action::Keep).unwrap();
+    g.apply_quiet(Player::One, Action::Keep).unwrap();
     assert_eq!(g.phase, Phase::Main1);
     assert_eq!(g.seats[0].hand.len(), 0);
 }
@@ -69,14 +90,14 @@ fn mulligan_rounds_bottom_order_and_zero() {
 fn both_mulligan_then_keep() {
     let mut g = Game::new(1, [Deck::White, Deck::Green]);
     for p in [Player::One, Player::Two] {
-        g.apply(p, Action::Mulligan).unwrap();
+        g.apply_quiet(p, Action::Mulligan).unwrap();
     }
     for p in [Player::One, Player::Two] {
         assert_eq!(g.actor(), p);
-        g.apply(p, Action::Bottom(0)).unwrap();
+        g.apply_quiet(p, Action::Bottom(0)).unwrap();
     }
     for p in [Player::One, Player::Two] {
-        g.apply(p, Action::Keep).unwrap();
+        g.apply_quiet(p, Action::Keep).unwrap();
     }
     assert_eq!(g.seats.each_ref().map(|s| s.hand.len()), [6, 6]);
     g.check_invariants().unwrap();
@@ -85,28 +106,52 @@ fn both_mulligan_then_keep() {
 fn mana_land_sickness_and_untap() {
     let mut g = ready();
     g.seats[0].hand = vec![card("Forest"), card("Forest"), card("Rumbling Baloth")];
-    g.apply(Player::One, Action::PlayLand(0)).unwrap();
+    g.apply_quiet(Player::One, Action::PlayLand(0)).unwrap();
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::PlayLand(0)).is_err());
+    assert!(g.apply_quiet(Player::One, Action::PlayLand(0)).is_err());
     assert_eq!(before, g);
     put(&mut g, Player::One, "Plains");
     put(&mut g, Player::One, "Plains");
     put(&mut g, Player::One, "Plains");
-    assert!(g.apply(Player::One, Action::Cast(1)).is_err());
+    assert!(g
+        .apply(
+            Player::One,
+            Action::CastPaid {
+                hand: 1,
+                payment: interaction::ManaPool::empty()
+            }
+        )
+        .is_err());
     put(&mut g, Player::One, "Forest");
-    g.apply(Player::One, Action::Cast(1)).unwrap();
+    for id in [0, 1, 2, 4] {
+        g.apply_quiet(Player::One, Action::ActivateMana(id))
+            .unwrap();
+    }
+    g.apply_quiet(
+        Player::One,
+        Action::CastPaid {
+            hand: 1,
+            payment: interaction::ManaPool {
+                amounts: [2, 0, 0, 0, 2, 0],
+            },
+        },
+    )
+    .unwrap();
+    assert_eq!(g.stack.len(), 1);
+    pass_window(&mut g, Player::One);
+    assert!(g.stack.is_empty());
     assert_eq!(g.seats[0].board.iter().filter(|p| p.tapped).count(), 4);
     let creature = g.seats[0].board.last().unwrap().id;
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
     assert!(!g.legal_actions().contains(&Action::Attack(creature)));
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
-    g.apply(Player::One, Action::Pass).unwrap();
-    g.apply(Player::Two, Action::Pass).unwrap();
-    g.apply(Player::Two, Action::FinishAttacks).unwrap();
-    g.apply(Player::Two, Action::Pass).unwrap();
-    g.apply(Player::Two, Action::Discard(0)).unwrap();
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
+    pass_window(&mut g, Player::One);
+    pass_window(&mut g, Player::Two);
+    g.apply_quiet(Player::Two, Action::FinishAttacks).unwrap();
+    pass_window(&mut g, Player::Two);
+    g.apply_quiet(Player::Two, Action::Discard(0)).unwrap();
     assert!(g.seats[0].board.iter().all(|p| !p.tapped && !p.sick));
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
     assert!(g.legal_actions().contains(&Action::Attack(creature)));
 }
 fn combat_setup() -> (Game, u8, u8, u8) {
@@ -116,10 +161,10 @@ fn combat_setup() -> (Game, u8, u8, u8) {
     let a = put(&mut g, Player::One, "Rumbling Baloth");
     let b = put(&mut g, Player::Two, "Silvercoat Lion");
     let c = put(&mut g, Player::Two, "Silvercoat Lion");
-    g.apply(Player::One, Action::Pass).unwrap();
-    g.apply(Player::One, Action::Attack(a)).unwrap();
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
-    g.apply(
+    pass_window(&mut g, Player::One);
+    g.apply_quiet(Player::One, Action::Attack(a)).unwrap();
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
+    g.apply_quiet(
         Player::Two,
         Action::Block {
             blocker: b,
@@ -127,7 +172,7 @@ fn combat_setup() -> (Game, u8, u8, u8) {
         },
     )
     .unwrap();
-    g.apply(
+    g.apply_quiet(
         Player::Two,
         Action::Block {
             blocker: c,
@@ -135,14 +180,14 @@ fn combat_setup() -> (Game, u8, u8, u8) {
         },
     )
     .unwrap();
-    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    g.apply_quiet(Player::Two, Action::FinishBlocks).unwrap();
     (g, a, b, c)
 }
 #[test]
 fn multiple_blockers_simultaneous_deaths() {
     let (mut g, a, b, c) = combat_setup();
     for target in [b, c, b, c] {
-        g.apply(
+        g.apply_quiet(
             Player::One,
             Action::Assign {
                 attacker: a,
@@ -161,7 +206,7 @@ fn multiple_blockers_simultaneous_deaths() {
 fn damage_has_no_blocker_order_or_lethal_first_requirement() {
     let (mut g, a, b, c) = combat_setup();
     for target in [c, c, c, b] {
-        g.apply(
+        g.apply_quiet(
             Player::One,
             Action::Assign {
                 attacker: a,
@@ -175,7 +220,7 @@ fn damage_has_no_blocker_order_or_lethal_first_requirement() {
     assert_eq!(g.seats[1].board[0].id, b);
     assert_eq!(g.seats[1].board[0].damage, 1);
     assert_eq!(g.seats[1].life, 20);
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
     assert_eq!(g.seats[1].board[0].damage, 0);
 }
 #[test]
@@ -198,10 +243,10 @@ fn unblocked_lethal_and_terminal() {
     let mut g = ready();
     g.seats[1].life = 2;
     let a = put(&mut g, Player::One, "Grizzly Bears");
-    g.apply(Player::One, Action::Pass).unwrap();
-    g.apply(Player::One, Action::Attack(a)).unwrap();
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
-    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    pass_window(&mut g, Player::One);
+    g.apply_quiet(Player::One, Action::Attack(a)).unwrap();
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
+    g.apply_quiet(Player::Two, Action::FinishBlocks).unwrap();
     assert_eq!(
         g.outcome(),
         Some(Outcome {
@@ -211,7 +256,7 @@ fn unblocked_lethal_and_terminal() {
     );
     assert!(g.legal_actions().is_empty());
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::Pass).is_err());
+    assert!(g.apply_quiet(Player::One, Action::Pass).is_err());
     assert_eq!(g, before);
 }
 #[test]
@@ -222,22 +267,22 @@ fn cleanup_draw_skip_and_deck_out() {
     g.seats[0].hand.extend([card("Forest"); 2]);
     let id = put(&mut g, Player::One, "Vastwood Gorger");
     g.seats[0].board[0].damage = 3;
-    g.apply(Player::One, Action::Pass).unwrap();
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
+    pass_window(&mut g, Player::One);
     assert_eq!(g.phase, Phase::Cleanup);
     assert_eq!(g.permanent(Player::One, id).unwrap().damage, 3);
     for _ in 0..2 {
-        g.apply(Player::One, Action::Discard(0)).unwrap();
+        g.apply_quiet(Player::One, Action::Discard(0)).unwrap();
     }
     assert_eq!(g.seats[0].hand.len(), 7);
     assert_eq!(g.seats[1].hand.len(), 8);
     assert_eq!(g.permanent(Player::One, id).unwrap().damage, 0);
     g.seats[0].library.clear();
-    g.apply(Player::Two, Action::Pass).unwrap();
-    g.apply(Player::Two, Action::FinishAttacks).unwrap();
-    g.apply(Player::Two, Action::Pass).unwrap();
-    g.apply(Player::Two, Action::Discard(0)).unwrap();
+    pass_window(&mut g, Player::Two);
+    g.apply_quiet(Player::Two, Action::FinishAttacks).unwrap();
+    pass_window(&mut g, Player::Two);
+    g.apply_quiet(Player::Two, Action::Discard(0)).unwrap();
     assert_eq!(
         g.outcome(),
         Some(Outcome {
@@ -292,7 +337,15 @@ fn check_seeded_game(seed: u64, decks: [Deck; 2]) {
     while g.outcome().is_none() && actions < 10000 {
         g.check_invariants().unwrap();
         let before = g.clone();
-        assert!(g.apply(g.actor(), Action::Cast(usize::MAX)).is_err());
+        assert!(g
+            .apply(
+                g.actor(),
+                Action::CastPaid {
+                    hand: usize::MAX,
+                    payment: interaction::ManaPool::empty()
+                }
+            )
+            .is_err());
         assert_eq!(g, before);
         assert!(g.apply(g.actor().other(), Action::Keep).is_err());
         assert_eq!(g, before);
@@ -338,10 +391,10 @@ fn maximum_battlefield_and_multi_block_capacity() {
         }
     }
     g.check_invariants().unwrap();
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
     let a = g.seats[0].board[16].id;
-    g.apply(Player::One, Action::Attack(a)).unwrap();
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply_quiet(Player::One, Action::Attack(a)).unwrap();
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
     let bs: Vec<_> = g.seats[1]
         .board
         .iter()
@@ -349,7 +402,7 @@ fn maximum_battlefield_and_multi_block_capacity() {
         .map(|p| p.id)
         .collect();
     for b in &bs {
-        g.apply(
+        g.apply_quiet(
             Player::Two,
             Action::Block {
                 blocker: *b,
@@ -358,9 +411,9 @@ fn maximum_battlefield_and_multi_block_capacity() {
         )
         .unwrap();
     }
-    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    g.apply_quiet(Player::Two, Action::FinishBlocks).unwrap();
     for _ in 0..2 {
-        g.apply(
+        g.apply_quiet(
             Player::One,
             Action::Assign {
                 attacker: a,
@@ -381,12 +434,12 @@ fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
     let tapped = put(&mut g, Player::Two, "Siege Mastodon");
     g.seats[1].board[0].sick = true;
     g.seats[1].board[1].tapped = true;
-    g.apply(Player::One, Action::Pass).unwrap();
-    g.apply(Player::One, Action::Attack(a)).unwrap();
+    pass_window(&mut g, Player::One);
+    g.apply_quiet(Player::One, Action::Attack(a)).unwrap();
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::Attack(a)).is_err());
+    assert!(g.apply_quiet(Player::One, Action::Attack(a)).is_err());
     assert_eq!(g, before);
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
     let before = g.clone();
     assert!(g
         .apply(
@@ -399,7 +452,7 @@ fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
         .is_err());
     assert_eq!(g, before);
     // Summoning sickness does not prevent blocking.
-    g.apply(
+    g.apply_quiet(
         Player::Two,
         Action::Block {
             blocker: b,
@@ -418,7 +471,7 @@ fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
         )
         .is_err());
     assert_eq!(g, before);
-    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    g.apply_quiet(Player::Two, Action::FinishBlocks).unwrap();
     let before = g.clone();
     assert!(g
         .apply(
@@ -430,7 +483,7 @@ fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
         )
         .is_err());
     assert_eq!(g, before);
-    g.apply(
+    g.apply_quiet(
         Player::One,
         Action::Assign {
             attacker: a,
@@ -440,7 +493,7 @@ fn blocker_eligibility_and_invalid_combat_choices_are_atomic() {
     .unwrap();
     assert_eq!(g.seats[0].board[0].damage, 0);
     assert_eq!(g.seats[1].board[0].damage, 0);
-    g.apply(
+    g.apply_quiet(
         Player::One,
         Action::Assign {
             attacker: a,
@@ -622,27 +675,27 @@ fn keyword_attack_eligibility_and_vigilance_are_atomic() {
     let bear = put(&mut g, Player::One, "Grizzly Bears");
     g.seats[0].board.iter_mut().for_each(|p| p.sick = true);
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::Attack(goblin)).is_err());
+    assert!(g.apply_quiet(Player::One, Action::Attack(goblin)).is_err());
     assert_eq!(g, before); // haste does not bypass main-phase timing
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
     assert!(g.legal_actions().contains(&Action::Attack(goblin)));
     for id in [angel, bear] {
         let before = g.clone();
-        assert!(g.apply(Player::One, Action::Attack(id)).is_err());
+        assert!(g.apply_quiet(Player::One, Action::Attack(id)).is_err());
         assert_eq!(g, before);
     }
     let before = g.clone();
-    assert!(g.apply(Player::Two, Action::Attack(goblin)).is_err());
+    assert!(g.apply_quiet(Player::Two, Action::Attack(goblin)).is_err());
     assert_eq!(g, before);
-    g.apply(Player::One, Action::Attack(goblin)).unwrap();
+    g.apply_quiet(Player::One, Action::Attack(goblin)).unwrap();
     assert!(g.permanent(Player::One, goblin).unwrap().sick);
     assert!(g.permanent(Player::One, goblin).unwrap().tapped);
     let n = g.seats[0].board.iter().position(|p| p.id == angel).unwrap();
     g.seats[0].board[n].sick = false;
-    g.apply(Player::One, Action::Attack(angel)).unwrap();
+    g.apply_quiet(Player::One, Action::Attack(angel)).unwrap();
     assert!(!g.permanent(Player::One, angel).unwrap().tapped);
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::Attack(angel)).is_err());
+    assert!(g.apply_quiet(Player::One, Action::Attack(angel)).is_err());
     assert_eq!(g, before); // vigilance cannot redeclare the same attacker
     assert!(!g
         .observe(Player::One)
@@ -667,18 +720,19 @@ fn flying_reach_and_sick_blockers_use_pairwise_legality() {
                 let blocker = put(&mut g, Player::Two, blocker_name);
                 g.seats[1].board[0].sick = true; // blocking ignores sickness
                 g.seats[1].board[0].tapped = tapped;
-                g.apply(Player::One, Action::Pass).unwrap();
-                g.apply(Player::One, Action::Attack(attacker)).unwrap();
-                g.apply(Player::One, Action::FinishAttacks).unwrap();
+                pass_window(&mut g, Player::One);
+                g.apply_quiet(Player::One, Action::Attack(attacker))
+                    .unwrap();
+                g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
                 let action = Action::Block { blocker, attacker };
                 let allowed = !tapped
                     && (attacker_name == "Grizzly Bears" || blocker_name != "Grizzly Bears");
                 assert_eq!(g.legal_actions().contains(&action), allowed);
                 let before = g.clone();
-                assert_eq!(g.apply(Player::Two, action.clone()).is_ok(), allowed);
+                assert_eq!(g.apply_quiet(Player::Two, action.clone()).is_ok(), allowed);
                 if allowed {
                     let after = g.clone();
-                    assert!(g.apply(Player::Two, action).is_err());
+                    assert!(g.apply_quiet(Player::Two, action).is_err());
                     assert_eq!(g, after);
                 } else {
                     assert_eq!(g, before);
@@ -718,9 +772,9 @@ fn keyword_eligibility_tracks_history_without_erasing_it() {
     let goblin = put(&mut g, Player::One, "Raging Goblin");
     g.seats[0].board[0].sick = true;
     g.seats[0].board[0].tapped = true;
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(&mut g, Player::One);
     let before = g.clone();
-    assert!(g.apply(Player::One, Action::Attack(goblin)).is_err());
+    assert!(g.apply_quiet(Player::One, Action::Attack(goblin)).is_err());
     assert_eq!(g, before); // haste never ignores tapped status
 }
 
@@ -769,20 +823,20 @@ fn data_defined_haste_tap_eligibility_does_not_grant_an_action() {
 }
 
 fn start_combat(g: &mut Game, attackers: &[u8], blocks: &[(u8, u8)]) {
-    g.apply(Player::One, Action::Pass).unwrap();
+    pass_window(g, Player::One);
     for &a in attackers {
-        g.apply(Player::One, Action::Attack(a)).unwrap();
+        g.apply_quiet(Player::One, Action::Attack(a)).unwrap();
     }
-    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
     for &(blocker, attacker) in blocks {
-        g.apply(Player::Two, Action::Block { blocker, attacker })
+        g.apply_quiet(Player::Two, Action::Block { blocker, attacker })
             .unwrap();
     }
-    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    g.apply_quiet(Player::Two, Action::FinishBlocks).unwrap();
 }
 fn assign(g: &mut Game, attacker: u8, blocker: u8, amount: usize) {
     for _ in 0..amount {
-        g.apply(Player::One, Action::Assign { attacker, blocker })
+        g.apply_quiet(Player::One, Action::Assign { attacker, blocker })
             .unwrap();
     }
 }
@@ -886,7 +940,7 @@ fn trample_requires_every_blocker_lethal_but_does_not_require_damage_order() {
     start_combat(&mut g, &[a], &[(b, a), (c, a)]);
     let face = Action::AssignPlayer { attacker: a };
     let before = g.clone();
-    assert!(g.apply(Player::One, face.clone()).is_err());
+    assert!(g.apply_quiet(Player::One, face.clone()).is_err());
     assert_eq!(g, before);
     assign(&mut g, a, c, 1); // later blocker before earlier blocker; neither lethal
     assign(&mut g, a, b, 1);
@@ -894,7 +948,7 @@ fn trample_requires_every_blocker_lethal_but_does_not_require_damage_order() {
     assign(&mut g, a, c, 1);
     assign(&mut g, a, b, 1);
     assert!(g.legal_actions().contains(&face));
-    g.apply(Player::One, face).unwrap();
+    g.apply_quiet(Player::One, face).unwrap();
     assert_eq!(g.seats[1].life, 19);
     assert_eq!(g.permanent(Player::One, a).unwrap().damage, 4);
     assert!(g.permanent(Player::Two, b).is_none());
@@ -1011,7 +1065,15 @@ fn advanced_forty_card_fixture_complete_games_and_replay() {
                 while g.outcome().is_none() && actions < 10000 {
                     g.check_invariants().unwrap();
                     let before = g.clone();
-                    assert!(g.apply(g.actor(), Action::Cast(usize::MAX)).is_err());
+                    assert!(g
+                        .apply(
+                            g.actor(),
+                            Action::CastPaid {
+                                hand: usize::MAX,
+                                payment: interaction::ManaPool::empty()
+                            }
+                        )
+                        .is_err());
                     assert_eq!(g, before);
                     let o = g.observe(g.actor());
                     assert!(g.observe(g.actor().other()).actions.is_empty());
@@ -1061,11 +1123,11 @@ fn graveyard_grant_enables_deathtouch_trample_against_multiple_blockers() {
             assign(&mut g, a, b, 1);
             assert_eq!(g.legal_actions().contains(&face), forest && own_grave);
             if forest && own_grave {
-                g.apply(Player::One, face).unwrap();
+                g.apply_quiet(Player::One, face).unwrap();
                 assert_eq!(g.seats[1].life, 19);
             } else {
                 let before = g.clone();
-                assert!(g.apply(Player::One, face).is_err());
+                assert!(g.apply_quiet(Player::One, face).is_err());
                 assert_eq!(g, before);
                 assign(&mut g, a, b, 1);
                 assert_eq!(g.seats[1].life, 20);
@@ -1101,10 +1163,234 @@ fn graveyard_grant_begins_between_damage_steps() {
     assert_eq!(g.permanent(Player::One, basilisk).unwrap().damage, 1);
     assign(&mut g, basilisk, other_wolves, 1);
     for _ in 0..2 {
-        g.apply(Player::One, Action::AssignPlayer { attacker: basilisk })
+        g.apply_quiet(Player::One, Action::AssignPlayer { attacker: basilisk })
             .unwrap();
     }
     assert_eq!(g.phase, Phase::Main2);
     assert_eq!(g.seats[1].life, 18);
     assert!(g.permanent(Player::Two, other_wolves).is_none());
+}
+
+#[test]
+fn creature_spell_waits_for_both_players_and_observations_follow_priority() {
+    let mut g = ready();
+    g.seats[0].hand = vec![card("Runeclaw Bear")];
+    put(&mut g, Player::One, "Forest");
+    put(&mut g, Player::One, "Forest");
+    let board = g.seats[0].board.len();
+    g.apply(Player::One, Action::ActivateMana(0)).unwrap();
+    g.apply(Player::One, Action::ActivateMana(1)).unwrap();
+    g.apply(
+        Player::One,
+        Action::CastPaid {
+            hand: 0,
+            payment: interaction::ManaPool {
+                amounts: [0, 0, 0, 0, 2, 0],
+            },
+        },
+    )
+    .unwrap();
+    assert_eq!(g.actor(), Player::One);
+    assert_eq!(g.seats[0].board.len(), board);
+    assert_eq!(g.stack[0].card, card("Runeclaw Bear"));
+    assert!(!g
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::CastPaid { .. } | Action::PlayLand(_))));
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert_eq!(g.actor(), Player::Two);
+    assert!(g.observe(Player::One).actions.is_empty());
+    assert_eq!(g.observe(Player::Two).stack, g.stack);
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::Pass).is_err());
+    assert_eq!(g, before);
+    assert_eq!(g.seats[0].board.len(), board);
+    g.apply(Player::Two, Action::Pass).unwrap();
+    assert!(g.stack.is_empty());
+    assert_eq!(g.actor(), Player::One);
+    assert_eq!(g.phase, Phase::Main1);
+    assert_eq!(g.seats[0].board.len(), board + 1);
+    assert!(g.seats[0].board.last().unwrap().sick);
+    // Resolving a spell does not also consume the following empty window.
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert_eq!(g.phase, Phase::Main1);
+    g.apply(Player::Two, Action::Pass).unwrap();
+    assert_eq!(g.phase, Phase::Attack);
+}
+
+#[test]
+fn mana_is_immediate_payment_is_atomic_and_pools_empty_at_phase_boundary() {
+    let mut g = ready();
+    g.seats[0].hand = vec![card("Runeclaw Bear")];
+    let green = put(&mut g, Player::One, "Forest");
+    let white = put(&mut g, Player::One, "Plains");
+    let extra = put(&mut g, Player::One, "Forest");
+    g.apply(Player::One, Action::ActivateMana(green)).unwrap();
+    assert!(g.stack.is_empty());
+    assert_eq!(g.actor(), Player::One);
+    assert_eq!(g.mana[0].amounts, [0, 0, 0, 0, 1, 0]);
+    let before = g.clone();
+    assert!(g.apply(Player::One, Action::ActivateMana(green)).is_err());
+    assert_eq!(g, before);
+    g.apply(Player::One, Action::ActivateMana(white)).unwrap();
+    g.apply(Player::One, Action::ActivateMana(extra)).unwrap();
+    for amounts in [
+        [0, 0, 0, 0, 1, 0],
+        [1, 0, 0, 0, 2, 0],
+        [2, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 3, 0],
+    ] {
+        let before = g.clone();
+        assert!(g
+            .apply(
+                Player::One,
+                Action::CastPaid {
+                    hand: 0,
+                    payment: interaction::ManaPool { amounts }
+                }
+            )
+            .is_err());
+        assert_eq!(g, before);
+    }
+    g.apply(
+        Player::One,
+        Action::CastPaid {
+            hand: 0,
+            payment: interaction::ManaPool {
+                amounts: [1, 0, 0, 0, 1, 0],
+            },
+        },
+    )
+    .unwrap();
+    assert_eq!(g.mana[0].amounts, [0, 0, 0, 0, 1, 0]);
+    pass_window(&mut g, Player::One);
+    assert_eq!(g.mana[0].amounts, [0, 0, 0, 0, 1, 0]);
+    pass_window(&mut g, Player::One);
+    assert_eq!(g.phase, Phase::Attack);
+    assert_eq!(g.mana, [interaction::ManaPool::empty(); 2]);
+}
+
+#[test]
+fn nonactive_mana_ability_interrupts_consecutive_passes() {
+    let mut g = ready();
+    let land = put(&mut g, Player::Two, "Plains");
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert_eq!(g.actor(), Player::Two);
+    g.apply(Player::Two, Action::ActivateMana(land)).unwrap();
+    assert_eq!(g.actor(), Player::Two);
+    assert!(g.stack.is_empty());
+    assert_eq!(g.mana[1].amounts, [1, 0, 0, 0, 0, 0]);
+    assert!(g.observe(Player::One).actions.is_empty());
+    assert!(!g
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PlayLand(_) | Action::CastPaid { .. })));
+    g.apply(Player::Two, Action::Pass).unwrap();
+    assert_eq!(g.phase, Phase::Main1);
+    assert_eq!(g.actor(), Player::One);
+    g.apply(Player::One, Action::Pass).unwrap();
+    assert_eq!(g.phase, Phase::Attack);
+    assert_eq!(g.actor(), Player::One);
+    assert_eq!(g.mana, [interaction::ManaPool::empty(); 2]);
+}
+
+#[test]
+fn combat_priority_separates_declarations_and_damage_steps() {
+    fn close(g: &mut Game, point: PriorityPoint) {
+        assert_eq!(g.priority_point, Some(point));
+        assert_eq!(g.actor(), g.active);
+        let before = g.clone();
+        assert!(g.apply(g.active.other(), Action::Pass).is_err());
+        assert_eq!(*g, before);
+        g.apply(g.active, Action::Pass).unwrap();
+        assert_eq!(g.priority_point, Some(point));
+        assert_eq!(g.actor(), g.active.other());
+        assert!(g.observe(g.active).actions.is_empty());
+        g.apply(g.active.other(), Action::Pass).unwrap();
+    }
+    let mut g = ready();
+    let attacker = put(&mut g, Player::One, "Ridgetop Raptor");
+    let blocker = put(&mut g, Player::Two, "Giant Spider");
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::Pass).unwrap();
+    assert!(!g.legal_actions().contains(&Action::Attack(attacker)));
+    close(&mut g, PriorityPoint::BeginningCombat);
+    g.apply(Player::One, Action::Attack(attacker)).unwrap();
+    g.apply(Player::One, Action::FinishAttacks).unwrap();
+    assert!(!g
+        .legal_actions()
+        .contains(&Action::Block { blocker, attacker }));
+    close(&mut g, PriorityPoint::AfterAttackers);
+    assert_eq!(g.actor(), Player::Two);
+    g.apply(Player::Two, Action::Block { blocker, attacker })
+        .unwrap();
+    g.apply(Player::Two, Action::FinishBlocks).unwrap();
+    assert!(!g
+        .legal_actions()
+        .contains(&Action::Assign { attacker, blocker }));
+    close(&mut g, PriorityPoint::AfterBlockers);
+    assert!(g.first_damage_step);
+    for _ in 0..2 {
+        g.apply(Player::One, Action::Assign { attacker, blocker })
+            .unwrap();
+    }
+    assert_eq!(g.permanent(Player::Two, blocker).unwrap().damage, 2);
+    assert_eq!(g.permanent(Player::One, attacker).unwrap().damage, 0);
+    assert!(!g
+        .legal_actions()
+        .contains(&Action::Assign { attacker, blocker }));
+    close(&mut g, PriorityPoint::AfterFirstDamage);
+    for _ in 0..2 {
+        g.apply(Player::One, Action::Assign { attacker, blocker })
+            .unwrap();
+    }
+    // State-based actions occur before the next player receives priority.
+    assert!(g.permanent(Player::One, attacker).is_none());
+    assert!(g.permanent(Player::Two, blocker).is_none());
+    close(&mut g, PriorityPoint::AfterDamage);
+    close(&mut g, PriorityPoint::EndCombat);
+    assert_eq!(g.phase, Phase::Main2);
+    assert!(g.combat.is_empty());
+    g.apply(Player::One, Action::Pass).unwrap();
+    g.apply(Player::Two, Action::Pass).unwrap();
+    close(&mut g, PriorityPoint::EndStep);
+    assert!(g.phase == Phase::Cleanup || g.turn == 2);
+}
+
+#[test]
+fn upkeep_precedes_draw_and_starting_player_skips_first_draw_step() {
+    fn pass_twice(g: &mut Game) {
+        g.apply(g.actor(), Action::Pass).unwrap();
+        g.apply(g.actor(), Action::Pass).unwrap();
+    }
+    let mut g = Game::new(42, [Deck::Green, Deck::White]);
+    g.apply(Player::One, Action::Keep).unwrap();
+    g.apply(Player::Two, Action::Keep).unwrap();
+    assert_eq!(g.priority_point, Some(PriorityPoint::Upkeep));
+    assert_eq!(g.seats[0].hand.len(), 7);
+    pass_twice(&mut g);
+    assert_eq!(g.priority_point, None);
+    assert_eq!(g.seats[0].hand.len(), 7);
+    pass_twice(&mut g);
+    pass_twice(&mut g); // beginning of combat
+    g.apply_quiet(Player::One, Action::FinishAttacks).unwrap();
+    assert_eq!(g.phase, Phase::Main2);
+    pass_twice(&mut g);
+    assert_eq!(g.priority_point, Some(PriorityPoint::EndStep));
+    pass_twice(&mut g);
+    assert_eq!(g.turn, 2);
+    assert_eq!(g.priority_point, Some(PriorityPoint::Upkeep));
+    assert_eq!(g.actor(), Player::Two);
+    assert_eq!(g.seats[1].hand.len(), 7);
+    pass_twice(&mut g);
+    assert_eq!(g.priority_point, Some(PriorityPoint::Draw));
+    assert_eq!(g.seats[1].hand.len(), 8);
+    assert!(!g
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PlayLand(_))));
+    pass_twice(&mut g);
+    assert_eq!(g.priority_point, None);
+    assert_eq!(g.phase, Phase::Main1);
+    g.check_invariants().unwrap();
 }

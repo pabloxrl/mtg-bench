@@ -93,4 +93,35 @@ def main : Phase → Bool
   cases same p w.holder <;> cases same p w.active <;> cases empty <;> cases phase <;>
     simp [Phase.Insts.CoreCmpPartialEqPhase.eq, Phase.read_discriminant, main]
 
+/-- Runtime window entry initializes holder and pass history from the active
+player. It preserves all zones, life totals, mana and the stack. -/
+@[simp] theorem open_window_refines (g : Game) (point : PriorityPoint) :
+    Game.open_priority g point = .ok
+      { g with actor := g.active, priority_point := some point, priority := ⟨g.active, g.active, false⟩ } := by
+  simp [Game.open_priority, interaction.PriorityWindow.new]
+
+/-- Closing the beginning-of-combat window enables the turn-based declaration;
+no card, mana, combat assignment or player information is changed here. -/
+theorem beginning_combat_boundary (g : Game) :
+    Game.advance_priority_window { g with priority_point := some .BeginningCombat } =
+      .ok { g with phase := .Attack, priority_point := none } := by
+  simp [Game.advance_priority_window]
+
+theorem draw_boundary (g : Game) :
+    Game.advance_priority_window { g with priority_point := some .Draw } =
+      .ok { g with phase := .Main1, priority_point := none } := by
+  simp [Game.advance_priority_window]
+
+/-- After damage resolves, a distinct end-of-combat window still occurs. -/
+theorem after_damage_boundary (g : Game) :
+    Game.advance_priority_window { g with priority_point := some .AfterDamage } =
+      .ok { g with actor := g.active, priority_point := some .EndCombat, priority := ⟨g.active, g.active, false⟩ } := by
+  simp [Game.advance_priority_window]
+
+/-- In a two-player game the starting player skips the first draw step. -/
+theorem first_upkeep_skips_draw (g : Game) (h : g.turn = 1#u16) :
+    Game.advance_priority_window { g with priority_point := some .Upkeep } =
+      .ok { g with phase := .Main1, priority_point := none } := by
+  simp [Game.advance_priority_window, h]
+
 end InteractionPriority

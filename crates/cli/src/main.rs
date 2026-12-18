@@ -18,8 +18,13 @@ fn describe(a: &Action, o: &Observation) -> String {
         Action::Mulligan => "Mulligan: shuffle, draw seven, then choose bottom cards".into(),
         Action::Bottom(i) => format!("Put {} on bottom (first choice goes deepest)", hand(*i)),
         Action::PlayLand(i) => format!("Play {}", hand(*i)),
-        Action::Cast(i) => format!("Cast {} (automatically pay with untapped lands)", hand(*i)),
-        Action::Pass => "Finish this main phase".into(),
+        Action::ActivateMana(id) => format!("Add mana from {} #{id}", permanent(*id)),
+        Action::CastPaid { hand: i, payment } => format!(
+            "Cast {} paying {:?} (W U B R G C)",
+            hand(*i),
+            payment.amounts
+        ),
+        Action::Pass => "Pass priority".into(),
         Action::Attack(id) => format!("Attack with {} #{id}", permanent(*id)),
         Action::FinishAttacks => "Finish attackers (attacking with none is legal)".into(),
         Action::Block { blocker, attacker } => format!(
@@ -46,6 +51,17 @@ fn show(o: &Observation) {
         "\nTurn {} · {:?} · active {:?} · decision {:?}",
         o.turn, o.phase, o.active, o.actor
     );
+    if let Some(point) = o.priority_point {
+        println!("Priority window: {point:?}");
+    }
+    println!("Mana pools (W U B R G C): {:?}", o.mana);
+    for spell in o.stack.iter().rev() {
+        println!(
+            "Stack: {} (controller {:?})",
+            spell.card.facts().name,
+            spell.controller
+        );
+    }
     for i in 0..2 {
         if matches!(o.phase, Phase::Mulligan | Phase::Bottom) {
             let declaration = if o.kept_hands[i] {
@@ -152,7 +168,7 @@ fn show(o: &Observation) {
     let explanation=match o.phase {
         Phase::Mulligan => "Choose whether to keep. Each mulligan reduces your next hand by one.",
         Phase::Bottom => "Choose bottom cards one at a time; the first selected will be deepest.",
-        Phase::Main1|Phase::Main2 => "Play at most one land this turn, cast creatures you can pay for, or finish the phase.",
+        Phase::Main1|Phase::Main2 => "Play at most one land this turn, cast creatures you can pay for, or pass priority. Two consecutive passes resolve a spell or finish an empty phase.",
         Phase::Attack => "Choose attackers one at a time, then finish. Tapped or summoning-sick creatures cannot attack.",
         Phase::Block => "Assign untapped creatures to attackers, then finish. Several creatures may block one attacker.",
         Phase::Damage => "Allocate this step's damage among blockers in any order. Trample can hit the player once every blocker has lethal damage assigned.",
@@ -309,13 +325,23 @@ fn run() -> Result<(), String> {
         let text = std::fs::read_to_string(&args[1]).map_err(|e| e.to_string())?;
         let mut game = None;
         let mut count = 0;
+        let mut collapsed_priority = false;
         for line in text.lines() {
             if let Some(header) = line.strip_prefix("REPLAY ") {
                 if game.is_some() {
                     return Err("duplicate replay header".into());
                 }
                 let parts: Vec<_> = header.split_whitespace().collect();
+                collapsed_priority = matches!(parts.first().copied(), Some("v1" | "v2"));
                 let offset = match parts.first().copied() {
+                    Some("v3") if parts.len() == 5 => {
+                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT {
+                            return Err(
+                                "replay registry revision differs from this executable".into()
+                            );
+                        }
+                        2
+                    }
                     Some("v1") if parts.len() == 4 => {
                         if !["green", "white"].contains(&parts[2])
                             || !["green", "white"].contains(&parts[3])
@@ -361,9 +387,21 @@ fn run() -> Result<(), String> {
                 ));
             } else if let Some(choice) = line.strip_prefix("CHOICE ") {
                 let g = game.as_mut().ok_or("choice before replay header")?;
-                let actions = g.legal_actions();
-                let n = number(choice, actions.len())?;
-                g.apply(g.actor(), actions[n].clone())?;
+                let sequences = if collapsed_priority {
+                    g.legacy_action_sequences()
+                } else {
+                    g.legal_actions().into_iter().map(|a| vec![a]).collect()
+                };
+                let n = number(choice, sequences.len())?;
+                for action in &sequences[n] {
+                    g.apply(g.actor(), action.clone())?;
+                    if collapsed_priority {
+                        while g.observe(g.actor()).priority_point.is_some() && g.outcome().is_none()
+                        {
+                            g.apply(g.actor(), Action::Pass)?;
+                        }
+                    }
+                }
                 g.check_invariants()?;
                 count += 1;
             }
@@ -411,7 +449,7 @@ fn run() -> Result<(), String> {
         let mut g = Game::new(s, decks);
         if mode != "bench" {
             println!(
-                "REPLAY v2 {} {s} {} {}",
+                "REPLAY v3 {} {s} {} {}",
                 mtg_engine::cards::REGISTRY_FINGERPRINT,
                 args[2 + offset],
                 args[3 + offset]
