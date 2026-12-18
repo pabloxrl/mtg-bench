@@ -1,6 +1,9 @@
 import ManaChoices
 import Composition
 
+-- Automatic source selection below is the extracted legacy replay adapter.
+-- Runtime pool-payment refinement is in InteractionMana; new casting composition remains separate.
+
 open Aeneas Aeneas.Std mtg_engine
 
 namespace ManaTrace
@@ -123,7 +126,7 @@ theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 34)
       p.card.val < 34)
     (hm : ManaChoices.Monocolor
       (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (Mana.facts c).color) :
-    Game.payment g c ⦃ result => result.isSome = true ↔
+    Game.legacy_payment g c ⦃ result => result.isSome = true ↔
       (Mana.facts c).colored.val + (Mana.facts c).generic.val ≤
         (Mana.scanned (Mana.availableAt
           (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val)
@@ -165,7 +168,7 @@ def Payment (g : Game) (c : cards.Card) (result : Option (alloc.vec.Vec Usize)) 
 theorem payment_trace {decks g} (h : DeploymentInvariant.Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
-    Game.payment g c ⦃ r => Payment g c r ⦄ := by
+    Game.legacy_payment g c ⦃ r => Payment g c r ⦄ := by
   have d := DeploymentInvariant.domain h hp ho
   have hcolor : (Mana.facts c).color =
       TwoDeck.deckColor (decks (TwoDeck.player g.active)) := by
@@ -193,7 +196,7 @@ theorem initialized_payment (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ c, c ∈ (DeploymentAPI.seat g).hand.val →
         (g.phase = .Main1 ∨ g.phase = .Main2) → g.outcome = none →
-        Game.payment g c ⦃ r => Payment g c r ⦄ ⦄ := by
+        Game.legacy_payment g c ⦃ r => Payment g c r ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,history,h⟩ c hc hp ho
   exact payment_trace h.state.toInv hp ho c hc

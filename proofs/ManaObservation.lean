@@ -1,5 +1,8 @@
 import ManaHistory
 
+-- Automatic source selection below is the extracted legacy replay adapter.
+-- Runtime pool-payment refinement is in InteractionMana; new casting composition remains separate.
+
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaObservation
 open ManaGame Mana Deployment
@@ -240,7 +243,7 @@ combat choices compared with any explicit eligible equal-cost payment. -/
 theorem payment {decks g} (h : DeploymentInvariant.Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
-    Game.payment g c ⦃ result => Payment g c result ⦄ := by
+    Game.legacy_payment g c ⦃ result => Payment g c result ⦄ := by
   have d := DeploymentInvariant.domain h hp ho
   apply WP.spec_mono (Mana.payment_checked g c (d.hand_cards c hc)
     (by simpa [← d.actor] using d.board_bound)
@@ -262,7 +265,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ c, c ∈ (DeploymentAPI.seat g).hand.val →
         (g.phase = .Main1 ∨ g.phase = .Main2) → g.outcome = none →
-        Game.payment g c ⦃ result => Payment g c result ⦄ ⦄ := by
+        Game.legacy_payment g c ⦃ result => Payment g c result ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,history,h⟩ c hc hp ho
   exact payment h.state.toInv hp ho c hc

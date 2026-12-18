@@ -38,7 +38,7 @@ private theorem self_ne (p : Player) :
     Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
 
 theorem declaration_spec (g : Game) (m : Bool)
-    (hp : g.phase = .Mulligan) (ho : g.outcome = none)
+    (hp : g.phase = .Mulligan) (ho : g.outcome = none) (hw : g.priority_point = none)
     (hlegal : m = true → (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7)
     (hs : ∀ p, (get g.seats p).hand.length + (get g.seats p).library.length = 40)
     (hm : ∀ p, get (declared g m).declarations p = some .Mulligan → (get g.mulligans p).val < 7) :
@@ -46,7 +46,7 @@ theorem declaration_spec (g : Game) (m : Bool)
       r.1 = .Ok () ∧ DeclarationEffect g m r.2 ⦄ := by
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome, Bool.false_eq_true, ↓reduceIte, self_ne, bind_ok]
-  step with mulligan_menu_spec g hp ho
+  step with mulligan_menu_spec g hp ho hw
   rw [contains_refines]
   simp only [alloc.vec.Vec.deref]
   have hmem : (if m then Action.Mulligan else Action.Keep) ∈ v.val := by
@@ -101,7 +101,7 @@ def BottomEffect (g : Game) (index : Usize) (g' : Game) : Prop :=
     g' = advanceGame { g with seats := g.seats.set (actorIndex g.actor) { s with hand, library }, bottom := g.bottom.set (actorIndex g.actor) b }
 
 theorem bottom_spec (g : Game) (index : Usize)
-    (hp : g.phase = .Bottom) (ho : g.outcome = none)
+    (hp : g.phase = .Bottom) (ho : g.outcome = none) (hw : g.priority_point = none)
     (hhand : (get g.seats (actorFin g.actor)).hand.length ≤ 7)
     (hi : index.val < (get g.seats (actorFin g.actor)).hand.length)
     (hcards : (get g.seats (actorFin g.actor)).hand.length +
@@ -112,7 +112,7 @@ theorem bottom_spec (g : Game) (index : Usize)
     Game.apply g g.actor (.Bottom index) ⦃ r => r.1 = .Ok () ∧ BottomEffect g index r.2 ⦄ := by
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome, Bool.false_eq_true, ↓reduceIte, self_ne, bind_ok]
-  step with bottom_menu_spec g hp ho (by simpa using hhand)
+  step with bottom_menu_spec g hp ho hw (by simpa using hhand)
   rw [contains_refines]
   have hmem : Action.Bottom index ∈ v.val := by
     rw [v_post]

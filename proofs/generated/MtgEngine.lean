@@ -4784,6 +4784,137 @@ def Game.observe (self : Game) (viewer : Player) : Result Observation := do
         actions := (alloc.vec.Vec.new Action)
       }
 
+/-- [mtg_engine::{mtg_engine::Game}::legacy_payment]: loop body 0:
+    Source: 'crates/engine/src/lib.rs', lines 1:0-497:9 -/
+@[rust_loop_body]
+def Game.legacy_payment_loop0.body
+  (colored : Std.U16) (color : cards.Color) (board : alloc.vec.Vec Permanent)
+  (result : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i1 := alloc.vec.Vec.len board
+  if i < i1
+  then
+    let i2 := alloc.vec.Vec.len result
+    let i3 ← lift (UScalar.cast .Usize colored)
+    if i2 < i3
+    then
+      let p ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Permanent)
+          board i
+      let p1 ← Permanent.Insts.CoreCloneClone.clone p
+      let b ← cards.Card.is_land p1.card
+      let result1 ←
+        if b
+        then
+          if p1.tapped
+          then ok result
+          else
+            do
+            let f ← cards.Card.facts p1.card
+            let b1 ← cards.Color.Insts.CoreCmpPartialEqColor.eq f.color color
+            if b1
+            then alloc.vec.Vec.push result i
+            else ok result
+        else ok result
+      let i4 ← i + 1#usize
+      ok (cont (result1, i4))
+    else ok (done result)
+  else ok (done result)
+
+/-- [mtg_engine::{mtg_engine::Game}::legacy_payment]: loop 0:
+    Source: 'crates/engine/src/lib.rs', lines 1:0-497:9 -/
+@[rust_loop]
+def Game.legacy_payment_loop0
+  (colored : Std.U16) (color : cards.Color) (board : alloc.vec.Vec Permanent)
+  (result : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (result1, i1) => Game.legacy_payment_loop0.body colored color board
+      result1 i1)
+    (result, i)
+
+/-- [mtg_engine::{mtg_engine::Game}::legacy_payment]: loop body 1:
+    Source: 'crates/engine/src/lib.rs', lines 1:0-508:9 -/
+@[rust_loop_body]
+def Game.legacy_payment_loop1.body
+  (colored : Std.U16) (generic : Std.U16) (board : alloc.vec.Vec Permanent)
+  (result : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i1 := alloc.vec.Vec.len board
+  if i < i1
+  then
+    let i2 := alloc.vec.Vec.len result
+    let i3 ← colored + generic
+    let i4 ← lift (UScalar.cast .Usize i3)
+    if i2 < i4
+    then
+      let p ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Permanent)
+          board i
+      let p1 ← Permanent.Insts.CoreCloneClone.clone p
+      let b ← cards.Card.is_land p1.card
+      let result1 ←
+        if b
+        then
+          if p1.tapped
+          then ok result
+          else
+            do
+            let s := alloc.vec.Vec.deref result
+            let b1 ← core.slice.Slice.contains core.cmp.PartialEqUsize s i
+            if b1
+            then ok result
+            else alloc.vec.Vec.push result i
+        else ok result
+      let i5 ← i + 1#usize
+      ok (cont (result1, i5))
+    else ok (done result)
+  else ok (done result)
+
+/-- [mtg_engine::{mtg_engine::Game}::legacy_payment]: loop 1:
+    Source: 'crates/engine/src/lib.rs', lines 1:0-508:9 -/
+@[rust_loop]
+def Game.legacy_payment_loop1
+  (colored : Std.U16) (generic : Std.U16) (board : alloc.vec.Vec Permanent)
+  (result : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (result1, i1) => Game.legacy_payment_loop1.body colored generic board
+      result1 i1)
+    (result, i)
+
+/-- [mtg_engine::{mtg_engine::Game}::legacy_payment]:
+    Source: 'crates/engine/src/lib.rs', lines 484:4-514:5 -/
+def Game.legacy_payment
+  (self : Game) (card : cards.Card) :
+  Result (Option (alloc.vec.Vec Std.Usize))
+  := do
+  let f ← cards.Card.facts card
+  let i ← Player.index self.active
+  let s ← Array.index_usize self.seats i
+  let result ←
+    Game.legacy_payment_loop0 f.colored f.color s.board (alloc.vec.Vec.new
+      Std.Usize) 0#usize
+  let i1 := alloc.vec.Vec.len result
+  let i2 ← lift (UScalar.cast .Usize f.colored)
+  if i1 != i2
+  then ok none
+  else
+    let result1 ←
+      Game.legacy_payment_loop1 f.colored f.generic s.board result 0#usize
+    let i3 := alloc.vec.Vec.len result1
+    let i4 ← f.colored + f.generic
+    let i5 ← lift (UScalar.cast .Usize i4)
+    if i3 = i5
+    then ok (some result1)
+    else ok none
+
 /-- [mtg_engine::{mtg_engine::Game}::combat_index]: loop body 0:
     Source: 'crates/engine/src/lib.rs', lines 618:8-625:5 -/
 @[rust_loop_body]

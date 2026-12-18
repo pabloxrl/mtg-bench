@@ -3,22 +3,65 @@ import Mulligan
 open Aeneas Aeneas.Std mtg_engine
 
 namespace OpeningActions
+deriving instance DecidableEq for interaction.ManaPool
+
+private theorem scalar_compare (x y : U16) :
+    (do let b ← liftFun2 core.cmp.impls.PartialEqU16.ne x y; .ok (decide (¬ b = true))) = .ok (decide (x = y)) := by
+  by_cases h : x = y
+  · subst y
+    simp [core.cmp.PartialEqU16, core.cmp.impls.PartialEqU16.ne, lift]
+  · have hv : x.val ≠ y.val := by intro he; apply h; scalar_tac
+    simp [core.cmp.PartialEqU16, core.cmp.impls.PartialEqU16.ne, lift, h, hv]
+
+private theorem scalar_list_eq (xs ys : List U16) (hlen : xs.length = ys.length) :
+    List.allM (fun (x, y) => Result.ok (decide (x = y))) (xs.zip ys) =
+      Result.ok (decide (xs = ys)) := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp_all [List.allM, pure_tc_eq]
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp_all
+    | cons y ys =>
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen
+      by_cases h : x = y <;> simp [List.allM, pure_tc_eq, ih ys hlen, h]
+
+@[simp] theorem mana_eq (a b : interaction.ManaPool) :
+    interaction.ManaPool.Insts.CoreCmpPartialEqManaPool.eq a b = .ok (decide (a = b)) := by
+  unfold interaction.ManaPool.Insts.CoreCmpPartialEqManaPool.eq core.array.equality.PartialEqArray.eq
+  have hlen : a.amounts.val.length = b.amounts.val.length := by simp
+  simp only [Array.length, hlen, ↓reduceIte]
+  have hcmp : (fun xy : U16 × U16 => do
+      let b ← liftFun2 core.cmp.impls.PartialEqU16.ne xy.1 xy.2
+      Result.ok (decide (¬ b = true))) =
+      (fun xy : U16 × U16 => Result.ok (decide (xy.1 = xy.2))) := by
+    funext xy
+    exact scalar_compare xy.1 xy.2
+  have hm := congrArg (fun f : U16 × U16 → Result Bool => List.allM f (a.amounts.val.zip b.amounts.val)) hcmp
+  apply Eq.trans hm
+  have hl := scalar_list_eq a.amounts.val b.amounts.val hlen
+  dsimp only at hl
+  apply Eq.trans hl
+  congr 2
+  cases a; cases b
+  simp [Array.eq_iff]
+
 deriving instance DecidableEq for Action
 
 @[simp] theorem action_eq (a b : Action) :
     Action.Insts.CoreCmpPartialEqAction.eq a b = .ok (decide (a = b)) := by
   cases a <;> cases b <;>
     simp [Action.Insts.CoreCmpPartialEqAction.eq, Action.read_discriminant,
-      lift, core.cmp.impls.PartialEqUsize.eq, core.cmp.impls.PartialEqU8.eq]
+      lift, core.cmp.impls.PartialEqUsize.eq, core.cmp.impls.PartialEqU8.eq, mana_eq]
   all_goals split_ifs <;> simp_all
 
 @[step] theorem mulligan_menu_spec (g : Game)
-    (hp : g.phase = .Mulligan) (ho : g.outcome = none) :
+    (hp : g.phase = .Mulligan) (ho : g.outcome = none) (hw : g.priority_point = none) :
     Game.legal_actions g ⦃ v =>
       v.val = (if (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7
         then [.Keep, .Mulligan, .Concede] else [.Keep, .Concede]) ⦄ := by
   unfold Game.legal_actions
-  simp [ho, core.option.Option.is_some]
+  simp [ho, hw, core.option.Option.is_some]
+  unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
   all_goals
@@ -49,9 +92,9 @@ def index (n : Nat) : Usize := ⟨BitVec.ofNat _ n⟩
 def bottoms (n : Nat) : List Action := (List.range n).map (fun i => .Bottom (index i))
 
 @[step] theorem bottom_menu_loop_spec (seat : Seat) (hbound : seat.hand.length ≤ 7) :
-    Game.legal_actions_loop0 seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
+    Game.decision_actions_loop0 seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = bottoms seat.hand.length ⦄ := by
-  unfold Game.legal_actions_loop0
+  unfold Game.decision_actions_loop0
   apply loop.spec_decr_nat
     (fun x => seat.hand.length - x.2.val)
     (fun x => x.2.val ≤ seat.hand.length ∧ x.1.val = bottoms x.2.val)
@@ -60,7 +103,7 @@ def bottoms (n : Nat) : List Action := (List.range n).map (fun i => .Bottom (ind
     have hl : actions.length = i.val := by
       change actions.val.length = i.val
       simp [ha, bottoms]
-    unfold Game.legal_actions_loop0.body
+    unfold Game.decision_actions_loop0.body
     by_cases hc : i < alloc.vec.Vec.len seat.hand
     · simp only [hc, ↓reduceIte]
       step
@@ -73,12 +116,13 @@ def bottoms (n : Nat) : List Action := (List.range n).map (fun i => .Bottom (ind
   · simp [bottoms]
 
 @[step] theorem bottom_menu_spec (g : Game)
-    (hp : g.phase = .Bottom) (ho : g.outcome = none)
+    (hp : g.phase = .Bottom) (ho : g.outcome = none) (hw : g.priority_point = none)
     (hbound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 7) :
     Game.legal_actions g ⦃ v =>
       v.val = bottoms (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ++ [.Concede] ⦄ := by
   unfold Game.legal_actions
-  simp [ho, core.option.Option.is_some]
+  simp [ho, hw, core.option.Option.is_some]
+  unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
   all_goals

@@ -89,20 +89,20 @@ theorem next_declaration_refines (g : Game) :
     simp only [h, Bool.false_eq_true, ↓reduceIte, bind_ok, first, hsecond]
 
 /-- Independent scheduling rule: finish pending bottoms, ask the first unkept
-    player, or enter first main with the active player deciding. -/
+    player, or enter the first upkeep window with active-player priority. -/
 def advance (s : TwoDeck.State) : TwoDeck.State :=
   if 0 < s.bottom .one then { s with phase := .bottom, actor := .one }
   else if 0 < s.bottom .two then { s with phase := .bottom, actor := .two }
   else if !s.kept .one then { s with phase := .mulligan, actor := .one }
   else if !s.kept .two then { s with phase := .mulligan, actor := .two }
-  else { s with phase := .main1, actor := s.active }
+  else { s with phase := .main1, actor := s.active, priorityPoint := some .upkeep, priorityActive := s.active, priorityHolder := s.active, priorityPassed := false }
 
 theorem advance_refines (g : Game) :
     Game.advance_mulligan g ⦃ g' => TwoDeck.Rel g' (advance (TwoDeck.abstract g)) ⦄ := by
-  simp only [Game.advance_mulligan, next_bottom_refines, next_unkept_refines, bind_ok]
+  simp only [Game.advance_mulligan, next_bottom_refines, next_unkept_refines, Game.open_priority, interaction.PriorityWindow.new, bind_ok]
   unfold first
   split_ifs <;> simp_all [TwoDeck.Rel, advance, TwoDeck.abstract,
-    TwoDeck.atPlayer, TwoDeck.phase, TwoDeck.player]
+    TwoDeck.atPlayer, TwoDeck.phase, TwoDeck.player, TwoDeck.priorityPoint]
 
 /-- Returning a hand to its library preserves exact order before shuffling. -/
 @[step] theorem return_hand_spec (s : Seat) (hbound : s.library.length + s.hand.length ≤ 40) :
@@ -139,10 +139,10 @@ def advanceGame (g : Game) : Game :=
   else if 0 < g.bottom.val[1].val then { g with phase := .Bottom, actor := .Two }
   else if !g.kept.val[0] then { g with phase := .Mulligan, actor := .One }
   else if !g.kept.val[1] then { g with phase := .Mulligan, actor := .Two }
-  else { g with phase := .Main1, actor := g.active }
+  else { g with phase := .Main1, actor := g.active, priority_point := some .Upkeep, priority := ⟨g.active, g.active, false⟩ }
 
 theorem advance_exact (g : Game) : Game.advance_mulligan g = .ok (advanceGame g) := by
-  simp only [Game.advance_mulligan, next_bottom_refines, next_unkept_refines, bind_ok]
+  simp only [Game.advance_mulligan, next_bottom_refines, next_unkept_refines, Game.open_priority, interaction.PriorityWindow.new, bind_ok]
   unfold first advanceGame
   split_ifs <;> simp_all
 

@@ -276,6 +276,7 @@ theorem game_new_spec (seed : U64) (decks : Array cards.Deck 2#usize) :
       (∀ p, SeatOpening (TwoDeck.atPlayer decks p) (TwoDeck.atPlayer g.seats p)) ∧
       TwoDeck.Valid (fun p => deckWhite (TwoDeck.atPlayer decks p)) (TwoDeck.abstract g) ⦄ := by
   unfold Game.new
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
   step
   step
   step
@@ -294,5 +295,21 @@ theorem game_new_spec (seed : U64) (decks : Array cards.Deck 2#usize) :
       show s.hand.val.length = 7 from sh, show s1.hand.val.length = 7 from s1h,
       TwoDeck.seat] at hs hs1 ⊢
     exact ⟨hs, hs1, hrng⟩
+
+/-- The actual constructor initializes the new interaction state, before any
+mulligan decision. No caller-supplied stack, mana or priority invariant is needed. -/
+theorem initial_interaction (seed : U64) (decks : Array cards.Deck 2#usize) :
+    Game.new seed decks ⦃ g =>
+      g.stack.val = [] ∧ g.priority_point = none ∧
+      g.priority.active = .One ∧ g.priority.holder = .One ∧ g.priority.passed = false ∧
+      ∀ p : TwoDeck.Player, (TwoDeck.atPlayer g.mana p).amounts.val = List.replicate 6 0#u16 ⦄ := by
+  unfold Game.new
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
+  step
+  step
+  step
+  step
+  subst d d1
+  simp [alloc.vec.Vec.new, TwoDeck.atPlayer, Array.repeat, Array.make]
 
 end Opening

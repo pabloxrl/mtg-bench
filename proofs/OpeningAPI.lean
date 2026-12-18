@@ -22,10 +22,10 @@ def menu (g : Game) : List Action :=
 theorem menu_spec {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan ∨ g.phase = .Bottom) :
     Game.legal_actions g ⦃ v => v.val = menu g ⦄ := by
   rcases hp with hp | hp
-  · apply WP.spec_mono (mulligan_menu_spec g hp h.outcome)
+  · apply WP.spec_mono (mulligan_menu_spec g hp h.outcome (by simpa [hp] using h.point))
     intro v hv
     simpa [menu, hp] using hv
-  · apply WP.spec_mono (bottom_menu_spec g hp h.outcome (by simpa using (h.seats (actorFin g.actor)).hand_bound))
+  · apply WP.spec_mono (bottom_menu_spec g hp h.outcome (by simpa [hp] using h.point) (by simpa using (h.seats (actorFin g.actor)).hand_bound))
     intro v hv
     simpa [menu, hp] using hv
 
@@ -68,12 +68,12 @@ theorem concession_valid {decks g} (h : Inv decks g) :
   have hv := OpeningInvariant.valid h
   unfold TwoDeck.Valid at hv ⊢
   rcases hv with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
-    h12, h13, h14, h15, h16, h17, h18, h19, h20, h21⟩
+    h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24⟩
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
-    h12, h13, h14, h15, h16, h17, h18, h19, h20, ?_⟩
-  simp only [TwoDeck.abstract, h.outcome, Option.map_none] at h21
+    h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, ?_⟩
+  simp only [TwoDeck.abstract, h.outcome, Option.map_none] at h24
   cases hact : g.actor <;>
-    simpa [TwoDeck.abstract, TwoDeck.loss, hact, Foundation.other, TwoDeck.player, TwoDeck.other] using h21
+    simpa [TwoDeck.abstract, TwoDeck.loss, hact, Foundation.other, TwoDeck.player, TwoDeck.other] using h24
 
 theorem concede_preserves {decks g} (h : Inv decks g)
     (hp : g.phase = .Mulligan ∨ g.phase = .Bottom) :

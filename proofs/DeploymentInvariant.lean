@@ -3,6 +3,9 @@ import DeploymentState
 import ManaChoices
 import AdvancedClock
 
+-- Automatic source selection below is the extracted legacy replay adapter.
+-- Runtime pool-payment refinement is in InteractionMana; new casting composition remains separate.
+
 open Aeneas Aeneas.Std mtg_engine
 
 namespace DeploymentInvariant
@@ -177,7 +180,7 @@ theorem monocolor {decks g} (h : Inv decks g) :
 theorem choices_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (seat g).hand.val) :
-    Game.payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
+    Game.legacy_payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
       (TwoDeck.deckColor (decks (TwoDeck.player g.active))) r ⦄ := by
   have d := domain h hp ho
   apply ManaChoices.payment_choice_refines g c (d.hand_cards c hc)

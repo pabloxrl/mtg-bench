@@ -4,6 +4,10 @@ open Aeneas Aeneas.Std mtg_engine
 
 namespace Mana
 
+-- Source-selection refinement for the actual legacy replay adapter.
+-- Runtime casts instead use explicit ManaPool.pay (InteractionMana).
+-- These theorems do not establish the new Game casting transition.
+
 deriving instance DecidableEq, Inhabited for cards.Color
 instance : Inhabited cards.Facts := ⟨cards.CATALOG.val[0]⟩
 
@@ -79,10 +83,10 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
 @[step] theorem colored_scan (board : alloc.vec.Vec Permanent) (colored : U16)
     (color : cards.Color) (hb : board.length ≤ 40)
     (hc : ∀ p ∈ board.val, p.card.val < 34) :
-    Game.payment_loop0 colored color board (alloc.vec.Vec.new Usize) 0#usize ⦃ r =>
+    Game.legacy_payment_loop0 colored color board (alloc.vec.Vec.new Usize) 0#usize ⦃ r =>
       ∃ n, n ≤ board.length ∧ r.val.map UScalar.val = scanned (matchingAt board.val color) n ∧
         r.length ≤ colored.val ∧ (n = board.length ∨ r.length = colored.val) ⦄ := by
-  unfold Game.payment_loop0
+  unfold Game.legacy_payment_loop0
   apply loop.spec_decr_nat
     (fun x => board.length - x.2.val)
     (fun x => x.2.val ≤ board.length ∧
@@ -90,7 +94,7 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
       x.1.length ≤ colored.val)
   · rintro ⟨r, i⟩ ⟨hi, hr, hlen⟩
     dsimp only at hi hr hlen
-    unfold Game.payment_loop0.body
+    unfold Game.legacy_payment_loop0.body
     by_cases hlt : i < alloc.vec.Vec.len board
     · have hidx : i.val < board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
@@ -116,7 +120,7 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
 @[step] theorem colored_selection (board : alloc.vec.Vec Permanent) (colored : U16)
     (color : cards.Color) (hb : board.length ≤ 40)
     (hc : ∀ p ∈ board.val, p.card.val < 34) :
-    Game.payment_loop0 colored color board (alloc.vec.Vec.new Usize) 0#usize ⦃ r =>
+    Game.legacy_payment_loop0 colored color board (alloc.vec.Vec.new Usize) 0#usize ⦃ r =>
       r.val.map UScalar.val = (scanned (matchingAt board.val color) board.length).take colored.val ⦄ := by
   apply WP.spec_mono (colored_scan board colored color hb hc)
   rintro r ⟨n, hn, hr, hlen, hend⟩
@@ -153,13 +157,13 @@ theorem mem_values (xs : List Usize) (i : Usize) :
     (hc : ∀ p ∈ board.val, p.card.val < 34)
     (ht : colored.val + generic.val ≤ 6)
     (hlen : prior.length ≤ colored.val + generic.val) :
-    Game.payment_loop1 colored generic board prior 0#usize ⦃ r =>
+    Game.legacy_payment_loop1 colored generic board prior 0#usize ⦃ r =>
       ∃ n, n ≤ board.length ∧
         r.val.map UScalar.val = prior.val.map UScalar.val ++
           scanned (remainingAt board.val (prior.val.map UScalar.val)) n ∧
         r.length ≤ colored.val + generic.val ∧
         (n = board.length ∨ r.length = colored.val + generic.val) ⦄ := by
-  unfold Game.payment_loop1
+  unfold Game.legacy_payment_loop1
   apply loop.spec_decr_nat
     (fun x => board.length - x.2.val)
     (fun x => x.2.val ≤ board.length ∧
@@ -171,7 +175,7 @@ theorem mem_values (xs : List Usize) (i : Usize) :
     have hmem : i ∈ r.val ↔ i.val ∈ prior.val.map UScalar.val := by
       rw [mem_values, hr]
       simp [scanned_mem]
-    unfold Game.payment_loop1.body
+    unfold Game.legacy_payment_loop1.body
     by_cases hlt : i < alloc.vec.Vec.len board
     · have hidx : i.val < board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
@@ -200,7 +204,7 @@ theorem mem_values (xs : List Usize) (i : Usize) :
     (hc : ∀ p ∈ board.val, p.card.val < 34)
     (ht : colored.val + generic.val ≤ 6)
     (hlen : prior.length ≤ colored.val + generic.val) :
-    Game.payment_loop1 colored generic board prior 0#usize ⦃ r =>
+    Game.legacy_payment_loop1 colored generic board prior 0#usize ⦃ r =>
       r.val.map UScalar.val = prior.val.map UScalar.val ++
         (scanned (remainingAt board.val (prior.val.map UScalar.val)) board.length).take
           (colored.val + generic.val - prior.length) ⦄ := by
@@ -236,10 +240,10 @@ theorem cost_bound (c : cards.Card) (hc : c.val < 34) :
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
       p.card.val < 34) :
-    Game.payment g c ⦃ r => r.map (fun v => v.val.map UScalar.val) =
+    Game.legacy_payment g c ⦃ r => r.map (fun v => v.val.map UScalar.val) =
       paymentSpec (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val c ⦄ := by
   have hcost := cost_bound c hc
-  unfold Game.payment
+  unfold Game.legacy_payment
   rw [facts_refines c hc, Foundation.player_index_refines]
   cases ha : g.active <;> simp only [bind_ok]
   all_goals
@@ -364,7 +368,7 @@ theorem payment_sound (board : List Permanent) (c : cards.Card) (ids : List Nat)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
       p.card.val < 34) :
-    Game.payment g c ⦃ r =>
+    Game.legacy_payment g c ⦃ r =>
       (r.isSome = true ↔ Payable (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val c) ∧
       (r.map (fun v => v.val.map UScalar.val) = paymentSpec
         (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val c) ∧

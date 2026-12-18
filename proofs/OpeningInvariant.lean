@@ -54,6 +54,9 @@ structure Base (decks : Fin 2 → cards.Deck) (g : Game) : Prop where
   kept : ∀ p, OpeningRound.get g.kept p = true → (OpeningRound.get g.bottom p).val = 0 ∧ OpeningRound.get g.declarations p = none
   declarations : ∀ p, OpeningRound.get g.declarations p = some .Mulligan → (OpeningRound.get g.mulligans p).val < 7
   first_snapshot : g.first_damage_step = true → g.early_participants.val ≠ []
+  stack : g.stack.val = []
+  mana : ∀ p : TwoDeck.Player, (TwoDeck.atPlayer g.mana p).amounts.val = List.replicate 6 0#u16
+  priority : g.priority = ⟨g.active, g.active, false⟩
 
 def Stage (g : Game) : Prop :=
   match g.phase with
@@ -64,12 +67,14 @@ def Stage (g : Game) : Prop :=
 
 structure Inv (decks : Fin 2 → cards.Deck) (g : Game) : Prop extends Base decks g where
   stage : Stage g
+  point : g.priority_point = (match g.phase with | .Main1 => some .Upkeep | _ => none)
 
 /-- The extra declaration bound is part of the inductive invariant, not a fresh
     assumption about each action. All counters begin at zero. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Inv (OpeningRound.get decks) g ⦄ := by
   unfold Game.new
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
   step
   step
   step
@@ -80,8 +85,9 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
   constructor
   · constructor
     · intro p; fin_cases p <;> simpa [OpeningRound.get, Array.make, Array.repeat] using (by assumption)
-    all_goals simp [OpeningRound.get, Array.make, Array.repeat, alloc.vec.Vec.new]
+    all_goals simp [OpeningRound.get, TwoDeck.atPlayer, Array.make, Array.repeat, alloc.vec.Vec.new]
   · simp [Stage, pending, first, actorIndex, OpeningRound.get, Array.make, Array.repeat]
+  · rfl
 
 theorem pending_actor (g : Game) (hp : pending g = some (actorIndex g.actor)) :
     OpeningRound.get g.kept (actorFin g.actor) = false ∧
@@ -93,14 +99,15 @@ theorem pending_actor (g : Game) (hp : pending g = some (actorIndex g.actor)) :
     all_goals simp_all [OpeningRound.get, actorFin, actorIndex]
 
 theorem advance_inv {decks g} (h : Base decks g)
-    (hd : ∀ p, OpeningRound.get g.declarations p = none) : Inv decks (advanceGame g) := by
+    (hd : ∀ p, OpeningRound.get g.declarations p = none) (hw : g.priority_point = none) : Inv decks (advanceGame g) := by
   unfold advanceGame
   split_ifs
   all_goals
     constructor
-    · exact ⟨h.seats, h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.kept, h.declarations, h.first_snapshot⟩
+    · exact ⟨h.seats, h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.kept, h.declarations, h.first_snapshot, h.stack, h.mana, by simp [h.priority]⟩
     · simp [Stage, actorFin, actorIndex, OpeningRound.get, pending, first] at hd ⊢
       all_goals simp_all
+    · simp [hw]
 
 theorem SeatInv.bottom {d s m b} (h : SeatInv d s m b) (index : Usize)
     (hand library : alloc.vec.Vec cards.Card) (b' : U8)
@@ -163,7 +170,11 @@ theorem bottom_effect_preserves {decks g index g'} (h : Inv decks g)
       · simpa only [get_set_actor, heq, ↓reduceIte] using h.kept p hk
     · exact h.declarations
     · exact h.first_snapshot
+    · exact h.stack
+    · exact h.mana
+    · exact h.priority
   · exact hd
+  · simpa [hp] using h.point
 
 theorem declared_base {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan) (m : Bool)
     (hlegal : m = true → (OpeningRound.get g.mulligans (actorFin g.actor)).val < 7) :
@@ -197,6 +208,9 @@ theorem declared_base {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan) (m 
     · simp only [declared, get_set_actor, heq, ↓reduceIte] at hd
       exact h.declarations p hd
   · exact h.first_snapshot
+  · exact h.stack
+  · exact h.mana
+  · exact h.priority
 
 theorem pending_index (g : Game) (i : Usize) (h : pending g = some i) : i = 0#usize ∨ i = 1#usize := by
   unfold pending first at h
@@ -237,25 +251,30 @@ theorem declaration_effect_preserves {decks g m g'} (h : Inv decks g)
           · fin_cases p <;> simp [OpeningRound.get, Array.repeat]
       · simp [OpeningRound.get, Array.repeat]
       · exact h.first_snapshot
+      · exact h.stack
+      · exact h.mana
+      · exact h.priority
     · simp [OpeningRound.get, Array.repeat]
+    · simpa [declared, hp] using h.point
   | some i =>
     simp only [hn] at he
     subst g'
     constructor
     · exact ⟨hb.seats, hb.active, hb.turn, hb.nextId, hb.land, hb.combat,
-        hb.outcome, hb.kept, hb.declarations, hb.first_snapshot⟩
+        hb.outcome, hb.kept, hb.declarations, hb.first_snapshot, hb.stack, hb.mana, hb.priority⟩
     · simp only [Stage, declared, hp]
       refine ⟨hstage.1, ?_⟩
       have hi := pending_index (declared g m) i hn
       rcases hi with rfl | rfl <;>
         simpa [pending, declared, actorIndex] using hn
+    · simpa [declared, hp] using h.point
 
 theorem declaration_preserves {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan) (m : Bool)
     (hlegal : m = true → (OpeningRound.get g.mulligans (actorFin g.actor)).val < 7) :
     Game.apply g g.actor (if m then .Mulligan else .Keep) ⦃ r =>
       r.1 = .Ok () ∧ Inv decks r.2 ∧ DeclarationEffect g m r.2 ⦄ := by
   have hb := declared_base h hp m hlegal
-  apply WP.spec_mono (declaration_spec g m hp h.outcome (by simpa using hlegal)
+  apply WP.spec_mono (declaration_spec g m hp h.outcome (by simpa [hp] using h.point) (by simpa using hlegal)
     (fun p => (h.seats p).total) hb.declarations)
   rintro ⟨result, g'⟩ ⟨hr, he⟩
   exact ⟨hr, declaration_effect_preserves h hp hlegal he, he⟩
@@ -267,7 +286,7 @@ theorem bottom_preserves {decks g} (h : Inv decks g) (hp : g.phase = .Bottom) (i
   have hs := h.seats (actorFin g.actor)
   have hstage := h.stage
   simp only [Stage, hp] at hstage
-  apply WP.spec_mono (bottom_spec g index hp h.outcome hs.hand_bound hi hs.total
+  apply WP.spec_mono (bottom_spec g index hp h.outcome (by simpa [hp] using h.point) hs.hand_bound hi hs.total
     hs.count_le ⟨hstage.2, hs.bottom_le⟩)
   rintro ⟨result, g'⟩ ⟨hr, he⟩
   exact ⟨hr, bottom_effect_preserves h hp hi he, he⟩
@@ -309,7 +328,7 @@ theorem valid {decks g} (h : Inv decks g) :
   all_goals
     simp [TwoDeck.Valid, TwoDeck.abstract, TwoDeck.atPlayer, TwoDeck.boardIds,
       TwoDeck.player, TwoDeck.phase, TwoDeck.seat, finPlayer, OpeningRound.get,
-      h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, hp,
+      h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.stack, h.priority, hp,
       hl0, hl1, hg0, hg1, hb0, hb1, hrng] at hs0 hs1 hk he0 he1 hbl0 hbl1 hc0 hc1 ⊢
     cases hact : g.actor <;>
       simp_all [OpeningRound.get, actorFin, actorIndex, TwoDeck.player, TwoDeck.atPlayer, h.active]

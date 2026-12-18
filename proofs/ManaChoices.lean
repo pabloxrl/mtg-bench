@@ -1,5 +1,8 @@
 import Deployment
 
+-- Automatic source selection below is the extracted legacy replay adapter.
+-- Runtime pool-payment refinement is in InteractionMana; new casting composition remains separate.
+
 open Aeneas Aeneas.Std mtg_engine
 
 namespace ManaChoices
@@ -86,7 +89,7 @@ theorem payment_choice_refines (g : Game) (c : cards.Card) (hc : c.val < 34)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34)
     (color : cards.Color)
     (hm : Monocolor (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val color) :
-    Game.payment g c ⦃ r => ChoiceEquivalence g c color r ⦄ := by
+    Game.legacy_payment g c ⦃ r => ChoiceEquivalence g c color r ⦄ := by
   apply WP.spec_mono (payment_checked g c hc hb hcards)
   rintro r ⟨_, _, hs⟩ selected he explicit hn hl hel future hf
   have hsel := hs selected he

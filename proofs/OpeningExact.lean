@@ -46,6 +46,7 @@ def InitialExact (seed : U64) (decks : Array cards.Deck 2#usize) (g : Game) : Pr
 theorem initial_exact (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => InitialExact seed decks g ⦄ := by
   unfold Game.new
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
   step
   step with seat_exact
   step
@@ -176,7 +177,7 @@ def DeclarationRandomExact (g : Game) (m : Bool) (g' : Game) : Prop :=
   | none => RoundExact (declared g m).declarations g.seats g.rng g'.seats g'.rng
 
 theorem declaration_exact (g : Game) (m : Bool)
-    (hp : g.phase = .Mulligan) (ho : g.outcome = none)
+    (hp : g.phase = .Mulligan) (ho : g.outcome = none) (hw : g.priority_point = none)
     (hlegal : m = true → (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7)
     (hs : ∀ p, (get g.seats p).hand.length + (get g.seats p).library.length = 40)
     (hm : ∀ p, get (declared g m).declarations p = some .Mulligan → (get g.mulligans p).val < 7) :
@@ -184,7 +185,7 @@ theorem declaration_exact (g : Game) (m : Bool)
       r.1 = .Ok () ∧ DeclarationRandomExact g m r.2 ⦄ := by
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome, Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
-  step with mulligan_menu_spec g hp ho
+  step with mulligan_menu_spec g hp ho hw
   rw [contains_refines]
   simp only [alloc.vec.Vec.deref]
   have hmem : (if m then Action.Mulligan else Action.Keep) ∈ v.val := by
@@ -232,7 +233,7 @@ theorem declaration_complete {decks g} (h : Inv decks g) (hp : g.phase = .Mullig
       DeclarationEffect g m r.2 ∧ DeclarationRandomExact g m r.2 ⦄ := by
   have hb := declared_base h hp m hl
   apply WP.spec_mono (WP.spec_and (OpeningAPI.declaration_valid h hp m hl)
-    (declaration_exact g m hp h.outcome (by simpa using hl)
+    (declaration_exact g m hp h.outcome (by simpa [hp] using h.point) (by simpa using hl)
       (fun p => (h.seats p).total) hb.declarations))
   rintro ⟨result, g'⟩ ⟨⟨hr, hi, hv, he⟩, ⟨_, hx⟩⟩
   exact ⟨hr, hi, hv, he, hx⟩

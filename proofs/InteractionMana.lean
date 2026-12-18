@@ -217,4 +217,21 @@ theorem pay_accepts_iff (pool payment : interaction.ManaPool) (cost : registry.M
     · intro _
       rfl
 
+/-- A one-mana activation is available exactly when its kind exists and its
+counter has room. This is the overflow test used by the runtime action menu. -/
+theorem add_one_accepts_iff (pool : interaction.ManaPool) (kind : Usize) :
+    interaction.ManaPool.add pool kind 1#u16 ⦃ r =>
+      r.isSome = true ↔ kind.val < 6 ∧ (amounts pool)[kind.val]! < 65535 ⦄ := by
+  apply WP.spec_mono (add_refines pool kind 1#u16)
+  intro r hr
+  by_cases h : kind.val < 6 ∧ (amounts pool)[kind.val]! + 1 ≤ 65535
+  · simp only [show (1#u16).val = 1 from rfl, h, ↓reduceIte] at hr
+    obtain ⟨next, rfl, _⟩ := hr
+    simp only [Option.isSome_some, true_iff]
+    omega
+  · simp only [show (1#u16).val = 1 from rfl, h, ↓reduceIte] at hr
+    subst r
+    simp only [Option.isSome_none, Bool.false_eq_true, false_iff, not_and]
+    omega
+
 end InteractionMana

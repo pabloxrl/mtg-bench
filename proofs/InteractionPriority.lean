@@ -124,4 +124,51 @@ theorem first_upkeep_skips_draw (g : Game) (h : g.turn = 1#u16) :
       .ok { g with phase := .Main1, priority_point := none } := by
   simp [Game.advance_priority_window, h]
 
+@[simp] theorem clone_spell (spell : StackSpell) :
+    StackSpell.Insts.CoreCloneClone.clone spell = .ok spell := by
+  simp [StackSpell.Insts.CoreCloneClone.clone, cards.Card.Insts.CoreCloneClone.clone,
+    Player.Insts.CoreCloneClone.clone]
+
+/-- Popping an empty runtime stack returns no object and leaves it unchanged. -/
+theorem stack_pop_empty (stack : alloc.vec.Vec StackSpell) (h : stack.val = []) :
+    pop_spell stack = .ok (none, stack) := by
+  simp [pop_spell, alloc.vec.Vec.is_empty, h]
+
+/-- Actual Rust stack removal returns exactly the last object, preserving the
+ordered prefix. No successful-pop premise or game-rule axiom is assumed. -/
+@[step] theorem stack_pop_last (stack : alloc.vec.Vec StackSpell)
+    (hpos : 0 < stack.length) :
+    pop_spell stack ⦃ r => ∃ spell, r.1 = some spell ∧ r.2.val ++ [spell] = stack.val ⦄ := by
+  unfold pop_spell
+  step
+  have hn : stack.length ≠ 0 := by omega
+  simp only [b_post, hn, ↓reduceIte]
+  step as ⟨last, hl⟩
+  step as ⟨spell, hs⟩
+  simp only [clone_spell, bind_ok]
+  step as ⟨remaining, hr⟩
+  · exact clone_spell spell
+  refine ⟨spell, rfl, ?_⟩
+  have he : last.val + 1 = stack.val.length := by scalar_tac
+  have hlt : last.val < stack.val.length := by scalar_tac
+  rw [hr]
+  simp only [List.resize, Nat.sub_eq_zero_of_le (by omega : last.val ≤ stack.val.length), List.replicate_zero, List.append_nil]
+  rw [hs]
+  simpa [he] using List.take_append_getElem stack.val last.val hlt
+
+/-- Total stack-pop refinement: empty rejection or exact LIFO removal. -/
+theorem stack_pop_refines (stack : alloc.vec.Vec StackSpell) :
+    pop_spell stack ⦃ r =>
+      if stack.val = [] then r = (none, stack)
+      else ∃ spell, r.1 = some spell ∧ r.2.val ++ [spell] = stack.val ⦄ := by
+  by_cases h : stack.val = []
+  · rw [stack_pop_empty stack h]
+    simp [h]
+  · have hpos : 0 < stack.length := by
+      change 0 < stack.val.length
+      exact List.length_pos_iff.mpr h
+    apply WP.spec_mono (stack_pop_last stack hpos)
+    intro r hr
+    simpa [h] using hr
+
 end InteractionPriority
