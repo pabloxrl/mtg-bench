@@ -1,4 +1,4 @@
-"""Version-one supported-pool input validation, independent of engine execution."""
+"""Versioned supported-pool validation, independent of engine execution."""
 from collections import Counter
 import json
 from references.scenario import NAMES, REVIEW, SOURCE
@@ -8,7 +8,8 @@ KINDS = {'Keep', 'Mulligan', 'Bottom', 'PlayLand', 'Cast', 'Pass', 'Attack',
 
 
 def validate(scenario):
-    if scenario.get('version') != 1:
+    version = scenario.get('version')
+    if version not in (1, 2):
         raise ValueError('Unsupported scenario version')
     if scenario.get('initial_player') != 0 or scenario.get('life') != [20, 20]:
         raise ValueError('Current production Rust constructor requires player 0 and 20 life')
@@ -24,13 +25,16 @@ def validate(scenario):
     lands = {row['gameplay']['name'] for row in source
              if row['gameplay']['type_line'].startswith('Basic Land — ')}
     allowed = [Counter({names[c['oracle_id']]: c['count'] for c in recipe})
-               for recipe in reviewed['decks'].values()]
+               for name, recipe in reviewed['decks'].items() if version == 2 or name != 'stack_internal']
+    types = {row['gameplay']['name']: row['gameplay']['type_line'] for row in source}
+    operations = {names[row['oracle_id']]: row['operation'] for row in reviewed['cards']}
+    kinds = KINDS if version == 1 else (KINDS - {'Cast'}) | {'ActivateMana', 'CastPaid', 'CastTargeted'}
     for pile in libraries:
         if Counter(cards[c] for c in pile) not in allowed:
             raise ValueError('Unsupported deck multiset; research catalog presence does not imply support')
     owner = {c: p for p, pile in enumerate(libraries) for c in pile}
     for action in scenario['actions']:
-        if action['kind'] not in KINDS or type(action['player']) is not int or action['player'] not in (0, 1):
+        if action['kind'] not in kinds or type(action['player']) is not int or action['player'] not in (0, 1):
             raise ValueError('Unsupported action or player')
         for key in ('card', 'attacker', 'blocker'):
             if key in action and action[key] not in cards:
@@ -40,10 +44,33 @@ def validate(scenario):
         if action['kind'] in ('Assign', 'AssignPlayer') and action.get('damage_step', 'normal') not in ('early', 'normal'):
             raise ValueError('Unsupported combat damage step')
         payment = action.get('payment', [])
-        if len(set(payment)) != len(payment) or any(c not in cards or owner[c] != action['player'] or cards[c] not in lands for c in payment):
-            raise ValueError('Invalid explicit mana-payment IDs')
+        if version == 1:
+            if len(set(payment)) != len(payment) or any(c not in cards or owner[c] != action['player'] or cards[c] not in lands for c in payment):
+                raise ValueError('Invalid explicit mana-payment IDs')
+        elif action['kind'] in ('CastPaid', 'CastTargeted'):
+            if len(payment) != 6 or any(type(n) is not int or not 0 <= n <= 65535 for n in payment):
+                raise ValueError('Expected six bounded mana payment amounts')
+            chosen = action.get('targets', [])
+            operation = operations[cards[action['card']]]
+            arity = len(operation.removeprefix('damage:').split(',')) if operation.startswith('damage:') else 0
+            if (action['kind'] == 'CastTargeted') != (arity != 0) or len(chosen) != arity:
+                raise ValueError('Target arity does not match the reviewed spell')
+            for target in chosen:
+                if not isinstance(target, dict) or len(target) != 1:
+                    raise ValueError('Malformed target')
+                if 'player' in target:
+                    if type(target['player']) is not int or target['player'] not in (0, 1):
+                        raise ValueError('Unknown player target')
+                elif 'card' not in target or target['card'] not in cards or not types[cards[target['card']]].startswith('Creature — '):
+                    raise ValueError('Unsupported object target')
+            if arity == 2 and chosen[0] == chosen[1]:
+                raise ValueError('Two distinct targets required')
+        elif payment:
+            raise ValueError('Payment only belongs to a cast action')
+        if action['kind'] == 'ActivateMana' and cards[action['card']] not in lands:
+            raise ValueError('Only reviewed basic-land mana abilities are supported')
         for player, permutation in action.get('shuffles', {}).items():
             if player not in ('0', '1') or len(permutation) != 40 or set(permutation) != set(libraries[int(player)]):
                 raise ValueError('Shuffle must specify an exact owned 40-copy permutation')
-        if 'expect' in action and (action['expect'] != 'rejected' or action['kind'] not in ('PlayLand', 'Cast', 'Attack', 'Block')):
+        if 'expect' in action and (action['expect'] != 'rejected' or action['kind'] not in ('PlayLand', 'Cast', 'CastPaid', 'CastTargeted', 'Attack', 'Block')):
             raise ValueError('Unsupported rejection probe')

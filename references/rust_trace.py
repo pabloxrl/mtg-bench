@@ -50,11 +50,16 @@ def parse_debug(text):
             raise ValueError(f'Unexpected token {token}')
         if peek() == '(':
             take('(')
-            result = value()
+            values = [value()]
+            while peek() == ',':
+                take(',')
+                values.append(value())
             take(')')
             if token == 'Some':
-                return result
-            return {'type': token, 'value': result}
+                if len(values) != 1:
+                    raise ValueError('Some must have exactly one argument')
+                return values[0]
+            return {'type': token, 'value': values[0]} if len(values) == 1 else {'type': token, 'values': values}
         if peek() == '{':
             take('{')
             fields = {'type': token}

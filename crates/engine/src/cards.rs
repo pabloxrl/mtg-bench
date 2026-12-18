@@ -17,6 +17,8 @@ pub enum Deck {
     StrikeFixture,
     VenomFixture,
     RaptorFixture,
+    /// Internal forty-card scenario composition; intentionally absent from CLI parsing.
+    StackFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
@@ -44,6 +46,7 @@ impl Deck {
             Self::StrikeFixture => STRIKE_FIXTURE_DECK,
             Self::VenomFixture => VENOM_FIXTURE_DECK,
             Self::RaptorFixture => RAPTOR_FIXTURE_DECK,
+            Self::StackFixture => STACK_FIXTURE_DECK,
         };
         Vec::from(definitions)
     }
@@ -149,7 +152,8 @@ const _: () = assert!(crate::registry::valid_decks(
         HASTE_FIXTURE_DECK,
         STRIKE_FIXTURE_DECK,
         VENOM_FIXTURE_DECK,
-        RAPTOR_FIXTURE_DECK
+        RAPTOR_FIXTURE_DECK,
+        STACK_FIXTURE_DECK
     ],
     DEFINITION_COUNT,
 ));

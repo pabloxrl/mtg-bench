@@ -4,8 +4,8 @@ open Aeneas Aeneas.Std mtg_engine
 
 namespace InteractionPriority
 
--- Component refinement only. Game still uses its existing protocol; these
--- results are not an initialized whole-game stack theorem.
+-- Component refinement of the runtime priority protocol. These results alone
+-- are not an initialized whole-game stack theorem.
 def other : Player → Player
   | .One => .Two
   | .Two => .One
@@ -127,7 +127,7 @@ theorem first_upkeep_skips_draw (g : Game) (h : g.turn = 1#u16) :
 @[simp] theorem clone_spell (spell : StackSpell) :
     StackSpell.Insts.CoreCloneClone.clone spell = .ok spell := by
   simp [StackSpell.Insts.CoreCloneClone.clone, cards.Card.Insts.CoreCloneClone.clone,
-    Player.Insts.CoreCloneClone.clone]
+    Player.Insts.CoreCloneClone.clone, Targets.Insts.CoreCloneClone.clone]
 
 /-- Popping an empty runtime stack returns no object and leaves it unchanged. -/
 theorem stack_pop_empty (stack : alloc.vec.Vec StackSpell) (h : stack.val = []) :

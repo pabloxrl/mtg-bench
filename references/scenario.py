@@ -23,6 +23,8 @@ def compile_trace(name, states, actions):
     cards = {}
     zones = []
     permanent_ids = {}
+    stack = []
+    explicit_priority = "priority" in states[0]
     for player, seat in enumerate(states[0]['seats']):
         # Rust has indistinguishable copies in private piles. Assign once at the
         # opening, then carry identities through observed moves; never rematch boards.
@@ -33,10 +35,17 @@ def compile_trace(name, states, actions):
             cards[cid] = NAMES[number(card)]
             ids.append(cid)
         zones.append({'hand': ids[:7], 'library': ids[7:], 'graveyard': [], 'board': []})
-    scenario = {'version': 1, 'name': name, 'kind': 'complete-game', 'cards': cards,
+    scenario = {'version': 2 if explicit_priority else 1, 'name': name, 'kind': 'complete-game', 'cards': cards,
                 'initial_player': 0, 'life': [s['life'] for s in states[0]['seats']],
                 'libraries': [z['hand'] + z['library'] for z in zones],
                 'actions': [], 'checkpoints': []}
+
+    def targets(raw):
+        if raw is None:
+            return []
+        values = [raw['value']] if raw['type'] == 'One' else raw['values']
+        return [{'player': ['One', 'Two'].index(t['value'])} if t['type'] == 'Player'
+                else {'card': permanent_ids[t['value']]} for t in values]
 
     def snapshot(state):
         boards = []
@@ -52,7 +61,7 @@ def compile_trace(name, states, actions):
                 if [cards[c] for c in zones[p][zone]] != [NAMES[number(c)] for c in observed]:
                     raise ValueError(f'Identity ledger disagrees with Rust {p}/{zone}')
         outcome = state['outcome']
-        return {'turn': state['turn'], 'phase': state['phase'],
+        result = {'turn': state['turn'], 'phase': state['phase'],
                 'active': ['One', 'Two'].index(state['active']),
                 'actor': ['One', 'Two'].index(state['actor']),
                 'life': [s['life'] for s in state['seats']],
@@ -64,7 +73,18 @@ def compile_trace(name, states, actions):
                 'first_damage_step': state['first_damage_step'],
                 'early_participants': [permanent_ids[i] for i in state['early_participants']],
                 'outcome': None if outcome is None else {
-                    'winner': ['One', 'Two'].index(outcome['winner']), 'reason': outcome['reason']}}
+                    'winner': None if outcome['winner'] is None else ['One', 'Two'].index(outcome['winner']), 'reason': outcome['reason']}}
+        if explicit_priority:
+            if len(stack) != len(state['stack']):
+                raise ValueError('Stack identity ledger length disagrees with Rust')
+            for entry, observed in zip(stack, state['stack']):
+                if (cards[entry['card']] != NAMES[number(observed['card'])] or
+                    entry['controller'] != ['One', 'Two'].index(observed['controller']) or
+                    entry['targets'] != targets(observed['targets'])):
+                    raise ValueError('Stack identity ledger disagrees with Rust')
+            result.update(stack=deepcopy(stack), mana=[pool['amounts'] for pool in state['mana']],
+                          priority_point=state['priority_point'], priority=deepcopy(state['priority']))
+        return result
 
     scenario['checkpoints'].append(snapshot(states[0]))
     for i, record in enumerate(actions):
@@ -77,11 +97,15 @@ def compile_trace(name, states, actions):
         kind = raw if isinstance(raw, str) else raw['type']
         action = {'kind': kind, 'player': player}
         if rejected:
-            if kind not in ('PlayLand', 'Cast', 'Attack', 'Block') or before != after:
+            if kind not in ('PlayLand', 'Cast', 'CastPaid', 'CastTargeted', 'Attack', 'Block') or before != after:
                 raise ValueError('Invalid rejection probe')
             action['expect'] = 'rejected'
             if kind in ('PlayLand', 'Cast'):
                 action.update(card=zones[player]['hand'][raw['value']], payment=[])
+            elif kind in ('CastPaid', 'CastTargeted'):
+                action.update(card=zones[player]['hand'][raw['hand']], payment=raw['payment']['amounts'])
+                if kind == 'CastTargeted':
+                    action['targets'] = targets(raw['targets'])
             elif kind == 'Attack':
                 action['card'] = permanent_ids[raw['value']]
             else:
@@ -89,7 +113,15 @@ def compile_trace(name, states, actions):
             scenario['actions'].append(action)
             scenario['checkpoints'].append(snapshot(after))
             continue
-        if kind in ('PlayLand', 'Cast', 'Discard', 'Bottom'):
+        if kind in ('CastPaid', 'CastTargeted'):
+            cid = zones[player]['hand'].pop(raw['hand'])
+            action.update(card=cid, payment=raw['payment']['amounts'])
+            chosen = targets(raw['targets']) if kind == 'CastTargeted' else []
+            action['targets'] = chosen
+            stack.append({'card': cid, 'controller': player, 'targets': chosen})
+        elif kind == 'ActivateMana':
+            action['card'] = permanent_ids[raw['value']]
+        elif kind in ('PlayLand', 'Cast', 'Discard', 'Bottom'):
             cid = zones[player]['hand'].pop(raw['value'])
             action['card'] = cid
             if kind in ('PlayLand', 'Cast'):
@@ -117,6 +149,19 @@ def compile_trace(name, states, actions):
             raise ValueError(f'Unsupported action {kind}')
         if kind in ('Assign', 'AssignPlayer'):
             action['damage_step'] = 'early' if before['first_damage_step'] else 'normal'
+        if explicit_priority and len(after['stack']) < len(before['stack']):
+            if kind != 'Pass' or len(after['stack']) != len(before['stack']) - 1:
+                raise ValueError('Expected exactly one resolution after a pass')
+            resolved = stack.pop()
+            owner = resolved['controller']
+            new = [p for p in after['seats'][owner]['board'] if p['id'] not in permanent_ids]
+            if new:
+                if len(new) != 1 or NAMES[number(new[0]['card'])] != cards[resolved['card']]:
+                    raise ValueError('Resolved permanent identity disagrees with stack')
+                permanent_ids[new[0]['id']] = resolved['card']
+                zones[owner]['board'].append(resolved['card'])
+            else:
+                zones[owner]['graveyard'].append(resolved['card'])
         # A mulligan round may redraw either or both players. Record actual complete
         # permutations, not a purported cross-language RNG seed.
         shuffles = {}

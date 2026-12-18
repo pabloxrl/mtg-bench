@@ -31,8 +31,8 @@ fn reviewed_loader_rejects_relabelled_semantic_drift() {
 fn constructors_reject_missing_or_changed_definitions() {
     use crate::cards::{
         DECK_ARTIFACT, FLYING_FIXTURE_DECK, GREEN_DECK, HASTE_FIXTURE_DECK, RAPTOR_FIXTURE_DECK,
-        REACH_FIXTURE_DECK, REGISTRY_FIXTURE_DECK, STRIKE_FIXTURE_DECK, VENOM_FIXTURE_DECK,
-        WHITE_DECK,
+        REACH_FIXTURE_DECK, REGISTRY_FIXTURE_DECK, STACK_FIXTURE_DECK, STRIKE_FIXTURE_DECK,
+        VENOM_FIXTURE_DECK, WHITE_DECK,
     };
     let decks = [
         GREEN_DECK,
@@ -44,6 +44,7 @@ fn constructors_reject_missing_or_changed_definitions() {
         STRIKE_FIXTURE_DECK,
         VENOM_FIXTURE_DECK,
         RAPTOR_FIXTURE_DECK,
+        STACK_FIXTURE_DECK,
     ];
     assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
     let last_required = decks.iter().flatten().map(|card| card.0).max().unwrap();
@@ -227,4 +228,36 @@ fn static_grant_is_typed_and_bound_to_reviewed_definitions() {
     };
     table[index].ability = Ability::Keywords(keywords);
     assert!(!compiled_matches(&registry, &table));
+}
+
+#[test]
+fn damage_spells_are_typed_and_reviewed_without_public_deck_selection() {
+    for (name, kind, first, second) in [
+        ("Shock", CardType::Instant, 2, 0),
+        ("Lightning Strike", CardType::Instant, 3, 0),
+        ("Arc Trail", CardType::Sorcery, 2, 1),
+    ] {
+        let c = crate::cards::Card::named(name).unwrap();
+        assert_eq!(c.facts().card_type, kind);
+        assert_eq!(c.facts().stats, None);
+        assert_eq!(c.facts().ability, Ability::Damage { first, second });
+    }
+    for bad in [
+        "damage:4",
+        "damage:2,2",
+        "damage:2,1,1",
+        "destroy",
+        "vanilla",
+    ] {
+        let input = Box::leak(
+            crate::cards::ARTIFACT
+                .replacen("damage:2,1", bad, 1)
+                .into_boxed_str(),
+        );
+        assert!(Registry::<DEFINITION_COUNT>::load(input, "teaching-v1").is_err());
+    }
+    let changed = crate::cards::ARTIFACT.replacen("damage:2,1", "damage:3", 1);
+    // A recognized operation is still rejected if it changes a reviewed card.
+    assert!(load_reviewed(&changed).is_err());
+    assert!(crate::cards::Deck::parse("stack_internal").is_err());
 }

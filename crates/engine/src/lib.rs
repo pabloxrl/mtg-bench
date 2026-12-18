@@ -49,7 +49,8 @@ pub enum Loss {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Outcome {
-    pub winner: Player,
+    /// None means both players lost in the same state-based action check.
+    pub winner: Option<Player>,
     pub reason: Loss,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -86,6 +87,11 @@ pub enum Action {
     CastPaid {
         hand: usize,
         payment: interaction::ManaPool,
+    },
+    CastTargeted {
+        hand: usize,
+        payment: interaction::ManaPool,
+        targets: Targets,
     },
     Pass,
     Attack(u8),
@@ -125,8 +131,22 @@ pub enum PriorityPoint {
     EndStep,
 }
 
+/// Supported "any target" objects: players and battlefield creatures. The
+/// registry excludes planeswalkers and battles. IDs identify objects, not slots.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Target {
+    Player(Player),
+    Creature(u8),
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Targets {
+    None,
+    One(Target),
+    Two(Target, Target),
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StackSpell {
+    pub targets: Targets,
     pub card: Card,
     pub controller: Player,
 }
@@ -636,9 +656,115 @@ impl Game {
     }
     fn priority_actions(&self) -> Vec<Action> {
         let mut actions = self.mana_actions();
+        self.add_spell_actions(&mut actions);
         actions.push(Action::Pass);
         actions.push(Action::Concede);
         actions
+    }
+    fn target_legal(&self, target: Target) -> bool {
+        match target {
+            Target::Player(_) => true,
+            Target::Creature(id) => match self.permanent(Player::One, id) {
+                Some(p) => !p.card.is_land(),
+                None => match self.permanent(Player::Two, id) {
+                    Some(p) => !p.card.is_land(),
+                    None => false,
+                },
+            },
+        }
+    }
+    fn damage_targets(&self) -> Vec<Target> {
+        let mut result = Vec::new();
+        result.push(Target::Player(Player::One));
+        result.push(Target::Player(Player::Two));
+        append_creature_targets(&self.seats[0].board, &mut result);
+        append_creature_targets(&self.seats[1].board, &mut result);
+        result
+    }
+    fn add_spell_actions(&self, actions: &mut Vec<Action>) {
+        let sorcery = self.priority_point.is_none()
+            && self
+                .priority
+                .sorcery_timing(self.actor, self.phase, self.stack.is_empty());
+        let targets = self.damage_targets();
+        let pool = self.mana[self.actor.index()];
+        add_hand_casts(
+            &self.seats[self.actor.index()].hand,
+            pool,
+            sorcery,
+            &targets,
+            actions,
+        );
+    }
+    /// Legality is rechecked for every target. No state-based actions run
+    /// between the two instructions of a single spell (CR 608.2b, 704.4).
+    fn damage_target(&mut self, target: Target, amount: u16) {
+        if !self.target_legal(target) {
+            return;
+        }
+        match target {
+            Target::Player(player) => {
+                let i = player.index();
+                self.seats[i].life = lose_life(self.seats[i].life, amount);
+            }
+            Target::Creature(id) => {
+                let mut seat = 0;
+                while seat < 2 {
+                    let mut i = 0;
+                    while i < self.seats[seat].board.len() {
+                        if self.seats[seat].board[i].id == id {
+                            self.seats[seat].board[i].damage += amount;
+                        }
+                        i += 1;
+                    }
+                    seat += 1;
+                }
+            }
+        }
+    }
+    fn resolve_spell(&mut self, spell: StackSpell) {
+        let controller = spell.controller.index();
+        match spell.card.facts().ability {
+            registry::Ability::Damage { first, second } => {
+                match spell.targets {
+                    Targets::One(a) => self.damage_target(a, first),
+                    Targets::Two(a, b) => {
+                        self.damage_target(a, first);
+                        self.damage_target(b, second);
+                    }
+                    Targets::None => {}
+                }
+                // All targets illegal: no effect, then graveyard; partially
+                // legal: only legal targets receive their specified damage.
+                self.seats[controller].graveyard.push(spell.card);
+                self.seats[0].remove_lethal(&[false; 80]);
+                self.seats[1].remove_lethal(&[false; 80]);
+                self.surviving_combat();
+                if self.seats[0].life == 0 || self.seats[1].life == 0 {
+                    let winner = if self.seats[0].life == 0 && self.seats[1].life == 0 {
+                        None
+                    } else if self.seats[0].life == 0 {
+                        Some(Player::Two)
+                    } else {
+                        Some(Player::One)
+                    };
+                    self.outcome = Some(Outcome {
+                        winner,
+                        reason: Loss::Life,
+                    });
+                }
+            }
+            _ => {
+                self.seats[controller].board.push(Permanent {
+                    id: self.next_id,
+                    card: spell.card,
+                    tapped: false,
+                    sick: true,
+                    damage: 0,
+                });
+                self.next_id += 1;
+            }
+        }
     }
     fn decision_actions(&self) -> Vec<Action> {
         let seat = &self.seats[self.actor.index()];
@@ -665,21 +791,13 @@ impl Game {
                     let mut i = 0;
                     while i < seat.hand.len() {
                         let c = &seat.hand[i];
-                        if c.is_land() {
-                            if !self.land_played {
-                                actions.push(Action::PlayLand(i));
-                            }
-                        } else {
-                            add_paid_casts(
-                                &mut actions,
-                                self.mana[self.actor.index()],
-                                c.facts().cost,
-                                i,
-                            );
+                        if c.is_land() && !self.land_played {
+                            actions.push(Action::PlayLand(i));
                         }
                         i += 1;
                     }
                 }
+                self.add_spell_actions(&mut actions);
                 let mana_actions = self.mana_actions();
                 let mut i = 0;
                 while i < mana_actions.len() {
@@ -838,6 +956,22 @@ impl Game {
                 self.stack.push(StackSpell {
                     card: c,
                     controller: player,
+                    targets: Targets::None,
+                });
+                self.priority.acted(player);
+            }
+            Action::CastTargeted {
+                hand,
+                payment,
+                targets,
+            } => {
+                let c = self.seats[i].hand[hand];
+                self.mana[i] = self.mana[i].pay(c.facts().cost, payment).unwrap();
+                remove_card(&mut self.seats[i].hand, hand);
+                self.stack.push(StackSpell {
+                    card: c,
+                    controller: player,
+                    targets,
                 });
                 self.priority.acted(player);
             }
@@ -847,14 +981,7 @@ impl Game {
                 }
                 Some(interaction::PassResult::Resolve) => {
                     let spell = pop_spell(&mut self.stack).unwrap();
-                    self.seats[spell.controller.index()].board.push(Permanent {
-                        id: self.next_id,
-                        card: spell.card,
-                        tapped: false,
-                        sick: true,
-                        damage: 0,
-                    });
-                    self.next_id += 1;
+                    self.resolve_spell(spell);
                     self.actor = self.active;
                 }
                 Some(interaction::PassResult::Advance) => {
@@ -914,7 +1041,7 @@ impl Game {
             }
             Action::Concede => {
                 self.outcome = Some(Outcome {
-                    winner: self.actor.other(),
+                    winner: Some(self.actor.other()),
                     reason: Loss::Concession,
                 })
             }
@@ -1059,7 +1186,7 @@ impl Game {
         self.seats[1].remove_lethal(&ledger.deathtouch);
         if self.seats[defender].life == 0 {
             self.outcome = Some(Outcome {
-                winner: self.active,
+                winner: Some(self.active),
                 reason: Loss::Life,
             });
         }
@@ -1177,7 +1304,7 @@ impl Game {
             seat.hand.push(c);
         } else {
             self.outcome = Some(Outcome {
-                winner: self.active.other(),
+                winner: Some(self.active.other()),
                 reason: Loss::EmptyLibrary,
             });
         }
@@ -1224,6 +1351,94 @@ fn add_paid_casts(
     }
 }
 
+fn add_hand_casts(
+    hand_cards: &[Card],
+    pool: interaction::ManaPool,
+    sorcery: bool,
+    targets: &[Target],
+    actions: &mut Vec<Action>,
+) {
+    let mut hand = 0;
+    while hand < hand_cards.len() {
+        let c = hand_cards[hand];
+        if !c.is_land() && (sorcery || c.facts().card_type == registry::CardType::Instant) {
+            add_card_casts(actions, pool, c, hand, targets);
+        }
+        hand += 1;
+    }
+}
+fn append_creature_targets(board: &[Permanent], targets: &mut Vec<Target>) {
+    let mut i = 0;
+    while i < board.len() {
+        let p = board[i].clone();
+        if !p.card.is_land() {
+            targets.push(Target::Creature(p.id));
+        }
+        i += 1;
+    }
+}
+fn add_card_casts(
+    actions: &mut Vec<Action>,
+    pool: interaction::ManaPool,
+    card: Card,
+    hand: usize,
+    targets: &[Target],
+) {
+    match card.facts().ability {
+        registry::Ability::Damage { first: _, second } => {
+            let payments = interaction::payments(pool, card.facts().cost);
+            let mut p = 0;
+            while p < payments.len() {
+                add_target_choices(actions, hand, payments[p], second != 0, targets);
+                p += 1;
+            }
+        }
+        _ => add_paid_casts(actions, pool, card.facts().cost, hand),
+    }
+}
+fn add_target_choices(
+    actions: &mut Vec<Action>,
+    hand: usize,
+    payment: interaction::ManaPool,
+    two: bool,
+    targets: &[Target],
+) {
+    let mut a = 0;
+    while a < targets.len() {
+        let first = targets[a];
+        if two {
+            add_second_choices(actions, hand, payment, first, targets);
+        } else {
+            actions.push(Action::CastTargeted {
+                hand,
+                payment,
+                targets: Targets::One(first),
+            });
+        }
+        a += 1;
+    }
+}
+fn add_second_choices(
+    actions: &mut Vec<Action>,
+    hand: usize,
+    payment: interaction::ManaPool,
+    first: Target,
+    targets: &[Target],
+) {
+    let mut b = 0;
+    while b < targets.len() {
+        let second = targets[b];
+        if first != second {
+            actions.push(Action::CastTargeted {
+                hand,
+                payment,
+                targets: Targets::Two(first, second),
+            });
+        }
+        b += 1;
+    }
+}
+
 fn mana_kind(card: Card) -> usize {
     match card.facts().color {
         Color::White => 0,
@@ -1244,10 +1459,42 @@ pub fn bot(observation: &Observation) -> Option<Action> {
     {
         return Some(a.clone());
     }
-    if o.priority_point.is_none()
-        && o.stack.is_empty()
-        && o.actor == o.active
-        && o.hand.iter().any(|c| !c.is_land())
+    // Keep instants for a response or the opponent's end step. This makes
+    // response choices deterministic without spending mana on every window.
+    let instant_window = !o.stack.is_empty()
+        || (o.priority_point == Some(PriorityPoint::EndStep) && o.actor != o.active);
+    // Prefer opposing targets, then the stable order of the legal menu. Policy
+    // choices are explicit and use only this player's observation.
+    if let Some(a) = actions.iter().find(|a| match a {
+        Action::CastTargeted { hand, targets, .. }
+            if instant_window || o.hand[*hand].facts().card_type != registry::CardType::Instant =>
+        {
+            match targets {
+                Targets::One(Target::Player(p)) => *p == o.actor.other(),
+                Targets::Two(Target::Player(p), Target::Creature(id)) => {
+                    *p == o.actor.other()
+                        && o.boards[o.actor.other().index()]
+                            .iter()
+                            .any(|c| c.id == *id)
+                }
+                _ => false,
+            }
+        }
+        _ => false,
+    }) {
+        return Some(a.clone());
+    }
+    let instant_in_hand = o
+        .hand
+        .iter()
+        .any(|c| c.facts().card_type == registry::CardType::Instant);
+    if (instant_in_hand && instant_window)
+        || (o.priority_point.is_none()
+            && o.stack.is_empty()
+            && o.actor == o.active
+            && o.hand
+                .iter()
+                .any(|c| !c.is_land() && c.facts().card_type != registry::CardType::Instant))
     {
         if let Some(a) = actions
             .iter()
@@ -1299,3 +1546,6 @@ pub fn bot(observation: &Observation) -> Option<Action> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod stack_tests;

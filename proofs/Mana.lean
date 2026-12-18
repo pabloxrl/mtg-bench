@@ -27,14 +27,15 @@ def facts (c : cards.Card) : cards.Facts := cards.CATALOG.val[c.val]!
 
 theorem facts_all_refines (c : cards.Card) (hc : c.val < 34) :
     cards.Card.facts c = .ok (facts c) := by
-  simp [cards.Card.facts, Array.index_usize, facts, hc, cards.CATALOG]
+  have hc37 : c.val < 37 := by omega
+  simp [cards.Card.facts, Array.index_usize, facts, hc37, cards.CATALOG]
 
 theorem facts_refines (c : cards.Card) (hc : c.val < 34) :
     cards.Card.facts c = .ok (facts c) := facts_all_refines c (by omega)
 
 @[simp] theorem land_all_refines (c : cards.Card) (hc : c.val < 34) :
     cards.Card.is_land c = .ok (decide (c.val = 0 ∨ c.val = 7 ∨ c.val = 19)) := by
-  have h := Foundation.land_all_refines ⟨c.val, hc⟩
+  have h := Foundation.land_all_refines ⟨c.val, by omega⟩
   simpa [Bool.or_assoc] using h
 
 @[simp] theorem land_refines (c : cards.Card) (hc : c.val < 34) :

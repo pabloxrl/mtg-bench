@@ -9,6 +9,8 @@ pub const MAX_DEFINITIONS: usize = 256;
 pub enum CardType {
     BasicLand,
     Creature,
+    Instant,
+    Sorcery,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Layout {
@@ -17,6 +19,11 @@ pub enum Layout {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ability {
     Vanilla,
+    /// Damage to one target, or to two distinct targets when second is nonzero.
+    Damage {
+        first: u16,
+        second: u16,
+    },
     Keywords(crate::keywords::Keywords),
     BasicMana(Color),
     /// Intrinsic keywords plus the graveyard/Forest-conditioned team grant.
@@ -332,6 +339,10 @@ impl<const N: usize> Registry<N> {
                 CardType::BasicLand
             } else if same(fields[6], "creature") {
                 CardType::Creature
+            } else if same(fields[6], "instant") {
+                CardType::Instant
+            } else if same(fields[6], "sorcery") {
+                CardType::Sorcery
             } else {
                 return Err(RegistryError::Type);
             };
@@ -367,6 +378,33 @@ impl<const N: usize> Registry<N> {
                         return Err(RegistryError::Operation);
                     }
                     (None, 0, 0, Ability::BasicMana(c))
+                }
+                CardType::Instant | CardType::Sorcery => {
+                    if same(fields[7], "-") {
+                        return Err(RegistryError::Cost);
+                    }
+                    if !same(fields[8], "-") || !same(fields[9], "-") {
+                        return Err(RegistryError::Stats);
+                    }
+                    let ability = if same(fields[11], "damage:2") {
+                        Ability::Damage {
+                            first: 2,
+                            second: 0,
+                        }
+                    } else if same(fields[11], "damage:3") {
+                        Ability::Damage {
+                            first: 3,
+                            second: 0,
+                        }
+                    } else if same(fields[11], "damage:2,1") {
+                        Ability::Damage {
+                            first: 2,
+                            second: 1,
+                        }
+                    } else {
+                        return Err(RegistryError::Operation);
+                    };
+                    (None, 0, 0, ability)
                 }
                 CardType::Creature => {
                     if same(fields[7], "-") {
@@ -472,6 +510,20 @@ pub(crate) const fn compiled_matches<const N: usize>(
         }
         match (a.ability, b.ability) {
             (Ability::Vanilla, Ability::Vanilla) => {}
+            (
+                Ability::Damage {
+                    first: a,
+                    second: b,
+                },
+                Ability::Damage {
+                    first: c,
+                    second: d,
+                },
+            ) => {
+                if a != c || b != d {
+                    return false;
+                }
+            }
             (Ability::Keywords(a), Ability::Keywords(b))
             | (Ability::GraveyardTrample(a), Ability::GraveyardTrample(b)) => {
                 if a.flying != b.flying
@@ -509,18 +561,27 @@ pub(crate) const fn compiled_matches<const N: usize>(
 /// Validate every generated constructor against the portable reviewed recipes.
 pub(crate) const fn valid_decks(
     text: &str,
-    decks: &[[crate::cards::Card; 40]; 9],
+    decks: &[[crate::cards::Card; 40]; 10],
     definitions: usize,
 ) -> bool {
     if text.len() > 4096 {
         return false;
     }
     let names = [
-        "green", "white", "fixture", "reach", "flying", "haste", "strike", "venom", "raptor",
+        "green",
+        "white",
+        "fixture",
+        "reach",
+        "flying",
+        "haste",
+        "strike",
+        "venom",
+        "raptor",
+        "stack_internal",
     ];
     let mut rest = text;
     let mut d = 0;
-    while d < 9 {
+    while d < 10 {
         let (line, tail, newline) = split(rest, b'\n');
         if !newline {
             return false;

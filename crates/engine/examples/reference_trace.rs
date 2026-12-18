@@ -9,7 +9,16 @@ fn run() -> Result<(), String> {
         );
     }
     let seed: u64 = args[0].parse().map_err(|_| "invalid seed")?;
-    let decks = [Deck::parse(&args[1])?, Deck::parse(&args[2])?];
+    // This privileged audit entry point includes the internal stack composition;
+    // normal CLI deck selection deliberately does not.
+    let deck = |name: &str| {
+        if name == "stack_internal" {
+            Ok(Deck::StackFixture)
+        } else {
+            Deck::parse(name)
+        }
+    };
+    let decks = [deck(&args[1])?, deck(&args[2])?];
     let strategy = args.get(3).map(String::as_str).unwrap_or("bot");
     if ![
         "bot",

@@ -35,6 +35,11 @@ inductive PriorityPoint where
   | afterFirstDamage | afterDamage | endCombat | endStep
   deriving DecidableEq, Repr
 
+inductive Target where
+  | player (p : Player)
+  | creature (id : Nat)
+  deriving DecidableEq
+
 structure State where
   seats : Player → Seat
   active : Player
@@ -46,6 +51,7 @@ structure State where
   landPlayed : Bool
   mana : Player → List Nat
   stack : List (Nat × Player)
+  stackTargets : List (List Target)
   priorityPoint : Option PriorityPoint
   priorityActive : Player
   priorityHolder : Player
@@ -57,7 +63,7 @@ structure State where
   declarations : Player → Option Bool -- true means mulligan
   mulligans : Player → Nat
   bottom : Player → Nat
-  outcome : Option (Player × Loss)
+  outcome : Option (Option Player × Loss)
 
 /-- A controller can gain at most 200 life in either combat damage step.
     Completed turns and the current combat boundary supply separate allowances. -/
@@ -87,9 +93,11 @@ def deck (white : mtg_engine.cards.Deck) : List Nat :=
   | .VenomFixture => List.replicate 16 0 ++ [28,29,26,32,33,18].flatMap (List.replicate 4)
   | .RaptorFixture => List.replicate 16 19 ++ List.replicate 12 25 ++ List.replicate 12 27
 
+  | .StackFixture => List.replicate 16 19 ++ [20,21,25,34,35,36].flatMap (List.replicate 4)
+
 def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
   | .White | .FlyingFixture | .StrikeFixture => .White
-  | .HasteFixture | .RaptorFixture => .Red
+  | .HasteFixture | .RaptorFixture | .StackFixture => .Red
   | _ => .Green
 
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
@@ -140,8 +148,8 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
     s.actor = (if s.priorityPoint.isSome ∨ s.phase = .main1 ∨ s.phase = .main2 then s.priorityHolder
       else if s.phase = .block then other s.active else s.active)) ∧
   s.priorityActive = s.active ∧
-  ((s.phase ≠ .main1 ∧ s.phase ≠ .main2) → s.stack = []) ∧
-  (∀ spell ∈ s.stack, spell.1 < 34 ∧ ¬land spell.1) ∧
+  ((s.phase ≠ .main1 ∧ s.phase ≠ .main2 ∧ s.priorityPoint = none) → s.stack = []) ∧
+  (∀ spell ∈ s.stack, spell.1 < 37 ∧ ¬land spell.1) ∧
   (s.phase = .cleanup → 7 < (s.seats s.active).hand.length) ∧
   ((s.phase = .main1 ∨ s.phase = .main2 ∨ s.phase = .cleanup) → s.combat = []) ∧
   (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
@@ -158,11 +166,13 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
     ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ dealsDamage s a = true ∧ c.assignedPlayer + c.assigned.sum < power a.card) ∧
   (match s.outcome with
     | none => ∀ p, 0 < (s.seats p).life
-    | some (winner, .life) => winner = s.active ∧ s.phase = .main2 ∧
+    | some (some winner, .life) =>
         (s.seats (other winner)).life = 0 ∧ 0 < (s.seats winner).life
-    | some (winner, .emptyLibrary) => other winner = s.active ∧ s.phase = .main1 ∧
+    | some (none, .life) => ∀ p, (s.seats p).life = 0
+    | some (some winner, .emptyLibrary) => other winner = s.active ∧ s.phase = .main1 ∧
         (s.seats (other winner)).library = [] ∧ ∀ p, 0 < (s.seats p).life
-    | some (winner, .concession) => winner = other s.actor ∧ ∀ p, 0 < (s.seats p).life)
+    | some (some winner, .concession) => winner = other s.actor ∧ ∀ p, 0 < (s.seats p).life
+    | some (none, _) => False)
 
 def player : mtg_engine.Player → Player | .One => .one | .Two => .two
 def rustPlayer : Player → mtg_engine.Player | .one => .One | .two => .Two
@@ -185,6 +195,13 @@ def priorityPoint : mtg_engine.PriorityPoint → PriorityPoint
   | .BeginningCombat => .beginningCombat | .AfterAttackers => .afterAttackers
   | .AfterBlockers => .afterBlockers | .AfterFirstDamage => .afterFirstDamage
   | .AfterDamage => .afterDamage | .EndCombat => .endCombat | .EndStep => .endStep
+def target : mtg_engine.Target → Target
+  | .Player p => .player (player p)
+  | .Creature id => .creature id.val
+def targets : mtg_engine.Targets → List Target
+  | .None => []
+  | .One a => [target a]
+  | .Two a b => [target a, target b]
 def abstract (g : mtg_engine.Game) : State := {
   seats := fun p => seat (atPlayer g.seats p)
   active := player g.active, actor := player g.actor, turn := g.turn.val
@@ -192,6 +209,7 @@ def abstract (g : mtg_engine.Game) : State := {
   landPlayed := g.land_played, combat := g.combat.val.map combat
   mana := fun p => (atPlayer g.mana p).amounts.val.map UScalar.val
   stack := g.stack.val.map (fun spell => (spell.card.val, player spell.controller))
+  stackTargets := g.stack.val.map (fun spell => targets spell.targets)
   priorityPoint := g.priority_point.map priorityPoint
   priorityActive := player g.priority.active
   priorityHolder := player g.priority.holder
@@ -203,7 +221,7 @@ def abstract (g : mtg_engine.Game) : State := {
     match d with | .Keep => false | .Mulligan => true)
   mulligans := fun p => (atPlayer g.mulligans p).val
   bottom := fun p => (atPlayer g.bottom p).val
-  outcome := g.outcome.map (fun o => (player o.winner, loss o.reason)) }
+  outcome := g.outcome.map (fun o => (o.winner.map player, loss o.reason)) }
 
 /-- All runtime fields are related; seed/RNG is retained here but must be absent
     from the player observation relation in stage 6. Validity is a separate goal. -/

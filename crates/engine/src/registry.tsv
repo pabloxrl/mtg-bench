@@ -33,3 +33,6 @@ mtg-registry-v1	teaching-v1	2026-12-13
 31	Trained Caracal	a939f01b-afce-4d92-a897-1a6dc3d788c6	f4121bb502684587aef90e4e815ddb5926e1dfbb49f3903d6cf953e1e099376d	normal	0	creature	{W}	1	1	W	lifelink
 32	Brawn	00876e98-d062-4a12-85e6-86a2b20cf867	4fb2f4c3b81a0945e3611ea471be7f151b78de7f25a3b3789932894763b885e8	normal	0	creature	{3}{G}	3	3	G	trample,graveyard_trample_if_forest
 33	Greater Basilisk	6e42e7dc-acd9-4125-a90d-75fd8da204b3	a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf	normal	0	creature	{3}{G}{G}	3	5	G	deathtouch
+34	Shock	a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d	898a49260819446d7279dd0e20a7955017ee9847234bd21b83c6fc78512e5686	normal	0	instant	{R}	-	-	R	damage:2
+35	Lightning Strike	f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb	03a621bdaedc693f16e4d641e876eb3e36b45d37316434af0782ac85a0318e18	normal	0	instant	{1}{R}	-	-	R	damage:3
+36	Arc Trail	f1c26b25-371e-4fbf-a43d-7fd59a364d3a	9be6691ee2fdbc4c9e8cc667ea618fbd32e77c294ab63453e3bc6debc5d50a05	normal	0	sorcery	{1}{R}	-	-	R	damage:2,1

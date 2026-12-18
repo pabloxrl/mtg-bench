@@ -906,6 +906,84 @@
         "response_sha256": "5146d5efd6827c98787407998940f057272df0acb004f55caf598fdfa08bdb85"
       },
       "engine_id": 33
+    },
+    {
+      "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+      "card_version": "898a49260819446d7279dd0e20a7955017ee9847234bd21b83c6fc78512e5686",
+      "gameplay": {
+        "name": "Shock",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "oracle_text": "Shock deals 2 damage to any target.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": []
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Shock",
+        "printing_id": "b23900fb-efe9-43ab-9f67-4545dd01fb9c",
+        "observed_at": "2026-12-18T21:25:51.876158+00:00",
+        "response_sha256": "df8b17b1d1c30b2e1748ae64380ce6a0a145539bde3f4885cf9d32f20e29436e"
+      },
+      "engine_id": 34
+    },
+    {
+      "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+      "card_version": "03a621bdaedc693f16e4d641e876eb3e36b45d37316434af0782ac85a0318e18",
+      "gameplay": {
+        "name": "Lightning Strike",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "oracle_text": "Lightning Strike deals 3 damage to any target.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": []
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Lightning%20Strike",
+        "printing_id": "88b13bc0-da54-4c3b-917c-7c8345a329f5",
+        "observed_at": "2026-12-18T21:25:52.143300+00:00",
+        "response_sha256": "5c4b98f078fc0db3bd98e80364fc4421e273210cbafa9dc19d35a2ce6f16f086"
+      },
+      "engine_id": 35
+    },
+    {
+      "oracle_id": "f1c26b25-371e-4fbf-a43d-7fd59a364d3a",
+      "card_version": "9be6691ee2fdbc4c9e8cc667ea618fbd32e77c294ab63453e3bc6debc5d50a05",
+      "gameplay": {
+        "name": "Arc Trail",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Arc Trail deals 2 damage to any target and 1 damage to any other target.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": []
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Arc%20Trail",
+        "printing_id": "56306d90-7f58-4559-954c-f8ca43d04be8",
+        "observed_at": "2026-12-18T21:25:52.367881+00:00",
+        "response_sha256": "38ce2b3d0b06077319468c9f38fa5638adb44b6440454e80dd1adb0feed8f603"
+      },
+      "engine_id": 36
     }
   ],
   "fixture_source": {

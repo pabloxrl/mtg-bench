@@ -27,6 +27,7 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/Keywords.olean" "$root/proofs/Keywords.lean"
   lean --root="$root/proofs" -o "$root/proofs/CombatSupport.olean" "$root/proofs/CombatSupport.lean"
   lean --root="$root/proofs" -o "$root/proofs/PermanentLookup.olean" "$root/proofs/PermanentLookup.lean"
+  lean --root="$root/proofs" -o "$root/proofs/InteractionTargets.olean" "$root/proofs/InteractionTargets.lean"
   lean --root="$root/proofs" -o "$root/proofs/CombatAllocation.olean" "$root/proofs/CombatAllocation.lean"
   lean --root="$root/proofs" -o "$root/proofs/CombatMark.olean" "$root/proofs/CombatMark.lean"
   lean --root="$root/proofs" -o "$root/proofs/AdvancedParticipation.olean" "$root/proofs/AdvancedParticipation.lean"

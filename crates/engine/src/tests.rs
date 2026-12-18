@@ -250,7 +250,7 @@ fn unblocked_lethal_and_terminal() {
     assert_eq!(
         g.outcome(),
         Some(Outcome {
-            winner: Player::One,
+            winner: Some(Player::One),
             reason: Loss::Life
         })
     );
@@ -286,7 +286,7 @@ fn cleanup_draw_skip_and_deck_out() {
     assert_eq!(
         g.outcome(),
         Some(Outcome {
-            winner: Player::Two,
+            winner: Some(Player::Two),
             reason: Loss::EmptyLibrary
         })
     );
@@ -1398,10 +1398,12 @@ fn upkeep_precedes_draw_and_starting_player_skips_first_draw_step() {
 #[test]
 fn stack_pop_is_lifo_and_empty_stack_is_unchanged() {
     let first = StackSpell {
+        targets: Targets::None,
         card: card("Grizzly Bears"),
         controller: Player::One,
     };
     let second = StackSpell {
+        targets: Targets::None,
         card: card("Youthful Knight"),
         controller: Player::Two,
     };

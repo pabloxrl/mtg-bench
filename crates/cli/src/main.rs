@@ -24,6 +24,16 @@ fn describe(a: &Action, o: &Observation) -> String {
             hand(*i),
             payment.amounts
         ),
+        Action::CastTargeted {
+            hand: i,
+            payment,
+            targets,
+        } => format!(
+            "Cast {} targeting {:?}, paying {:?} (W U B R G C)",
+            hand(*i),
+            targets,
+            payment.amounts
+        ),
         Action::Pass => "Pass priority".into(),
         Action::Attack(id) => format!("Attack with {} #{id}", permanent(*id)),
         Action::FinishAttacks => "Finish attackers (attacking with none is legal)".into(),
@@ -201,6 +211,7 @@ fn deck_name(deck: Deck) -> &'static str {
         Deck::StrikeFixture => "strike",
         Deck::VenomFixture => "venom",
         Deck::RaptorFixture => "raptor",
+        Deck::StackFixture => "stack_internal",
     }
 }
 fn list_decks() {
@@ -444,6 +455,7 @@ fn run() -> Result<(), String> {
     let start = Instant::now();
     let mut total = 0u128;
     let mut truncated = 0u64;
+    let mut draws = 0u64;
     let mut wins = [0u64; 2];
     for s in seed..=last_seed {
         let mut g = Game::new(s, decks);
@@ -502,12 +514,17 @@ fn run() -> Result<(), String> {
         }
         total += u128::from(steps);
         if let Some(outcome) = g.outcome() {
-            wins[outcome.winner.index()] += 1;
+            if let Some(winner) = outcome.winner {
+                wins[winner.index()] += 1;
+            } else {
+                draws += 1;
+            }
             if mode != "bench" {
-                println!(
-                    "Game over: {:?} wins ({:?})",
-                    outcome.winner, outcome.reason
-                );
+                if let Some(winner) = outcome.winner {
+                    println!("Game over: {:?} wins ({:?})", winner, outcome.reason);
+                } else {
+                    println!("Game over: draw ({:?})", outcome.reason);
+                }
             }
         } else {
             truncated += 1;
@@ -518,7 +535,7 @@ fn run() -> Result<(), String> {
     }
     if mode == "bench" {
         let elapsed = start.elapsed().as_secs_f64();
-        println!("games={games} seeds={seed}..={} actions={total} wins={wins:?} truncations={truncated} seconds={elapsed:.6} games_per_second={:.2} actions_per_second={:.2}",last_seed,games as f64/elapsed,total as f64/elapsed);
+        println!("games={games} seeds={seed}..={} actions={total} wins={wins:?} draws={draws} truncations={truncated} seconds={elapsed:.6} games_per_second={:.2} actions_per_second={:.2}",last_seed,games as f64/elapsed,total as f64/elapsed);
     }
     Ok(())
 }

@@ -206,6 +206,24 @@
       "oracle_id": "6e42e7dc-acd9-4125-a90d-75fd8da204b3",
       "card_revision": "a10be863cb4631fc576e60143d9287bee7f15ad31ca9ab9a0bfee51ec00966bf",
       "operation": "deathtouch"
+    },
+    {
+      "engine_id": 34,
+      "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+      "card_revision": "898a49260819446d7279dd0e20a7955017ee9847234bd21b83c6fc78512e5686",
+      "operation": "damage:2"
+    },
+    {
+      "engine_id": 35,
+      "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+      "card_revision": "03a621bdaedc693f16e4d641e876eb3e36b45d37316434af0782ac85a0318e18",
+      "operation": "damage:3"
+    },
+    {
+      "engine_id": 36,
+      "oracle_id": "f1c26b25-371e-4fbf-a43d-7fd59a364d3a",
+      "card_revision": "9be6691ee2fdbc4c9e8cc667ea618fbd32e77c294ab63453e3bc6debc5d50a05",
+      "operation": "damage:2,1"
     }
   ],
   "decks": {
@@ -445,6 +463,36 @@
       {
         "oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59",
         "count": 12
+      }
+    ],
+    "stack_internal": [
+      {
+        "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+        "count": 16
+      },
+      {
+        "oracle_id": "30997b43-fc13-41d3-8064-1ccc2cb6fd2b",
+        "count": 4
+      },
+      {
+        "oracle_id": "6ef0dd51-31df-4fd3-8153-49a427a7fdcf",
+        "count": 4
+      },
+      {
+        "oracle_id": "600a8c9e-e158-4fff-8c4d-c3a1bfd006e8",
+        "count": 4
+      },
+      {
+        "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+        "count": 4
+      },
+      {
+        "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+        "count": 4
+      },
+      {
+        "oracle_id": "f1c26b25-371e-4fbf-a43d-7fd59a364d3a",
+        "count": 4
       }
     ]
   }

@@ -94,13 +94,13 @@ def assert_legacy_recording(recording, replayed):
     # recorded terminal result is preserved, rather than reinterpreting indices.
     count = sum(line.startswith('CHOICE ') for line in recording.read_text().splitlines())
     assert replayed.returncode == 0, replayed.stderr
-    assert replayed.stdout == f'Replayed {count} actions; outcome Some(Outcome {{ winner: One, reason: Life }}); finished\n'
+    assert replayed.stdout == f'Replayed {count} actions; outcome Some(Outcome {{ winner: Some(One), reason: Life }}); finished\n'
 
 # A complete recording made by the pre-registry bcd2af3 executable must retain
 # every recorded choice and its terminal outcome under explicit expansion.
 legacy = root / 'tests/fixtures/teaching-v1-replay.txt'
 replayed = run('replay', str(legacy))
-assert replayed.returncode == 0 and 'winner: One, reason: Life' in replayed.stdout and 'finished' in replayed.stdout, replayed.stderr
+assert replayed.returncode == 0 and 'winner: Some(One), reason: Life' in replayed.stdout and 'finished' in replayed.stdout, replayed.stderr
 current = run('demo', '1', 'green', 'white')
 assert_legacy_recording(legacy, replayed)
 with tempfile.TemporaryDirectory() as d:
