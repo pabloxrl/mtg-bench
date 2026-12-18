@@ -6350,6 +6350,42 @@
       ],
       "status": "proved-refinement",
       "scope": "Exact actual Game.apply mana-ability transition: one mana added, selected source tapped, passes reset, all other game fields preserved. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionCasting.targeted_cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual legal menu and membership/nonmembership; accepted casts additionally require actor-held priority, bounded valid hand/stack and a successful explicit payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact casting hand-to-stack transition with committed targets and retained priority, or whole-state atomic rejection. Conditional transition; menu completeness and initialized composition remain pending."
+    },
+    {
+      "theorem": "InteractionCasting.creature_cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual legal menu and membership/nonmembership; accepted casts additionally require actor-held priority, bounded valid hand/stack and a successful explicit payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact casting hand-to-stack transition with committed targets and retained priority, or whole-state atomic rejection. Conditional transition; menu completeness and initialized composition remain pending."
+    },
+    {
+      "theorem": "InteractionCasting.rejected_unchanged",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual legal menu and membership/nonmembership; accepted casts additionally require actor-held priority, bounded valid hand/stack and a successful explicit payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact casting hand-to-stack transition with committed targets and retained priority, or whole-state atomic rejection. Conditional transition; menu completeness and initialized composition remain pending."
     }
   ],
   "upstream_identifiers": [

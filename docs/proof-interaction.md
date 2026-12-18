@@ -37,6 +37,14 @@ menu membership, at most 40 battlefield objects, valid battlefield definitions
 and unique object identifiers. Initialization and preservation of these
 conditions throughout the new game protocol remain separate obligations.
 
+`InteractionCasting.lean` checks both targeted and creature casting through
+actual `Game::apply`: the selected hand card and announced targets enter the
+stack, payment is committed and priority is retained. The accepted-cast
+theorems require an actual legal-menu entry, bounded valid hand/stack and a
+successful explicit-payment result. A separate theorem proves whole-state
+rejection for any action absent from the actual menu, in any phase. Spell-menu
+completeness and preservation of these preconditions remain pending.
+
 The Lean specification uses natural-number quantities and a sum over the six
 mana kinds; the Rust implementation checks symbols and accumulates the generic
 remainder using a bounded loop. A preserved prefix invariant proves both
