@@ -220,6 +220,16 @@ fn pop_card(pile: &mut Vec<Card>) -> Option<Card> {
         Some(remove_card(pile, last))
     }
 }
+fn pop_spell(stack: &mut Vec<StackSpell>) -> Option<StackSpell> {
+    if stack.is_empty() {
+        None
+    } else {
+        let last = stack.len() - 1;
+        let spell = stack[last].clone();
+        stack.resize(last, spell.clone());
+        Some(spell)
+    }
+}
 fn draw_seven(library: &mut Vec<Card>) -> Vec<Card> {
     let mut hand = Vec::new();
     let mut i = 0;
@@ -836,7 +846,7 @@ impl Game {
                     self.actor = self.priority.holder();
                 }
                 Some(interaction::PassResult::Resolve) => {
-                    let spell = self.stack.pop().unwrap();
+                    let spell = pop_spell(&mut self.stack).unwrap();
                     self.seats[spell.controller.index()].board.push(Permanent {
                         id: self.next_id,
                         card: spell.card,

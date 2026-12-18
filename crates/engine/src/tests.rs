@@ -1394,3 +1394,22 @@ fn upkeep_precedes_draw_and_starting_player_skips_first_draw_step() {
     assert_eq!(g.phase, Phase::Main1);
     g.check_invariants().unwrap();
 }
+
+#[test]
+fn stack_pop_is_lifo_and_empty_stack_is_unchanged() {
+    let first = StackSpell {
+        card: card("Grizzly Bears"),
+        controller: Player::One,
+    };
+    let second = StackSpell {
+        card: card("Youthful Knight"),
+        controller: Player::Two,
+    };
+    let mut stack = vec![first.clone(), second.clone()];
+    assert_eq!(pop_spell(&mut stack), Some(second));
+    assert_eq!(stack, vec![first.clone()]);
+    assert_eq!(pop_spell(&mut stack), Some(first));
+    assert!(stack.is_empty());
+    assert_eq!(pop_spell(&mut stack), None);
+    assert!(stack.is_empty());
+}

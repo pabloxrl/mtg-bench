@@ -139,6 +139,8 @@ mod tests;
 /// Enumerate complete payments without selecting mana sources for the player.
 /// Colored requirements are reserved first; each remaining unit is assigned to
 /// a pool kind. This produces each payment once, including colorless generic.
+// The single-element vec! expansion introduces opaque MaybeUninit in Charon.
+#[allow(clippy::vec_init_then_push)]
 pub fn payments(pool: ManaPool, cost: ManaCost) -> Vec<ManaPool> {
     let mut reserved = ManaPool::empty();
     let mut i = 0;
@@ -149,10 +151,11 @@ pub fn payments(pool: ManaPool, cost: ManaCost) -> Vec<ManaPool> {
         reserved.amounts[i] = cost.symbols[i];
         i += 1;
     }
-    let mut frontier = vec![PartialPayment {
+    let mut frontier = Vec::new();
+    frontier.push(PartialPayment {
         payment: reserved,
         remaining: cost.generic,
-    }];
+    });
     let mut kind = 0;
     while kind < 6 {
         frontier = expand_kind(pool, frontier, kind);
