@@ -5,7 +5,6 @@ open Aeneas Aeneas.Std mtg_engine
 namespace OpeningAPI
 open Opening OpeningActions OpeningRound OpeningTransition OpeningInvariant
 
-deriving instance DecidableEq for Player
 deriving instance DecidableEq for Phase
 
 @[simp] theorem player_ne (p q : Player) :

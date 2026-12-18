@@ -6279,6 +6279,62 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Acceptance if and only if the complete announced payment is legal. Component only: not yet used by Game and not whole-game stack refinement."
+    },
+    {
+      "theorem": "InteractionManaMenu.loop_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.mana_actions_loop"
+      ],
+      "specs": [
+        "InteractionManaMenu.menu"
+      ],
+      "assumptions": [
+        "At most 40 battlefield objects; battlefield card identities below 34."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact deciding-player mana activation menu, including tapped-land and overflow exclusion. Component refinement; initialized gameplay preservation remains pending."
+    },
+    {
+      "theorem": "InteractionManaMenu.game_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.mana_actions"
+      ],
+      "specs": [
+        "InteractionManaMenu.menu"
+      ],
+      "assumptions": [
+        "At most 40 battlefield objects; battlefield card identities below 34."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact deciding-player mana activation menu, including tapped-land and overflow exclusion. Component refinement; initialized gameplay preservation remains pending."
+    },
+    {
+      "theorem": "InteractionManaMenu.mana_source_index",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop2"
+      ],
+      "specs": [
+        "InteractionManaMenu.menu"
+      ],
+      "assumptions": [
+        "At most 40 battlefield objects; the chosen identifier exists. selected_source additionally requires unique object identifiers."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total actual mana-source search and eligibility of the selected object. Conditional component; whole-game invariant preservation remains pending."
+    },
+    {
+      "theorem": "InteractionManaMenu.selected_source",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop2"
+      ],
+      "specs": [
+        "InteractionManaMenu.menu"
+      ],
+      "assumptions": [
+        "At most 40 battlefield objects; the chosen identifier exists. selected_source additionally requires unique object identifiers."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total actual mana-source search and eligibility of the selected object. Conditional component; whole-game invariant preservation remains pending."
     }
   ],
   "upstream_identifiers": [
