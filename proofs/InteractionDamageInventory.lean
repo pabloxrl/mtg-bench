@@ -9,8 +9,8 @@ open InteractionResolutionState InteractionInventory InteractionInventoryResolut
 /-- Actual damage resolution adds exactly the resolved card to its controller's
     inventory; damage, simultaneous removal, pruning and life finishing preserve
     all other cards. Intermediate structural domains remain explicit here. -/
-def objectIds (g : Game) : List Nat :=
-  g.seats[0].board.val.map (fun p => p.id.val) ++ g.seats[1].board.val.map (fun p => p.id.val)
+def objectKeys (g : Game) : List (Nat × Nat) :=
+  g.seats[0].board.val.map (fun p => (p.id.val, p.card.val)) ++ g.seats[1].board.val.map (fun p => (p.id.val, p.card.val))
 
 def ResolutionFrame (before after : Game) : Prop :=
   after.next_id = before.next_id ∧ after.stack = before.stack ∧
@@ -18,7 +18,7 @@ def ResolutionFrame (before after : Game) : Prop :=
       (TwoDeck.atPlayer before.seats (TwoDeck.player p)).hand ∧
     (TwoDeck.atPlayer after.seats (TwoDeck.player p)).library =
       (TwoDeck.atPlayer before.seats (TwoDeck.player p)).library) ∧
-  (objectIds after).Sublist (objectIds before)
+  (objectKeys after).Sublist (objectKeys before)
 
 theorem resolves_full (g after : Game) (spell : StackSpell) (first second : U16)
     (hc : spell.card.val < 37)
@@ -114,11 +114,11 @@ theorem resolves_full (g after : Game) (spell : StackSpell) (first second : U16)
       cases p <;> cases hc : spell.controller <;>
         simp [cleared, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq,
           hh0, hh1, hlib0, hlib1, hs0, hs1, actorIndex, hc]
-    · have sub0 := (List.filter_sublist (p := fun p => !(AdvancedDeaths.dead (Array.repeat 80#usize false) p)) (l := s0.board.val)).map (fun p => p.id.val)
-      have sub1 := (List.filter_sublist (p := fun p => !(AdvancedDeaths.dead (Array.repeat 80#usize false) p)) (l := s1.board.val)).map (fun p => p.id.val)
+    · have sub0 := (List.filter_sublist (p := fun p => !(AdvancedDeaths.dead (Array.repeat 80#usize false) p)) (l := s0.board.val)).map (fun p => (p.id.val, p.card.val))
+      have sub1 := (List.filter_sublist (p := fun p => !(AdvancedDeaths.dead (Array.repeat 80#usize false) p)) (l := s1.board.val)).map (fun p => (p.id.val, p.card.val))
       have joined := sub0.append sub1
       cases hc : spell.controller <;>
-        simpa [objectIds, cleared, Array.set_val_eq, hb0, hb1, AdvancedDeaths.survivors,
+        simpa [objectKeys, cleared, Array.set_val_eq, hb0, hb1, AdvancedDeaths.survivors,
           hs0, hs1, actorIndex, TwoDeck.atPlayer, TwoDeck.player, hc] using joined
   step as ⟨s0, hs0⟩
   rw [hs0]
@@ -239,25 +239,25 @@ theorem preserves_full (decks : Player → cards.Deck) (g : Game)
         exact ⟨fields.1.trans ef.1, fields.2.trans ef.2.1⟩
       · have ef := frame.2 1
         exact ⟨fields.1.trans ef.1, fields.2.trans ef.2.1⟩
-    · have same : objectIds after = objectIds input := by
+    · have same : objectKeys after = objectKeys input := by
         have seat_ids (before after : Seat) (id : U8) (amount : U16)
             (he : InteractionCreatureTargets.SeatEffect before after id amount) :
-            after.board.val.map (fun p => p.id.val) = before.board.val.map (fun p => p.id.val) := by
-          have mapped := congrArg (List.map TwoDeck.Permanent.id) he.2.2.2.2
+            after.board.val.map (fun p => (p.id.val, p.card.val)) = before.board.val.map (fun p => (p.id.val, p.card.val)) := by
+          have mapped := congrArg (List.map (fun p : TwoDeck.Permanent => (p.id, p.card))) he.2.2.2.2
           simpa [List.map_map, Function.comp_def, TwoDeck.permanent, InteractionCreatureDamage.marked] using mapped
         have target_ids (g r : Game) (target : Target) (amount : U16)
-            (he : InteractionCreatureTargets.Effect g target amount r) : objectIds r = objectIds g := by
+            (he : InteractionCreatureTargets.Effect g target amount r) : objectKeys r = objectKeys g := by
           cases target with
           | Player p =>
             obtain ⟨life, hl, hr⟩ := he
             subst r
-            cases p <;> simp [objectIds, OpeningTransition.actorIndex, Array.set_val_eq, TwoDeck.atPlayer, TwoDeck.player]
+            cases p <;> simp [objectKeys, OpeningTransition.actorIndex, Array.set_val_eq, TwoDeck.atPlayer, TwoDeck.player]
           | Creature id =>
             simp only [InteractionCreatureTargets.Effect] at he
             split at he
             · obtain ⟨s0, s1, hr, h0, h1⟩ := he
               subst r
-              simp [objectIds, Array.set_val_eq, seat_ids _ _ _ _ h0, seat_ids _ _ _ _ h1]
+              simp [objectKeys, Array.set_val_eq, seat_ids _ _ _ _ h0, seat_ids _ _ _ _ h1]
             · subst r; rfl
         cases ht : spell.targets <;> simp only [InteractionEffects.Effects, ht] at effect
         case None => subst after; rfl

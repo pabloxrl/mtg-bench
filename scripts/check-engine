@@ -185,6 +185,7 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/InteractionObjectBudget.olean" "$root/proofs/InteractionObjectBudget.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionDamageBudget.olean" "$root/proofs/InteractionDamageBudget.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionIdentity.olean" "$root/proofs/InteractionIdentity.lean"
+  lean --root="$root/proofs" -o "$root/proofs/InteractionSupportedBoards.olean" "$root/proofs/InteractionSupportedBoards.lean"
   lean --root="$root/proofs" -o "$root/proofs/TurnMenus.olean" "$root/proofs/TurnMenus.lean"
   lean --root="$root/proofs" -o "$root/proofs/TurnCleanup.olean" "$root/proofs/TurnCleanup.lean"
   lean --root="$root/proofs" -o "$root/proofs/TurnAPI.olean" "$root/proofs/TurnAPI.lean"

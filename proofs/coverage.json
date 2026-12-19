@@ -8083,7 +8083,7 @@
         "Conserved input decks, exact LIFO pop, damage ability/domain/budget and combat bounds."
       ],
       "status": "proved-refinement",
-      "scope": "Complete damage resolver preserves inventories and exact remaining stack, hands, libraries and next-ID counter. Surviving global object IDs form a subsequence of the original IDs."
+      "scope": "Complete damage resolver preserves inventories and exact remaining stack, hands, libraries and next-ID counter. Surviving global object ID/card pairs form a subsequence of the original objects."
     },
     {
       "theorem": "InteractionDamageBudget.preserves",
@@ -8336,6 +8336,66 @@
       ],
       "status": "proved-refinement",
       "scope": "Legal PlayLand membership derives sorcery timing, unused land play, deciding-player hand selection and permanent registry boundary."
+    },
+    {
+      "theorem": "InteractionSupportedBoards.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual constructor with fixed forty-card decks."
+      ],
+      "status": "proved-refinement",
+      "scope": "Initializes the supported permanent registry boundary for both battlefields."
+    },
+    {
+      "theorem": "InteractionSupportedBoards.creature",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported battlefields, conserved decks, allocation budget, exact LIFO pop and non-damage spell."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature resolution preserves permanent support; the extracted catalog excludes internal damage spells from this allocation branch."
+    },
+    {
+      "theorem": "InteractionSupportedBoards.land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported battlefields, conserved decks, allocation budget, live main phase without priority-point override and actual legal land membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual land application preserves permanent support, deriving hand bounds/index, priority holder, selected card support and allocation capacity from legal menu and initialized invariants."
+    },
+    {
+      "theorem": "InteractionSupportedBoards.damage",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported battlefields, conserved decks, exact LIFO pop, damage ability/domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Complete actual damage resolution preserves supported battlefield cards through an ID/card-pair subsequence of original objects."
+    },
+    {
+      "theorem": "InteractionSupportedBoards.resolver",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported battlefields, conserved decks, allocation budget, exact LIFO pop, conditional damage domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Unified actual creature/damage resolver preserves the permanent registry boundary."
     }
   ],
   "upstream_identifiers": [

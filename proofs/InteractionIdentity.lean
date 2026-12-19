@@ -139,7 +139,10 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Fresh r ⦄ := by
   apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved rest spell hs a b hab hd hcs hblocks)
   intro r hr
-  exact retained g r h hr.2.1 hr.2.2.2.2
+  apply retained g r h hr.2.1
+  have sub := hr.2.2.2.2.map Prod.fst
+  simpa [ids, InteractionDamageInventory.objectKeys, InteractionStack.popped,
+    List.map_append, List.map_map, Function.comp_def] using sub
 
 @[step] theorem resolver (decks : Player → cards.Deck) (g : Game)
     (h : Fresh g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
