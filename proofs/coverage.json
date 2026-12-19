@@ -7284,6 +7284,174 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second pass pops exactly one last stack object and applies resolution before returning decision ownership to the active player. Resolver conditions remain explicit."
+    },
+    {
+      "theorem": "InteractionPass.advances",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game, actual Pass menu membership, holder, prior pass, empty stack and supplied advancement contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Second pass empties both pools and advances the window; downstream contract remains explicit."
+    },
+    {
+      "theorem": "InteractionBoundaries.main_one",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.main_two",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.no_attackers",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.blockers",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.upkeep",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.first_upkeep",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.draw",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.beginning_combat",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.after_damage",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.after_blockers",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.after_first_damage",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.end_combat",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionBoundaries.end_step",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Specified priority point/phase; upkeep requires draw contract; after-blockers requires begin-damage contract."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
     }
   ],
   "upstream_identifiers": [
