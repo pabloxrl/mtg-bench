@@ -4688,7 +4688,7 @@
         "Initialized reachable damage-step domain."
       ],
       "status": "proved-refinement",
-      "scope": "Covers pending, normal, early-terminal, early-pending and early-normal branches; state-based removal precedes surviving normal-step participation."
+      "scope": "One checked damage step ends in pending allocations, terminal combat completion, or an explicit response window after survivor pruning; preserves the window-aware life bound."
     },
     {
       "theorem": "CombatFinish.finish_blocks",
@@ -4696,14 +4696,13 @@
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "DeploymentInvariant.Inv",
-        "CombatFinish.Advance"
+        "CombatFinish.Started"
       ],
       "assumptions": [
-        "Invariant, Block and no outcome."
+        "Live game, exact legal action mask, and FinishBlocks membership."
       ],
       "status": "proved-refinement",
-      "scope": "Exported FinishBlocks transfers actor to active player and enters Damage, then invokes the proved pending-or-resolution behavior."
+      "scope": "The declaration action opens active-player AfterBlockers priority and preserves all other game fields. Damage initialization occurs at the later empty-stack window boundary."
     },
     {
       "theorem": "CombatAssignMenu.menu",
@@ -8576,6 +8575,44 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second Pass restores the existing main-phase life bound through pool emptying and combat completion."
+    },
+    {
+      "theorem": "AdvancedFinish.finish_attacks",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game, exact legal mask and FinishAttacks membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Finishing attacker declarations opens active-player AfterAttackers priority without processing combat damage."
+    },
+    {
+      "theorem": "AdvancedFinish.after_blockers",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Block-phase game invariant, no base priority override, and restored active-player priority protocol."
+      ],
+      "status": "proved-refinement",
+      "scope": "Closing AfterBlockers initializes the actual early-participant snapshot, derives the resolver domain and performs one checked damage transition with the explicit-window life bound."
+    },
+    {
+      "theorem": "AdvancedFinish.after_blockers_pass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "AdvancedFinish.AfterPools"
+      ],
+      "assumptions": [
+        "Block-phase invariant, closed base decision, restored active-player protocol, live game, and legal second Pass in the blocker-response window."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass derives empty-stack eligibility from the invariant, empties mana, initializes the early snapshot and composes one damage transition with the window-aware life bound."
     }
   ],
   "upstream_identifiers": [

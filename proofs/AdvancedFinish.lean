@@ -1,31 +1,89 @@
 import AdvancedGameDomain
 import AdvancedBoundary
+import AdvancedCombatData
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedFinish
-open CombatInvariant CombatAPI AdvancedGameDomain
+open OpeningTransition OpeningActions InteractionCombatAdvance
 
-/-- The real FinishBlocks API action initializes the early-participant snapshot
-    and executes the checked one- or two-step transition. -/
-@[step] theorem finish_blocks {decks g} (h : Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) :
-    Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧
-      ∃ initial, initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
-        initial = {prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty} ∧
-        AdvancedAdvance.Transition initial r.2 ∧
-        TwoDeck.LifeClock (TwoDeck.abstract r.2) ⦄ := by
+/-- Finishing declarations opens active-player priority. Damage initialization
+    belongs to the later empty-stack second pass, not this declaration action. -/
+@[step] theorem finish_blocks (g : Game) (actions : alloc.vec.Vec Action)
+    (live : g.outcome = none) (menu : Game.legal_actions g = .ok actions)
+    (member : Action.FinishBlocks ∈ actions.val) :
+    Game.apply g g.actor .FinishBlocks ⦃ r =>
+      r.1 = .Ok () ∧ r.2 = opened g .AfterBlockers ⦄ := by
   unfold Game.apply
-  simp only [ho, core.option.Option.is_some, Option.isSome_none,
-    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
-  step with CombatAPI.block_domain_menu g (CombatInvariant.block_domain h hp ho) as ⟨actions,ha⟩
-  rw [OpeningActions.contains_refines]
-  have hm : Action.FinishBlocks ∈ actions.val := by simp [ha, CombatAPI.blockMenu]
-  simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
-  rw [Foundation.player_index_refines]
-  simp only [bind_ok]
-  rw [← ho]
-  step with begin_checked h hp as ⟨initial,hearly,hframe,hd⟩
-  step with AdvancedAdvance.advance initial hd as ⟨after,ht,hl⟩
-  exact ⟨initial,hearly,hframe,ht,AdvancedBoundary.clock ht hl hd.snapshot⟩
+  simp only [live, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
+    decide_false, bind_ok, menu, alloc.vec.Vec.deref]
+  rw [contains_refines]
+  simp [Slice.from_val, member, player_index_exact, Game.open_priority,
+    interaction.PriorityWindow.new, opened]
+
+@[step] theorem finish_attacks (g : Game) (actions : alloc.vec.Vec Action)
+    (live : g.outcome = none) (menu : Game.legal_actions g = .ok actions)
+    (member : Action.FinishAttacks ∈ actions.val) :
+    Game.apply g g.actor .FinishAttacks ⦃ r =>
+      r.1 = .Ok () ∧ r.2 = opened g .AfterAttackers ⦄ := by
+  unfold Game.apply
+  simp only [live, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
+    decide_false, bind_ok, menu, alloc.vec.Vec.deref]
+  rw [contains_refines]
+  simp [Slice.from_val, member, player_index_exact, Game.open_priority,
+    interaction.PriorityWindow.new, opened]
+
+/-- Closing the blocker-response window initializes the early snapshot and
+    performs one checked damage step. The prepared protocol matches the state
+    restored by an empty-stack second pass. -/
+@[step] theorem after_blockers {decks g} (h : CombatInvariant.Inv decks g)
+    (phase : g.phase = .Block) (point : g.priority_point = none)
+    (protocol : g.priority = ⟨g.active, g.active, false⟩) :
+    Game.advance_priority_window (opened g .AfterBlockers) ⦃ r =>
+      ∃ initial, initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
+        initial = {AdvancedGameDomain.prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty} ∧
+        AdvancedAdvance.Transition initial r ∧ InteractionCombatClock.Valid r ⦄ := by
+  have prepared : {opened g .AfterBlockers with phase := .Damage, priority_point := none} =
+      AdvancedGameDomain.prepare g := by
+    simp [opened, AdvancedGameDomain.prepare, ← point, ← protocol]
+  simp only [Game.advance_priority_window, opened]
+  change (do
+    let initial ← Game.begin_damage {opened g .AfterBlockers with phase := .Damage, priority_point := none}
+    Game.advance_damage initial) ⦃ r => _ ⦄
+  rw [prepared]
+  step with AdvancedGameDomain.begin_checked h phase as ⟨initial, snapshot, frame, domain⟩
+  step with AdvancedAdvance.advance initial domain as ⟨after, transition, clock⟩
+  exact ⟨initial, snapshot, frame, transition, clock⟩
+
+def waiting (g : Game) : Game :=
+  {opened g .AfterBlockers with actor := InteractionPriority.other g.active, priority := ⟨g.active, InteractionPriority.other g.active, true⟩}
+
+def AfterPools (g r : Game) : Prop :=
+      ∃ pool initial, InteractionMana.amounts pool = List.replicate 6 0 ∧
+        initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
+        initial = {AdvancedGameDomain.prepare {g with mana := Array.repeat 2#usize pool} with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty} ∧
+        AdvancedAdvance.Transition initial r ∧ InteractionCombatClock.Valid r
+
+@[step] theorem after_blockers_pass {decks g} (h : CombatInvariant.Inv decks g)
+    (phase : g.phase = .Block) (point : g.priority_point = none)
+    (protocol : g.priority = ⟨g.active, g.active, false⟩)
+    (live : g.outcome = none)
+    (actions : alloc.vec.Vec Action) (menu : Game.legal_actions (waiting g) = .ok actions)
+    (member : Action.Pass ∈ actions.val) :
+    Game.apply (waiting g) (waiting g).actor .Pass ⦃ r => r.1 = .Ok () ∧
+      AfterPools g r.2 ⦄ := by
+  have empty : g.stack.length = 0 := by
+    change g.stack.val.length = 0
+    rw [AdvancedCombatData.empty_stack h (Or.inl phase) point]
+    rfl
+  apply InteractionPass.advances (waiting g) actions (AfterPools g) live menu member rfl rfl empty
+  intro pool zero
+  have base : CombatInvariant.Inv decks {g with mana := Array.repeat 2#usize pool} :=
+    ⟨h.valid, h.budget, h.clock⟩
+  apply WP.spec_mono (after_blockers base phase point protocol)
+  intro r hr
+  obtain ⟨initial, snapshot, frame, transition, clock⟩ := hr
+  exact ⟨pool, initial, zero, snapshot, frame, transition, clock⟩
 
 end AdvancedFinish
