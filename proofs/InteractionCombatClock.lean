@@ -49,10 +49,11 @@ theorem preserves (g r : Game) (domain : AdvancedResolve.Domain g)
       · exact early_finish_preserves effect life phase hf (growth effect)
     intro p
     exact checked p
-  | normal out pending effect live normal =>
+  | normal out pruned pending effect live normal frame retained =>
     have hf : g.first_damage_step = false := (effect_frames effect).2.2.1.symm.trans normal
     have checked := normal_preserves effect life phase hf (growth effect)
     intro p
+    rw [frame]
     exact checked p
   | early out pruned pending effect live first frame retained =>
     have hf : g.first_damage_step = true := (effect_frames effect).2.2.1.symm.trans first

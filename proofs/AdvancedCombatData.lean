@@ -20,7 +20,17 @@ structure Data (decks : TwoDeck.Player → cards.Deck) (g r : Game) : Prop where
   active_life : (seatAt g g.active).life.val ≤ (seatAt r g.active).life.val
   origins : Origins g r
 
+theorem empty_stack {decks g} (h : CombatInvariant.Inv decks g)
+    (phase : g.phase = .Block ∨ g.phase = .Damage) (point : g.priority_point = none) :
+    g.stack.val = [] := by
+  rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,empty,_⟩
+  have he := empty ⟨by rcases phase with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp],
+    by rcases phase with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp],
+    by simp [TwoDeck.abstract, point]⟩
+  exact List.map_eq_nil_iff.mp he
+
 theorem initialized {decks g r} (h : CombatInvariant.Inv decks g)
+    (empty : g.stack.val = [])
     (hr : r = {AdvancedGameDomain.prepare g with early_participants := r.early_participants, first_damage_step := !r.early_participants.val.isEmpty}) :
     Data decks g r := by
   rw [hr]
@@ -28,7 +38,7 @@ theorem initialized {decks g r} (h : CombatInvariant.Inv decks g)
   · unfold Frame
     rfl
   · intro p
-    exact h.valid.1 (TwoDeck.player p)
+    simpa [TwoDeck.abstract, seatAt, empty] using h.valid.1 (TwoDeck.player p)
   · intro p
     exact List.Sublist.refl _
   · intro player q hq
@@ -61,23 +71,24 @@ theorem pruned {decks g first second} (h : Data decks g first)
   rw [h.frame]
   rfl
 
-theorem damage_actor {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) :
+theorem damage_actor {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) :
     g.actor = g.active := by
   rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,h14,_,_,_,_,_,_,_⟩
   have he := (h14 (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
     (by simp [TwoDeck.abstract,TwoDeck.phase,hp])).2
   have hn : TwoDeck.player g.actor = TwoDeck.player g.active := by
-    simpa [TwoDeck.abstract,TwoDeck.phase,hp] using he
+    simpa [TwoDeck.abstract,TwoDeck.phase,hp,point] using he
   cases ha : g.actor <;> cases hb : g.active <;> simp_all [TwoDeck.player]
 
-theorem current {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) : Data decks g g := by
-  have ha := damage_actor h hp
+theorem current {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) : Data decks g g := by
+  have ha := damage_actor h hp point
+  have empty := empty_stack h (Or.inr hp) point
   refine ⟨?_,?_,?_,h.budget,le_rfl,?_⟩
   · unfold Frame
     cases g
     simp_all
   · intro p
-    exact h.valid.1 (TwoDeck.player p)
+    simpa [TwoDeck.abstract, seatAt, empty] using h.valid.1 (TwoDeck.player p)
   · intro p
     exact List.Sublist.refl _
   · intro player q hq

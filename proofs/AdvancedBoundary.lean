@@ -9,7 +9,9 @@ theorem snapshot {g r : Game} (h : AdvancedAdvance.Transition g r)
     r.first_damage_step = true → r.early_participants.val ≠ [] := by
   cases h with
   | pending => exact hs
-  | normal out hn effect live normal => simp [opened, normal]
+  | normal out pruned hn effect live normal frame retained =>
+    rw [frame]
+    simp [opened, nextStep]
   | terminal => simp [finished]
   | early out pruned hn effect live first frame retained =>
     rw [frame]

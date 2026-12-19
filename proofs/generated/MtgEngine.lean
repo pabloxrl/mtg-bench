@@ -3775,7 +3775,7 @@ def Game.impl.outcome (self : Game) : Result (Option Outcome) := do
   ok self.outcome
 
 /-- [mtg_engine::mana_kind]:
-    Source: 'crates/engine/src/lib.rs', lines 1442:0-1448:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1443:0-1449:1 -/
 def mana_kind (card : cards.Card) : Result Std.Usize := do
   let f ← cards.Card.facts card
   match f.color with
@@ -3784,7 +3784,7 @@ def mana_kind (card : cards.Card) : Result Std.Usize := do
   | cards.Color.Red => ok 3#usize
 
 /-- [mtg_engine::{mtg_engine::Game}::mana_actions]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-1283:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 1:0-1284:9 -/
 @[rust_loop_body]
 def Game.mana_actions_loop.body
   (p : Player) (a : Array interaction.ManaPool 2#usize) (seat : Seat)
@@ -3820,7 +3820,7 @@ def Game.mana_actions_loop.body
   else ok (done actions)
 
 /-- [mtg_engine::{mtg_engine::Game}::mana_actions]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-1283:9 -/
+    Source: 'crates/engine/src/lib.rs', lines 1:0-1284:9 -/
 @[rust_loop]
 def Game.mana_actions_loop
   (p : Player) (a : Array interaction.ManaPool 2#usize) (seat : Seat)
@@ -3832,7 +3832,7 @@ def Game.mana_actions_loop
     (actions, i)
 
 /-- [mtg_engine::{mtg_engine::Game}::mana_actions]:
-    Source: 'crates/engine/src/lib.rs', lines 1268:4-1285:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1269:4-1286:5 -/
 def Game.mana_actions (self : Game) : Result (alloc.vec.Vec Action) := do
   let i ← Player.index self.actor
   let seat ← Array.index_usize self.seats i
@@ -3849,7 +3849,7 @@ def registry.CardType.Insts.CoreCmpPartialEqCardType.eq
   ok (self1 = other1)
 
 /-- [mtg_engine::add_second_choices]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1429:4-1439:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1430:4-1440:5 -/
 @[rust_loop_body]
 def add_second_choices_loop.body
   (hand : Std.Usize) (payment : interaction.ManaPool) (first : Target)
@@ -3875,7 +3875,7 @@ def add_second_choices_loop.body
   else ok (done actions)
 
 /-- [mtg_engine::add_second_choices]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1429:4-1439:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1430:4-1440:5 -/
 @[rust_loop]
 def add_second_choices_loop
   (actions : alloc.vec.Vec Action) (hand : Std.Usize)
@@ -3889,7 +3889,7 @@ def add_second_choices_loop
     (actions, b)
 
 /-- [mtg_engine::add_second_choices]:
-    Source: 'crates/engine/src/lib.rs', lines 1421:0-1440:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1422:0-1441:1 -/
 @[reducible]
 def add_second_choices
   (actions : alloc.vec.Vec Action) (hand : Std.Usize)
@@ -3899,7 +3899,7 @@ def add_second_choices
   add_second_choices_loop actions hand payment first targets 0#usize
 
 /-- [mtg_engine::add_target_choices]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1407:4-1419:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1408:4-1420:5 -/
 @[rust_loop_body]
 def add_target_choices_loop.body
   (hand : Std.Usize) (payment : interaction.ManaPool) (two : Bool)
@@ -3922,7 +3922,7 @@ def add_target_choices_loop.body
   else ok (done actions)
 
 /-- [mtg_engine::add_target_choices]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1407:4-1419:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1408:4-1420:5 -/
 @[rust_loop]
 def add_target_choices_loop
   (actions : alloc.vec.Vec Action) (hand : Std.Usize)
@@ -3936,7 +3936,7 @@ def add_target_choices_loop
     (actions, a)
 
 /-- [mtg_engine::add_target_choices]:
-    Source: 'crates/engine/src/lib.rs', lines 1399:0-1420:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1400:0-1421:1 -/
 @[reducible]
 def add_target_choices
   (actions : alloc.vec.Vec Action) (hand : Std.Usize)
@@ -3946,7 +3946,7 @@ def add_target_choices
   add_target_choices_loop actions hand payment two targets 0#usize
 
 /-- [mtg_engine::add_paid_casts]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1345:4-1351:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1346:4-1352:5 -/
 @[rust_loop_body]
 def add_paid_casts_loop.body
   (hand : Std.Usize) (choices : alloc.vec.Vec interaction.ManaPool)
@@ -3966,7 +3966,7 @@ def add_paid_casts_loop.body
   else ok (done actions)
 
 /-- [mtg_engine::add_paid_casts]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1345:4-1351:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1346:4-1352:5 -/
 @[rust_loop]
 def add_paid_casts_loop
   (actions : alloc.vec.Vec Action) (hand : Std.Usize)
@@ -3978,7 +3978,7 @@ def add_paid_casts_loop
     (actions, i)
 
 /-- [mtg_engine::add_paid_casts]:
-    Source: 'crates/engine/src/lib.rs', lines 1337:0-1352:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1338:0-1353:1 -/
 def add_paid_casts
   (actions : alloc.vec.Vec Action) (pool : interaction.ManaPool)
   (cost : registry.ManaCost) (hand : Std.Usize) :
@@ -3988,7 +3988,7 @@ def add_paid_casts
   add_paid_casts_loop actions hand choices 0#usize
 
 /-- [mtg_engine::add_card_casts]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1391:12-1394:13 -/
+    Source: 'crates/engine/src/lib.rs', lines 1392:12-1395:13 -/
 @[rust_loop_body]
 def add_card_casts_loop.body
   (hand : Std.Usize) (targets : Slice Target) (second : Std.U16)
@@ -4010,7 +4010,7 @@ def add_card_casts_loop.body
   else ok (done actions)
 
 /-- [mtg_engine::add_card_casts]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1391:12-1394:13 -/
+    Source: 'crates/engine/src/lib.rs', lines 1392:12-1395:13 -/
 @[rust_loop]
 def add_card_casts_loop
   (actions : alloc.vec.Vec Action) (hand : Std.Usize) (targets : Slice Target)
@@ -4024,7 +4024,7 @@ def add_card_casts_loop
     (actions, p)
 
 /-- [mtg_engine::add_card_casts]:
-    Source: 'crates/engine/src/lib.rs', lines 1380:0-1398:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1381:0-1399:1 -/
 def add_card_casts
   (actions : alloc.vec.Vec Action) (pool : interaction.ManaPool)
   (card : cards.Card) (hand : Std.Usize) (targets : Slice Target) :
@@ -4042,7 +4042,7 @@ def add_card_casts
     add_paid_casts actions pool f.cost hand
 
 /-- [mtg_engine::add_hand_casts]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-1368:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1:0-1369:5 -/
 @[rust_loop_body]
 def add_hand_casts_loop.body
   (hand_cards : Slice cards.Card) (pool : interaction.ManaPool)
@@ -4076,7 +4076,7 @@ def add_hand_casts_loop.body
   else ok (done actions)
 
 /-- [mtg_engine::add_hand_casts]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1:0-1368:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1:0-1369:5 -/
 @[rust_loop]
 def add_hand_casts_loop
   (hand_cards : Slice cards.Card) (pool : interaction.ManaPool)
@@ -4090,7 +4090,7 @@ def add_hand_casts_loop
     (actions, hand)
 
 /-- [mtg_engine::add_hand_casts]:
-    Source: 'crates/engine/src/lib.rs', lines 1354:0-1369:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1355:0-1370:1 -/
 @[reducible]
 def add_hand_casts
   (hand_cards : Slice cards.Card) (pool : interaction.ManaPool)
@@ -4100,7 +4100,7 @@ def add_hand_casts
   add_hand_casts_loop hand_cards pool sorcery targets actions 0#usize
 
 /-- [mtg_engine::append_creature_targets]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1372:4-1378:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1373:4-1379:5 -/
 @[rust_loop_body]
 def append_creature_targets_loop.body
   (board : Slice Permanent) (targets : alloc.vec.Vec Target) (i : Std.Usize) :
@@ -4122,7 +4122,7 @@ def append_creature_targets_loop.body
   else ok (done targets)
 
 /-- [mtg_engine::append_creature_targets]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1372:4-1378:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1373:4-1379:5 -/
 @[rust_loop]
 def append_creature_targets_loop
   (board : Slice Permanent) (targets : alloc.vec.Vec Target) (i : Std.Usize) :
@@ -4133,7 +4133,7 @@ def append_creature_targets_loop
     (targets, i)
 
 /-- [mtg_engine::append_creature_targets]:
-    Source: 'crates/engine/src/lib.rs', lines 1370:0-1379:1 -/
+    Source: 'crates/engine/src/lib.rs', lines 1371:0-1380:1 -/
 @[reducible]
 def append_creature_targets
   (board : Slice Permanent) (targets : alloc.vec.Vec Target) :
@@ -5986,7 +5986,7 @@ def Game.resolve_spell (self : Game) (spell : StackSpell) : Result Game := do
     ok { self with seats := a, next_id := i }
 
 /-- [mtg_engine::{mtg_engine::Game}::open_priority]:
-    Source: 'crates/engine/src/lib.rs', lines 1217:4-1221:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1218:4-1222:5 -/
 def Game.open_priority
   (self : Game) (point : PriorityPoint) : Result Game := do
   let pw ← interaction.PriorityWindow.new self.active
@@ -5998,7 +5998,7 @@ def Game.open_priority
     }
 
 /-- [mtg_engine::{mtg_engine::Game}::cleanup]:
-    Source: 'crates/engine/src/lib.rs', lines 1286:4-1300:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1287:4-1301:5 -/
 def Game.cleanup (self : Game) : Result Game := do
   let i ← Player.index self.active
   let s ← Array.index_usize self.seats i
@@ -6033,7 +6033,7 @@ def Game.cleanup (self : Game) : Result Game := do
       } PriorityPoint.Upkeep
 
 /-- [mtg_engine::{mtg_engine::Game}::draw_for_turn]:
-    Source: 'crates/engine/src/lib.rs', lines 1301:4-1312:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1302:4-1313:5 -/
 def Game.draw_for_turn (self : Game) : Result Game := do
   let i ← Player.index self.active
   let (seat, index_mut_back) ← Array.index_mut_usize self.seats i
@@ -6056,7 +6056,7 @@ def Game.draw_for_turn (self : Game) : Result Game := do
     ok { self with seats := a, phase := Phase.Main1 }
 
 /-- [mtg_engine::{mtg_engine::Game}::finish_combat]:
-    Source: 'crates/engine/src/lib.rs', lines 1209:4-1216:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1210:4-1217:5 -/
 def Game.finish_combat (self : Game) : Result Game := do
   ok
     {
@@ -6374,7 +6374,7 @@ def Game.resolve_damage_step (self : Game) : Result Game := do
   else ok { self with seats := a5 }
 
 /-- [mtg_engine::{mtg_engine::Game}::advance_damage]:
-    Source: 'crates/engine/src/lib.rs', lines 1194:4-1208:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1194:4-1209:5 -/
 def Game.advance_damage (self : Game) : Result Game := do
   let o ← Game.pending_damage self
   let b := core.option.Option.is_some o
@@ -6391,7 +6391,9 @@ def Game.advance_damage (self : Game) : Result Game := do
         let self2 ←
           Game.surviving_combat { self1 with first_damage_step := false }
         Game.open_priority self2 PriorityPoint.AfterFirstDamage
-      else Game.open_priority self1 PriorityPoint.AfterDamage
+      else
+        let self2 ← Game.surviving_combat self1
+        Game.open_priority self2 PriorityPoint.AfterDamage
 
 /-- [mtg_engine::{mtg_engine::Game}::begin_damage]: loop body 1:
     Source: 'crates/engine/src/lib.rs', lines 1104:12-1111:13 -/
@@ -6565,7 +6567,7 @@ def Game.begin_damage (self : Game) : Result Game := do
   ok { self with first_damage_step := (¬ b), early_participants := v }
 
 /-- [mtg_engine::{mtg_engine::Game}::advance_priority_window]:
-    Source: 'crates/engine/src/lib.rs', lines 1222:4-1267:5 -/
+    Source: 'crates/engine/src/lib.rs', lines 1223:4-1268:5 -/
 def Game.advance_priority_window (self : Game) : Result Game := do
   match self.priority_point with
   | none =>
@@ -7327,7 +7329,7 @@ def Game.apply
           self.phase), self)
 
 /-- [mtg_engine::{mtg_engine::Game}::check_invariants]: loop body 0:
-    Source: 'crates/engine/src/lib.rs', lines 1318:8-1321:9
+    Source: 'crates/engine/src/lib.rs', lines 1319:8-1322:9
     Visibility: public -/
 @[rust_loop_body]
 def Game.check_invariants_loop.body
@@ -7350,7 +7352,7 @@ def Game.check_invariants_loop.body
   else ok (done (self.seats, self.turn, self.next_id, stacked))
 
 /-- [mtg_engine::{mtg_engine::Game}::check_invariants]: loop 0:
-    Source: 'crates/engine/src/lib.rs', lines 1318:8-1321:9
+    Source: 'crates/engine/src/lib.rs', lines 1319:8-1322:9
     Visibility: public -/
 @[rust_loop]
 def Game.check_invariants_loop
@@ -7363,7 +7365,7 @@ def Game.check_invariants_loop
     (stacked, i)
 
 /-- [mtg_engine::{mtg_engine::Game}::check_invariants]:
-    Source: 'crates/engine/src/lib.rs', lines 1314:4-1333:5
+    Source: 'crates/engine/src/lib.rs', lines 1315:4-1334:5
     Visibility: public -/
 def Game.check_invariants
   (self : Game) : Result (core.result.Result Unit errors.InvariantError) := do

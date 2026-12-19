@@ -18,10 +18,12 @@ inductive Transition (g : Game) : Game → Prop where
   | terminal (resolved : Game) (hn : AdvancedPending.Next g none)
       (effect : AdvancedResolve.Effect g resolved) (over : resolved.outcome ≠ none) :
       Transition g (finished resolved)
-  | normal (resolved : Game) (hn : AdvancedPending.Next g none)
+  | normal (resolved pruned : Game) (hn : AdvancedPending.Next g none)
       (effect : AdvancedResolve.Effect g resolved) (live : resolved.outcome = none)
-      (normal : resolved.first_damage_step = false) :
-      Transition g (opened resolved .AfterDamage)
+      (normal : resolved.first_damage_step = false)
+      (frame : pruned = {nextStep resolved with combat := pruned.combat})
+      (retained : pruned.combat.val.map TwoDeck.combat = entries (nextStep resolved) resolved.combat.val) :
+      Transition g (opened pruned .AfterDamage)
   | early (resolved pruned : Game) (hn : AdvancedPending.Next g none)
       (effect : AdvancedResolve.Effect g resolved) (live : resolved.outcome = none)
       (first : resolved.first_damage_step = true)
@@ -51,9 +53,19 @@ inductive Transition (g : Game) : Game → Prop where
       simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
       cases hf : resolved.first_damage_step with
       | false =>
-        simp only [Bool.false_eq_true, ↓reduceIte, Game.open_priority,
-          interaction.PriorityWindow.new, bind_ok, WP.spec_ok]
-        exact Transition.normal resolved hp he ho hf
+        simp only [Bool.false_eq_true, ↓reduceIte]
+        have basic := effect_basic_domain he h.toDomain
+        have combat := effect_combat he
+        have retain := AdvancedSurvivors.retain resolved
+          (by simpa [nextStep, combat] using h.combat_bound)
+          basic.boards basic.unique
+          (by intro c hc; change c ∈ resolved.combat.val at hc; rw [combat] at hc; exact (h.entries c hc).1)
+        have same : nextStep resolved = resolved := by simp [nextStep, ← hf]
+        step with retain as ⟨pruned, frame, retained⟩
+        simp only [Game.open_priority, interaction.PriorityWindow.new, bind_ok, WP.spec_ok]
+        apply Transition.normal resolved pruned hp he ho hf
+        · simpa only [same] using frame
+        · simpa only [same] using retained
       | true =>
         simp only [↓reduceIte]
         have basic := effect_basic_domain he h.toDomain

@@ -33,7 +33,7 @@ theorem capacity {decks g} (h : Inv decks g) (p : Player) :
 theorem blockers_bound {decks s} (h : TwoDeck.Valid decks s) :
     (s.combat.flatMap TwoDeck.Combat.blockers).length ≤ (s.seats (TwoDeck.other s.active)).board.length := by
   have hn : (s.combat.flatMap TwoDeck.Combat.blockers).Nodup := by
-    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_⟩
+    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_⟩
     exact hn
   have hs : s.combat.flatMap TwoDeck.Combat.blockers ⊆
       (s.seats (TwoDeck.other s.active)).board.map TwoDeck.Permanent.id := by
@@ -104,10 +104,10 @@ theorem domain {decks g} (h : Inv decks g) (hp : g.phase = .Damage) : AdvancedAd
   · intro c hm
     exact (CombatPending.assignment_bound h c hm).2
 
-/-- Safety conditions for actual two-step execution follow from the initialized
+/-- Safety conditions for actual one-step execution with response windows follow from the initialized
     game invariant; callers do not supply a separate ledger or second-step domain. -/
 @[step] theorem advance {decks g} (h : Inv decks g) (hp : g.phase = .Damage) :
-    Game.advance_damage g ⦃ r => AdvancedAdvance.Transition g r ∧ AdvancedClock.LifeValid r ⦄ :=
+    Game.advance_damage g ⦃ r => AdvancedAdvance.Transition g r ∧ InteractionCombatClock.Valid r ⦄ :=
   AdvancedAdvance.advance g (domain h hp)
 
 abbrev prepare (g : Game) : Game := {g with phase := .Damage, actor := g.active}

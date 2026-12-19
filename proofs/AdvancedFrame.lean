@@ -30,7 +30,9 @@ theorem pruned {g r : Game} (h : AdvancedAdvance.Pruned g r) : Frame g r := by
 theorem advance {g r : Game} (h : AdvancedAdvance.Transition g r) : Frame g r := by
   cases h with
   | pending => exact ⟨rfl,fun _ => rfl⟩
-  | normal out hn effect live normal => exact resolution (r := out) effect
+  | normal out pruned hn effect live normal frame retained =>
+    rw [frame]
+    exact resolution (r := out) effect
   | terminal out hn effect over => exact resolution (r := out) effect
   | early out pruned hn effect live first frame retained =>
     rw [frame]
@@ -52,7 +54,8 @@ theorem control {g r} (h : AdvancedAdvance.Transition g r)
     (actor : g.actor = g.active) : Control g r := by
   cases h with
   | pending => exact ⟨rfl,rfl,rfl,rfl⟩
-  | normal out hn effect live normal =>
+  | normal out pruned hn effect live normal frame retained =>
+    rw [frame]
     have hf := resolution_control effect
     exact ⟨hf.2.1.trans actor.symm, hf.2⟩
   | terminal out hn effect over =>

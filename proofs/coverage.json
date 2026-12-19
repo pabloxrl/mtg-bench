@@ -6576,7 +6576,7 @@
         "AdvancedAdvance.Domain, derived for initialized reachable combat."
       ],
       "status": "proved-refinement",
-      "scope": "Pending allocations or one simultaneous damage step followed by terminal combat completion, AfterDamage priority, or survivor pruning and AfterFirstDamage priority; preserves the explicit-window life bound."
+      "scope": "Pending allocations or one simultaneous damage step followed by terminal combat completion or survivor pruning and AfterDamage/AfterFirstDamage priority; preserves the explicit-window life bound."
     },
     {
       "theorem": "AdvancedAllocationLegality.initialized",
@@ -8515,7 +8515,7 @@
         "AdvancedResolve.Domain and bounded damage allocations; whole-game preservation remains a separate obligation."
       ],
       "status": "proved-refinement",
-      "scope": "Actual damage advancement performs one simultaneous step and opens the corresponding explicit priority window, with terminal combat completion and first-step survivor pruning."
+      "scope": "Actual damage advancement performs one simultaneous step, prunes dead combat references before either live response window, and finishes combat on a terminal result."
     },
     {
       "theorem": "InteractionCombatClock.advance",

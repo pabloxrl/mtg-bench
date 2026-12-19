@@ -1347,6 +1347,8 @@ fn combat_priority_separates_declarations_and_damage_steps() {
     // State-based actions occur before the next player receives priority.
     assert!(g.permanent(Player::One, attacker).is_none());
     assert!(g.permanent(Player::Two, blocker).is_none());
+    assert!(g.combat.is_empty());
+    assert!(g.observe(g.actor()).combat.is_empty());
     close(&mut g, PriorityPoint::AfterDamage);
     close(&mut g, PriorityPoint::EndCombat);
     assert_eq!(g.phase, Phase::Main2);
@@ -1414,4 +1416,32 @@ fn stack_pop_is_lifo_and_empty_stack_is_unchanged() {
     assert!(stack.is_empty());
     assert_eq!(pop_spell(&mut stack), None);
     assert!(stack.is_empty());
+}
+
+#[test]
+fn normal_damage_priority_keeps_living_attackers_and_blocked_history() {
+    let mut g = ready();
+    let attacker = put(&mut g, Player::One, "Giant Spider");
+    let blocker = put(&mut g, Player::Two, "Grizzly Bears");
+    g.phase = Phase::Damage;
+    g.seats[0].board.last_mut().unwrap().tapped = true;
+    g.combat.push(Combat {
+        attacker,
+        blockers: vec![blocker],
+        blocked: true,
+        assigned: vec![2],
+        assigned_player: 0,
+    });
+    g.advance_damage();
+    assert_eq!(g.priority_point, Some(PriorityPoint::AfterDamage));
+    assert_eq!(g.actor(), Player::One);
+    assert_eq!(g.permanent(Player::One, attacker).unwrap().damage, 2);
+    assert!(g.permanent(Player::Two, blocker).is_none());
+    let observed = g.observe(g.actor());
+    assert_eq!(observed.combat.len(), 1);
+    assert_eq!(observed.combat[0].attacker, attacker);
+    assert!(observed.combat[0].blocked);
+    assert!(observed.combat[0].blockers.is_empty());
+    assert!(observed.combat[0].assigned.is_empty());
+    assert_eq!(g.seats[1].life, 20);
 }

@@ -1203,6 +1203,7 @@ impl Game {
             self.surviving_combat();
             self.open_priority(PriorityPoint::AfterFirstDamage);
         } else {
+            self.surviving_combat();
             self.open_priority(PriorityPoint::AfterDamage);
         }
     }
