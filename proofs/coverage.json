@@ -7476,6 +7476,18 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual damage resolver discharges both lethal-removal operations and combat pruning from structural conditions, preserves active player/stack/mana/priority, leaves no lethal battlefield survivor, and computes life outcomes including simultaneous-loss draw. Effect and reachable-domain initialization/preservation remain explicit."
+    },
+    {
+      "theorem": "InteractionCreatureDamage.scan",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Valid selected seat, selected battlefield length at most 40, and no u16 overflow for each matching object damage addition."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature-damage inner scan increments exactly matching IDs, preserves all other permanent fields, selected seat nonbattlefield fields and every other game field. Outer two-seat iteration and reachable overflow bounds remain separate obligations."
     }
   ],
   "upstream_identifiers": [
