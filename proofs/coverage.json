@@ -7676,6 +7676,76 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual resolving second pass preserves protocol after checked creature/damage resolution, including life outcomes."
+    },
+    {
+      "theorem": "InteractionInventory.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Actual constructor initializes per-player deck inventory including owned stack cards."
+    },
+    {
+      "theorem": "InteractionInventory.targeted_cast_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, live game, holder, actual targeted-cast menu membership, valid hand index and payment."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted casting preserves both forty-card inventories; hand/card/stack bounds derive from conservation."
+    },
+    {
+      "theorem": "InteractionInventory.creature_cast_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, live game, holder, actual creature-cast menu membership, valid hand index and payment."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature casting preserves both forty-card inventories; hand/card/stack bounds derive from conservation."
+    },
+    {
+      "theorem": "InteractionInventory.first_pass_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, live game, actual Pass menu membership, holder and no preceding pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual first pass preserves per-player inventory."
+    },
+    {
+      "theorem": "InteractionInventory.controller_grave_room",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory and existing stack-object membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "A stack object reserves space in its controller graveyard within the forty-card inventory."
+    },
+    {
+      "theorem": "InteractionInventory.stack_supported",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory and existing stack-object membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Stack definition bounds derive from the supported deck inventory, including the internal fixture."
     }
   ],
   "upstream_identifiers": [
