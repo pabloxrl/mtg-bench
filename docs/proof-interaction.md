@@ -87,3 +87,8 @@ component proofs and do not establish whole-game or reference-engine support.
 - Complete full exact-candidate verification, fresh independent review and a
   verified PR for the separate integration controller. Component checks are
   not a delivery receipt.
+
+`InteractionPaymentConservation.lean` proves that actual per-kind payment
+expansion preserves the sum of payment quantities and remaining generic budget,
+under explicit affordability and capacity premises. This does not yet prove
+full payment enumeration soundness or completeness.

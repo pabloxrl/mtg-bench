@@ -6554,6 +6554,18 @@
       ],
       "status": "proved-refinement",
       "scope": "Generic cost at most six; arbitrary representable pool. Totality, affordability and capacity only; Payable soundness/completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentConservation.expand_conserves",
+      "rust_declarations": [
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Kind below six, affordable selected quantity, bounded frontier and a conserved input total."
+      ],
+      "status": "proved-refinement",
+      "scope": "One actual payment expansion preserves payment sum plus remaining generic budget. Complete payment-menu soundness/completeness and initialized whole-game composition remain pending."
     }
   ],
   "upstream_identifiers": [

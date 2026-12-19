@@ -66,6 +66,7 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/InteractionTargetPool.olean" "$root/proofs/InteractionTargetPool.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionPaymentChoices.olean" "$root/proofs/InteractionPaymentChoices.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionPaymentDomain.olean" "$root/proofs/InteractionPaymentDomain.lean"
+  lean --root="$root/proofs" -o "$root/proofs/InteractionPaymentConservation.olean" "$root/proofs/InteractionPaymentConservation.lean"
   lean --root="$root/proofs" -o "$root/proofs/ShuffleExact.olean" "$root/proofs/ShuffleExact.lean"
   lean --root="$root/proofs" -o "$root/proofs/OpeningExact.olean" "$root/proofs/OpeningExact.lean"
   lean --root="$root/proofs" -o "$root/proofs/Deployment.olean" "$root/proofs/Deployment.lean"
