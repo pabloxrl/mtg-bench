@@ -106,3 +106,10 @@ component proofs and do not establish whole-game or reference-engine support.
   verified PR for the separate integration controller. Component checks are
   not a delivery receipt.
 
+The casting-menu modules (`InteractionPaidCastMenu` through
+`InteractionHandCastMenu`) refine actual payment/target enumeration, timing
+filtering and hand traversal under explicit catalog and capacity bounds.
+`InteractionPaymentSmall` bounds generic-cost-at-most-one enumeration by 64;
+this supplies a complete per-card menu bound for the internal damage cards.
+All seven modules compile against extraction. Their conditions still require
+initialization and preservation in the whole-game composition.
