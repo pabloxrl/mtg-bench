@@ -20,7 +20,14 @@ assert registry['scope'] == 'nine fixed forty-card constructors; all 81 ordered 
 assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
 assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
 actual = {x['rust']: x['generated'] for x in inventory()}
-assert {x['rust']: x['generated'] for x in registry['symbols']} == actual, 'stale symbol inventory'
+recorded = {x['rust']: x['generated'] for x in registry['symbols']}
+assert recorded == actual, (
+    'stale symbol inventory\n'
+    f'  missing Rust symbols: {sorted(actual.keys() - recorded.keys())}\n'
+    f'  removed Rust symbols: {sorted(recorded.keys() - actual.keys())}\n'
+    f'  changed generated declarations: '
+    f'{sorted(name for name in actual.keys() & recorded.keys() if actual[name] != recorded[name])}'
+)
 assert len(registry['symbols']) == len(actual), 'duplicate Rust symbols'
 all_generated = {n for names in actual.values() for n in names}
 proofs = {p['theorem']: p for p in registry['proofs']}
