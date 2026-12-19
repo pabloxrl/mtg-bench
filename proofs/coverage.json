@@ -7842,6 +7842,115 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second pass preserves both inventories through checked LIFO pop and complete creature/damage resolution."
+    },
+    {
+      "theorem": "InteractionLand.plays",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game, actual land menu membership, holder, hand/board bounds, valid hand index and next-ID capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact actual land play transfers the selected hand card directly to a fresh battlefield object, retains priority and marks the land play."
+    },
+    {
+      "theorem": "InteractionLand.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, initialized protocol, priority window, actual legal land action/index and next-ID capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual land play preserves both forty-card inventories and priority protocol; vector bounds derive from conservation."
+    },
+    {
+      "theorem": "InteractionManaInventory.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, actual legal mana action, live holder, supported unique board and legal source."
+      ],
+      "status": "proved-refinement",
+      "scope": "Immediate mana activation preserves both physical-card inventories; board capacity derives from conservation."
+    },
+    {
+      "theorem": "InteractionDraw.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.draw_for_turn"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input decks."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual draw preserves both forty-card inventories in both successful and empty-library branches, deriving vector bounds from input conservation."
+    },
+    {
+      "theorem": "InteractionOpeningInventory.declaration",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Initialized and preserved opening invariant, mulligan phase and remaining mulligan budget."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual keep/mulligan declarations preserve shared inventory and protocol invariants."
+    },
+    {
+      "theorem": "InteractionOpeningInventory.bottom",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Initialized and preserved opening invariant, bottom phase and valid selected index."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual bottom-card choice preserves shared inventory and protocol invariants."
+    },
+    {
+      "theorem": "InteractionCleanup.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Per-seat board bounds and turn counter capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact cleanup behavior: wait for excess-hand discards, otherwise clear damage, untap next player and open upkeep priority without drawing."
+    },
+    {
+      "theorem": "InteractionCleanup.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks and turn counter capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual cleanup preserves both forty-card inventories, deriving board bounds from conservation."
+    },
+    {
+      "theorem": "InteractionDiscard.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, live game, actual discard menu membership, valid selected index and turn counter capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual discard and ensuing cleanup preserve both forty-card inventories, including final discard opening the next upkeep."
     }
   ],
   "upstream_identifiers": [
