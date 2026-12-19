@@ -81,11 +81,11 @@ theorem seats_valid {decks : TwoDeck.Player → mtg_engine.cards.Deck} {g r : Ga
   have hm := AdvancedStepDomain.effect_marked_bound he h ho
   have hn := nonlethal he h.toDomain
   intro player
-  have hc := (cards he player).trans (hs player).1
+  have hc := (cards he player).trans (by simpa only [List.append_nil] using (hs player).1)
   have ht := hc.length_eq
   simp only [TwoDeck.allCards,TwoDeck.seat,List.length_append,List.length_map,
     DeploymentState.deck_length] at ht
-  refine ⟨hc,hl player,?_,?_,?_,?_,?_⟩
+  refine ⟨by simpa only [List.append_nil] using hc,hl player,?_,?_,?_,?_,?_⟩
   · simp only [TwoDeck.seat,List.length_map]; omega
   · simp only [TwoDeck.seat,List.length_map]; omega
   · simp only [TwoDeck.seat,List.length_map]; omega

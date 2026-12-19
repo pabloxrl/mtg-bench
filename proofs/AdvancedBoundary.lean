@@ -2,36 +2,42 @@ import AdvancedAdvance
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedBoundary
-open AdvancedAdvance AdvancedClock
+open AdvancedAdvance AdvancedClock InteractionCombatAdvance
 
-theorem snapshot {g r : Game} (h : Transition g r)
+theorem snapshot {g r : Game} (h : AdvancedAdvance.Transition g r)
     (hs : g.first_damage_step = true → g.early_participants.val ≠ []) :
     r.first_damage_step = true → r.early_participants.val ≠ [] := by
   cases h with
   | pending => exact hs
-  | normal => simp [finish]
-  | early_terminal => simp [finish]
-  | early_pending first second i hn hf he ho hr hp =>
-    rw [hr.1]
-    simp [nextStep]
-  | early_normal => simp [finish]
+  | normal out hn effect live normal => simp [opened, normal]
+  | terminal => simp [finished]
+  | early out pruned hn effect live first frame retained =>
+    rw [frame]
+    simp [opened, nextStep]
 
-theorem clock {g r : Game} (h : Transition g r) (hl : LifeValid r)
+theorem clock {g r : Game} (h : AdvancedAdvance.Transition g r)
+    (hl : InteractionCombatClock.Valid r)
     (hs : g.first_damage_step = true → g.early_participants.val ≠ []) :
-    TwoDeck.LifeClock (TwoDeck.abstract r) :=
-  (abstract_clock r).mpr ⟨hl,snapshot h hs⟩
+    InteractionCombatClock.AbstractValid (TwoDeck.abstract r) ∧
+      (r.first_damage_step = true → r.early_participants.val ≠ []) :=
+  ⟨(InteractionCombatClock.abstract_valid r).mpr hl, snapshot h hs⟩
 
-/-- The public damage boundary either requests a legal allocation in its current
-    step or finishes combat with the first-step snapshot cleared. -/
-theorem settled {g r : Game} (h : Transition g r) :
+/-- A completed step exposes its response window; only a terminal result finishes
+    combat immediately. Pending damage assignments remain separate decisions. -/
+theorem settled {g r : Game} (h : AdvancedAdvance.Transition g r) :
     (∃ i, AdvancedPending.Next r (some i)) ∨
+    (r.priority_point = some .AfterDamage ∧ r.actor = r.active) ∨
+    (r.priority_point = some .AfterFirstDamage ∧ r.actor = r.active ∧ r.first_damage_step = false) ∨
     (r.phase = .Main2 ∧ r.combat.val = [] ∧ r.first_damage_step = false ∧
-      r.early_participants.val = []) := by
+      r.early_participants.val = [] ∧ r.outcome ≠ none) := by
   cases h with
   | pending i hp => exact Or.inl ⟨i,hp⟩
-  | normal => exact Or.inr ⟨rfl,rfl,rfl,rfl⟩
-  | early_terminal => exact Or.inr ⟨rfl,rfl,rfl,rfl⟩
-  | early_pending first second i hn hf he ho hr hp => exact Or.inl ⟨i,hp⟩
-  | early_normal => exact Or.inr ⟨rfl,rfl,rfl,rfl⟩
+  | normal => exact Or.inr (Or.inl ⟨rfl,rfl⟩)
+  | terminal out hn effect over => exact Or.inr (Or.inr (Or.inr ⟨rfl,rfl,rfl,rfl,over⟩))
+  | early out pruned hn effect live first frame retained =>
+    refine Or.inr (Or.inr (Or.inl ⟨rfl,rfl,?_⟩))
+    change pruned.first_damage_step = false
+    rw [frame]
+    rfl
 
 end AdvancedBoundary

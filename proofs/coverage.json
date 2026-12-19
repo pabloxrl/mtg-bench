@@ -4715,15 +4715,15 @@
         "CombatAssignMenu.Menu"
       ],
       "assumptions": [
-        "Structural snapshot domain, Damage and no outcome."
+        "Structural snapshot domain, Damage, no outcome, and no priority-point override."
       ],
       "status": "proved-refinement",
-      "scope": "Exact menu of every blocker of the first incomplete attacker plus Concede; no toughness or blocker-order condition."
+      "scope": "Exact allocation decision menu: permitted player assignment, every blocker of the first incomplete attacker, and Concede. Response windows use the priority menu."
     },
     {
       "theorem": "CombatAssignMenu.blocker_index",
       "rust_declarations": [
-        "mtg_engine.Game.apply_loop3"
+        "mtg_engine.Game.apply_loop4"
       ],
       "specs": [],
       "assumptions": [
@@ -6576,7 +6576,7 @@
         "AdvancedAdvance.Domain, derived for initialized reachable combat."
       ],
       "status": "proved-refinement",
-      "scope": "Pending, normal, early-terminal, early-pending and early-normal branches; state-based actions precede surviving normal-step participation."
+      "scope": "Pending allocations or one simultaneous damage step followed by terminal combat completion, AfterDamage priority, or survivor pruning and AfterFirstDamage priority; preserves the explicit-window life bound."
     },
     {
       "theorem": "AdvancedAllocationLegality.initialized",

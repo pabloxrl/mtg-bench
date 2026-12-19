@@ -130,4 +130,30 @@ theorem after_first_ready (g : Game) (h : Valid g)
     simpa only [Valid, ceiling, seatAt, AdvancedClock.ceiling] using hp
   · exact point
 
+def abstractCeiling (s : TwoDeck.State) : Nat :=
+  match s.priorityPoint with
+  | some .afterDamage | some .endCombat => 20 + 400 * (s.turn - 1) + 400
+  | _ => TwoDeck.lifeCeiling s
+
+def AbstractValid (s : TwoDeck.State) : Prop :=
+  ∀ p, (s.seats p).life ≤ abstractCeiling s
+
+theorem ceiling_abstract (g : Game) : ceiling g = abstractCeiling (TwoDeck.abstract g) := by
+  cases hp : g.priority_point with
+  | none => simpa [ceiling, abstractCeiling, TwoDeck.abstract, hp] using AdvancedClock.ceiling_abstract g
+  | some point =>
+    cases point <;> simp [ceiling, abstractCeiling, TwoDeck.abstract, hp,
+      TwoDeck.priorityPoint, AdvancedClock.ceiling_abstract, TwoDeck.lifeCeiling, TwoDeck.combatAllowance]
+
+theorem abstract_valid (g : Game) : AbstractValid (TwoDeck.abstract g) ↔ Valid g := by
+  unfold AbstractValid Valid
+  rw [← ceiling_abstract]
+  constructor
+  · intro h p; cases p
+    · exact h .one
+    · exact h .two
+  · intro h p; cases p
+    · exact h .One
+    · exact h .Two
+
 end InteractionCombatClock

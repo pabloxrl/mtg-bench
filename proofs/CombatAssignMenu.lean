@@ -12,11 +12,11 @@ def Menu (g : Game) (actions : List Action) : Prop :=
     actions = AdvancedMenus.choices g c
 
 @[step] theorem menu (g : Game) (h : CombatSnapshot.Domain g)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) :
+    (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
   have hb : AdvancedAccumulate.Domain g := ⟨h.boards,h.unique_boards,h.cards,h.ids⟩
   apply WP.spec_mono (AdvancedMenus.menu g hb h.combat_bound
-    (fun c hc => ⟨(h.references c hc).2.1,(h.references c hc).1,(h.assignments c hc).2⟩) hp ho)
+    (fun c hc => ⟨(h.references c hc).2.1,(h.references c hc).1,(h.assignments c hc).2⟩) hp ho point)
   intro actions hm
   rcases hm with ⟨hn,ha⟩ | ⟨i,c,hn,hc,ha⟩
   · exact Or.inl ⟨(next_equiv h.toDomain none).mpr hn,ha⟩
@@ -24,15 +24,15 @@ def Menu (g : Game) (actions : List Action) : Prop :=
 
 @[step] theorem blocker_index (c : Combat) (id : U8) (hb : c.blockers.length ≤ 40)
     (hm : id ∈ c.blockers.val) :
-    Game.apply_loop3 id c 0#usize ⦃ r =>
+    Game.apply_loop4 id c 0#usize ⦃ r =>
       r.1 = c.attacker ∧ r.2.1 = c.blockers ∧ r.2.2.1 = c.blocked ∧ r.2.2.2.1 = c.assigned ∧
       r.2.2.2.2.1 = c.assigned_player ∧
       r.2.2.2.2.2.val < c.blockers.val.length ∧ c.blockers.val[r.2.2.2.2.2.val]? = some id ⦄ := by
   obtain ⟨n,hn,he⟩ := List.getElem_of_mem hm
-  unfold Game.apply_loop3
+  unfold Game.apply_loop4
   apply loop.spec_decr_nat (fun i => c.blockers.length - i.val) (fun i => i.val ≤ n)
   · intro i hi
-    unfold Game.apply_loop3.body
+    unfold Game.apply_loop4.body
     have hidx : i.val < c.blockers.val.length := by omega
     step as ⟨bid,hbid⟩
     by_cases hid : bid = id

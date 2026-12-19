@@ -15,9 +15,9 @@ def Menu (g : Game) (actions : List Action) : Prop :=
 
 @[step] theorem assignment_loop (c : Combat) (hb : c.blockers.length ≤ 40)
     (initial : alloc.vec.Vec Action) (hp : initial.length ≤ 1) :
-    Game.legal_actions_loop4 initial c 0#usize
+    Game.decision_actions_loop6 initial c 0#usize
       ⦃ r => r.val = initial.val ++ c.blockers.val.map (fun b => .Assign c.attacker b) ⦄ := by
-  unfold Game.legal_actions_loop4
+  unfold Game.decision_actions_loop6
   apply loop.spec_decr_nat
     (fun x => c.blockers.length - x.2.val)
     (fun x => x.2.val ≤ c.blockers.length ∧
@@ -30,7 +30,7 @@ def Menu (g : Game) (actions : List Action) : Prop :=
       have ht := List.length_take_le i.val c.blockers.val
       change initial.val.length ≤ 1 at hp
       omega
-    unfold Game.legal_actions_loop4.body
+    unfold Game.decision_actions_loop6.body
     by_cases hlt : i < alloc.vec.Vec.len c.blockers
     · have hidx : i.val < c.blockers.val.length := by scalar_tac
       have ht := List.take_add_one (l := c.blockers.val) (i := i.val)
@@ -50,10 +50,11 @@ def Menu (g : Game) (actions : List Action) : Prop :=
     (hcs : g.combat.length ≤ 40)
     (he : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length = c.blockers.length ∧
       c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) :
+    (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  unfold Game.decision_actions
   rw [index_exact]
   simp only [bind_ok]
   have hb := idx_bound g.actor

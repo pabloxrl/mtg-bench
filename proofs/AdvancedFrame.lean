@@ -1,6 +1,5 @@
-import AdvancedAssignBlocker
-import AdvancedAssignPlayer
-import AdvancedFinish
+import AdvancedAdvance
+import AdvancedEffectFacts
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedFrame
@@ -31,11 +30,11 @@ theorem pruned {g r : Game} (h : AdvancedAdvance.Pruned g r) : Frame g r := by
 theorem advance {g r : Game} (h : AdvancedAdvance.Transition g r) : Frame g r := by
   cases h with
   | pending => exact ⟨rfl,fun _ => rfl⟩
-  | normal first _ _ he => exact trans (resolution he) (finish first)
-  | early_terminal first _ _ he _ => exact trans (resolution he) (finish first)
-  | early_pending first second _ _ _ he _ hr _ => exact trans (resolution he) (pruned hr)
-  | early_normal first second last _ _ he _ hr _ hl =>
-    exact trans (trans (trans (resolution he) (pruned hr)) (resolution hl)) (finish last)
+  | normal out hn effect live normal => exact resolution (r := out) effect
+  | terminal out hn effect over => exact resolution (r := out) effect
+  | early out pruned hn effect live first frame retained =>
+    rw [frame]
+    exact resolution (r := out) effect
 
 def Control (g r : Game) : Prop :=
   r.actor = g.actor ∧ r.active = g.active ∧ r.turn = g.turn ∧ r.rng = g.rng
@@ -47,16 +46,21 @@ theorem resolution_control {g r} (h : AdvancedResolve.Effect g r) : Control g r 
   rw [AdvancedEffectFacts.frame h]
   exact ⟨rfl,rfl,rfl,rfl⟩
 
-theorem control {g r} (h : AdvancedAdvance.Transition g r) : Control g r := by
+/-- Damage decisions belong to the active player; completed steps explicitly
+    restore that player's priority rather than preserving arbitrary ownership. -/
+theorem control {g r} (h : AdvancedAdvance.Transition g r)
+    (actor : g.actor = g.active) : Control g r := by
   cases h with
   | pending => exact ⟨rfl,rfl,rfl,rfl⟩
-  | normal first _ _ he => exact resolution_control (r := first) he
-  | early_terminal first _ _ he _ => exact resolution_control (r := first) he
-  | early_pending first second i hn hf he ho hr hp =>
-    rw [hr.1]
-    exact resolution_control (r := first) he
-  | early_normal first second last hn hf he ho hr hp hl =>
-    have hfirst : Control g second := by rw [hr.1]; exact resolution_control (r := first) he
-    exact Control.trans hfirst (resolution_control (r := last) hl)
+  | normal out hn effect live normal =>
+    have hf := resolution_control effect
+    exact ⟨hf.2.1.trans actor.symm, hf.2⟩
+  | terminal out hn effect over =>
+    have hf := resolution_control effect
+    exact ⟨hf.2.1.trans actor.symm, hf.2⟩
+  | early out pruned hn effect live first frame retained =>
+    rw [frame]
+    have hf := resolution_control effect
+    exact ⟨hf.2.1.trans actor.symm, hf.2⟩
 
 end AdvancedFrame
