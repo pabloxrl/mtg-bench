@@ -7951,6 +7951,175 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual discard and ensuing cleanup preserve both forty-card inventories, including final discard opening the next upkeep."
+    },
+    {
+      "theorem": "InteractionObjectBudget.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual constructor and fixed forty-card decks."
+      ],
+      "status": "proved-refinement",
+      "scope": "Initializes next-ID used-card budget."
+    },
+    {
+      "theorem": "InteractionObjectBudget.land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, preserved allocation budget, live holder, actual land action/menu and valid hand index."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual land play preserves allocation budget; conservation discharges allocation overflow."
+    },
+    {
+      "theorem": "InteractionObjectBudget.creature",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, preserved allocation budget, exact LIFO pop and non-damage spell."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature resolution preserves allocation budget and derives strict fresh-ID capacity from the consumed stack card."
+    },
+    {
+      "theorem": "InteractionObjectBudget.mana",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Allocation budget, live holder, actual legal mana action/source, supported unique board and board bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual mana activation preserves allocation budget."
+    },
+    {
+      "theorem": "InteractionObjectBudget.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget and turn capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual cleanup preserves allocation budget through clearing, untapping and upkeep priority."
+    },
+    {
+      "theorem": "InteractionObjectBudget.targeted_cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget, live holder, actual cast menu/index and payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted cast preserves allocation budget without allocating a permanent."
+    },
+    {
+      "theorem": "InteractionObjectBudget.creature_cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget, live holder, actual cast menu/index and payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature cast preserves allocation budget; allocation waits for resolution."
+    },
+    {
+      "theorem": "InteractionObjectBudget.draw",
+      "rust_declarations": [
+        "mtg_engine.Game.draw_for_turn"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Allocation budget and hand/library bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual successful or empty-library draw preserves allocation budget."
+    },
+    {
+      "theorem": "InteractionObjectBudget.discard",
+      "rust_declarations": [
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget, live game, actual discard menu/index and turn capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual discard and ensuing cleanup preserve allocation budget."
+    },
+    {
+      "theorem": "InteractionObjectBudget.first_pass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Allocation budget, live holder, actual Pass menu membership and no previous pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual first pass preserves allocation budget."
+    },
+    {
+      "theorem": "InteractionDamageInventory.preserves_full",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input decks, exact LIFO pop, damage ability/domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Complete damage resolver preserves inventories and exact remaining stack, hands, libraries and next-ID counter."
+    },
+    {
+      "theorem": "InteractionDamageBudget.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget, exact LIFO pop, damage ability/domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Complete actual damage resolution preserves allocation budget through effects, lethal removal and finishing."
+    },
+    {
+      "theorem": "InteractionDamageBudget.resolver",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget, exact LIFO pop, conditional damage domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Unified actual creature/damage resolver preserves allocation budget without a separate overflow premise."
+    },
+    {
+      "theorem": "InteractionDamageBudget.resolving_pass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, allocation budget, live holder, legal second Pass, nonempty stack, damage domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass preserves allocation budget through complete checked LIFO resolution."
     }
   ],
   "upstream_identifiers": [
