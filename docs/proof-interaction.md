@@ -51,13 +51,31 @@ index. `InteractionTargetPool.lean` checks the production target list, its
 82-entry bound and announcement legality under bounded valid battlefields and
 globally unique object IDs. Resolution still requires its own legality recheck.
 
-`InteractionPaymentChoices.lean` checks the allocation, per-kind expansion and
-completed-candidate filtering loops. `InteractionPaymentDomain.lean` initializes
+`InteractionPaymentChoices.lean` checks exact allocation, per-kind expansion
+and completed-candidate filtering. `InteractionPaymentDomain.lean` initializes
 and preserves affordability and capacity through the actual six-kind loop and
-the exported `payments` function for generic costs at most six. Enumeration
-terminates with at most 117,649 affordable candidates. This conservative bound
-does not establish that the complete spell menu fits, or that every payment satisfying `Payable` appears. Soundness is established
-below; completeness remains pending.
+exported `payments` function for generic costs at most six. Enumeration
+terminates with at most 117,649 affordable candidates.
+
+`InteractionPaymentConservation.lean` and `InteractionPaymentFilter.lean`
+preserve the total payment plus remaining budget and establish exact completion
+filtering. `InteractionPaymentBudget.lean` initializes colored reservation from
+the actual empty pool and proves every emitted payment spends the full cost.
+`InteractionPaymentMinimum.lean` preserves every colored requirement throughout.
+`InteractionPaymentSoundness.lean` combines these contracts: every emitted
+payment satisfies `Payable` and is accepted by the actual `ManaPool.pay`.
+
+`InteractionPaymentCompleteness.lean` proves reverse membership for each actual
+per-kind expansion, exact completion membership, and allocation injectivity
+within one candidate. `InteractionPaymentReachability.lean` and
+`InteractionPaymentPrefix.lean` show each legal desired payment has an affordable
+next allocation at every prefix and reaches the sixth kind.
+`InteractionPaymentComplete.payments_membership_iff` connects initialized
+reservation through actual enumeration and filtering: menu membership is
+exactly `Payable`, for generic costs at most six and arbitrary representable
+pools. Global uniqueness, complete spell-menu capacity and initialized
+whole-game composition remain open. The conservative payment-count bound alone
+does not establish that the complete spell menu fits.
 
 The Lean specification uses natural-number quantities and a sum over the six
 mana kinds; the Rust implementation checks symbols and accumulates the generic
@@ -88,24 +106,3 @@ component proofs and do not establish whole-game or reference-engine support.
   verified PR for the separate integration controller. Component checks are
   not a delivery receipt.
 
-`InteractionPaymentConservation.lean` proves that actual per-kind payment
-expansion preserves the sum of payment quantities and remaining generic budget,
-under explicit affordability and capacity premises. This component result
-is lifted to initialized enumeration soundness below; completeness remains open.
-
-Conservation now extends through the actual six-kind allocation loop, retaining
-affordability and the 117,649-candidate capacity bound. The completion filter
-refinement in `InteractionPaymentFilter.lean` establishes exact completed-candidate
-selection and their payment sum. Colored reservation initialization and payment soundness are now connected below;
-enumeration completeness and game composition remain separate obligations.
-
-`InteractionPaymentBudget.lean` initializes the colored reservation from the
-actual empty pool, preserves the reservation prefix and proves that every
-emitted payment spends the full colored-plus-generic cost.
-`InteractionPaymentMinimum.lean` preserves every colored requirement through
-the actual reservation, six-kind expansion and completion loops.
-`InteractionPaymentSoundness.lean` combines these contracts: for generic costs
-at most six, every emitted payment satisfies `Payable` and is accepted by the
-actual `ManaPool.pay` operation. These results apply to arbitrary representable
-pools. They do not yet establish enumeration completeness, uniqueness, complete
-spell-menu capacity or initialized whole-game composition.

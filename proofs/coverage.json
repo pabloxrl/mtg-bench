@@ -7068,6 +7068,66 @@
       ],
       "status": "proved-refinement",
       "scope": "Every enumerated choice is accepted by the actual ManaPool.pay operation. Enumeration completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentCompleteness.expand_covers",
+      "rust_declarations": [
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Kind below six, affordable input frontier and explicit capacity bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every affordable one-kind allocation appears in the actual result. Initialized six-kind completeness and whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentReachability.legal_next_present",
+      "rust_declarations": [
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded affordable frontier, kind below six, legal desired payment and a matching current prefix."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every matching prefix has its desired next allocation in the actual expansion."
+    },
+    {
+      "theorem": "InteractionPaymentPrefix.six_kinds_reaches",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Affordable frontier of at most one candidate with generic remainder at most six, and a legal desired payment matching the initial prefix."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual six-kind allocation preserves a candidate matching the whole desired payment."
+    },
+    {
+      "theorem": "InteractionPaymentComplete.payments_complete",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six and Payable desired payment; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual initialized payment enumeration includes every legal payment."
+    },
+    {
+      "theorem": "InteractionPaymentComplete.payments_membership_iff",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool and proposed payment."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact actual payment-menu membership iff Payable. Complete spell menus, global uniqueness and initialized whole-game composition remain pending."
     }
   ],
   "upstream_identifiers": [
