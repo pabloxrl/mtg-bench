@@ -8444,6 +8444,54 @@
       ],
       "status": "proved-refinement",
       "scope": "Shared domain discharges all card/vector conditions for the complete actual priority action mask."
+    },
+    {
+      "theorem": "InteractionCastComposition.paid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Shared structural Domain; live game and priority with actual legal-menu membership where required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Legal creature casting accepts explicit payment and preserves the initialized structural domain."
+    },
+    {
+      "theorem": "InteractionCastComposition.targeted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Shared structural Domain; live game and priority with actual legal-menu membership where required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Legal targeted casting accepts explicit payment and preserves the initialized structural domain."
+    },
+    {
+      "theorem": "InteractionTargetLegality.target_check",
+      "rust_declarations": [
+        "mtg_engine.Game.target_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Shared structural Domain; live game and priority with actual legal-menu membership where required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Listed targets satisfy actual target legality under global object identity."
+    },
+    {
+      "theorem": "InteractionTargetLegality.cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Shared structural Domain; live game and priority with actual legal-menu membership where required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted cast preserves the structural domain and announces currently legal targets."
     }
   ],
   "upstream_identifiers": [
