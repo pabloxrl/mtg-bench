@@ -17,7 +17,7 @@ def Blockers (g : Game) (ids : List U8) := ids.filter (live g (Foundation.other 
     (hu : ∀ p ∈ (board g (Foundation.other g.active)).val,
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q) :
     Game.surviving_combat_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome ids (alloc.vec.Vec.new U8) (alloc.vec.Vec.new U16) 0#usize
       ⦃ r => r.1.val = Blockers g ids.val ∧ r.2.val = List.replicate r.1.length 0#u16 ⦄ := by
   unfold Game.surviving_combat_loop0_loop0
@@ -82,7 +82,7 @@ theorem entries_succ (g : Game) (cs : List Combat) (i : Nat) (hi : i < cs.length
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.surviving_combat_loop0 g (alloc.vec.Vec.new Combat) 0#usize ⦃ r =>
       ∃ cs, r = (g.seats, g.active, g.actor, g.turn, g.phase, g.rng, g.next_id,
-        g.land_played, g.first_damage_step, g.early_participants, g.kept,
+        g.land_played, g.priority_point, g.mana, g.stack, g.priority, g.first_damage_step, g.early_participants, g.kept,
         g.declarations, g.mulligans, g.bottom, g.outcome, cs) ∧
         cs.val.map TwoDeck.combat = entries g g.combat.val ⦄ := by
   unfold Game.surviving_combat_loop0

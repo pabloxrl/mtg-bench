@@ -7452,6 +7452,18 @@
       ],
       "status": "proved-refinement",
       "scope": "Exact selected boundary branch; delegated damage, combat cleanup and turn cleanup remain explicit, not whole-game preservation."
+    },
+    {
+      "theorem": "InteractionStateBased.removal_preserves",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Combined battlefield/graveyard size at most 40, supported battlefield definitions, bounded IDs and unique battlefield object IDs."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual removal conserves combined card count, preserves catalog/ID/uniqueness conditions, leaves no lethal survivor, and a repeated removal is unchanged. Caller conditions remain explicit."
     }
   ],
   "upstream_identifiers": [
