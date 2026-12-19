@@ -8516,6 +8516,66 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual damage advancement performs one simultaneous step and opens the corresponding explicit priority window, with terminal combat completion and first-step survivor pruning."
+    },
+    {
+      "theorem": "InteractionCombatClock.advance",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Resolver Domain, pre-damage LifeValid, Damage phase, first-step snapshot, blocker and allocation bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual one-step damage transition preserves a life ceiling that accounts for AfterDamage and EndCombat priority."
+    },
+    {
+      "theorem": "InteractionCombatClock.after_damage",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Window-aware life bound and AfterDamage priority."
+      ],
+      "status": "proved-refinement",
+      "scope": "Post-damage priority closes into EndCombat without discarding completed damage credit."
+    },
+    {
+      "theorem": "InteractionCombatClock.end_combat",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_priority_window"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Window-aware life bound and EndCombat priority."
+      ],
+      "status": "proved-refinement",
+      "scope": "Finishing combat restores the existing main-phase life bound."
+    },
+    {
+      "theorem": "InteractionCombatClock.after_damage_pass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Window-aware life bound, AfterDamage point, live legal second Pass, matching holder and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass preserves the bound through pool emptying and end-combat priority."
+    },
+    {
+      "theorem": "InteractionCombatClock.end_combat_pass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Window-aware life bound, EndCombat point, live legal second Pass, matching holder and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass restores the existing main-phase life bound through pool emptying and combat completion."
     }
   ],
   "upstream_identifiers": [
