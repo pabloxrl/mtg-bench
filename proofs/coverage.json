@@ -8396,6 +8396,54 @@
       ],
       "status": "proved-refinement",
       "scope": "Unified actual creature/damage resolver preserves the permanent registry boundary."
+    },
+    {
+      "theorem": "InteractionPriorityMenu.legal",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game with priority, supported bounded boards and supported bounded actor hand."
+      ],
+      "status": "proved-refinement",
+      "scope": "One exact action-mask specification covers both main phases and every explicit priority-point override."
+    },
+    {
+      "theorem": "InteractionComposition.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual constructor with fixed forty-card decks."
+      ],
+      "status": "proved-refinement",
+      "scope": "Initializes shared deck conservation, allocation budget, global object identity, supported battlefield registry and priority protocol."
+    },
+    {
+      "theorem": "InteractionComposition.land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Initialized shared structural domain, live main phase without priority-point override and actual legal land membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual land application preserves the same shared initialized structural domain. Hand/index, permanent support, priority holder and counter capacity derive from those conditions and the actual menu."
+    },
+    {
+      "theorem": "InteractionComposition.legal_menu",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Initialized shared structural domain, live game and available priority."
+      ],
+      "status": "proved-refinement",
+      "scope": "Shared domain discharges all card/vector conditions for the complete actual priority action mask."
     }
   ],
   "upstream_identifiers": [
