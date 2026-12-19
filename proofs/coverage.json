@@ -7596,6 +7596,86 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second Pass composes checked LIFO pop with checked creature/damage resolution and returns decision ownership to active player. Initialized/preserved whole-game domain remains separate."
+    },
+    {
+      "theorem": "InteractionInvariant.initial_domains",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Actual constructor initializes priority ownership, battlefield/catalog/identity/damage-budget domains, empty stack/combat and next ID zero."
+    },
+    {
+      "theorem": "InteractionInvariant.open_window",
+      "rust_declarations": [
+        "mtg_engine.Game.open_priority"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Actual priority-window opening restores active-player ownership."
+    },
+    {
+      "theorem": "InteractionInvariant.pass_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Protocol, actual legal menu/Pass membership, live game, holder and no preceding pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual first pass preserves protocol ownership."
+    },
+    {
+      "theorem": "InteractionInvariant.mana_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Protocol, priority window, live game, actual menu/source membership and bounded supported unique battlefield."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual mana activation preserves initialized priority/turn ownership."
+    },
+    {
+      "theorem": "InteractionInvariant.targeted_cast_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Protocol, priority window, live game, actual targeted-cast menu membership, hand/stack bounds and valid payment."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted cast preserves initialized priority/turn ownership."
+    },
+    {
+      "theorem": "InteractionInvariant.creature_cast_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Protocol, priority window, live game, actual creature-cast menu membership, hand/stack bounds and valid payment."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature cast preserves initialized priority/turn ownership."
+    },
+    {
+      "theorem": "InteractionInvariant.resolving_pass_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Protocol, priority window, live game, actual Pass membership, prior pass/nonempty stack and initial complete resolver conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual resolving second pass preserves protocol after checked creature/damage resolution, including life outcomes."
     }
   ],
   "upstream_identifiers": [
