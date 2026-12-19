@@ -7524,6 +7524,42 @@
       ],
       "status": "proved-refinement",
       "scope": "Creature marking preserves battlefield length, supported card IDs, object-ID bounds and uniqueness for subsequent target checks."
+    },
+    {
+      "theorem": "InteractionEffects.damage_ready",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded supported unique-ID battlefields and damage budget including current plus remaining instructions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual target damage preserves the remaining target-check domain and arithmetic budget."
+    },
+    {
+      "theorem": "InteractionEffects.effects",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded supported unique-ID battlefields and combined first/second damage budget."
+      ],
+      "status": "proved-refinement",
+      "scope": "Ordered damage effects compose actual target operations with no intervening lethal removal; subsequent domains are proved preserved."
+    },
+    {
+      "theorem": "InteractionEffects.effects_frame",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Effects relation supplied by checked ordered execution."
+      ],
+      "status": "proved-refinement",
+      "scope": "Ordered effects preserve all nonseat fields, hands, libraries and graveyards before resolver cleanup."
     }
   ],
   "upstream_identifiers": [
