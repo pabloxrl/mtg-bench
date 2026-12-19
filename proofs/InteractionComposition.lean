@@ -78,4 +78,17 @@ theorem ready (decks : Player → cards.Deck) (g : Game) (h : Domain decks g) :
     (InteractionSupportedBoards.hand_bound decks g h.conserved)
     (InteractionSupportedBoards.hand_supported decks g h.conserved)
 
+/-- The first priority pass changes only decision ownership and pass history.
+    All initialized structural conditions survive without new premises. -/
+@[step] theorem waiting (decks : Player → cards.Deck) (g : Game) (h : Domain decks g)
+    (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g)
+    (actions : alloc.vec.Vec Action) (menu : Game.legal_actions g = .ok actions)
+    (member : Action.Pass ∈ actions.val) (first : g.priority.passed = false) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
+  rw [InteractionPass.waiting g actions live menu member (h.protocol.owner priority) first]
+  rw [WP.spec_ok]
+  refine ⟨rfl, ?_⟩
+  exact ⟨h.conserved, h.allocation, ⟨h.identities.below, h.identities.unique⟩, h.supported,
+    InteractionInvariant.waiting g h.protocol⟩
+
 end InteractionComposition

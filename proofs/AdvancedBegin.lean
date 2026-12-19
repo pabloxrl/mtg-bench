@@ -30,7 +30,7 @@ theorem early_list_length (g : Game) (player : Player) (ids : List U8) :
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
     (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 34) :
     Game.begin_damage_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.combat g.first_damage_step start g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step start g.kept g.declarations
       g.mulligans g.bottom g.outcome ids 0#usize
       ⦃ r => r.val = start.val ++ ids.val.flatMap (early g (Foundation.other g.active)) ⦄ := by
   unfold Game.begin_damage_loop0_loop0
@@ -114,7 +114,7 @@ theorem combat_list_length (g : Game) (cs : List Combat)
     (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 34)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.begin_damage_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.combat g.first_damage_step (alloc.vec.Vec.new U8) g.kept
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step (alloc.vec.Vec.new U8) g.kept
       g.declarations g.mulligans g.bottom g.outcome 0#usize
       ⦃ r => r.val = g.combat.val.flatMap (combatEarly g) ⦄ := by
   unfold Game.begin_damage_loop0

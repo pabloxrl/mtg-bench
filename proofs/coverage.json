@@ -8492,6 +8492,30 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual targeted cast preserves the structural domain and announces currently legal targets."
+    },
+    {
+      "theorem": "InteractionComposition.waiting",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Shared initialized structural Domain, live game with priority, actual legal Pass membership, and no prior pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "First priority pass preserves the shared structural Domain while transferring decision ownership."
+    },
+    {
+      "theorem": "InteractionCombatAdvance.advance",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [],
+      "assumptions": [
+        "AdvancedResolve.Domain and bounded damage allocations; whole-game preservation remains a separate obligation."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual damage advancement performs one simultaneous step and opens the corresponding explicit priority window, with terminal combat completion and first-step survivor pruning."
     }
   ],
   "upstream_identifiers": [

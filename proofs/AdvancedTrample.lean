@@ -33,7 +33,7 @@ theorem all_succ (g : Game) (c : Combat) (source : cards.Card) (n : Nat) :
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
     (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 34) :
     Game.can_assign_player_loop g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome c.blockers c.assigned source 0#usize true
       ⦃ r => r = allLethal g c source c.blockers.length ⦄ := by
   unfold Game.can_assign_player_loop

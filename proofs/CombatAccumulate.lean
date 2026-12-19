@@ -62,7 +62,7 @@ open AdvancedLedger AdvancedEvents AdvancedAccumulate in
       ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 5)
     (initial : DamageLedger) (hinit : Bounded (abstract initial) 0) :
     Game.resolve_damage_step_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome initial
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize) 0#usize ⦃ r =>

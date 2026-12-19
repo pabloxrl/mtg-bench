@@ -13,8 +13,8 @@ def available (g : Game) (source : cards.Card) : Bool :=
 
 @[simp] theorem grant_card (c : cards.Card) :
     cards.Card.grants_graveyard_trample c = .ok (c.val == 32) := by
-  by_cases hc : c.val < 34
-  · have hf : ∀ i : Fin 34, cards.Card.grants_graveyard_trample (Usize.ofNat i.val (by scalar_tac)) = .ok (i.val == 32) := by
+  by_cases hc : c.val < 37
+  · have hf : ∀ i : Fin 37, cards.Card.grants_graveyard_trample (Usize.ofNat i.val (by scalar_tac)) = .ok (i.val == 32) := by
       intro i
       fin_cases i <;> simp [cards.Card.grants_graveyard_trample, cards.DEFINITION_BOUND, cards.Card.facts, cards.CATALOG, Array.index_usize]
     exact hf ⟨c.val,hc⟩
