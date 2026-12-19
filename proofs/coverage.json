@@ -7464,6 +7464,18 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual removal conserves combined card count, preserves catalog/ID/uniqueness conditions, leaves no lethal survivor, and a repeated removal is unchanged. Caller conditions remain explicit."
+    },
+    {
+      "theorem": "InteractionResolutionState.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported damage instruction and exact effects result; graveyard push capacity; post-push seat size/card/ID/uniqueness domains; bounded combat entries and blocker lists."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual damage resolver discharges both lethal-removal operations and combat pruning from structural conditions, preserves active player/stack/mana/priority, leaves no lethal battlefield survivor, and computes life outcomes including simultaneous-loss draw. Effect and reachable-domain initialization/preservation remain explicit."
     }
   ],
   "upstream_identifiers": [
