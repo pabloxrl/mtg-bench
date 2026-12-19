@@ -57,4 +57,51 @@ theorem expansions_conserve (pool : interaction.ManaPool) (kind total : Nat)
     exact List.mem_map_of_mem hm
   exact expansions_conserve pool kind.val total frontier.val hk hc _ hs
 
+@[step] theorem six_kinds_conserve (pool : interaction.ManaPool)
+    (frontier : alloc.vec.Vec interaction.PartialPayment)
+    (hp : ∀ p ∈ frontier.val, Valid pool p) (hlen : frontier.length ≤ 1) (total : Nat)
+    (hc : ∀ p ∈ frontier.val, (amounts p.payment).sum + p.remaining.val = total) :
+    interaction.payments_loop0_loop0 pool frontier 0#usize ⦃ r =>
+      (∀ p ∈ r.val, Valid pool p) ∧ r.length ≤ 117649 ∧
+      ∀ p ∈ r.val, (amounts p.payment).sum + p.remaining.val = total ⦄ := by
+  unfold interaction.payments_loop0_loop0
+  apply loop.spec_decr_nat
+    (fun x => 6 - x.2.val)
+    (fun x => x.2.val ≤ 6 ∧ (∀ p ∈ x.1.val, Valid pool p) ∧ x.1.length ≤ 7 ^ x.2.val ∧
+      ∀ p ∈ x.1.val, (amounts p.payment).sum + p.remaining.val = total)
+  · rintro ⟨cur, kind⟩ ⟨hk, hv, hl, hcon⟩
+    dsimp only at hk hv hl hcon
+    unfold interaction.payments_loop0_loop0.body
+    by_cases h : kind < 6#usize
+    · have hkind : kind.val < 6 := by scalar_tac
+      have hpow : 7 ^ kind.val ≤ 16807 := by
+        have he : kind.val ≤ 5 := by omega
+        exact Nat.pow_le_pow_right (by decide) he
+      have hsmall : cur.length ≤ 16807 := hl.trans hpow
+      simp only [h, ↓reduceIte]
+      step with expand_preserves pool cur kind hkind hv (by scalar_tac) as ⟨next, hn, hlen, hsig⟩
+      step
+      refine ⟨by scalar_tac, hn, ?_, ?_, by scalar_tac⟩
+      · rw [kind1_post, Nat.pow_succ]
+        exact hlen.trans (Nat.mul_le_mul_right 7 hl)
+      · intro p hp
+        apply expansions_conserve pool kind.val total cur.val hkind hcon (signature p)
+        rw [← hsig]
+        exact List.mem_map_of_mem hp
+    · simp only [h, ↓reduceIte, WP.spec_ok]
+      have he : kind.val = 6 := by scalar_tac
+      exact ⟨hv, (by simpa [he] using hl), hcon⟩
+  · simpa using And.intro hp (And.intro hlen hc)
+
+theorem complete_conserves (frontier : List interaction.PartialPayment) (total : Nat)
+    (hc : ∀ p ∈ frontier, (amounts p.payment).sum + p.remaining.val = total) :
+    ∀ payment ∈ complete frontier, (amounts payment).sum = total := by
+  intro payment hm
+  obtain ⟨p, hp, hm⟩ := List.mem_flatMap.mp hm
+  by_cases h : p.remaining = 0#u16
+  · simp only [h, ↓reduceIte, List.mem_singleton] at hm
+    subst payment
+    simpa [h] using hc p hp
+  · simp [h] at hm
+
 end InteractionPaymentConservation

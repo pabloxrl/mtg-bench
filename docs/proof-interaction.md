@@ -56,8 +56,8 @@ completed-candidate filtering loops. `InteractionPaymentDomain.lean` initializes
 and preserves affordability and capacity through the actual six-kind loop and
 the exported `payments` function for generic costs at most six. Enumeration
 terminates with at most 117,649 affordable candidates. This conservative bound
-does not establish that the complete spell menu fits, or that candidates are
-exactly the payments satisfying `Payable`; those obligations remain pending.
+does not establish that the complete spell menu fits, or that every payment satisfying `Payable` appears. Soundness is established
+below; completeness remains pending.
 
 The Lean specification uses natural-number quantities and a sum over the six
 mana kinds; the Rust implementation checks symbols and accumulates the generic
@@ -90,5 +90,22 @@ component proofs and do not establish whole-game or reference-engine support.
 
 `InteractionPaymentConservation.lean` proves that actual per-kind payment
 expansion preserves the sum of payment quantities and remaining generic budget,
-under explicit affordability and capacity premises. This does not yet prove
-full payment enumeration soundness or completeness.
+under explicit affordability and capacity premises. This component result
+is lifted to initialized enumeration soundness below; completeness remains open.
+
+Conservation now extends through the actual six-kind allocation loop, retaining
+affordability and the 117,649-candidate capacity bound. The completion filter
+refinement in `InteractionPaymentFilter.lean` establishes exact completed-candidate
+selection and their payment sum. Colored reservation initialization and payment soundness are now connected below;
+enumeration completeness and game composition remain separate obligations.
+
+`InteractionPaymentBudget.lean` initializes the colored reservation from the
+actual empty pool, preserves the reservation prefix and proves that every
+emitted payment spends the full colored-plus-generic cost.
+`InteractionPaymentMinimum.lean` preserves every colored requirement through
+the actual reservation, six-kind expansion and completion loops.
+`InteractionPaymentSoundness.lean` combines these contracts: for generic costs
+at most six, every emitted payment satisfies `Payable` and is accepted by the
+actual `ManaPool.pay` operation. These results apply to arbitrary representable
+pools. They do not yet establish enumeration completeness, uniqueness, complete
+spell-menu capacity or initialized whole-game composition.

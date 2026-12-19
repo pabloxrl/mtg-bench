@@ -120,6 +120,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::cards::STACK_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.STACK_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::cards::RAPTOR_FIXTURE_DECK",
       "generated": [
         "mtg_engine.cards.RAPTOR_FIXTURE_DECK"
@@ -318,6 +328,36 @@
       "rust": "mtg_engine::cards::Facts",
       "generated": [
         "mtg_engine.cards.Facts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_36",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_36"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_35",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_35"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_34",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_34"
       ],
       "status": "extracted",
       "specs": [],
@@ -745,6 +785,46 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::Player",
+      "generated": [
+        "mtg_engine.Player"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Target",
+      "generated": [
+        "mtg_engine.Target"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Targets",
+      "generated": [
+        "mtg_engine.Targets"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::ManaPool",
+      "generated": [
+        "mtg_engine.interaction.ManaPool"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::Action",
       "generated": [
         "mtg_engine.Action"
@@ -758,16 +838,6 @@
       "rust": "mtg_engine::Phase",
       "generated": [
         "mtg_engine.Phase"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::Player",
-      "generated": [
-        "mtg_engine.Player"
       ],
       "status": "extracted",
       "specs": [],
@@ -808,6 +878,16 @@
       "rust": "mtg_engine::interaction::PriorityWindow",
       "generated": [
         "mtg_engine.interaction.PriorityWindow"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::PriorityWindow}::clone",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.Insts.CoreCloneClone.clone"
       ],
       "status": "extracted",
       "specs": [],
@@ -912,9 +992,19 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::interaction::ManaPool",
+      "rust": "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::ManaPool}::clone",
       "generated": [
-        "mtg_engine.interaction.ManaPool"
+        "mtg_engine.interaction.ManaPool.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{impl core::cmp::PartialEq<mtg_engine::interaction::ManaPool> for mtg_engine::interaction::ManaPool}::eq",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.Insts.CoreCmpPartialEqManaPool.eq"
       ],
       "status": "extracted",
       "specs": [],
@@ -959,6 +1049,56 @@
         "InteractionMana.pay_refines",
         "InteractionMana.pay_accepts_iff"
       ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::PartialPayment",
+      "generated": [
+        "mtg_engine.interaction.PartialPayment"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::append_allocations",
+      "generated": [
+        "mtg_engine.interaction.append_allocations_loop.body",
+        "mtg_engine.interaction.append_allocations_loop",
+        "mtg_engine.interaction.append_allocations"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::expand_kind",
+      "generated": [
+        "mtg_engine.interaction.expand_kind_loop.body",
+        "mtg_engine.interaction.expand_kind_loop",
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::payments",
+      "generated": [
+        "mtg_engine.interaction.payments_loop0_loop0.body",
+        "mtg_engine.interaction.payments_loop0_loop0",
+        "mtg_engine.interaction.payments_loop0_loop1.body",
+        "mtg_engine.interaction.payments_loop0_loop1",
+        "mtg_engine.interaction.payments_loop0.body",
+        "mtg_engine.interaction.payments_loop0",
+        "mtg_engine.interaction.payments"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
       "assumptions": []
     },
     {
@@ -1176,6 +1316,46 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Targets}::clone",
+      "generated": [
+        "mtg_engine.Targets.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Action}::clone",
+      "generated": [
+        "mtg_engine.Action.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Target> for mtg_engine::Target}::eq",
+      "generated": [
+        "mtg_engine.Target.Insts.CoreCmpPartialEqTarget.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Targets> for mtg_engine::Targets}::eq",
+      "generated": [
+        "mtg_engine.Targets.Insts.CoreCmpPartialEqTargets.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Action> for mtg_engine::Action}::eq",
       "generated": [
         "mtg_engine.Action.Insts.CoreCmpPartialEqAction.eq"
@@ -1209,6 +1389,46 @@
       "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::MulliganDeclaration> for mtg_engine::MulliganDeclaration}::eq",
       "generated": [
         "mtg_engine.MulliganDeclaration.Insts.CoreCmpPartialEqMulliganDeclaration.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::PriorityPoint",
+      "generated": [
+        "mtg_engine.PriorityPoint"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::PriorityPoint}::clone",
+      "generated": [
+        "mtg_engine.PriorityPoint.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::StackSpell",
+      "generated": [
+        "mtg_engine.StackSpell"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::StackSpell}::clone",
+      "generated": [
+        "mtg_engine.StackSpell.Insts.CoreCloneClone.clone"
       ],
       "status": "extracted",
       "specs": [],
@@ -1301,6 +1521,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::pop_spell",
+      "generated": [
+        "mtg_engine.pop_spell"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::draw_seven",
       "generated": [
         "mtg_engine.draw_seven_loop.body",
@@ -1364,22 +1594,6 @@
       "status": "extracted",
       "specs": [],
       "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{mtg_engine::Seat}::tap_payment",
-      "generated": [
-        "mtg_engine.Seat.tap_payment_loop.body",
-        "mtg_engine.Seat.tap_payment_loop",
-        "mtg_engine.Seat.tap_payment"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Deployment.tapSeat"
-      ],
-      "theorems": [
-        "Deployment.tap_payment_refines"
-      ],
       "assumptions": []
     },
     {
@@ -1548,6 +1762,130 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::mana_kind",
+      "generated": [
+        "mtg_engine.mana_kind"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::mana_actions",
+      "generated": [
+        "mtg_engine.Game.mana_actions_loop.body",
+        "mtg_engine.Game.mana_actions_loop",
+        "mtg_engine.Game.mana_actions"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::registry::{impl core::cmp::PartialEq<mtg_engine::registry::CardType> for mtg_engine::registry::CardType}::eq",
+      "generated": [
+        "mtg_engine.registry.CardType.Insts.CoreCmpPartialEqCardType.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::add_second_choices",
+      "generated": [
+        "mtg_engine.add_second_choices_loop.body",
+        "mtg_engine.add_second_choices_loop",
+        "mtg_engine.add_second_choices"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::add_target_choices",
+      "generated": [
+        "mtg_engine.add_target_choices_loop.body",
+        "mtg_engine.add_target_choices_loop",
+        "mtg_engine.add_target_choices"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::add_paid_casts",
+      "generated": [
+        "mtg_engine.add_paid_casts_loop.body",
+        "mtg_engine.add_paid_casts_loop",
+        "mtg_engine.add_paid_casts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::add_card_casts",
+      "generated": [
+        "mtg_engine.add_card_casts_loop.body",
+        "mtg_engine.add_card_casts_loop",
+        "mtg_engine.add_card_casts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::add_hand_casts",
+      "generated": [
+        "mtg_engine.add_hand_casts_loop.body",
+        "mtg_engine.add_hand_casts_loop",
+        "mtg_engine.add_hand_casts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::append_creature_targets",
+      "generated": [
+        "mtg_engine.append_creature_targets_loop.body",
+        "mtg_engine.append_creature_targets_loop",
+        "mtg_engine.append_creature_targets"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::damage_targets",
+      "generated": [
+        "mtg_engine.Game.damage_targets"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::add_spell_actions",
+      "generated": [
+        "mtg_engine.Game.add_spell_actions"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::blocker_used",
       "generated": [
         "mtg_engine.Game.blocker_used_loop.body",
@@ -1644,52 +1982,52 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{mtg_engine::Game}::payment",
+      "rust": "mtg_engine::{mtg_engine::Game}::decision_actions",
       "generated": [
-        "mtg_engine.Game.payment_loop0.body",
-        "mtg_engine.Game.payment_loop0",
-        "mtg_engine.Game.payment_loop1.body",
-        "mtg_engine.Game.payment_loop1",
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.decision_actions_loop0.body",
+        "mtg_engine.Game.decision_actions_loop0",
+        "mtg_engine.Game.decision_actions_loop1.body",
+        "mtg_engine.Game.decision_actions_loop1",
+        "mtg_engine.Game.decision_actions_loop2.body",
+        "mtg_engine.Game.decision_actions_loop2",
+        "mtg_engine.Game.decision_actions_loop3.body",
+        "mtg_engine.Game.decision_actions_loop3",
+        "mtg_engine.Game.decision_actions_loop4.body",
+        "mtg_engine.Game.decision_actions_loop4",
+        "mtg_engine.Game.decision_actions_loop5_loop0.body",
+        "mtg_engine.Game.decision_actions_loop5_loop0",
+        "mtg_engine.Game.decision_actions_loop5.body",
+        "mtg_engine.Game.decision_actions_loop5",
+        "mtg_engine.Game.decision_actions_loop6.body",
+        "mtg_engine.Game.decision_actions_loop6",
+        "mtg_engine.Game.decision_actions_loop7.body",
+        "mtg_engine.Game.decision_actions_loop7",
+        "mtg_engine.Game.decision_actions_loop8.body",
+        "mtg_engine.Game.decision_actions_loop8",
+        "mtg_engine.Game.decision_actions_loop9.body",
+        "mtg_engine.Game.decision_actions_loop9",
+        "mtg_engine.Game.decision_actions_loop10.body",
+        "mtg_engine.Game.decision_actions_loop10",
+        "mtg_engine.Game.decision_actions"
       ],
       "status": "extracted",
-      "specs": [
-        "Mana.scanned",
-        "Mana.remainingAt",
-        "Mana.Payable",
-        "Mana.paymentSpec",
-        "ManaChoices.Monocolor",
-        "ManaChoices.ChoiceEquivalence",
-        "DeploymentInvariant.Inv"
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::priority_actions",
+      "generated": [
+        "mtg_engine.Game.priority_actions"
       ],
-      "theorems": [
-        "Mana.colored_selection",
-        "Mana.generic_selection",
-        "Mana.payment_checked",
-        "ManaChoices.payment_choice_refines",
-        "DeploymentInvariant.choices_valid"
-      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
       "assumptions": []
     },
     {
       "rust": "mtg_engine::{mtg_engine::Game}::legal_actions",
       "generated": [
-        "mtg_engine.Game.legal_actions_loop0.body",
-        "mtg_engine.Game.legal_actions_loop0",
-        "mtg_engine.Game.legal_actions_loop1.body",
-        "mtg_engine.Game.legal_actions_loop1",
-        "mtg_engine.Game.legal_actions_loop2.body",
-        "mtg_engine.Game.legal_actions_loop2",
-        "mtg_engine.Game.legal_actions_loop3_loop0.body",
-        "mtg_engine.Game.legal_actions_loop3_loop0",
-        "mtg_engine.Game.legal_actions_loop3.body",
-        "mtg_engine.Game.legal_actions_loop3",
-        "mtg_engine.Game.legal_actions_loop4.body",
-        "mtg_engine.Game.legal_actions_loop4",
-        "mtg_engine.Game.legal_actions_loop5.body",
-        "mtg_engine.Game.legal_actions_loop5",
-        "mtg_engine.Game.legal_actions_loop6.body",
-        "mtg_engine.Game.legal_actions_loop6",
         "mtg_engine.Game.legal_actions"
       ],
       "status": "extracted",
@@ -1735,11 +2073,83 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::{mtg_engine::Game}::legacy_payment",
+      "generated": [
+        "mtg_engine.Game.legacy_payment_loop0.body",
+        "mtg_engine.Game.legacy_payment_loop0",
+        "mtg_engine.Game.legacy_payment_loop1.body",
+        "mtg_engine.Game.legacy_payment_loop1",
+        "mtg_engine.Game.legacy_payment"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::combat_index",
       "generated": [
         "mtg_engine.Game.combat_index_loop.body",
         "mtg_engine.Game.combat_index_loop",
         "mtg_engine.Game.combat_index"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::target_legal",
+      "generated": [
+        "mtg_engine.Game.target_legal"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::damage_target",
+      "generated": [
+        "mtg_engine.Game.damage_target_loop0_loop0.body",
+        "mtg_engine.Game.damage_target_loop0_loop0",
+        "mtg_engine.Game.damage_target_loop0.body",
+        "mtg_engine.Game.damage_target_loop0",
+        "mtg_engine.Game.damage_target"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::surviving_combat",
+      "generated": [
+        "mtg_engine.Game.surviving_combat_loop0_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0_loop0",
+        "mtg_engine.Game.surviving_combat_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0",
+        "mtg_engine.Game.surviving_combat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::resolve_spell",
+      "generated": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::open_priority",
+      "generated": [
+        "mtg_engine.Game.open_priority"
       ],
       "status": "extracted",
       "specs": [],
@@ -1761,13 +2171,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{mtg_engine::Game}::resolve_damage_step",
+      "rust": "mtg_engine::{mtg_engine::Game}::draw_for_turn",
       "generated": [
-        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
-        "mtg_engine.Game.resolve_damage_step_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0",
-        "mtg_engine.Game.resolve_damage_step"
+        "mtg_engine.Game.draw_for_turn"
       ],
       "status": "extracted",
       "specs": [],
@@ -1775,13 +2181,23 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{mtg_engine::Game}::surviving_combat",
+      "rust": "mtg_engine::{mtg_engine::Game}::finish_combat",
       "generated": [
-        "mtg_engine.Game.surviving_combat_loop0_loop0.body",
-        "mtg_engine.Game.surviving_combat_loop0_loop0",
-        "mtg_engine.Game.surviving_combat_loop0.body",
-        "mtg_engine.Game.surviving_combat_loop0",
-        "mtg_engine.Game.surviving_combat"
+        "mtg_engine.Game.finish_combat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::resolve_damage_step",
+      "generated": [
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0",
+        "mtg_engine.Game.resolve_damage_step"
       ],
       "status": "extracted",
       "specs": [],
@@ -1806,6 +2222,16 @@
         "mtg_engine.Game.begin_damage_loop0.body",
         "mtg_engine.Game.begin_damage_loop0",
         "mtg_engine.Game.begin_damage"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::advance_priority_window",
+      "generated": [
+        "mtg_engine.Game.advance_priority_window"
       ],
       "status": "extracted",
       "specs": [],
@@ -1891,6 +2317,8 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
         "mtg_engine.Game.apply"
       ],
       "status": "extracted",
@@ -1970,6 +2398,8 @@
     {
       "rust": "mtg_engine::{mtg_engine::Game}::check_invariants",
       "generated": [
+        "mtg_engine.Game.check_invariants_loop.body",
+        "mtg_engine.Game.check_invariants_loop",
         "mtg_engine.Game.check_invariants"
       ],
       "status": "extracted",
@@ -6566,6 +6996,78 @@
       ],
       "status": "proved-refinement",
       "scope": "One actual payment expansion preserves payment sum plus remaining generic budget. Complete payment-menu soundness/completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentConservation.six_kinds_conserve",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Affordable frontier of at most one candidate with remaining generic budget at most six and a common conserved total."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual six-kind allocation preserves affordability, candidate capacity and total payment plus remaining budget. Full initialized payment-menu and whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentFilter.complete_total",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments_loop0_loop1"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded frontier whose payment sum plus remaining budget has a common total."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual completion filter returns exactly completed candidates, each with payment sum equal to the conserved total. Full initialized payment-menu and whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentBudget.payments_budget",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual initialized enumeration produces affordable candidates whose total equals all colored symbols plus generic cost. Enumeration completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentMinimum.payments_minimum",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual initialized enumeration preserves every colored requirement. Enumeration completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentSoundness.payments_sound",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every enumerated payment satisfies Payable, with affordable quantities and exact generic spending. Enumeration completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentSoundness.enumerated_payments_accepted",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every enumerated choice is accepted by the actual ManaPool.pay operation. Enumeration completeness and initialized whole-game composition remain pending."
     }
   ],
   "upstream_identifiers": [
