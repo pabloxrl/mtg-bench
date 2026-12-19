@@ -130,3 +130,19 @@ board, advance object identity, and preserve every other field. Catalog, ability
 capacity and identity bounds are explicit premises. Its standalone axiom audit
 contains only propext, Classical.choice and Quot.sound. Targeted spell resolution
 and initialized/preserved whole-game composition remain open.
+
+`InteractionDamageResolution` checks the actual damage-spell resolver's
+sequencing: ordered effects, controller graveyard insertion, both lethal-removal
+passes, combat pruning, then life outcome (including simultaneous-loss draw).
+Its helper success contracts are explicit premises still requiring discharge
+from reachable states. Effect lemmas cover both-illegal and either partially
+legal target position without redistributing damage. `InteractionStateBased`
+proves actual removal preserves an already stable seat. Creature resolution
+now covers every non-Damage ability branch, including keyword-bearing creatures;
+legal casting, not that resolver lemma alone, excludes lands from the stack.
+
+`InteractionPass` checks actual `Game.apply(Pass)`: the first pass preserves
+zones and resources while transferring priority; the resolving pass composes
+actual LIFO removal with a supplied resolver contract and then restores decision
+ownership to the resulting active player. Resolver conditions, empty-stack
+advancement and whole-game invariant preservation are still separate obligations.

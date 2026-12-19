@@ -1,0 +1,102 @@
+import InteractionResolution
+import InteractionTargets
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace InteractionDamageResolution
+open OpeningTransition OpeningActions
+
+/-- The selected damage instructions run in order, without intervening SBAs. -/
+def effects (g : Game) (targets : Targets) (first second : U16) : Result Game :=
+  match targets with
+  | .None => .ok g
+  | .One a => Game.damage_target g a first
+  | .Two a b => do
+    let next ← Game.damage_target g a first
+    Game.damage_target next b second
+
+theorem all_illegal (g : Game) (a b : Target) (first second : U16)
+    (ha : Game.target_legal g a = .ok false)
+    (hb : Game.target_legal g b = .ok false) :
+    effects g (.Two a b) first second = .ok g := by
+  simp [effects, InteractionTargets.illegal_target_unchanged g a first ha,
+    InteractionTargets.illegal_target_unchanged g b second hb]
+
+theorem first_illegal (g : Game) (a b : Target) (first second : U16)
+    (ha : Game.target_legal g a = .ok false) :
+    effects g (.Two a b) first second = Game.damage_target g b second := by
+  simp [effects, InteractionTargets.illegal_target_unchanged g a first ha]
+
+theorem second_illegal (g next : Game) (a b : Target) (first second : U16)
+    (ha : Game.damage_target g a first = .ok next)
+    (hb : Game.target_legal next b = .ok false) :
+    effects g (.Two a b) first second = .ok next := by
+  simp [effects, ha, InteractionTargets.illegal_target_unchanged next b second hb]
+
+/-- Life-based SBAs after the entire spell: simultaneous loss is a draw. -/
+def finish (g : Game) : Game :=
+  if g.seats[0].life = 0#u16 then
+    {g with outcome := some ⟨if g.seats[1].life = 0#u16 then none else some .Two, .Life⟩}
+  else if g.seats[1].life = 0#u16 then
+    {g with outcome := some ⟨some .One, .Life⟩}
+  else g
+
+/-- Exact composition of the extracted spell resolver. Effect, lethal-removal
+    and combat-pruning contracts are explicit premises, not reachability claims. -/
+theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U16)
+    (hc : spell.card.val < 37)
+    (hab : (Mana.facts spell.card).ability = .Damage first second)
+    (he : effects g spell.targets first second = .ok after)
+    (hg : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.length < Usize.max)
+    (grave : alloc.vec.Vec cards.Card)
+    (hgrave : grave.val = (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card])
+    (cleared0 cleared1 : Seat) (pruned : Game)
+    (hpost :
+      let seated := after.seats.set (actorIndex spell.controller)
+        {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
+      let zero := Array.repeat 80#usize false
+      let both := (seated.set 0#usize cleared0).set 1#usize cleared1
+      Seat.remove_lethal seated.val[0] zero = .ok cleared0 ∧
+        Seat.remove_lethal (seated.set 0#usize cleared0).val[1] zero = .ok cleared1 ∧
+        Game.surviving_combat {after with seats := both} = .ok pruned) :
+    Game.resolve_spell g spell ⦃ r => r = finish pruned ⦄ := by
+  unfold Game.resolve_spell
+  rw [player_index_exact, InteractionCasting.catalog_facts spell.card hc]
+  simp only [bind_ok, hab]
+  change (do
+    let after ← effects g spell.targets first second
+    _) ⦃ r => r = finish pruned ⦄
+  rw [he]
+  simp only [bind_ok]
+  have ha := actor_index_bound spell.controller
+  step as ⟨seat, back, hs, hback⟩
+  have hseat : seat = TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) := by
+    cases hp : spell.controller <;> simpa [actorIndex, TwoDeck.atPlayer, TwoDeck.player, hp] using hs
+  rw [hseat]
+  step as ⟨actual, hactual⟩
+  have hsame : actual = grave := (alloc.vec.Vec.eq_iff _ _).mpr (hactual.trans hgrave.symm)
+  simp only [hsame, hback]
+  obtain ⟨h0, h1, hp⟩ := hpost
+  step as ⟨s0, back0, hs0, hback0⟩
+  rw [hs0, h0]
+  simp only [bind_ok, hback0]
+  step as ⟨s1, back1, hs1, hback1⟩
+  rw [hs1, h1]
+  simp only [bind_ok, hback1]
+  rw [hp]
+  simp only [bind_ok]
+  step as ⟨s0, hs0⟩
+  rw [hs0]
+  by_cases h0z : pruned.seats.val[0].life = 0#u16
+  · simp only [h0z, ↓reduceIte]
+    step as ⟨s1, hs1⟩
+    rw [hs1]
+    by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
+      simp [h0z, h1z, finish]
+  · simp only [h0z, ↓reduceIte]
+    step as ⟨s1, hs1⟩
+    rw [hs1]
+    by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
+      simp [h0z, h1z, finish]
+
+end InteractionDamageResolution

@@ -9,7 +9,7 @@ open OpeningTransition OpeningActions
     with fresh identity and summoning sickness; it does not transfer priority. -/
 theorem creature_resolves (g : Game) (spell : StackSpell)
     (hc : spell.card.val < 37)
-    (hv : (Mana.facts spell.card).ability = .Vanilla)
+    (hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max)
     (hi : g.next_id.val < 255) :
     Game.resolve_spell g spell ⦃ r =>
@@ -23,15 +23,18 @@ theorem creature_resolves (g : Game) (spell : StackSpell)
           next_id := next} ⦄ := by
   unfold Game.resolve_spell
   rw [player_index_exact, InteractionCasting.catalog_facts spell.card hc]
-  simp only [bind_ok, hv]
-  have ha := actor_index_bound spell.controller
-  step as ⟨s, back, hs, hback⟩
-  have hseat : s = TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) := by
-    cases hp : spell.controller <;> simpa [actorIndex, TwoDeck.atPlayer, TwoDeck.player, hp] using hs
-  rw [hseat]
-  step as ⟨board, hboard⟩
-  step as ⟨next, hnext⟩
-  refine ⟨board, next, hnext, hboard, ?_⟩
-  simp only [hback]
+  simp only [bind_ok]
+  cases hab : (Mana.facts spell.card).ability
+  case Damage first second => exact False.elim (hv first second hab)
+  all_goals
+    have ha := actor_index_bound spell.controller
+    step as ⟨s, back, hs, hback⟩
+    have hseat : s = TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) := by
+      cases hp : spell.controller <;> simpa [actorIndex, TwoDeck.atPlayer, TwoDeck.player, hp] using hs
+    rw [hseat]
+    step as ⟨board, hboard⟩
+    step as ⟨next, hnext⟩
+    refine ⟨board, next, hnext, hboard, ?_⟩
+    simp only [hback]
 
 end InteractionResolution

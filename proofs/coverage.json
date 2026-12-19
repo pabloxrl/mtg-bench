@@ -7232,10 +7232,58 @@
       ],
       "specs": [],
       "assumptions": [
-        "Catalog index below 37 with Vanilla ability; controller battlefield capacity and next object identifier below 255."
+        "Catalog index below 37 with non-Damage ability; controller battlefield capacity and next object identifier below 255."
       ],
       "status": "proved-refinement",
       "scope": "Actual creature resolution creates the exact permanent and advances identity, preserving all other state. Reachability of premises and whole-game composition remain separate."
+    },
+    {
+      "theorem": "InteractionDamageResolution.damage_resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported Damage card, exact effect result, graveyard capacity, and successful lethal-removal/combat-pruning contracts."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted resolver sequencing through graveyard, SBAs and life outcome including draw. Helper contracts remain explicit; not initialized whole-game refinement."
+    },
+    {
+      "theorem": "InteractionStateBased.stable_unchanged",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded battlefield/graveyard, supported creature indices, IDs below 80 and no lethal permanent."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual state-based removal preserves a stable seat exactly."
+    },
+    {
+      "theorem": "InteractionPass.waiting",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game, actual menu membership, actor holds priority, no preceding pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual first pass changes only actor and priority history."
+    },
+    {
+      "theorem": "InteractionPass.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game, actual menu membership, holder, preceding pass, nonempty stack, and a resolver contract for each possible actual LIFO pop."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second pass pops exactly one last stack object and applies resolution before returning decision ownership to the active player. Resolver conditions remain explicit."
     }
   ],
   "upstream_identifiers": [
