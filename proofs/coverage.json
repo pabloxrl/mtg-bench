@@ -7488,6 +7488,42 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual creature-damage inner scan increments exactly matching IDs, preserves all other permanent fields, selected seat nonbattlefield fields and every other game field. Outer two-seat iteration and reachable overflow bounds remain separate obligations."
+    },
+    {
+      "theorem": "InteractionCreatureTargets.both_seats",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Battlefield size at most 40 per seat and no overflowing damage additions for matching IDs."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual outer scan visits both seats once and preserves all nonbattlefield state."
+    },
+    {
+      "theorem": "InteractionCreatureTargets.damage",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded battlefields, supported definitions, unique per-seat IDs, bounded damage addition."
+      ],
+      "status": "proved-refinement",
+      "scope": "Total actual target-damage correspondence: illegal-target no-op, player life subtraction, and exact creature marking."
+    },
+    {
+      "theorem": "InteractionCreatureTargets.seat_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "SeatEffect from checked scan and original supported card/ID bounds and uniqueness."
+      ],
+      "status": "proved-refinement",
+      "scope": "Creature marking preserves battlefield length, supported card IDs, object-ID bounds and uniqueness for subsequent target checks."
     }
   ],
   "upstream_identifiers": [
