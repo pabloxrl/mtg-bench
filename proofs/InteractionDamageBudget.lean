@@ -24,8 +24,8 @@ theorem resolution_budget (decks : Player → cards.Deck) (g r : Game)
     Budget r := by
   have old := total decks g h
   have new := total decks r hr
-  have h0 := frame.2.2 .One
-  have h1 := frame.2.2 .Two
+  have h0 := frame.2.2.1 .One
+  have h1 := frame.2.2.1 .Two
   have stack := frame.2.1
   have next := frame.1
   have len := congrArg List.length hs

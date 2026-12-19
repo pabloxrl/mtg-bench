@@ -8083,7 +8083,7 @@
         "Conserved input decks, exact LIFO pop, damage ability/domain/budget and combat bounds."
       ],
       "status": "proved-refinement",
-      "scope": "Complete damage resolver preserves inventories and exact remaining stack, hands, libraries and next-ID counter."
+      "scope": "Complete damage resolver preserves inventories and exact remaining stack, hands, libraries and next-ID counter. Surviving global object IDs form a subsequence of the original IDs."
     },
     {
       "theorem": "InteractionDamageBudget.preserves",
@@ -8120,6 +8120,150 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second Pass preserves allocation budget through complete checked LIFO resolution."
+    },
+    {
+      "theorem": "InteractionIdentity.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Actual constructor with fixed forty-card decks."
+      ],
+      "status": "proved-refinement",
+      "scope": "Initializes global object-ID uniqueness and strict below-next-ID bounds across both battlefields."
+    },
+    {
+      "theorem": "InteractionIdentity.land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, fresh IDs and allocation budget, live holder, actual land action/menu/index."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual land allocation preserves global object-ID uniqueness and freshness; capacity derives from conserved cards."
+    },
+    {
+      "theorem": "InteractionIdentity.creature",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, fresh IDs and allocation budget, exact LIFO pop and non-damage spell."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature resolution preserves global unique fresh object identities."
+    },
+    {
+      "theorem": "InteractionIdentity.damage",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks and fresh IDs, exact LIFO pop, damage ability/domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual damage resolution preserves global unique IDs: damage retains identity and lethal removal only removes original IDs."
+    },
+    {
+      "theorem": "InteractionIdentity.resolver",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, fresh IDs and allocation budget, exact LIFO pop, conditional damage domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Unified actual spell resolution preserves global object-ID freshness and uniqueness."
+    },
+    {
+      "theorem": "InteractionIdentity.resolving_pass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, fresh IDs and allocation budget, actual live legal second Pass, nonempty stack, damage domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual resolving Pass preserves global identity invariants through checked LIFO resolution."
+    },
+    {
+      "theorem": "InteractionIdentity.targeted_cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks and fresh IDs, live holder, actual cast menu/index and payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted cast preserves global object identities until resolution."
+    },
+    {
+      "theorem": "InteractionIdentity.creature_cast",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks and fresh IDs, live holder, actual cast menu/index and payment result."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature cast preserves global object identities; allocation waits for resolution."
+    },
+    {
+      "theorem": "InteractionIdentity.mana",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Fresh IDs, live holder, actual mana menu/source, supported board and board bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual mana activation preserves global IDs; source uniqueness derives from global no-duplicate IDs."
+    },
+    {
+      "theorem": "InteractionIdentity.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, fresh IDs and turn capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual cleanup preserves global IDs through clearing damage and untapping."
+    },
+    {
+      "theorem": "InteractionIdentity.draw",
+      "rust_declarations": [
+        "mtg_engine.Game.draw_for_turn"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Fresh IDs and hand/library bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual successful or empty-library draw preserves global identity invariants."
+    },
+    {
+      "theorem": "InteractionIdentity.discard",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved decks, fresh IDs, live game, actual discard menu/index and turn capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual discard and ensuing cleanup preserve global identity invariants."
     }
   ],
   "upstream_identifiers": [
