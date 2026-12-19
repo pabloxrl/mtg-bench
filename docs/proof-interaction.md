@@ -45,6 +45,20 @@ successful explicit-payment result. A separate theorem proves whole-state
 rejection for any action absent from the actual menu, in any phase. Spell-menu
 completeness and preservation of these preconditions remain pending.
 
+`InteractionTargetMenu.lean` checks exact enumeration of single targets and
+ordered pairs of distinct targets, preserving the supplied payment and hand
+index. `InteractionTargetPool.lean` checks the production target list, its
+82-entry bound and announcement legality under bounded valid battlefields and
+globally unique object IDs. Resolution still requires its own legality recheck.
+
+`InteractionPaymentChoices.lean` checks the allocation, per-kind expansion and
+completed-candidate filtering loops. `InteractionPaymentDomain.lean` initializes
+and preserves affordability and capacity through the actual six-kind loop and
+the exported `payments` function for generic costs at most six. Enumeration
+terminates with at most 117,649 affordable candidates. This conservative bound
+does not establish that the complete spell menu fits, or that candidates are
+exactly the payments satisfying `Payable`; those obligations remain pending.
+
 The Lean specification uses natural-number quantities and a sum over the six
 mana kinds; the Rust implementation checks symbols and accumulates the generic
 remainder using a bounded loop. A preserved prefix invariant proves both

@@ -6386,6 +6386,174 @@
       ],
       "status": "proved-refinement",
       "scope": "Exact casting hand-to-stack transition with committed targets and retained priority, or whole-state atomic rejection. Conditional transition; menu completeness and initialized composition remain pending."
+    },
+    {
+      "theorem": "InteractionTargetMenu.second_choices",
+      "rust_declarations": [
+        "mtg_engine.add_second_choices"
+      ],
+      "specs": [],
+      "assumptions": [
+        "At most 82 targets and enough vector capacity; exact ordered distinct second targets."
+      ],
+      "status": "proved-refinement",
+      "scope": "At most 82 targets and enough vector capacity; exact ordered distinct second targets. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionTargetMenu.target_choices",
+      "rust_declarations": [
+        "mtg_engine.add_target_choices"
+      ],
+      "specs": [],
+      "assumptions": [
+        "At most 82 targets and enough vector capacity; exact one/two-target choices."
+      ],
+      "status": "proved-refinement",
+      "scope": "At most 82 targets and enough vector capacity; exact one/two-target choices. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionTargetPool.append_refines",
+      "rust_declarations": [
+        "mtg_engine.append_creature_targets"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded valid battlefield and vector capacity; exact nonland object target append."
+      ],
+      "status": "proved-refinement",
+      "scope": "Bounded valid battlefield and vector capacity; exact nonland object target append. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionTargetPool.game_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_targets"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Both battlefields bounded by 40 and valid definition IDs; exact player/creature target list."
+      ],
+      "status": "proved-refinement",
+      "scope": "Both battlefields bounded by 40 and valid definition IDs; exact player/creature target list. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionTargetPool.offered_creature_legal",
+      "rust_declarations": [
+        "mtg_engine.Game.target_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Valid bounded battlefields, globally unique IDs and membership; offered creature is legal."
+      ],
+      "status": "proved-refinement",
+      "scope": "Valid bounded battlefields, globally unique IDs and membership; offered creature is legal. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionTargetPool.offered_target_legal",
+      "rust_declarations": [
+        "mtg_engine.Game.target_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Valid bounded battlefields, globally unique IDs and offered-target membership; legality at announcement."
+      ],
+      "status": "proved-refinement",
+      "scope": "Valid bounded battlefields, globally unique IDs and offered-target membership; legality at announcement. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionPaymentChoices.allocation_loop",
+      "rust_declarations": [
+        "mtg_engine.interaction.append_allocations_loop"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Valid kind, bounded allocation and enough vector capacity; exact zero-through-limit allocation sequence."
+      ],
+      "status": "proved-refinement",
+      "scope": "Valid kind, bounded allocation and enough vector capacity; exact zero-through-limit allocation sequence. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionPaymentChoices.append_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.append_allocations"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Valid kind, partial amount affordable and enough vector capacity; exact affordable allocation sequence."
+      ],
+      "status": "proved-refinement",
+      "scope": "Valid kind, partial amount affordable and enough vector capacity; exact affordable allocation sequence. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionPaymentChoices.expand_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Valid kind, affordable partial quantities and frontier capacity; exact one-kind expansion."
+      ],
+      "status": "proved-refinement",
+      "scope": "Valid kind, affordable partial quantities and frontier capacity; exact one-kind expansion. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionPaymentChoices.complete_refines",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments_loop0_loop1"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Frontier capacity; exact filtering of candidates with zero remaining generic cost."
+      ],
+      "status": "proved-refinement",
+      "scope": "Frontier capacity; exact filtering of candidates with zero remaining generic cost. Conditional component; initialized whole-game composition remains pending."
+    },
+    {
+      "theorem": "InteractionPaymentDomain.expand_preserves",
+      "rust_declarations": [
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Affordable partial payments with remaining generic cost at most six, valid kind and frontier capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Affordable partial payments with remaining generic cost at most six, valid kind and frontier capacity. Totality, affordability and capacity only; Payable soundness/completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentDomain.six_kinds",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "At most one initially valid partial payment with remaining generic cost at most six."
+      ],
+      "status": "proved-refinement",
+      "scope": "At most one initially valid partial payment with remaining generic cost at most six. Totality, affordability and capacity only; Payable soundness/completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentDomain.reserve_total",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six and an affordable initial reservation."
+      ],
+      "status": "proved-refinement",
+      "scope": "Generic cost at most six and an affordable initial reservation. Totality, affordability and capacity only; Payable soundness/completeness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentDomain.payments_total",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Generic cost at most six; arbitrary representable pool. Totality, affordability and capacity only; Payable soundness/completeness and initialized whole-game composition remain pending."
     }
   ],
   "upstream_identifiers": [
