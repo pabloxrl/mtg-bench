@@ -7560,6 +7560,42 @@
       ],
       "status": "proved-refinement",
       "scope": "Ordered effects preserve all nonseat fields, hands, libraries and graveyards before resolver cleanup."
+    },
+    {
+      "theorem": "InteractionDamageComplete.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported damage instruction; initial Ready combined damage budget, graveyards below 40, bounded combat entries/blockers."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual complete damage resolver: ordered effects, graveyard movement, both lethal removals, combat pruning and life finishing. No assumed intermediate operation results."
+    },
+    {
+      "theorem": "InteractionResolver.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Supported card, initial damage domains when applicable, graveyard/board capacity, next-ID capacity and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Unified actual creature/damage resolver contract from input conditions."
+    },
+    {
+      "theorem": "InteractionStack.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live game, actual Pass menu membership, holder, prior pass and nonempty stack; supported stack spells and initial resolver size/identity/arithmetic/capacity conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass composes checked LIFO pop with checked creature/damage resolution and returns decision ownership to active player. Initialized/preserved whole-game domain remains separate."
     }
   ],
   "upstream_identifiers": [
