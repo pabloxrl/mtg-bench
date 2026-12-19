@@ -1,0 +1,228 @@
+import InteractionInventoryResolution
+
+open Aeneas Aeneas.Std mtg_engine
+
+namespace InteractionDamageInventory
+open OpeningTransition OpeningActions InteractionDamageResolution
+open InteractionResolutionState InteractionInventory InteractionInventoryResolution
+
+/-- Actual damage resolution adds exactly the resolved card to its controller's
+    inventory; damage, simultaneous removal, pruning and life finishing preserve
+    all other cards. Intermediate structural domains remain explicit here. -/
+theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
+    (hc : spell.card.val < 37)
+    (hab : (Mana.facts spell.card).ability = .Damage first second)
+    (he : effects g spell.targets first second = .ok after)
+    (hg : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.length < Usize.max)
+    (domains : ∀ grave : alloc.vec.Vec cards.Card,
+      grave.val = (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card] →
+      let seated := after.seats.set (actorIndex spell.controller)
+        {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
+      SeatDomain seated.val[0] ∧ SeatDomain seated.val[1])
+    (hcs : after.combat.length ≤ 40)
+    (hblocks : ∀ c ∈ after.combat.val, c.blockers.length ≤ 40) :
+    Game.resolve_spell g spell ⦃ r => ∀ p,
+      (inventory r p).Perm (inventory after p ++ if spell.controller = p then [spell.card] else []) ⦄ := by
+  unfold Game.resolve_spell
+  rw [player_index_exact, InteractionCasting.catalog_facts spell.card hc]
+  simp only [bind_ok, hab]
+  change (do let after ← effects g spell.targets first second; _) ⦃ r => _ ⦄
+  rw [he]
+  simp only [bind_ok]
+  have ha := actor_index_bound spell.controller
+  step as ⟨seat, back, hs, hback⟩
+  have hseat : seat = TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) := by
+    cases hp : spell.controller <;> simpa [actorIndex, TwoDeck.atPlayer, TwoDeck.player, hp] using hs
+  rw [hseat]
+  step as ⟨grave, hgrave⟩
+  simp only [hback]
+  obtain ⟨d0, d1⟩ := domains grave hgrave
+  step as ⟨s0, back0, hs0, hback0⟩
+  have ds0 : SeatDomain s0 := by simpa [hs0] using d0
+  step with AdvancedDeaths.remove_checked s0 (Array.repeat 80#usize false)
+    ds0.board ds0.grave ds0.cards ds0.ids as ⟨r0, hl0, hh0, hlib0, hg0, hb0⟩
+  simp only [hback0]
+  step as ⟨s1, back1, hs1, hback1⟩
+  have ds1 : SeatDomain s1 := by simpa [hs1, Array.set_val_eq] using d1
+  step with AdvancedDeaths.remove_checked s1 (Array.repeat 80#usize false)
+    ds1.board ds1.grave ds1.cards ds1.ids as ⟨r1, hl1, hh1, hlib1, hg1, hb1⟩
+  simp only [hback1]
+  have dr0 := removed_domain s0 r0 ds0 hb0
+  have dr1 := removed_domain s1 r1 ds1 hb1
+  let cleared : Game := {after with seats :=
+    ((after.seats.set (actorIndex spell.controller)
+      {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}).set 0#usize r0).set 1#usize r1}
+  have boards : ∀ p, (AdvancedSurvivors.board cleared p).length ≤ 40 := by
+    intro p
+    cases p
+    · simpa [cleared, AdvancedSurvivors.board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq] using dr0.1
+    · simpa [cleared, AdvancedSurvivors.board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq] using dr1.1
+  have unique : ∀ player, ∀ p ∈ (AdvancedSurvivors.board cleared player).val,
+      ∀ q ∈ (AdvancedSurvivors.board cleared player).val, p.id = q.id → p = q := by
+    intro player
+    cases player
+    · simpa [cleared, AdvancedSurvivors.board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq] using dr0.2
+    · simpa [cleared, AdvancedSurvivors.board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq] using dr1.2
+  step with AdvancedSurvivors.retain cleared hcs boards unique hblocks
+    as ⟨pruned, hpruned, hcombat⟩
+  let added : Game := {after with seats := after.seats.set (actorIndex spell.controller) {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}}
+  have perm0 : (seatCards r0).Perm (seatCards s0) := by
+    simp only [seatCards, hh0, hlib0, hg0, hb0]
+    have partition := List.perm_append_comm.trans (AdvancedDeaths.partition (Array.repeat 80#usize false) s0.board.val)
+    simpa only [List.append_assoc] using partition.append_left (s0.hand.val ++ s0.library.val ++ s0.graveyard.val)
+  have perm1 : (seatCards r1).Perm (seatCards s1) := by
+    simp only [seatCards, hh1, hlib1, hg1, hb1]
+    have partition := List.perm_append_comm.trans (AdvancedDeaths.partition (Array.repeat 80#usize false) s1.board.val)
+    simpa only [List.append_assoc] using partition.append_left (s1.hand.val ++ s1.library.val ++ s1.graveyard.val)
+  have cleared_perm : ∀ p, (inventory cleared p).Perm (inventory added p) := by
+    apply seats_conserve added cleared rfl
+    intro p
+    cases p
+    · simpa [cleared, added, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, hs0] using perm0
+    · simpa [cleared, added, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, hs1] using perm1
+  have added_perm : ∀ p, (inventory added p).Perm
+      (inventory after p ++ if spell.controller = p then [spell.card] else []) := by
+    intro p
+    let seat := TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)
+    have moved := insert_before_tail (seat.hand.val ++ seat.library.val ++ seat.graveyard.val)
+      (seat.board.val.map Permanent.card ++ stackCards after.stack.val p) spell.card
+    cases hc : spell.controller <;> cases p
+    all_goals
+      simp [inventory, seatCards, added, seat, hc, hgrave, actorIndex,
+        TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, List.append_assoc] at moved ⊢
+    all_goals exact moved
+  have conserved : ∀ p, (inventory pruned p).Perm
+      (inventory after p ++ if spell.controller = p then [spell.card] else []) := by
+    intro p
+    rw [hpruned]
+    exact (cleared_perm p).trans (added_perm p)
+  step as ⟨s0, hs0⟩
+  rw [hs0]
+  by_cases h0z : pruned.seats.val[0].life = 0#u16
+  · simp only [h0z, ↓reduceIte]
+    step as ⟨s1, hs1⟩
+    rw [hs1]
+    by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
+      simp only [h1z, ↓reduceIte, WP.spec_ok]
+    all_goals intro p; exact conserved p
+  · simp only [h0z, ↓reduceIte]
+    step as ⟨s1, hs1⟩
+    rw [hs1]
+    by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
+      simp only [h1z, ↓reduceIte, WP.spec_ok]
+    all_goals intro p; exact conserved p
+
+/-- Complete actual damage-resolution conservation after a checked LIFO pop.
+    Card support and graveyard capacity follow from the conserved input decks. -/
+@[step] theorem preserves (decks : Player → cards.Deck) (g : Game)
+    (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (hstack : g.stack.val = rest.val ++ [spell]) (first second : U16)
+    (hab : (Mana.facts spell.card).ability = .Damage first second)
+    (hd : InteractionEffects.Ready g (first.val + second.val))
+    (hcs : g.combat.length ≤ 40)
+    (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Conserved decks r ⦄ := by
+  let input := InteractionStack.popped g rest
+  have mem : spell ∈ g.stack.val := by rw [hstack]; simp
+  have hc := stack_supported decks g h spell mem
+  have original_room := controller_grave_room decks g h spell mem
+  obtain ⟨after, he, effect, ready⟩ := InteractionEffects.exact_result _ _
+    (InteractionEffects.effects input spell.targets first second hd)
+  have frame := InteractionEffects.effects_frame input after spell.targets first second effect
+  have player_graves : ∀ player, (TwoDeck.atPlayer g.seats (TwoDeck.player player)).graveyard.length ≤ 40 := by
+    intro player
+    have total := seat_total decks g h player
+    omega
+  have graves : ∀ i : Fin 2, after.seats[i.val].graveyard.length ≤ 40 := by
+    intro i
+    rw [(frame.2 i).2.2]
+    fin_cases i
+    · simpa [input, InteractionStack.popped, TwoDeck.atPlayer, TwoDeck.player] using player_graves .One
+    · simpa [input, InteractionStack.popped, TwoDeck.atPlayer, TwoDeck.player] using player_graves .Two
+  have controller_grave : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard =
+      (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).graveyard := by
+    cases hp : spell.controller
+    · simpa [input, InteractionStack.popped, hp, TwoDeck.atPlayer, TwoDeck.player] using (frame.2 0).2.2
+    · simpa [input, InteractionStack.popped, hp, TwoDeck.atPlayer, TwoDeck.player] using (frame.2 1).2.2
+  have room : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.length < 40 := by
+    rw [controller_grave]; exact original_room
+  have domains : ∀ i : Fin 2, SeatDomain after.seats[i.val] := by
+    intro i
+    have d := ready i
+    exact ⟨d.bound, graves i, d.cards, d.ids, d.unique⟩
+  have big : 40 ≤ Usize.max := by
+    rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
+  have capacity := lt_of_lt_of_le room big
+  have postdomains : ∀ grave : alloc.vec.Vec cards.Card,
+      grave.val = (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card] →
+      let seated := after.seats.set (actorIndex spell.controller)
+        {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
+      SeatDomain seated.val[0] ∧ SeatDomain seated.val[1] := by
+    intro grave hgrave
+    cases hp : spell.controller
+    · have hpushed := InteractionDamageComplete.push_domain after.seats[0] (domains 0) spell.card
+        (by simpa [hp, TwoDeck.atPlayer, TwoDeck.player] using room) grave
+        (by simpa [hp, TwoDeck.atPlayer, TwoDeck.player] using hgrave)
+      simpa [hp, actorIndex, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq] using And.intro hpushed (domains 1)
+    · have hpushed := InteractionDamageComplete.push_domain after.seats[1] (domains 1) spell.card
+        (by simpa [hp, TwoDeck.atPlayer, TwoDeck.player] using room) grave
+        (by simpa [hp, TwoDeck.atPlayer, TwoDeck.player] using hgrave)
+      simpa [hp, actorIndex, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq] using And.intro (domains 0) hpushed
+  have combat : after.combat = g.combat := by
+    have heq := congrArg Game.combat frame.1
+    exact heq
+  have checked := resolves input after spell first second hc hab he capacity postdomains
+    (by simpa [combat] using hcs) (by simpa [combat] using hblocks)
+  apply WP.spec_mono checked
+  intro r hr p
+  have perm := hr p
+  rw [effects_conserve input after spell.targets first second effect p] at perm
+  have restored : inventory input p ++ (if spell.controller = p then [spell.card] else []) = inventory g p := by
+    by_cases hp : spell.controller = p <;>
+      simp [inventory, stackCards, input, InteractionStack.popped, hstack, hp, List.append_assoc]
+  rw [restored] at perm
+  exact perm.trans (h p)
+
+@[step] theorem resolver_preserves (decks : Player → cards.Deck) (g : Game)
+    (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (hstack : g.stack.val = rest.val ++ [spell])
+    (hd : ∀ first second, (Mana.facts spell.card).ability = .Damage first second →
+      InteractionEffects.Ready g (first.val + second.val))
+    (hi : g.next_id.val < 255) (hcs : g.combat.length ≤ 40)
+    (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Conserved decks r ⦄ := by
+  classical
+  by_cases damage : ∃ first second, (Mana.facts spell.card).ability = .Damage first second
+  · obtain ⟨first, second, hab⟩ := damage
+    exact preserves decks g h rest spell hstack first second hab (hd first second hab) hcs hblocks
+  · apply creature_resolution_preserves decks g h rest spell hstack _ hi
+    intro first second he
+    exact damage ⟨first, second, he⟩
+
+/-- Actual second-pass preservation now includes the complete inventory,
+    regardless of whether the top stack object is a creature or damage spell. -/
+@[step] theorem pass_preserves (decks : Player → cards.Deck) (g : Game)
+    (h : Conserved decks g) (actions : alloc.vec.Vec Action)
+    (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
+    (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
+    (hp : g.priority.passed = true) (hs : 0 < g.stack.length)
+    (hd : ∀ spell ∈ g.stack.val, ∀ first second,
+      (Mana.facts spell.card).ability = .Damage first second →
+      InteractionEffects.Ready g (first.val + second.val))
+    (hi : g.next_id.val < 255) (hcs : g.combat.length ≤ 40)
+    (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Conserved decks r.2 ⦄ := by
+  have resolver : ∀ rest spell, rest.val ++ [spell] = g.stack.val →
+      Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Conserved decks r ⦄ := by
+    intro rest spell he
+    have mem : spell ∈ g.stack.val := by rw [← he]; simp
+    exact resolver_preserves decks g h rest spell he.symm (hd spell mem) hi hcs hblocks
+  have checked := InteractionPass.resolves g actions (Conserved decks) ho hmenu hm hh hp hs resolver
+  apply WP.spec_mono checked
+  intro r hr
+  obtain ⟨hok, resolved, hresolved, he⟩ := hr
+  refine ⟨hok, ?_⟩
+  rw [he]
+  exact hresolved
+
+end InteractionDamageInventory

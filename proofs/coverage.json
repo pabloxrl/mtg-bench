@@ -7806,6 +7806,42 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual combat pruning preserves both player inventories."
+    },
+    {
+      "theorem": "InteractionDamageInventory.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, exact LIFO decomposition, supported damage instruction, initial damage domain/budget and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Complete actual damage-resolution inventory preservation: ordered effects, controller graveyard transfer, simultaneous removal, pruning and life finishing. Graveyard capacity and card support derive from conserved decks."
+    },
+    {
+      "theorem": "InteractionDamageInventory.resolver_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, exact LIFO decomposition, conditional damage domain/budget, next-ID capacity and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Unified creature/damage resolver preserves both per-player forty-card inventories."
+    },
+    {
+      "theorem": "InteractionDamageInventory.pass_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, live game, actual Pass menu membership, holder, prior pass/nonempty stack, damage domain/budget, next-ID capacity and combat bounds."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second pass preserves both inventories through checked LIFO pop and complete creature/damage resolution."
     }
   ],
   "upstream_identifiers": [
