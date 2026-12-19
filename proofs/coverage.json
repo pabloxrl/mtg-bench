@@ -7128,6 +7128,102 @@
       ],
       "status": "proved-refinement",
       "scope": "Exact actual payment-menu membership iff Payable. Complete spell menus, global uniqueness and initialized whole-game composition remain pending."
+    },
+    {
+      "theorem": "InteractionPaymentSmall.payments_total",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most one; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "At most 64 affordable payment choices. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionPaymentExact.payments_exact",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; arbitrary representable pool."
+      ],
+      "status": "proved-refinement",
+      "scope": "Simultaneous exact membership for all payment choices. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionPaidCastMenu.paid_casts_refines",
+      "rust_declarations": [
+        "mtg_engine.add_paid_casts"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Generic cost at most six; explicit vector capacity bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact paid creature-cast append and payment membership. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionSpellCastMenu.append_targeted_casts",
+      "rust_declarations": [
+        "mtg_engine.add_card_casts_loop"
+      ],
+      "specs": [],
+      "assumptions": [
+        "At most 82 targets; explicit capacity bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact ordered targeted-cast append for every payment. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionCardCastMenu.card_casts_membership",
+      "rust_declarations": [
+        "mtg_engine.add_card_casts"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Catalog index below 37; at most 82 targets; explicit capacity bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Bounded card menu membership iff LegalCardAction. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionHandCastMenu.hand_casts_refines",
+      "rust_declarations": [
+        "mtg_engine.add_hand_casts"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Hand at most 40, all indices below 37; targets at most 82; explicit capacity bound."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact hand menu membership with timing and payment predicates. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionGameCastMenu.spell_actions_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.add_spell_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Both battlefields at most 40 and card indices below 34; actor hand at most 40 and card indices below 37; explicit prefix capacity for spell append."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual game menu combines actor-owned payment/casting choices, target enumeration and timing. Priority menu additionally includes actor mana choices, Pass and Concede. Whole-game condition preservation remains separate."
+    },
+    {
+      "theorem": "InteractionGameCastMenu.priority_actions_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.priority_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Both battlefields at most 40 and card indices below 34; actor hand at most 40 and card indices below 37; explicit prefix capacity for spell append."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual game menu combines actor-owned payment/casting choices, target enumeration and timing. Priority menu additionally includes actor mana choices, Pass and Concede. Whole-game condition preservation remains separate."
     }
   ],
   "upstream_identifiers": [

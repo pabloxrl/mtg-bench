@@ -113,3 +113,13 @@ filtering and hand traversal under explicit catalog and capacity bounds.
 this supplies a complete per-card menu bound for the internal damage cards.
 All seven modules compile against extraction. Their conditions still require
 initialization and preservation in the whole-game composition.
+
+`InteractionGameCastMenu` connects those hand contracts to actual
+`Game.add_spell_actions` and `Game.priority_actions`. It preserves the input
+menu, uses the actor's hand/pool, computes timing from the actual priority and
+stack fields, and includes the actual target enumeration. Priority menus append
+Pass and Concede after mana/cast choices. The conservative capacity bound is
+17,423,402 actions, not a practical performance measurement. Battlefield/hand
+bounds and supported card-index premises still need whole-game preservation.
+Eight newly registered casting/menu correspondence results have standalone
+axiom audits limited to propext, Classical.choice and Quot.sound.
