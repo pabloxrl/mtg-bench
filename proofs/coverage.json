@@ -7746,6 +7746,66 @@
       ],
       "status": "proved-refinement",
       "scope": "Stack definition bounds derive from the supported deck inventory, including the internal fixture."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.effects_conserve",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Checked Effects correspondence for ordered target operations."
+      ],
+      "status": "proved-refinement",
+      "scope": "Damage marking and ordered effects preserve both player inventories."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.removal_conserves",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded battlefield/graveyard, supported creature definitions and bounded object IDs."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual simultaneous lethal removal preserves the seat card multiset."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.creature_resolution_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Conserved input inventory, exact LIFO stack decomposition, non-damage creature ability and next-ID capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature resolution transfers the popped card to controller battlefield and preserves both deck inventories; card/board bounds derive from conservation."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.grave_move",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Exact stack decomposition and controller graveyard append."
+      ],
+      "status": "proved-refinement",
+      "scope": "Damage-spell stack-to-graveyard transfer preserves each player inventory."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.pruning_conserves",
+      "rust_declarations": [
+        "mtg_engine.Game.surviving_combat"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Bounded combat and battlefields, unique object IDs and bounded blocker lists."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual combat pruning preserves both player inventories."
     }
   ],
   "upstream_identifiers": [
