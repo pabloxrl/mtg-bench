@@ -95,9 +95,9 @@ theorem lands_outside {decks g} (h : Inv decks g)
     have he : p = r := unique h player (Foundation.other g.active) p r hp hr hbid.symm
     exact hbland (he ▸ hl)
 
-theorem domain {decks g} (h : Inv decks g) (hp : g.phase = .Damage) : AdvancedAdvance.Domain g := by
+theorem domain {decks g} (h : Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) : AdvancedAdvance.Domain g := by
   have hc := (AdvancedClock.abstract_clock g).mp h.clock
-  refine ⟨resolution h, hc.1, ?_, ?_, hp, hc.2, capacity h, ?_, blockers_count h, ?_⟩
+  refine ⟨resolution h, AdvancedClock.window_decision g point hc.1, ?_, ?_, hp, hc.2, capacity h, ?_, blockers_count h, ?_⟩
   · exact h.valid.2.2.2.2.1
   · exact h.valid.2.2.2.2.2.1
   · exact lands_outside h
@@ -106,13 +106,13 @@ theorem domain {decks g} (h : Inv decks g) (hp : g.phase = .Damage) : AdvancedAd
 
 /-- Safety conditions for actual one-step execution with response windows follow from the initialized
     game invariant; callers do not supply a separate ledger or second-step domain. -/
-@[step] theorem advance {decks g} (h : Inv decks g) (hp : g.phase = .Damage) :
+@[step] theorem advance {decks g} (h : Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) :
     Game.advance_damage g ⦃ r => AdvancedAdvance.Transition g r ∧ InteractionCombatClock.Valid r ⦄ :=
-  AdvancedAdvance.advance g (domain h hp)
+  AdvancedAdvance.advance g (domain h hp point)
 
 abbrev prepare (g : Game) : Game := {g with phase := .Damage, actor := g.active}
 
-theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block)
+theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block) (point : g.priority_point = none)
     (hr : r = {prepare g with early_participants := r.early_participants, first_damage_step := !r.early_participants.val.isEmpty}) : AdvancedAdvance.Domain r := by
   have hd := resolution h
   have hc := (AdvancedClock.abstract_clock g).mp h.clock
@@ -121,7 +121,7 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block)
     hd.combat_bound,hd.entries⟩,?_,h.valid.2.2.2.2.1,h.valid.2.2.2.2.2.1,rfl,?_,
     capacity (g := g) h,lands_outside (g := g) h,blockers_count (g := g) h,?_⟩
   · intro p
-    have hl := hc.1 p
+    have hl := AdvancedClock.window_decision g point hc.1 p
     simp only [AdvancedClock.ceiling,AdvancedClock.allowance,hp] at hl
     change (seatAt g p).life.val ≤ _
     simp only [AdvancedClock.ceiling,prepare,AdvancedClock.allowance]
@@ -132,7 +132,7 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block)
 
 /-- The actual first-step initializer establishes the complete safety domain for
     advancement from a preserved block-phase state. -/
-@[step] theorem begin_checked {decks g} (h : Inv decks g) (hp : g.phase = .Block) :
+@[step] theorem begin_checked {decks g} (h : Inv decks g) (hp : g.phase = .Block) (point : g.priority_point = none) :
     Game.begin_damage (prepare g) ⦃ r =>
       r.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
       r = {prepare g with early_participants := r.early_participants, first_damage_step := !r.early_participants.val.isEmpty} ∧
@@ -142,6 +142,6 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block)
   apply WP.spec_mono (AdvancedBegin.begin_damage (prepare g) hd.combat_bound
     hb.boards hb.unique hb.cards (fun c hc => (hd.entries c hc).1))
   intro r hr
-  exact ⟨hr.1,hr.2,started_domain h hp hr.2⟩
+  exact ⟨hr.1,hr.2,started_domain h hp point hr.2⟩
 
 end AdvancedGameDomain

@@ -1,4 +1,4 @@
-import Deployment
+import StateSpec
 
 namespace DeploymentState
 open TwoDeck
@@ -37,7 +37,7 @@ def deploySeat (s : Seat) (i id : Nat) (ids : List Nat) : Seat :=
 
 theorem deck_length (white : mtg_engine.cards.Deck) : (deck white).length = 40 := by cases white <;> decide +kernel
 
-theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 34 := by
+theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 37 := by
   cases white <;> decide +kernel
 
 theorem positive_toughness : ∀ c : Fin 34, land c.val ∨ 0 < toughness c.val := by
@@ -48,7 +48,12 @@ theorem seat_total {white s} (h : seatValid white s) :
   have he := h.1.length_eq
   simpa [allCards, deck_length, Nat.add_assoc] using he
 
-theorem hand_supported {white s} (h : seatValid white s) {c : Nat} (hc : c ∈ s.hand) : c < 34 := by
+theorem seat_total_with_stack {white s stacked} (h : seatValid white s stacked) :
+    s.hand.length + s.library.length + s.graveyard.length + s.board.length + stacked.length = 40 := by
+  have he := h.1.length_eq
+  simpa [allCards, deck_length, Nat.add_assoc] using he
+
+theorem hand_supported {white s} (h : seatValid white s) {c : Nat} (hc : c ∈ s.hand) : c < 37 := by
   apply deck_supported white c
   apply h.1.mem_iff.mp
   simp [allCards, hc]
@@ -67,11 +72,10 @@ theorem move_conserves (s : Seat) (i id : Nat) (ids : List Nat) (hi : i < s.hand
         ([s.hand[i]!] ++ (s.hand.eraseIdx i ++ s.library ++ s.graveyard ++ s.board.map (·.card))))
 
 theorem seat_preserved {white s} (h : seatValid white s) (i id : Nat) (ids : List Nat)
-    (hi : i < s.hand.length) : seatValid white (deploySeat s i id ids) := by
+    (hi : i < s.hand.length) (hc : s.hand[i]! < 34) : seatValid white (deploySeat s i id ids) := by
   have ht := seat_total h
-  have hc : s.hand[i]! < 34 := hand_supported h (by simp [hi])
   have hpos := positive_toughness ⟨s.hand[i]!, hc⟩
-  refine ⟨(move_conserves s i id ids hi).trans h.1, h.2.1, ?_, h.2.2.2.1,
+  refine ⟨by simpa only [List.append_nil] using (move_conserves s i id ids hi).trans (by simpa only [List.append_nil] using h.1), h.2.1, ?_, h.2.2.2.1,
     h.2.2.2.2.1, ?_, ?_⟩
   · simp only [deploySeat, List.length_eraseIdx_of_lt hi]; omega
   · simp only [deploySeat, List.length_append, tap_length, List.length_singleton]; omega
@@ -102,8 +106,8 @@ def deploy (s : State) (i : Nat) (ids : List Nat) (land : Bool) : State :=
 
 theorem capacity {decks s} (h : Valid decks s) (hb : Budget s)
     {i : Nat} (hi : i < (s.seats s.active).hand.length) : s.nextId < 80 := by
-  have h1 := seat_total (h.1 .one)
-  have h2 := seat_total (h.1 .two)
+  have h1 := seat_total_with_stack (h.1 .one)
+  have h2 := seat_total_with_stack (h.1 .two)
   unfold Budget used at hb
   cases ha : s.active <;> simp only [ha] at hi <;> omega
 
@@ -125,15 +129,16 @@ theorem deployment_ids (s : State) (i : Nat) (ids : List Nat) (land : Bool) :
 set_option maxHeartbeats 2000000 in
 theorem valid_preserved {decks s} (h : Valid decks s) (hb : Budget s)
     (hp : s.phase = .main1 ∨ s.phase = .main2) (ho : s.outcome = none)
-    (i : Nat) (ids : List Nat) (land : Bool) (hi : i < (s.seats s.active).hand.length) :
+    (i : Nat) (ids : List Nat) (land : Bool) (hi : i < (s.seats s.active).hand.length)
+    (empty : s.stack = []) (card : (s.seats s.active).hand[i]! < 34) :
     Valid decks (deploy s i ids land) := by
   have hcap := capacity h hb hi
   have hseats : ∀ p, seatValid (decks p) ((deploy s i ids land).seats p) := by
     intro p
     dsimp only [deploy]
     split_ifs with he
-    · subst p; exact seat_preserved (h.1 s.active) i s.nextId ids hi
-    · exact h.1 p
+    · subst p; exact seat_preserved (by simpa [empty] using h.1 s.active) i s.nextId ids hi card
+    · simpa [empty] using h.1 p
   have hids := deployment_ids s i ids land
   have hfresh : s.nextId ∉ boardIds s := by
     intro hm
@@ -156,12 +161,12 @@ theorem valid_preserved {decks s} (h : Valid decks s) (hb : Budget s)
   have hlife : ∀ p, ((deploy s i ids land).seats p).life = (s.seats p).life := by
     intro p; simp [deploy, deploySeat]; split <;> rfl
   unfold Valid at h ⊢
-  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
-  refine ⟨hseats, hnodup, hbound, by change s.nextId + 1 ≤ 80; omega,
-    h5, h6, h7, h8, ?_, h10, h11, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21,h22,h23,h24⟩
+  refine ⟨?_, hnodup, hbound, by change s.nextId + 1 ≤ 80; omega,
+    h5, h6, h7, h8, ?_, h10, h11, ?_, ?_, ?_, h15, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals
     rcases hp with hp | hp <;>
-      simp_all [deploy, deploySeat, hlife]
+      simp_all [deploy, deploySeat, hlife, empty]
 
 theorem clock_preserved (s : State) (i : Nat) (ids : List Nat) (land : Bool)
     (h : LifeClock s) : LifeClock (deploy s i ids land) := by

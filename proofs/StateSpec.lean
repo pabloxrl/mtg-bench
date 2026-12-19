@@ -68,10 +68,12 @@ structure State where
 /-- A controller can gain at most 200 life in either combat damage step.
     Completed turns and the current combat boundary supply separate allowances. -/
 def combatAllowance (s : State) : Nat :=
-  match s.phase with
-  | .main2 | .cleanup => 400
-  | .damage => if !s.firstDamageStep && !s.earlyParticipants.isEmpty then 200 else 0
-  | _ => 0
+  match s.priorityPoint with
+  | some .afterDamage | some .endCombat => 400
+  | _ => match s.phase with
+    | .main2 | .cleanup => 400
+    | .damage => if !s.firstDamageStep && !s.earlyParticipants.isEmpty then 200 else 0
+    | _ => 0
 
 def lifeCeiling (s : State) : Nat := 20 + 400*(s.turn-1) + combatAllowance s
 

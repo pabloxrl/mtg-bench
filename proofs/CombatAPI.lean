@@ -9,6 +9,7 @@ open CombatMenus OpeningActions OpeningRound OpeningTransition DeploymentAPI
 
 structure AttackDomain (g : Game) : Prop where
   combat_bound : g.combat.length ≤ 40
+  point : g.priority_point = none
   phase : g.phase = .Attack
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
@@ -20,13 +21,12 @@ def attackMenu (g : Game) :=
 
 @[step] theorem attack_domain_menu (g : Game) (h : AttackDomain g) :
     Game.legal_actions g ⦃ r => r.val = attackMenu g ⦄ :=
-  attack_menu g h.outcome h.phase h.combat_bound h.board_bound h.board_cards
+  attack_menu g h.outcome h.phase h.point h.combat_bound h.board_bound h.board_cards
 
-/-- Finishing immediately is permitted, and nonempty declarations transfer the actor. -/
+/-- Finishing declarations always opens active-player priority. -/
 theorem finish_attacks (g : Game) (h : AttackDomain g) :
     Game.apply g g.actor .FinishAttacks ⦃ r => r.1 = .Ok () ∧
-      r.2 = if g.combat.val = [] then {g with phase := .Main2}
-      else {g with phase := .Block, actor := Foundation.other g.active} ⦄ := by
+      r.2 = {g with actor := g.active, priority_point := some .AfterAttackers, priority := ⟨g.active, g.active, false⟩} ⦄ := by
   unfold Game.apply
   simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
@@ -35,8 +35,7 @@ theorem finish_attacks (g : Game) (h : AttackDomain g) :
   have hm : Action.FinishAttacks ∈ v.val := by simp [v_post, attackMenu]
   simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
   rw [Foundation.player_index_refines]
-  simp [alloc.vec.Vec.is_empty, Foundation.player_other_refines]
-  split_ifs <;> simp_all
+  simp [Game.open_priority, interaction.PriorityWindow.new, h.outcome]
 
 /-- An unavailable declaration action is rejected without any state change. -/
 theorem attack_illegal (g : Game) (h : AttackDomain g) (a : Action)
@@ -106,6 +105,7 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
 
 structure BlockDomain (g : Game) : Prop where
   flying : FlyingLegality.Domain g
+  point : g.priority_point = none
   phase : g.phase = .Block
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
@@ -119,7 +119,21 @@ def blockMenu (g : Game) :=
 
 @[step] theorem block_domain_menu (g : Game) (h : BlockDomain g) :
     Game.legal_actions g ⦃ r => r.val = blockMenu g ⦄ :=
-  block_menu g h.flying h.outcome h.phase h.combat_bound h.board_bound h.board_cards
+  block_menu g h.flying h.outcome h.phase h.point h.combat_bound h.board_bound h.board_cards
+
+/-- Damage waits until both players pass the blocker-response window. -/
+theorem finish_blocks (g : Game) (h : BlockDomain g) :
+    Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧
+      r.2 = {g with actor := g.active, priority_point := some .AfterBlockers, priority := ⟨g.active, g.active, false⟩} ⦄ := by
+  unfold Game.apply
+  simp only [h.outcome, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
+  step with block_domain_menu g h
+  rw [contains_refines]
+  have hm : Action.FinishBlocks ∈ v.val := by simp [v_post, blockMenu]
+  simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
+  rw [Foundation.player_index_refines]
+  simp [Game.open_priority, interaction.PriorityWindow.new, h.outcome]
 
 /-- Multiple blockers append to the same attacker, each with a fresh zero allocation. -/
 theorem block (g : Game) (h : BlockDomain g) (blocker attacker : U8)

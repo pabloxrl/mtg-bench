@@ -96,10 +96,10 @@ theorem retained {decks g r} (h : Inv decks g) (ho : Origins g r)
     ((TwoDeck.abstract r).combat.map TwoDeck.Combat.attacker).Nodup ∧
     ((TwoDeck.abstract r).combat.flatMap TwoDeck.Combat.blockers).Nodup := by
   have hna : ((TwoDeck.abstract g).combat.map TwoDeck.Combat.attacker).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,ha,_⟩
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,ha,_⟩
     exact ha
   have hnb : ((TwoDeck.abstract g).combat.flatMap TwoDeck.Combat.blockers).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hb,_⟩
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hb,_⟩
     exact hb
   change (∀ c ∈ r.combat.val.map TwoDeck.combat, CombatState.Entry (TwoDeck.abstract r) c) ∧ _
   refine ⟨?_,?_,?_⟩

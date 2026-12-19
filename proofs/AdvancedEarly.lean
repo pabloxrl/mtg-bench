@@ -49,7 +49,7 @@ theorem after_early_general {decks g initial first second}
   have hgroups := AdvancedPrunedEntries.retained h hsecondData.origins ha hphase hentries
   refine ⟨hsecondData,hsecond,?_,?_,?_,?_,hgroups.1,hgroups.2.1,hgroups.2.2⟩
   · apply (abstract_clock second).mpr
-    exact ⟨hlife,by rw [hr.1]; simp [nextStep]⟩
+    exact ⟨InteractionCombatClock.from_legacy second hlife,by rw [hr.1]; simp [nextStep]⟩
   · intro player p hpm hland
     obtain ⟨old,hold,hiid,hcard,_,_⟩ := hsecondData.origins player p hpm
     have hlold : TwoDeck.land old.card.val := by simpa [TwoDeck.land,Land,hcard] using hland
@@ -63,24 +63,24 @@ theorem after_early_general {decks g initial first second}
     exact hfAlive
 
 theorem after_early {decks g initial first second}
-    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)
+    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none)
     (hi : initial = {AdvancedGameDomain.prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty})
     (hf : initial.first_damage_step = true) (he : Effect initial first)
     (hout : first.outcome = none) (hr : Pruned first second) : Second decks g second := by
-  have hd := AdvancedGameDomain.started_domain h hp hi
-  have hdata := initialized h hi
+  have hd := AdvancedGameDomain.started_domain h hp point hi
+  have hdata := initialized h (AdvancedCombatData.empty_stack h (Or.inl hp) point) hi
   have hbasis : AdvancedAllocationDomain.Basis g initial := by intro post; rw [hi]
   have halive : ∀ p, 0 < (seatAt initial p).life.val := by rw [hi]; exact AdvancedStart.alive (g := g) h ho
   exact after_early_general h hd hdata hbasis halive hf he hout hr
 
 theorem pending_valid {decks g initial first second i}
-    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)
+    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none)
     (hi : initial = {AdvancedGameDomain.prepare g with early_participants := initial.early_participants, first_damage_step := !initial.early_participants.val.isEmpty})
     (hf : initial.first_damage_step = true) (he : Effect initial first)
     (hout : first.outcome = none) (hr : Pruned first second)
     (hn : AdvancedPending.Next second (some i)) : CombatInvariant.Inv decks second := by
-  have hs := after_early h hp ho hi hf he hout hr
-  exact AdvancedPendingInvariant.assembled h (Or.inl hp) hs.data hs.outcome hn hs.clock
+  have hs := after_early h hp point ho hi hf he hout hr
+  exact AdvancedPendingInvariant.assembled h (Or.inl hp) point hs.data hs.outcome hn hs.clock
     hs.entries hs.attackers hs.blockers hs.alive
 
 end AdvancedEarly

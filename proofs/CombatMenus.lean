@@ -28,10 +28,10 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
 @[step] theorem attack_loop (g : Game) (seat : Seat) (hcombat : g.combat.length ≤ 40)
     (hb : seat.board.length ≤ 40)
     (hc : ∀ p ∈ seat.board.val, p.card.val < 34) :
-    Game.legal_actions_loop2 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
+    Game.decision_actions_loop4 g.seats g.active g.actor g.turn g.rng g.next_id
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = attacks g.combat.val seat.board.val ⦄ := by
-  unfold Game.legal_actions_loop2
+  unfold Game.decision_actions_loop4
   apply loop.spec_decr_nat
     (fun x => seat.board.length - x.2.val)
     (fun x => x.2.val ≤ seat.board.length ∧
@@ -42,7 +42,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
       rw [show actions.length = actions.val.length from rfl, ha]
       simp only [attacks, List.length_map]
       exact le_trans (List.length_filter_le _ _) (List.length_take_le _ _)
-    unfold Game.legal_actions_loop2.body
+    unfold Game.decision_actions_loop4.body
     by_cases hlt : i < alloc.vec.Vec.len seat.board
     · have hidx : i.val < seat.board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
@@ -64,7 +64,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
   · simp [attacks]
 
 @[step] theorem attack_menu (g : Game) (ho : g.outcome = none)
-    (hp : g.phase = .Attack) (hcombat : g.combat.length ≤ 40)
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
       p.card.val < 34) :
@@ -72,14 +72,15 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
       r.val = attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishAttacks, .Concede] ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
   all_goals
     simp only [ha, TwoDeck.player, TwoDeck.atPlayer] at hb hc ⊢
     step as ⟨seat, hseat⟩
     have hloop := attack_loop g seat hcombat (by simpa [hseat] using hb) (by simpa [hseat] using hc)
-    simp only [ha, ho] at hloop
+    simp only [ha] at hloop
     step with hloop
     have hlen : (attacks g.combat.val seat.board.val).length ≤ 40 :=
       le_trans (by simp [attacks]; exact List.length_filter_le _ _) (by simpa [hseat] using hb)
@@ -96,9 +97,9 @@ theorem attack_mem (cs : List Combat) (board : List Permanent) (id : U8) :
   simp [eligible, and_assoc, and_left_comm, and_comm]
 
 @[step] theorem assignment_loop (c : Combat) (hb : c.blockers.length ≤ 40) :
-    Game.legal_actions_loop4 (alloc.vec.Vec.new Action) c 0#usize
+    Game.decision_actions_loop6 (alloc.vec.Vec.new Action) c 0#usize
       ⦃ r => r.val = c.blockers.val.map (fun b => .Assign c.attacker b) ⦄ := by
-  unfold Game.legal_actions_loop4
+  unfold Game.decision_actions_loop6
   apply loop.spec_decr_nat
     (fun x => c.blockers.length - x.2.val)
     (fun x => x.2.val ≤ c.blockers.length ∧
@@ -108,7 +109,7 @@ theorem attack_mem (cs : List Combat) (board : List Permanent) (id : U8) :
     have hl : actions.length ≤ i.val := by
       rw [show actions.length = actions.val.length from rfl, ha, List.length_map]
       exact List.length_take_le _ _
-    unfold Game.legal_actions_loop4.body
+    unfold Game.decision_actions_loop6.body
     by_cases hlt : i < alloc.vec.Vec.len c.blockers
     · have hidx : i.val < c.blockers.val.length := by scalar_tac
       have htake := List.take_add_one (l := c.blockers.val) (i := i.val)
@@ -166,14 +167,14 @@ set_option maxHeartbeats 200000 in
 @[step] theorem block_targets (g : Game) (d : FlyingLegality.Domain g)
     (a : alloc.vec.Vec Action) (id : U8) (card : cards.Card) (hcard : card.val < 34)
     (hc : g.combat.length ≤ 40) (ha : a.length ≤ 1600) :
-    Game.legal_actions_loop3_loop0 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
+    Game.decision_actions_loop5_loop0 g.seats g.active g.actor g.turn g.rng g.next_id
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       a id card 0#usize
       ⦃ r => r.val = a.val ++ (targets
         (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val card g.combat.val).map
           (fun c => .Block id c.attacker) ⦄ := by
   let ab := (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val
-  unfold Game.legal_actions_loop3_loop0
+  unfold Game.decision_actions_loop5_loop0
   apply loop.spec_decr_nat
     (fun x => g.combat.length - x.2.val)
     (fun x => x.2.val ≤ g.combat.length ∧
@@ -187,7 +188,7 @@ set_option maxHeartbeats 200000 in
       have := List.length_take_le i.val g.combat.val
       unfold targets
       omega
-    unfold Game.legal_actions_loop3_loop0.body
+    unfold Game.decision_actions_loop5_loop0.body
     by_cases hlt : i < alloc.vec.Vec.len g.combat
     · have hidx : i.val < g.combat.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
@@ -250,11 +251,11 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
 @[step] theorem block_loop (g : Game) (d : FlyingLegality.Domain g) (seat : Seat)
     (hb : seat.board.length ≤ 40) (hc : g.combat.length ≤ 40)
     (hcards : ∀ p ∈ seat.board.val, p.card.val < 34) :
-    Game.legal_actions_loop3 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
+    Game.decision_actions_loop5 g.seats g.active g.actor g.turn g.rng g.next_id
+      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val seat.board.val ⦄ := by
-  unfold Game.legal_actions_loop3
+  unfold Game.decision_actions_loop5
   apply loop.spec_decr_nat
     (fun x => seat.board.length - x.2.val)
     (fun x => x.2.val ≤ seat.board.length ∧
@@ -269,7 +270,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
       have hcl : g.combat.val.length ≤ 40 := hc
       have hil : i.val ≤ 40 := le_trans hi hb
       nlinarith
-    unfold Game.legal_actions_loop3.body
+    unfold Game.decision_actions_loop5.body
     by_cases hlt : i < alloc.vec.Vec.len seat.board
     · have hidx : i.val < seat.board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
@@ -290,7 +291,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
   · simp [blocks]
 
 @[step] theorem block_menu (g : Game) (d : FlyingLegality.Domain g) (ho : g.outcome = none)
-    (hp : g.phase = .Block) (hcombat : g.combat.length ≤ 40)
+    (hp : g.phase = .Block) (point : g.priority_point = none) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
       p.card.val < 34) :
@@ -298,14 +299,15 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
       r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishBlocks, .Concede] ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
   all_goals
     simp only [ha, TwoDeck.player, TwoDeck.atPlayer] at hb hc ⊢
     step as ⟨seat, hs⟩
     have hloop := block_loop g d seat (by simpa [hs] using hb) hcombat (by simpa [hs] using hc)
-    simp only [ha, ho] at hloop
+    simp only [ha] at hloop
     step with hloop
     have hl := blocks_length (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val seat.board.val
     have hsb : seat.board.val.length ≤ 40 := by simpa [hs] using hb

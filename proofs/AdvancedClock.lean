@@ -107,18 +107,41 @@ theorem cleanup_ceiling (g r : Game) (hp : g.phase = .Cleanup)
   simp [ceiling, allowance, hp, hrp, ht]
   omega
 
-theorem ceiling_abstract (g : Game) : ceiling g = TwoDeck.lifeCeiling (TwoDeck.abstract g) := by
-  cases hp : g.phase <;>
-    simp [ceiling, allowance, TwoDeck.lifeCeiling, TwoDeck.combatAllowance, TwoDeck.abstract,
-      TwoDeck.phase, hp]
+/-- The global clock retains completed damage credit during response windows. -/
+def windowCeiling (g : Game) : Nat :=
+  match g.priority_point with
+  | some .AfterDamage | some .EndCombat => 20 + 400 * (g.turn.val - 1) + 400
+  | _ => ceiling g
+
+def WindowValid (g : Game) : Prop := ∀ p, (seatAt g p).life.val ≤ windowCeiling g
+
+theorem window_decision (g : Game) (point : g.priority_point = none)
+    (h : WindowValid g) : LifeValid g := by
+  intro p
+  simpa only [windowCeiling, point] using h p
+
+theorem window_ceiling_abstract (g : Game) : windowCeiling g = TwoDeck.lifeCeiling (TwoDeck.abstract g) := by
+  cases point : g.priority_point with
+  | none =>
+    cases phase : g.phase <;>
+      simp [windowCeiling, ceiling, allowance, TwoDeck.lifeCeiling, TwoDeck.combatAllowance,
+        TwoDeck.abstract, TwoDeck.phase, point, phase]
+  | some p =>
+    cases p <;> cases phase : g.phase <;>
+      simp [windowCeiling, ceiling, allowance, TwoDeck.lifeCeiling, TwoDeck.combatAllowance,
+        TwoDeck.abstract, TwoDeck.phase, TwoDeck.priorityPoint, point, phase]
+
+theorem ceiling_abstract (g : Game) (point : g.priority_point = none) :
+    ceiling g = TwoDeck.lifeCeiling (TwoDeck.abstract g) := by
+  simpa only [windowCeiling, point] using window_ceiling_abstract g
 
 theorem abstract_clock (g : Game) :
     TwoDeck.LifeClock (TwoDeck.abstract g) ↔
-      LifeValid g ∧ (g.first_damage_step = true → g.early_participants.val ≠ []) := by
+      WindowValid g ∧ (g.first_damage_step = true → g.early_participants.val ≠ []) := by
   change ((∀ p, (TwoDeck.seat (TwoDeck.atPlayer g.seats p)).life ≤
     TwoDeck.lifeCeiling (TwoDeck.abstract g)) ∧
     (g.first_damage_step = true → (g.early_participants.val.map (fun x => x.val)) ≠ [])) ↔ _
-  rw [← ceiling_abstract]
+  rw [← window_ceiling_abstract]
   constructor
   · rintro ⟨hl,hf⟩
     refine ⟨?_, ?_⟩

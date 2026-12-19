@@ -4332,7 +4332,8 @@
         "CombatMenus.attacks"
       ],
       "assumptions": [
-        "Attack phase, no outcome, actor board and combat lengths \u226440 and approved catalog cards."
+        "Attack phase, no outcome, actor board and combat lengths \u226440 and approved catalog cards.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
       "scope": "Exact ordered menu of untapped creatures satisfying control eligibility and not already declared, plus FinishAttacks and Concede."
@@ -4347,7 +4348,8 @@
       ],
       "assumptions": [
         "Block phase, no outcome, actor board and combat lengths \u226440 and catalog cards.",
-        "Active-board lookup and combat domain, derived from the initialized invariant."
+        "Active-board lookup and combat domain, derived from the initialized invariant.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
       "scope": "Exact pairwise flying/reach block menu; untapped unused creatures ignore sickness."
@@ -4445,10 +4447,25 @@
         "CombatAPI.AttackDomain"
       ],
       "assumptions": [
-        "AttackDomain: Attack phase, no outcome, bounded supported actor board."
+        "AttackDomain: Attack phase, no outcome, bounded supported actor board.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
-      "scope": "Empty combat enters Main2; nonempty combat enters Block and sets actor to active.other; exact frame."
+      "scope": "Completing any attacker declaration, including an empty one, opens AfterAttackers with active-player priority and a cleared pass marker; exact frame."
+    },
+    {
+      "theorem": "CombatAPI.finish_blocks",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatAPI.BlockDomain"
+      ],
+      "assumptions": [
+        "BlockDomain: Block phase, no priority window, no outcome, bounded supported boards and valid combat lookups."
+      ],
+      "status": "proved-refinement",
+      "scope": "Completing blocker declarations opens AfterBlockers with active-player priority and a cleared pass marker. Damage initialization waits for a later empty-stack second pass; exact frame."
     },
     {
       "theorem": "CombatAPI.attack",
@@ -4461,7 +4478,8 @@
         "CombatAPI.newCombat"
       ],
       "assumptions": [
-        "AttackDomain, combat length \u226440, requested Attack is in the menu."
+        "AttackDomain, combat length \u226440, requested Attack is in the menu.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed vigilance-dependent tapping and append of one empty unblocked record; exact frame. CombatInvariant.attack_valid derives eligibility from initialized ID uniqueness and proves invariant preservation."
@@ -4491,7 +4509,8 @@
         "CombatAPI.blockMenu"
       ],
       "assumptions": [
-        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length \u226440 and each blocker/assigned length \u226440; requested Block in menu."
+        "BlockDomain: Block phase, no outcome, supported bounded actor board, combat length \u226440 and each blocker/assigned length \u226440; requested Block in menu.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
       "scope": "Exact indexed append of blocker and zero assignment, blocked flag set, all other game fields unchanged."
@@ -4535,7 +4554,8 @@
         "CombatAPI.attackMenu"
       ],
       "assumptions": [
-        "Invariant, Attack, no outcome, legal Attack."
+        "Invariant, Attack, no outcome, legal Attack.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
       "scope": "Exported Attack preserves full validity and budget; unique IDs identify the eligible untapped, not-yet-declared permanent; haste permits missing control history and vigilance preserves untapped status."
@@ -4549,10 +4569,25 @@
         "DeploymentInvariant.Inv"
       ],
       "assumptions": [
-        "Invariant, Attack, no outcome."
+        "Invariant, Attack, no outcome.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
-      "scope": "Exported FinishAttacks preserves validity across optional empty combat or transfer to Block."
+      "scope": "Exported FinishAttacks preserves full structural validity, allocation budget and the window-aware life clock while opening AfterAttackers priority."
+    },
+    {
+      "theorem": "CombatInvariant.finish_block_declarations_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Initialized structural invariant, Block phase, no outcome, priority_point = none."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exported FinishBlocks preserves full structural validity, allocation budget and the window-aware life clock while opening AfterBlockers priority."
     },
     {
       "theorem": "CombatInvariant.block_valid",
@@ -4564,7 +4599,8 @@
         "CombatAPI.blockMenu"
       ],
       "assumptions": [
-        "Invariant, Block, no outcome, legal Block."
+        "Invariant, Block, no outcome, legal Block.",
+        "No priority window is open: priority_point = none; declarations remain separate from priority decisions."
       ],
       "status": "proved-refinement",
       "scope": "Exported Block preserves validity, unique blocker use and all reference bounds; sickness is permitted."

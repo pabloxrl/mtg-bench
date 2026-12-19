@@ -16,9 +16,9 @@ theorem combat_bound {decks g} (h : Inv decks g) : g.combat.length ≤ 40 := by
   exact le_trans hl hb
 
 theorem attack_domain {decks g} (h : Inv decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none) : AttackDomain g := by
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) : AttackDomain g := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  refine ⟨combat_bound h, hp, ho, ?_, ?_⟩
+  refine ⟨combat_bound h, point, hp, ho, ?_, ?_⟩
   · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
   · intro p hp
     have he := sv.2.2.2.2.2.2 (TwoDeck.permanent p) (by
@@ -26,12 +26,12 @@ theorem attack_domain {decks g} (h : Inv decks g)
     exact he.1
 
 theorem actor_active {decks g} (h : Inv decks g)
-    (hp : g.phase = .Attack) : g.actor = g.active := by
+    (hp : g.phase = .Attack) (point : g.priority_point = none) : g.actor = g.active := by
   rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,h14,_,_,_,_,_,_,_⟩
   have he := (h14 (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
     (by simp [TwoDeck.abstract, TwoDeck.phase, hp])).2
   have he' : TwoDeck.player g.actor = TwoDeck.player g.active := by
-    simpa [TwoDeck.abstract, TwoDeck.phase, hp] using he
+    simpa [TwoDeck.abstract, TwoDeck.phase, hp, point] using he
   cases ha : g.actor <;> cases hb : g.active <;> simp_all [TwoDeck.player]
 
 theorem board_id_unique {decks g} (h : Inv decks g) (player : Player)
@@ -66,9 +66,9 @@ theorem flying_domain {decks g} (h : Inv decks g) : FlyingLegality.Domain g := b
     scalar_tac
 
 theorem block_domain {decks g} (h : Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) : BlockDomain g := by
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) : BlockDomain g := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  refine ⟨flying_domain h, hp, ho, ?_, ?_, combat_bound h, ?_⟩
+  refine ⟨flying_domain h, point, hp, ho, ?_, ?_, combat_bound h, ?_⟩
   · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.2.2.2.1
   · intro p hp
     exact (sv.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p, hp, rfl⟩)).1
@@ -109,13 +109,13 @@ theorem abstract_attack (g : Game) (n : Usize) (p : Permanent)
     · simp [hc, TwoDeck.combat, CombatAPI.newCombat, TwoDeck.permanent]
 
 theorem attack_valid {decks g} (h : Inv decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none) (id : U8)
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) (id : U8)
     (hm : Action.Attack id ∈ attackMenu g) :
     Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  have ha := actor_active h hp
+  have ha := actor_active h hp point
   have hm' : Action.Attack id ∈ CombatMenus.attacks g.combat.val (seat g).board.val := by simpa [attackMenu] using hm
   obtain ⟨a, ham, hid, hal, hat, has, hfresh⟩ := (CombatMenus.attack_mem _ _ _).mp hm'
-  apply WP.spec_mono (CombatAPI.attack g (attack_domain h hp ho) id (combat_bound h) hm)
+  apply WP.spec_mono (CombatAPI.attack g (attack_domain h hp point ho) id (combat_bound h) hm)
   rintro ⟨result, g'⟩ ⟨hr, n, p, board, combat, hn, hnp, hpid, hb, hc, rfl⟩
   have hpm : p ∈ (seat g).board.val := List.mem_of_getElem? hnp
   have hpa : p = a := board_id_unique h g.actor p a (by simpa using hpm)
@@ -137,19 +137,13 @@ theorem attack_valid {decks g} (h : Inv decks g)
     exact CombatState.attack_clock _ _ _ h.clock
 
 theorem abstract_finish_attacks (g : Game) :
-    TwoDeck.abstract (if g.combat.val = [] then {g with phase := .Main2}
-      else {g with phase := .Block, actor := Foundation.other g.active}) =
-      CombatState.finishAttacks (TwoDeck.abstract g) := by
-  by_cases hc : g.combat.val = []
-  · simp [hc, CombatState.finishAttacks, TwoDeck.abstract, TwoDeck.phase]
-  · have hn : (g.combat.val.map TwoDeck.combat) ≠ [] := by simpa using hc
-    simp only [hc, ↓reduceIte, CombatState.finishAttacks, TwoDeck.abstract, hn]
-    cases g.active <;> rfl
+    TwoDeck.abstract {g with actor := g.active, priority_point := some .AfterAttackers, priority := ⟨g.active, g.active, false⟩} =
+      CombatState.finishAttacks (TwoDeck.abstract g) := by rfl
 
 theorem finish_attacks_valid {decks g} (h : Inv decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none) :
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) :
     Game.apply g g.actor .FinishAttacks ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  apply WP.spec_mono (CombatAPI.finish_attacks g (attack_domain h hp ho))
+  apply WP.spec_mono (CombatAPI.finish_attacks g (attack_domain h hp point ho))
   rintro ⟨result, g'⟩ ⟨hr, rfl⟩
   refine ⟨hr, ?_, ?_, ?_⟩
   · rw [abstract_finish_attacks]
@@ -159,6 +153,27 @@ theorem finish_attacks_valid {decks g} (h : Inv decks g)
   · rw [abstract_finish_attacks]
     exact CombatState.finish_attacks_budget _ h.budget
   · rw [abstract_finish_attacks]
-    exact CombatState.finish_attacks_clock _ (by simp [TwoDeck.abstract, TwoDeck.phase, hp]) h.clock
+    exact CombatState.finish_attacks_clock _ (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
+      (by simp [TwoDeck.abstract, point]) h.clock
+
+theorem abstract_finish_blocks (g : Game) :
+    TwoDeck.abstract {g with actor := g.active, priority_point := some .AfterBlockers, priority := ⟨g.active, g.active, false⟩} =
+      CombatState.finishBlocks (TwoDeck.abstract g) := by rfl
+
+theorem finish_block_declarations_valid {decks g} (h : Inv decks g)
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) :
+    Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (CombatAPI.finish_blocks g (block_domain h hp point ho))
+  rintro ⟨result, g'⟩ ⟨hr, rfl⟩
+  refine ⟨hr, ?_, ?_, ?_⟩
+  · rw [abstract_finish_blocks]
+    apply CombatState.finish_blocks_valid h.valid
+    · simp [TwoDeck.abstract, TwoDeck.phase, hp]
+    · simp [TwoDeck.abstract, ho]
+  · rw [abstract_finish_blocks]
+    exact CombatState.finish_blocks_budget _ h.budget
+  · rw [abstract_finish_blocks]
+    exact CombatState.finish_blocks_clock _ (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
+      (by simp [TwoDeck.abstract, point]) h.clock
 
 end CombatInvariant

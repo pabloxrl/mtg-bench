@@ -6,11 +6,11 @@ namespace CombatInvariant
 open DeploymentAPI CombatAPI
 
 theorem actor_defender {decks g} (h : Inv decks g)
-    (hp : g.phase = .Block) : TwoDeck.player g.actor = TwoDeck.other (TwoDeck.player g.active) := by
+    (hp : g.phase = .Block) (point : g.priority_point = none) : TwoDeck.player g.actor = TwoDeck.other (TwoDeck.player g.active) := by
   rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,h14,_,_,_,_,_,_,_⟩
   have he := (h14 (by simp [TwoDeck.abstract, TwoDeck.phase, hp])
     (by simp [TwoDeck.abstract, TwoDeck.phase, hp])).2
-  simpa [TwoDeck.abstract, TwoDeck.phase, hp] using he
+  simpa [TwoDeck.abstract, TwoDeck.phase, hp, point] using he
 
 theorem abstract_block (g : Game) (n : Usize) (c : Combat) (b : U8)
     (blockers : alloc.vec.Vec U8) (assigned : alloc.vec.Vec U16) (combat : alloc.vec.Vec Combat)
@@ -21,14 +21,14 @@ theorem abstract_block (g : Game) (n : Usize) (c : Combat) (b : U8)
     CombatState.addBlock, hb, ha]
 
 theorem block_valid {decks g} (h : Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) (blocker attacker : U8)
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) (blocker attacker : U8)
     (hm : Action.Block blocker attacker ∈ blockMenu g) :
     Game.apply g g.actor (.Block blocker attacker) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   have hm' : Action.Block blocker attacker ∈ CombatMenus.blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (seat g).board.val := by
     simpa [blockMenu] using hm
   obtain ⟨⟨b, hb, hid, hland, ht, hallowed⟩, hfresh, _⟩ := (CombatMenus.block_mem _ _ _ _ _).mp hm'
-  have had := actor_defender h hp
-  apply WP.spec_mono (CombatAPI.block g (block_domain h hp ho) blocker attacker hm)
+  have had := actor_defender h hp point
+  apply WP.spec_mono (CombatAPI.block g (block_domain h hp point ho) blocker attacker hm)
   rintro ⟨result, g'⟩ ⟨hr, n, c, blockers, assigned, combat, hn, hnc, hcid, hbs, has, hcs, rfl⟩
   have hab := abstract_block g n c blocker blockers assigned combat hbs has hcs
   refine ⟨hr, ?_, ?_, ?_⟩

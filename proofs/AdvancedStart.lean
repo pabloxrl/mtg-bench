@@ -31,8 +31,8 @@ theorem pending_valid {decks g r i} (h : CombatInvariant.Inv decks g)
     (hp : g.phase = .Block) (ho : g.outcome = none) (point : g.priority_point = none)
     (hr : r = {AdvancedGameDomain.prepare g with early_participants := r.early_participants, first_damage_step := !r.early_participants.val.isEmpty})
     (hn : AdvancedPending.Next r (some i)) : CombatInvariant.Inv decks r := by
-  have hd := AdvancedGameDomain.started_domain h hp hr
-  have hc : TwoDeck.LifeClock (TwoDeck.abstract r) := (abstract_clock r).mpr ⟨hd.life_clock,hd.snapshot⟩
+  have hd := AdvancedGameDomain.started_domain h hp point hr
+  have hc : TwoDeck.LifeClock (TwoDeck.abstract r) := (abstract_clock r).mpr ⟨InteractionCombatClock.from_legacy r hd.life_clock,hd.snapshot⟩
   have hs := groups h hr
   apply AdvancedPendingInvariant.assembled h (Or.inl hp) point (initialized h (empty_stack h (Or.inl hp) point) hr)
     (by rw [hr]; exact ho) hn hc hs.1 hs.2.1 hs.2.2

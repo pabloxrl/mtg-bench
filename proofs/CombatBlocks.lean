@@ -58,7 +58,7 @@ theorem block_valid {decks s} (h : Valid decks s)
     rw [← he]
     exact List.set_getElem_self _
   have hn : (s.combat.flatMap Combat.blockers).Nodup := by
-    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩; exact hn
+    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩; exact hn
   have hnewnd : ((block s i c b.id).combat.flatMap Combat.blockers).Nodup := by
     apply hflat.nodup_iff.mpr
     apply List.nodup_append.mpr
@@ -73,8 +73,8 @@ theorem block_valid {decks s} (h : Valid decks s)
     · exact entries h d hd
     · exact hadded
   unfold Valid at h ⊢
-  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
-  refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,h14,?_,?_,?_,hnewnd,hentries,?_,?_⟩
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,priority,empty,stacked,h15,h16,h17,h18,h19,h20,h21⟩
+  refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,h14,priority,empty,stacked,?_,?_,?_,hnewnd,hentries,?_,?_⟩
   all_goals simp_all [block, hp, ho]
 
 theorem block_budget (s : State) (i : Nat) (c : Combat) (b : Nat) (h : Budget s) :

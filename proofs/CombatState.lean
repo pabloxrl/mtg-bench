@@ -43,8 +43,8 @@ def attack (s : State) (i : Nat) (a : Permanent) : State :=
 
 def Eligible (a : Permanent) : Prop := ¬land a.card ∧ a.tapped = false ∧ (a.sick = false ∨ haste a.card = true)
 
-theorem tapSeat_valid {white s} (h : seatValid white s) (i : Nat) :
-    seatValid white (tapSeat s i) := by
+theorem tapSeat_valid {white s stacked} (h : seatValid white s stacked) (i : Nat) :
+    seatValid white (tapSeat s i) stacked := by
   refine ⟨?_, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, ?_, ?_⟩
   · simpa [tapSeat, allCards] using h.1
   · simpa [tapSeat] using h.2.2.2.2.2.1
@@ -101,7 +101,8 @@ theorem attack_valid {decks s} (h : Valid decks s)
     (hfresh : a.id ∉ s.combat.map Combat.attacker) :
     Valid decks (attack s i a) := by
   have ham : a ∈ (s.seats s.active).board := ha ▸ List.getElem_mem hi
-  have hseats : ∀ p, seatValid (decks p) ((attack s i a).seats p) := by
+  have hseats : ∀ p, seatValid (decks p) ((attack s i a).seats p)
+      ((s.stack.filter (fun spell => spell.2 == p)).map Prod.fst) := by
     intro p
     simp only [attack]
     split_ifs
@@ -112,7 +113,7 @@ theorem attack_valid {decks s} (h : Valid decks s)
   have hlife : ∀ p, ((attack s i a).seats p).life = (s.seats p).life := by
     intro p; simp [attack, tapSeat]; split <;> rfl
   unfold Valid at h ⊢
-  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,priority,empty,stacked,h15,h16,h17,h18,h19,h20,h21⟩
   have hentries : ∀ c ∈ (attack s i a).combat, Entry (attack s i a) c := by
     intro c hc
     simp only [attack, List.mem_append, List.mem_singleton] at hc
@@ -134,7 +135,7 @@ theorem attack_valid {decks s} (h : Valid decks s)
     apply hfresh
     simpa only [hxy.trans hy] using hx
   refine ⟨hseats, by simpa only [hids] using h2, by change ∀ id ∈ boardIds (attack s i a), id < s.nextId; rw [hids]; exact h3,
-    h4,h5,h6,h7,h8, ?_,h10,h11, ?_, ?_, ?_, ?_, ?_, hnodup, ?_, hentries, ?_, ?_⟩
+    h4,h5,h6,h7,h8, ?_,h10,h11, ?_, ?_, ?_, priority, empty, stacked, ?_, ?_, hnodup, ?_, hentries, ?_, ?_⟩
   all_goals simp_all [attack, hp, ho, hlife, Eligible]
 
 theorem attack_budget (s : State) (i : Nat) (a : Permanent) (h : Budget s) :
@@ -143,13 +144,13 @@ theorem attack_budget (s : State) (i : Nat) (a : Permanent) (h : Budget s) :
   cases hs : s.active <;> simpa [attack, tapSeat, hs] using h
 
 theorem entries {decks s} (h : Valid decks s) : ∀ c ∈ s.combat, Entry s c := by
-  rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hc,_,_⟩
+  rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hc,_,_⟩
   exact hc
 
 theorem combat_length {decks s} (h : Valid decks s) :
     s.combat.length ≤ (s.seats s.active).board.length := by
   have hn : (s.combat.map Combat.attacker).Nodup := by
-    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_,_⟩; exact hn
+    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_,_⟩; exact hn
   have hs : s.combat.map Combat.attacker ⊆ (s.seats s.active).board.map Permanent.id := by
     intro id hm
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hm
@@ -160,7 +161,7 @@ theorem combat_length {decks s} (h : Valid decks s) :
 theorem blockers_length {decks s} (h : Valid decks s) (c : Combat) (hc : c ∈ s.combat) :
     c.blockers.length ≤ (s.seats (other s.active)).board.length := by
   have hn : (s.combat.flatMap Combat.blockers).Nodup := by
-    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩; exact hn
+    rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩; exact hn
   have hcn := (List.nodup_flatMap.mp hn).1 c hc
   have hs : c.blockers ⊆ (s.seats (other s.active)).board.map Permanent.id := by
     intro id hm
@@ -168,39 +169,36 @@ theorem blockers_length {decks s} (h : Valid decks s) (c : Combat) (hc : c ∈ s
     exact List.mem_map.mpr ⟨b, hb, hid⟩
   simpa only [List.length_map] using hcn.length_le_of_subset hs
 
+/-- Completing declarations opens AP priority before blockers, including when
+    no attackers were declared. -/
 def finishAttacks (s : State) : State :=
-  if s.combat = [] then {s with phase := .main2}
-  else {s with phase := .block, actor := other s.active}
+  {s with actor := s.active, priorityPoint := some .afterAttackers,
+          priorityActive := s.active, priorityHolder := s.active, priorityPassed := false}
 
 set_option maxHeartbeats 2000000 in
 theorem finish_attacks_valid {decks s} (h : Valid decks s)
     (hp : s.phase = .attack) (ho : s.outcome = none) : Valid decks (finishAttacks s) := by
-  have he := entries h
-  have hnew : ∀ c ∈ s.combat, Entry {s with phase := .block, actor := other s.active} c := by
-    intro c hc
-    obtain ⟨ha, hl, hb, hbs, hat, hbl⟩ := he c hc
-    have hcb := (hat hp).1
-    have hzero : c.assigned = [] := List.eq_nil_of_length_eq_zero (by simpa [hcb] using hl)
-    exact ⟨ha, hl, hb, hbs, by simp, by simp [hzero, (hat hp).2.2]⟩
   unfold Valid at h ⊢
-  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
-  unfold finishAttacks
-  by_cases hc : s.combat = []
-  · rw [if_pos hc]
-    refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,by simp,h10,h11,by simp,by simp,?_,
-      by simp,by simpa using hc,h17,h18,?_,by simp,?_⟩
-    · simpa [hp] using h14
-    · simp [hc]
-    · simpa [ho] using h21
-  · rw [if_neg hc]
-    refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,by simp,h10,h11,by simp,by simp,?_,
-      by simp,by simp,h17,h18,hnew,by simp,?_⟩
-    · intro _ _; exact ⟨(h14 (by simp [hp]) (by simp [hp])).1, rfl⟩
-    · simpa [ho] using h21
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,priority,empty,stacked,h15,h16,h17,h18,h19,h20,h21⟩
+  refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,?_,rfl,?_,stacked,?_,?_,h17,h18,h19,?_,?_⟩
+  all_goals simp_all [finishAttacks, hp, ho]
 
-theorem finish_attacks_budget (s : State) (h : Budget s) : Budget (finishAttacks s) := by
-  unfold finishAttacks
-  split_ifs <;> exact h
+theorem finish_attacks_budget (s : State) (h : Budget s) : Budget (finishAttacks s) := h
+
+/-- Completing blocker declarations exposes priority before damage initialization. -/
+def finishBlocks (s : State) : State :=
+  {s with actor := s.active, priorityPoint := some .afterBlockers,
+          priorityActive := s.active, priorityHolder := s.active, priorityPassed := false}
+
+set_option maxHeartbeats 2000000 in
+theorem finish_blocks_valid {decks s} (h : Valid decks s)
+    (hp : s.phase = .block) (ho : s.outcome = none) : Valid decks (finishBlocks s) := by
+  unfold Valid at h ⊢
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,priority,empty,stacked,h15,h16,h17,h18,h19,h20,h21⟩
+  refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,?_,rfl,?_,stacked,?_,?_,h17,h18,h19,?_,?_⟩
+  all_goals simp_all [finishBlocks, hp, ho]
+
+theorem finish_blocks_budget (s : State) (h : Budget s) : Budget (finishBlocks s) := h
 
 theorem tap_single (board : List Permanent) (i : Nat) (a : Permanent)
     (ha : board[i]? = some a) : attackTap board [i] = board.set i {a with tapped := !vigilance a.card} := by
@@ -222,17 +220,18 @@ theorem attack_clock (s : State) (i : Nat) (a : Permanent) (h : LifeClock s) :
   simp only [attack, lifeCeiling, combatAllowance, tapSeat]
   split_ifs <;> exact hp
 
-theorem finish_attacks_clock (s : State) (hp : s.phase = .attack) (h : LifeClock s) :
+theorem finish_attacks_clock (s : State) (hp : s.phase = .attack)
+    (point : s.priorityPoint = none) (h : LifeClock s) :
     LifeClock (finishAttacks s) := by
-  unfold finishAttacks
-  split
-  · refine ⟨?_, h.2⟩
-    intro p
-    have hl := h.1 p
-    simp [lifeCeiling, combatAllowance, hp] at hl ⊢
-    omega
-  · refine ⟨?_, h.2⟩
-    intro p
-    simpa [lifeCeiling, combatAllowance, hp] using h.1 p
+  refine ⟨?_, h.2⟩
+  intro p
+  simpa [finishAttacks, lifeCeiling, combatAllowance, hp, point] using h.1 p
+
+theorem finish_blocks_clock (s : State) (hp : s.phase = .block)
+    (point : s.priorityPoint = none) (h : LifeClock s) :
+    LifeClock (finishBlocks s) := by
+  refine ⟨?_, h.2⟩
+  intro p
+  simpa [finishBlocks, lifeCeiling, combatAllowance, hp, point] using h.1 p
 
 end CombatState

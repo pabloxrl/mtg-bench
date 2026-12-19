@@ -52,7 +52,7 @@ open OpeningTransition OpeningActions InteractionCombatAdvance
     let initial ← Game.begin_damage {opened g .AfterBlockers with phase := .Damage, priority_point := none}
     Game.advance_damage initial) ⦃ r => _ ⦄
   rw [prepared]
-  step with AdvancedGameDomain.begin_checked h phase as ⟨initial, snapshot, frame, domain⟩
+  step with AdvancedGameDomain.begin_checked h phase point as ⟨initial, snapshot, frame, domain⟩
   step with AdvancedAdvance.advance initial domain as ⟨after, transition, clock⟩
   exact ⟨initial, snapshot, frame, transition, clock⟩
 

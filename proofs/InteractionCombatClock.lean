@@ -6,18 +6,14 @@ open AdvancedResolve AdvancedClock AdvancedPreservation InteractionCombatAdvance
 
 /-- Completed normal damage retains its current-turn credit during the priority
     windows before the engine enters its second main phase. -/
-def ceiling (g : Game) : Nat :=
-  match g.priority_point with
-  | some .AfterDamage | some .EndCombat => 20 + 400 * (g.turn.val - 1) + 400
-  | _ => AdvancedClock.ceiling g
-
-def Valid (g : Game) : Prop := ∀ p, (seatAt g p).life.val ≤ ceiling g
+abbrev ceiling := AdvancedClock.windowCeiling
+abbrev Valid := AdvancedClock.WindowValid
 
 theorem from_legacy (g : Game) (h : AdvancedClock.LifeValid g) : Valid g := by
   intro p
   have before := h p
   have bound := allowance_bound g.phase g.first_damage_step g.early_participants.val
-  unfold ceiling
+  unfold AdvancedClock.windowCeiling
   split <;> try exact before
   all_goals unfold AdvancedClock.ceiling at before; omega
 
@@ -26,7 +22,7 @@ theorem bounded (g : Game) (h : Valid g) (turn : g.turn.val ≤ 83) :
   intro p
   have before := h p
   have bound := allowance_bound g.phase g.first_damage_step g.early_participants.val
-  unfold ceiling at before
+  unfold AdvancedClock.windowCeiling at before
   split at before <;> try (unfold AdvancedClock.ceiling at before)
   all_goals omega
 
@@ -81,7 +77,7 @@ theorem preserves (g r : Game) (domain : AdvancedResolve.Domain g)
   rw [InteractionBoundaries.after_damage g point, WP.spec_ok]
   intro p
   have hp := h p
-  simpa only [seatAt, ceiling, point, opened] using hp
+  simpa only [seatAt, ceiling, AdvancedClock.windowCeiling, point, opened] using hp
 
 @[step] theorem end_combat (g : Game) (h : Valid g)
     (point : g.priority_point = some .EndCombat) :
@@ -91,7 +87,7 @@ theorem preserves (g r : Game) (domain : AdvancedResolve.Domain g)
   constructor <;> intro p
   all_goals
     have hp := h p
-    simpa only [seatAt, ceiling, point, AdvancedClock.ceiling, allowance] using hp
+    simpa only [seatAt, ceiling, AdvancedClock.windowCeiling, point, AdvancedClock.ceiling, allowance] using hp
 
 /-- The first-step response window retains exactly the old pending-normal-step
     reserve. Clearing that window therefore supplies the resolver's life input. -/
@@ -100,7 +96,7 @@ theorem after_first_ready (g : Game) (h : Valid g)
     AdvancedClock.LifeValid {g with priority_point := none} := by
   intro p
   have hp := h p
-  simpa only [seatAt, ceiling, point, AdvancedClock.ceiling] using hp
+  simpa only [seatAt, ceiling, AdvancedClock.windowCeiling, point, AdvancedClock.ceiling] using hp
 
 @[step] theorem after_damage_pass (g : Game) (h : Valid g)
     (point : g.priority_point = some .AfterDamage) (actions : alloc.vec.Vec Action)
@@ -113,7 +109,7 @@ theorem after_first_ready (g : Game) (h : Valid g)
   apply after_damage
   · intro p
     have hp := h p
-    simpa only [Valid, ceiling, seatAt, AdvancedClock.ceiling] using hp
+    simpa only [Valid, AdvancedClock.WindowValid, ceiling, AdvancedClock.windowCeiling, seatAt, AdvancedClock.ceiling] using hp
   · exact point
 
 @[step] theorem end_combat_pass (g : Game) (h : Valid g)
@@ -128,23 +124,16 @@ theorem after_first_ready (g : Game) (h : Valid g)
   apply end_combat
   · intro p
     have hp := h p
-    simpa only [Valid, ceiling, seatAt, AdvancedClock.ceiling] using hp
+    simpa only [Valid, AdvancedClock.WindowValid, ceiling, AdvancedClock.windowCeiling, seatAt, AdvancedClock.ceiling] using hp
   · exact point
 
-def abstractCeiling (s : TwoDeck.State) : Nat :=
-  match s.priorityPoint with
-  | some .afterDamage | some .endCombat => 20 + 400 * (s.turn - 1) + 400
-  | _ => TwoDeck.lifeCeiling s
+abbrev abstractCeiling := TwoDeck.lifeCeiling
 
 def AbstractValid (s : TwoDeck.State) : Prop :=
   ∀ p, (s.seats p).life ≤ abstractCeiling s
 
-theorem ceiling_abstract (g : Game) : ceiling g = abstractCeiling (TwoDeck.abstract g) := by
-  cases hp : g.priority_point with
-  | none => simpa [ceiling, abstractCeiling, TwoDeck.abstract, hp] using AdvancedClock.ceiling_abstract g
-  | some point =>
-    cases point <;> simp [ceiling, abstractCeiling, TwoDeck.abstract, hp,
-      TwoDeck.priorityPoint, AdvancedClock.ceiling_abstract, TwoDeck.lifeCeiling, TwoDeck.combatAllowance]
+theorem ceiling_abstract (g : Game) : ceiling g = abstractCeiling (TwoDeck.abstract g) :=
+  AdvancedClock.window_ceiling_abstract g
 
 theorem abstract_valid (g : Game) : AbstractValid (TwoDeck.abstract g) ↔ Valid g := by
   unfold AbstractValid Valid

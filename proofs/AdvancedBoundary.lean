@@ -20,9 +20,8 @@ theorem snapshot {g r : Game} (h : AdvancedAdvance.Transition g r)
 theorem clock {g r : Game} (h : AdvancedAdvance.Transition g r)
     (hl : InteractionCombatClock.Valid r)
     (hs : g.first_damage_step = true → g.early_participants.val ≠ []) :
-    InteractionCombatClock.AbstractValid (TwoDeck.abstract r) ∧
-      (r.first_damage_step = true → r.early_participants.val ≠ []) :=
-  ⟨(InteractionCombatClock.abstract_valid r).mpr hl, snapshot h hs⟩
+    TwoDeck.LifeClock (TwoDeck.abstract r) :=
+  (AdvancedClock.abstract_clock r).mpr ⟨hl, snapshot h hs⟩
 
 /-- A completed step exposes its response window; only a terminal result finishes
     combat immediately. Pending damage assignments remain separate decisions. -/
