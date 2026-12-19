@@ -7224,6 +7224,18 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual game menu combines actor-owned payment/casting choices, target enumeration and timing. Priority menu additionally includes actor mana choices, Pass and Concede. Whole-game condition preservation remains separate."
+    },
+    {
+      "theorem": "InteractionResolution.creature_resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Catalog index below 37 with Vanilla ability; controller battlefield capacity and next object identifier below 255."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual creature resolution creates the exact permanent and advances identity, preserving all other state. Reachability of premises and whole-game composition remain separate."
     }
   ],
   "upstream_identifiers": [

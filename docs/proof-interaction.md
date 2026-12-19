@@ -123,3 +123,10 @@ Pass and Concede after mana/cast choices. The conservative capacity bound is
 bounds and supported card-index premises still need whole-game preservation.
 Eight newly registered casting/menu correspondence results have standalone
 axiom audits limited to propext, Classical.choice and Quot.sound.
+
+`InteractionResolution.creature_resolves` refines actual creature resolution:
+append an untapped, summoning-sick permanent with zero damage to its controller's
+board, advance object identity, and preserve every other field. Catalog, ability,
+capacity and identity bounds are explicit premises. Its standalone axiom audit
+contains only propext, Classical.choice and Quot.sound. Targeted spell resolution
+and initialized/preserved whole-game composition remain open.

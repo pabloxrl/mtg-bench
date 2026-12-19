@@ -62,6 +62,7 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/InteractionManaMenu.olean" "$root/proofs/InteractionManaMenu.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionActivation.olean" "$root/proofs/InteractionActivation.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionCasting.olean" "$root/proofs/InteractionCasting.lean"
+  lean --root="$root/proofs" -o "$root/proofs/InteractionResolution.olean" "$root/proofs/InteractionResolution.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionTargetMenu.olean" "$root/proofs/InteractionTargetMenu.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionTargetPool.olean" "$root/proofs/InteractionTargetPool.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionPaymentChoices.olean" "$root/proofs/InteractionPaymentChoices.lean"
