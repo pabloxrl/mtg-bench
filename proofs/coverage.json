@@ -8264,6 +8264,78 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual discard and ensuing cleanup preserve global identity invariants."
+    },
+    {
+      "theorem": "InteractionLandMenu.scan",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop1"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Hand length bound and catalog-supported cards."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual first-main land scan enumerates only eligible land plays, separate from spell/payment choices."
+    },
+    {
+      "theorem": "InteractionLandMenu.scan_second",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop7"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Hand length bound and catalog-supported cards."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second-main land scan refines the same explicit land-choice specification."
+    },
+    {
+      "theorem": "InteractionMainMenu.append_mana",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop2"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Mana menu length bound and vector capacity."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual main-menu append retains every separately enumerated mana choice."
+    },
+    {
+      "theorem": "InteractionMainMenu.decision",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Main phase, no priority-point override, supported bounded boards and supported bounded actor hand."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual main-phase decision menu is exactly legal land choices at sorcery timing, explicit spell/payment/target choices, mana, Pass and Concede."
+    },
+    {
+      "theorem": "InteractionMainMenu.legal",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live main-phase game without priority-point override, supported bounded boards and supported bounded actor hand."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual legal main-phase action mask matches the complete explicit decision specification."
+    },
+    {
+      "theorem": "InteractionMainMenu.chosen_land",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Live main-phase game without priority-point override, supported bounded boards/actor hand and actual land membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Legal PlayLand membership derives sorcery timing, unused land play, deciding-player hand selection and permanent registry boundary."
     }
   ],
   "upstream_identifiers": [

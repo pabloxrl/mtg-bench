@@ -103,6 +103,8 @@ lake env bash -c '
   lean --root="$root/proofs" -o "$root/proofs/InteractionCastTiming.olean" "$root/proofs/InteractionCastTiming.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionHandCastMenu.olean" "$root/proofs/InteractionHandCastMenu.lean"
   lean --root="$root/proofs" -o "$root/proofs/InteractionGameCastMenu.olean" "$root/proofs/InteractionGameCastMenu.lean"
+  lean --root="$root/proofs" -o "$root/proofs/InteractionLandMenu.olean" "$root/proofs/InteractionLandMenu.lean"
+  lean --root="$root/proofs" -o "$root/proofs/InteractionMainMenu.olean" "$root/proofs/InteractionMainMenu.lean"
   lean --root="$root/proofs" -o "$root/proofs/ShuffleExact.olean" "$root/proofs/ShuffleExact.lean"
   lean --root="$root/proofs" -o "$root/proofs/OpeningExact.olean" "$root/proofs/OpeningExact.lean"
   lean --root="$root/proofs" -o "$root/proofs/Deployment.olean" "$root/proofs/Deployment.lean"
