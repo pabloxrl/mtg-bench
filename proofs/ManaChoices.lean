@@ -84,7 +84,7 @@ def ChoiceEquivalence (g : Game) (c : cards.Card) (color : cards.Color)
         Payable (tapped (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (selected.val.map UScalar.val)) future)
 
 /-- Connect choice equivalence directly to the production selection result. -/
-theorem payment_choice_refines (g : Game) (c : cards.Card) (hc : c.val < 34)
+theorem payment_choice_refines (g : Game) (c : cards.Card) (hc : c.val < 37)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34)
     (color : cards.Color)

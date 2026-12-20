@@ -69,12 +69,13 @@ theorem drawn_valid {white s} (h : TwoDeck.seatValid white (TwoDeck.seat s))
 
 theorem advanced_valid {decks g r} (h : DeploymentInvariant.Inv decks g)
     (hp : g.phase = .Main2 ∨ g.phase = .Cleanup) (ho : g.outcome = none)
+    (empty : g.stack.val = [])
     (ht : g.turn.val < 83) (hsmall : ¬7 < (seatAt g g.active).hand.length)
     (he : Effect g r) : TwoDeck.Valid decks (TwoDeck.abstract r) := by
-  simp only [Effect,hsmall,↓reduceIte] at he
-  obtain ⟨s0,s1,ready,library,hand,turn,h0,h1,hr,hturn,hdraw⟩ := he
-  have hv0 := Cleared.valid h0 (h.valid.1 .one)
-  have hv1 := Cleared.valid h1 (h.valid.1 .two)
+  simp only [Effect,InteractionCleanup.Effect,hsmall,↓reduceIte] at he
+  obtain ⟨s0,s1,ready,turn,h0,h1,hr,hturn,frame⟩ := he
+  have hv0 := Cleared.valid h0 (by simpa [TwoDeck.abstract,empty] using h.valid.1 .one)
+  have hv1 := Cleared.valid h1 (by simpa [TwoDeck.abstract,empty] using h.valid.1 .two)
   have hp' : (TwoDeck.abstract g).phase = .main2 ∨ (TwoDeck.abstract g).phase = .cleanup := by
     rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]
   have ho' : (TwoDeck.abstract g).outcome = none := by simp [TwoDeck.abstract,ho]
@@ -82,7 +83,7 @@ theorem advanced_valid {decks g r} (h : DeploymentInvariant.Inv decks g)
   have hids1 := cleared_ids h1
   have hrids := readied_ids hr
   let ss := ((g.seats.set 0#usize s0).set 1#usize s1).set
-    (OpeningTransition.actorIndex (Foundation.other g.active)) {ready with library,hand}
+    (OpeningTransition.actorIndex (Foundation.other g.active)) ready
   let seats := fun p => TwoDeck.seat (TwoDeck.atPlayer ss p)
   cases ha : g.active
   all_goals
@@ -94,12 +95,7 @@ theorem advanced_valid {decks g r} (h : DeploymentInvariant.Inv decks g)
       all_goals
         simp [seats,ss,TwoDeck.atPlayer,ha,Foundation.other,
           OpeningTransition.actorIndex,Array.set_val_eq]
-        first
-        | exact hv0
-        | exact hv1
-        | rcases hdraw with ⟨hempty,hlib,hhand,_⟩ | ⟨c,hlib,hhand,_⟩
-          · simpa [TwoDeck.seat,hlib,hhand,hempty] using hvr
-          · exact drawn_valid hvr library hand c hlib hhand
+        first | exact hv0 | exact hv1 | exact hvr
     have hid : TwoDeck.boardIds {TwoDeck.abstract g with seats} =
         TwoDeck.boardIds (TwoDeck.abstract g) := by
       simp [TwoDeck.boardIds,seats,ss,TwoDeck.abstract,TwoDeck.atPlayer,
@@ -110,27 +106,13 @@ theorem advanced_valid {decks g r} (h : DeploymentInvariant.Inv decks g)
       cases p <;> simp [seats,ss,TwoDeck.abstract,TwoDeck.atPlayer,
         TwoDeck.seat,ha,Foundation.other,OpeningTransition.actorIndex,
         Array.set_val_eq,hr.life,h0.life,h1.life]
-    rcases hdraw with ⟨hempty,hlib,hhand,he⟩ | ⟨c,hlib,hhand,he⟩
-    · have hframe : TwoDeck.abstract r = TurnState.next (TwoDeck.abstract g) seats true := by
-        rw [he]
-        simp [TurnState.next,TwoDeck.abstract,TwoDeck.player,TwoDeck.phase,TwoDeck.loss,
-          ha,Foundation.other,TwoDeck.other,hturn,ho,seats,ss]
-      rw [hframe]
-      apply TurnState.next_valid h.valid hp' ho' ht seats true hs
-      · simpa only [TurnState.next,TwoDeck.boardIds] using hid
-      · exact hli
-      · intro _
-        simp [seats,ss,TwoDeck.abstract,TwoDeck.atPlayer,TwoDeck.player,
-          TwoDeck.seat,ha,Foundation.other,OpeningTransition.actorIndex,
-          Array.set_val_eq,TwoDeck.other,hlib]
-    · have hframe : TwoDeck.abstract r = TurnState.next (TwoDeck.abstract g) seats false := by
-        rw [he]
-        simp [TurnState.next,TwoDeck.abstract,TwoDeck.player,TwoDeck.phase,TwoDeck.loss,
-          ha,Foundation.other,TwoDeck.other,hturn,ho,seats,ss]
-      rw [hframe]
-      apply TurnState.next_valid h.valid hp' ho' ht seats false hs
-      · simpa only [TurnState.next,TwoDeck.boardIds] using hid
-      · exact hli
-      · simp
+    have hab : TwoDeck.abstract r = TurnState.next (TwoDeck.abstract g) seats := by
+      rw [frame]
+      simp [TurnState.next,TwoDeck.abstract,TwoDeck.player,TwoDeck.phase,TwoDeck.priorityPoint,
+        ha,Foundation.other,TwoDeck.other,hturn,seats,ss]
+    rw [hab]
+    apply TurnState.next_valid h.valid hp' ho' (by simp [TwoDeck.abstract,empty]) ht seats hs
+    · simpa only [TurnState.next,TwoDeck.boardIds] using hid
+    · exact hli
 
 end TurnPreserve

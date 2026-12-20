@@ -131,7 +131,7 @@ theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 34)
         (Mana.scanned (Mana.availableAt
           (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val)
           (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length).length ⦄ := by
-  apply WP.spec_mono (Mana.payment_checked g c hc hb hcards)
+  apply WP.spec_mono (Mana.payment_checked g c (by omega) hb hcards)
   intro result h
   rw [h.1]
   unfold Mana.Payable

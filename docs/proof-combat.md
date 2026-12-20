@@ -1,8 +1,10 @@
 # Combat proof development (GH-6)
 
-> This is the historical stage proof map. References to later obligations or
-> incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
-> now supplies the initialized whole-rules proofs and current release boundary.
+> This is the historical stage proof map. GH-34 is migrating the whole-game
+> composition to explicit priority. Current component proofs distinguish finishing
+> declarations, passing priority, and resolving one damage step. The full current
+> Rust refinement claim remains gated on a complete extraction/proof rebuild.
+
 
 These modules establish correspondence
 for production combat declarations, allocation steps and snapshot resolution, using the existing

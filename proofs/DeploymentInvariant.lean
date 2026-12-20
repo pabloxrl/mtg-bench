@@ -1,7 +1,8 @@
 import DeploymentAPI
 import DeploymentState
 import ManaChoices
-import AdvancedClock
+import InteractionCombatClock
+import DeploymentCastState
 
 -- Automatic source selection below is the extracted legacy replay adapter.
 -- Runtime pool-payment refinement is in InteractionMana; new casting composition remains separate.
@@ -41,7 +42,9 @@ theorem abstract_effect (g : Game) (i : Usize) (land : Bool) (ids : List Nat) (g
     (ha : g.actor = g.active) (hi : i.val < (seat g).hand.length)
     (he : Effect g i land ids g') :
     TwoDeck.abstract g' = DeploymentState.deploy (TwoDeck.abstract g) i.val ids land := by
-  rcases he with ⟨hand, board, next, hh, hb, hn, rfl⟩
+  have tap_nil (b : List TwoDeck.Permanent) : DeploymentState.tap b [] = b := by
+    apply List.ext_getElem <;> simp [DeploymentState.tap]
+  rcases he with ⟨rfl, rfl, hand, board, next, hh, hb, hn, rfl⟩
   have hic : i.val < (seat g).hand.val.length := by simpa using hi
   have him : i.val < ((seat g).hand.val.map UScalar.val).length := by simpa using hic
   have hcard : ((seat g).hand.val[i.val]!).val = ((seat g).hand.val.map UScalar.val)[i.val]! := by
@@ -56,7 +59,7 @@ theorem abstract_effect (g : Game) (i : Usize) (land : Bool) (ids : List Nat) (g
       simp [TwoDeck.seat, TwoDeck.atPlayer, TwoDeck.player, seat, OpeningRound.get,
         actorFin, actorIndex, hp, hap, Array.set_val_eq, hh, hb, hn,
         DeploymentState.deploySeat, abstract_tapped, entry, TwoDeck.permanent,
-        List.eraseIdx_map, card_at, card_default, hcard]
+        List.eraseIdx_map, card_at, card_default, hcard, tap_nil]
 
 theorem opening_budget {decks g} (h : OpeningInvariant.Inv decks g) :
     DeploymentState.Budget (TwoDeck.abstract g) := by
@@ -75,7 +78,7 @@ theorem from_opening {decks g} (h : OpeningInvariant.Inv decks g) :
     Inv (fun p => deckWhite (decks (finPlayer p))) g := by
   refine ⟨OpeningInvariant.valid h, opening_budget h, ?_⟩
   apply (AdvancedClock.abstract_clock g).mpr
-  refine ⟨AdvancedClock.initial g ?_, h.first_snapshot⟩
+  refine ⟨InteractionCombatClock.from_legacy g (AdvancedClock.initial g ?_), h.first_snapshot⟩
   intro p
   cases p
   · simpa [AdvancedResolve.seatAt, TwoDeck.atPlayer, TwoDeck.player, OpeningRound.get] using (h.seats 0).life
@@ -88,86 +91,185 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
   exact from_opening h
 
 theorem domain {decks g} (h : Inv decks g)
-    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none) : Domain g := by
-  have sv : TwoDeck.seatValid (decks (TwoDeck.player g.actor)) (TwoDeck.seat (seat g)) := by
-    simpa [TwoDeck.abstract] using h.valid.1 (TwoDeck.player g.actor)
-  have har : g.actor = g.active := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,h14,_,_,_,_,_,_,_⟩
-    have he := (h14 (by rcases hp with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp])
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
+    (ho : g.outcome = none) : Domain g := by
+  have sv := h.valid.1 (TwoDeck.player g.actor)
+  have holder : g.priority.holder = g.actor := by
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,owner,_⟩
+    have he := (owner (by rcases hp with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp])
       (by rcases hp with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp])).2
-    have he' : TwoDeck.player g.actor = TwoDeck.player g.active := by
+    have he' : TwoDeck.player g.actor = TwoDeck.player g.priority.holder := by
       rcases hp with hp | hp <;> simpa [TwoDeck.abstract, TwoDeck.phase, hp] using he
-    cases ha : g.actor <;> cases hb : g.active <;> simp_all [TwoDeck.player]
-  refine ⟨hp, ho, har, ?_, ?_, ?_, ?_⟩
-  · simpa [TwoDeck.seat] using sv.2.2.1
+    cases ha : g.actor <;> cases hb : g.priority.holder <;> simp_all [TwoDeck.player]
+  have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
+    intro p
+    simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
+  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 34 := by
+    intro player p hp
+    exact ((h.valid.1 player).2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
+  refine ⟨hp,point,ho,holder,?_,?_,?_,?_,?_,?_,?_⟩
+  · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.1
   · intro c hc
-    exact DeploymentState.hand_supported sv (List.mem_map.mpr ⟨c, hc, rfl⟩)
-  · simpa [TwoDeck.seat] using sv.2.2.2.2.2.1
-  · intro p hp
-    have he := sv.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p, hp, rfl⟩)
-    exact he.1
+    apply DeploymentState.hand_supported sv
+    exact List.mem_map.mpr ⟨c,by simpa using hc,rfl⟩
+  · simpa using boards (TwoDeck.player g.actor)
+  · simpa using cards (TwoDeck.player g.actor)
+  · intro i; fin_cases i
+    · exact boards .one
+    · exact boards .two
+  · intro i; fin_cases i
+    · exact cards .one
+    · exact cards .two
+  · simpa [TwoDeck.abstract] using DeploymentState.stack_bound h.valid
 
 theorem id_capacity {decks g} (h : Inv decks g) (ha : g.actor = g.active)
     (i : Usize) (hi : i.val < (seat g).hand.length) : g.next_id.val < 80 := by
   apply DeploymentState.capacity h.valid h.budget
   simpa [TwoDeck.abstract, TwoDeck.seat, ← ha] using hi
 
+theorem sorcery_owner {decks g} (h : Inv decks g)
+    (timing : InteractionGameCastMenu.sorcery g = true) :
+    g.actor = g.active ∧ g.stack.val = [] := by
+  have active := h.valid.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  change TwoDeck.player g.priority.active = TwoDeck.player g.active at active
+  simp only [InteractionGameCastMenu.sorcery, Bool.and_eq_true, decide_eq_true_eq] at timing
+  have owner := timing.1.1.2
+  have eq : g.actor = g.priority.active := by
+    cases a : g.actor <;> cases b : g.priority.active <;> simp_all [InteractionPriority.same]
+  refine ⟨eq.trans ?_, timing.1.2⟩
+  cases a : g.priority.active <;> cases b : g.active <;> simp_all [TwoDeck.player]
+
 theorem preserves {decks g} (h : Inv decks g) (d : Domain g)
     (i : Usize) (land : Bool) (ids : List Nat) (g' : Game)
-    (hi : i.val < (seat g).hand.length) (he : Effect g i land ids g') : Inv decks g' := by
-  have hab := abstract_effect g i land ids g' d.actor hi he
+    (ha : g.actor = g.active) (empty : g.stack.val = [])
+    (hi : i.val < (seat g).hand.length) (card : (seat g).hand.val[i.val]!.val < 34)
+    (he : Effect g i land ids g') : Inv decks g' := by
+  have hab := abstract_effect g i land ids g' ha hi he
   constructor
   · rw [hab]
     apply DeploymentState.valid_preserved h.valid h.budget
     · rcases d.phase with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp]
     · simp [TwoDeck.abstract, d.outcome]
-    · simpa [TwoDeck.abstract, TwoDeck.seat, ← d.actor] using hi
+    · simpa [TwoDeck.abstract, TwoDeck.seat, ← ha] using hi
+    · simp [TwoDeck.abstract, empty]
+    · simpa [TwoDeck.abstract, TwoDeck.seat, ← ha, card_at] using card
   · rw [hab]
     exact DeploymentState.budget_preserved _ _ _ _ h.budget
   · rw [hab]
     exact DeploymentState.clock_preserved _ _ _ _ h.clock
 
 theorem play_valid {decks g} (h : Inv decks g)
-    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
-    (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19)
-    (hland : g.land_played = false) :
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
+    (ho : g.outcome = none) (i : Usize) (hm : Action.PlayLand i ∈ DeploymentMenus.menu g) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧
       Inv decks r.2 ∧ Effect g i true [] r.2 ⦄ := by
-  have d := domain h hp ho
-  apply WP.spec_mono (play_land g d i (id_capacity h d.actor i hi) hi hl hland)
+  have d := domain h hp point ho
+  obtain ⟨timing,c,lookup,land,unused⟩ :=
+    (DeploymentMenus.play_mem g i (by simpa using d.hand_bound) (domain_membership g d)).mp hm
+  have hi := (List.getElem?_eq_some_iff.mp lookup).1
+  have card := InteractionLandMenu.permanent_card c
+    (d.hand_cards c (by simpa using List.mem_of_getElem? lookup)) land
+  have selected_card : (seat g).hand.val[i.val]! = c := by
+    simp only [List.getElem!_eq_getElem?_getD, activation_seat] at lookup ⊢
+    rw [lookup]; rfl
+  obtain ⟨ha,empty⟩ := sorcery_owner h timing
+  apply WP.spec_mono (play_land g d i (id_capacity h ha i (by simpa using hi)) hm)
   rintro ⟨result, g'⟩ ⟨hr, he⟩
-  exact ⟨hr, preserves h d i true [] g' hi he, he⟩
+  exact ⟨hr, preserves h d i true [] g' ha empty (by simpa using hi) (by rwa [selected_card]) he, he⟩
+
+theorem abstract_cast (g : Game) (i : Usize) (payment : interaction.ManaPool)
+    (targets : Targets) (r : Game) (he : CastEffect g i payment targets r) :
+    ∃ next, TwoDeck.abstract r = DeploymentCastState.cast (TwoDeck.abstract g) i.val
+      (TwoDeck.targets targets) (InteractionMana.amounts next) := by
+  obtain ⟨hand,stack,next,paid,hh,hs,rfl⟩ := he
+  refine ⟨next, ?_⟩
+  cases hp : g.actor
+  all_goals
+    simp only [TwoDeck.abstract, DeploymentCastState.cast]
+    congr 1
+    all_goals try (simp [hp, TwoDeck.player, hs, card_at, TwoDeck.seat, seat, actorFin, actorIndex, OpeningRound.get, TwoDeck.atPlayer])
+    all_goals
+      funext p
+      cases p <;> simp [TwoDeck.seat, TwoDeck.atPlayer, TwoDeck.player, seat,
+        OpeningRound.get, actorFin, actorIndex, hp, Array.set_val_eq, hh,
+        DeploymentCastState.castSeat, List.eraseIdx_map, InteractionMana.amounts]
+
+theorem eligible_nonland (c : cards.Card) (timing : Bool)
+    (he : InteractionCastTiming.eligible c timing = true) : ¬TwoDeck.land c.val := by
+  intro hl
+  rcases hl with h | h | h
+  · have eq : c = 0#usize := UScalar.eq_of_val_eq h
+    subst c
+    simp [InteractionCastTiming.eligible, Mana.facts, cards.CATALOG] at he
+  · have eq : c = 7#usize := UScalar.eq_of_val_eq h
+    subst c
+    simp [InteractionCastTiming.eligible, Mana.facts, cards.CATALOG] at he
+  · have eq : c = 19#usize := UScalar.eq_of_val_eq h
+    subst c
+    simp [InteractionCastTiming.eligible, Mana.facts, cards.CATALOG] at he
+
+theorem cast_preserves {decks g} (h : Inv decks g) (d : Domain g)
+    (i : Usize) (payment : interaction.ManaPool) (targets : Targets) (r : Game)
+    (hi : i.val < (seat g).hand.val.length)
+    (eligible : InteractionCastTiming.eligible (seat g).hand.val[i.val]! (InteractionGameCastMenu.sorcery g) = true)
+    (he : CastEffect g i payment targets r) : Inv decks r := by
+  obtain ⟨next,frame⟩ := abstract_cast g i payment targets r he
+  have card : (seat g).hand.val[i.val]!.val < 37 :=
+    d.hand_cards _ (by simpa [hi] using List.getElem_mem hi)
+  have nonland := eligible_nonland _ _ eligible
+  constructor
+  · rw [frame]
+    apply DeploymentCastState.valid_preserved h.valid
+    · rcases d.phase with hp | hp <;> simp [TwoDeck.abstract, TwoDeck.phase, hp]
+    · simp [TwoDeck.abstract, d.outcome]
+    · simpa [TwoDeck.abstract, TwoDeck.seat] using hi
+    · simpa [TwoDeck.abstract, TwoDeck.seat, card_at] using card
+    · simpa [TwoDeck.abstract, TwoDeck.seat, card_at] using nonland
+  · rw [frame]; exact DeploymentCastState.budget_preserved _ _ _ _ h.budget
+  · rw [frame]; exact DeploymentCastState.clock_preserved _ _ _ _ h.clock
 
 theorem cast_valid {decks g} (h : Inv decks g)
-    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
-    (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19))
-    (hm : Mana.Payable (seat g).board.val (seat g).hand.val[i.val]!) :
-    Game.apply g g.actor (.Cast i) ⦃ r => r.1 = .Ok () ∧
-      Inv decks r.2 ∧ ∃ ids,
-        Mana.paymentSpec (seat g).board.val (seat g).hand.val[i.val]! = some ids ∧
-        Effect g i false ids r.2 ⦄ := by
-  have d := domain h hp ho
-  apply WP.spec_mono (cast_creature g d i (id_capacity h d.actor i hi) hi hl hm)
-  rintro ⟨result, g'⟩ ⟨hr, ids, hpay, he⟩
-  exact ⟨hr, preserves h d i false ids g' hi he, ids, hpay, he⟩
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
+    (ho : g.outcome = none) (i : Usize) (payment : interaction.ManaPool)
+    (hm : Action.CastPaid i payment ∈ DeploymentMenus.menu g) :
+    Game.apply g g.actor (.CastPaid i payment) ⦃ r => r.1 = .Ok () ∧
+      Inv decks r.2 ∧ CastEffect g i payment .None r.2 ⦄ := by
+  have d := domain h hp point ho
+  have selected := (DeploymentMenus.cast_mem g i payment (domain_membership g d)).mp hm
+  obtain ⟨hi,eligible,payable,nondamage⟩ := InteractionCastSelection.paid _ _ _ _ _ i payment selected
+  apply WP.spec_mono (cast_creature g d i payment hm)
+  rintro ⟨result,r⟩ ⟨ok,he⟩
+  exact ⟨ok, cast_preserves h d i payment .None r (by simpa using hi) (by simpa using eligible) he, he⟩
+
+theorem targeted_valid {decks g} (h : Inv decks g)
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
+    (ho : g.outcome = none) (i : Usize) (payment : interaction.ManaPool) (targets : Targets)
+    (hm : Action.CastTargeted i payment targets ∈ DeploymentMenus.menu g) :
+    Game.apply g g.actor (.CastTargeted i payment targets) ⦃ r => r.1 = .Ok () ∧
+      Inv decks r.2 ∧ CastEffect g i payment targets r.2 ⦄ := by
+  have d := domain h hp point ho
+  have selected := (DeploymentMenus.targeted_mem g i payment targets (domain_membership g d)).mp hm
+  obtain ⟨hi,eligible,payable,rest⟩ := InteractionCastSelection.targeted _ _ _ _ _ i payment targets selected
+  apply WP.spec_mono (cast_targeted g d i payment targets hm)
+  rintro ⟨result,r⟩ ⟨ok,he⟩
+  exact ⟨ok, cast_preserves h d i payment targets r (by simpa using hi) (by simpa using eligible) he, he⟩
 
 set_option maxHeartbeats 1000000 in
 theorem deck_color (white : mtg_engine.cards.Deck) (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
     (Mana.facts c).color = TwoDeck.deckColor white := by
   have hbound := DeploymentState.deck_supported white c.val hc
-  have hfinite : ∀ i : Fin 34, i.val ∈ TwoDeck.deck white →
+  have hfinite : ∀ i : Fin 37, i.val ∈ TwoDeck.deck white →
       (cards.CATALOG.val[i.val]!).color = (TwoDeck.deckColor white) := by
     cases white <;> intro i <;> fin_cases i <;> simp [TwoDeck.deck, TwoDeck.deckColor, cards.CATALOG, List.range_succ]
   exact hfinite ⟨c.val, hbound⟩ hc
 
-theorem seat_monocolor (white : mtg_engine.cards.Deck) (s : Seat) (h : TwoDeck.seatValid white (TwoDeck.seat s)) :
+theorem seat_monocolor (white : mtg_engine.cards.Deck) (s : Seat) {stacked : List Nat} (h : TwoDeck.seatValid white (TwoDeck.seat s) stacked) :
     ManaChoices.Monocolor s.board.val (TwoDeck.deckColor white) := by
   intro p hp _
   apply deck_color white p.card
   apply h.1.mem_iff.mp
   simp only [TwoDeck.allCards, TwoDeck.seat, List.mem_append]
+  apply Or.inl
   repeat apply Or.inr
   exact List.mem_map.mpr ⟨TwoDeck.permanent p, List.mem_map.mpr ⟨p, hp, rfl⟩, rfl⟩
 
@@ -182,10 +284,14 @@ theorem choices_valid {decks g} (h : Inv decks g)
     (c : cards.Card) (hc : c ∈ (seat g).hand.val) :
     Game.legacy_payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
       (TwoDeck.deckColor (decks (TwoDeck.player g.active))) r ⦄ := by
-  have d := domain h hp ho
-  apply ManaChoices.payment_choice_refines g c (d.hand_cards c hc)
-  · simpa [← d.actor] using d.board_bound
-  · simpa [← d.actor] using d.board_cards
+  have sv := h.valid.1 (TwoDeck.player g.actor)
+  have card : c.val < 37 := DeploymentState.hand_supported sv
+    (List.mem_map.mpr ⟨c, by simpa using hc, rfl⟩)
+  apply ManaChoices.payment_choice_refines g c card
+  · simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
+  · intro p member
+    exact ((h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.2 _
+      (List.mem_map.mpr ⟨p,member,rfl⟩)).1
   · exact monocolor h
 
 end DeploymentInvariant

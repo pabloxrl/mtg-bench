@@ -9,15 +9,17 @@ namespace AdvancedPostGame
 open AdvancedResolve AdvancedClock CombatInvariant
 
 theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
+    (point : g.priority_point = none) (holder : g.priority.holder = g.active)
     (ho : g.outcome = none) (he : Effect g r) (hl : LifeValid (finish r)) :
     Inv decks (finish r) := by
-  have hd := AdvancedGameDomain.domain h hp
+  have hd := AdvancedGameDomain.domain h hp point
   have hf := effect_frames he
   have htmin : 1 ≤ (finish r).turn.val := by simpa [finish,hf.1] using hd.turn_min
   have htmax : (finish r).turn.val ≤ 83 := by simpa [finish,hf.1] using hd.turn_max
   have hlife := life_domain (finish r) hl htmin htmax
+  have empty := AdvancedCombatData.empty_stack h (Or.inr hp) point
   have hs := AdvancedEffectFacts.seats_valid he hd.toResolve
-    (fun p => h.valid.1 (TwoDeck.player p)) hlife hd.lands_outside
+    (fun p => by simpa [TwoDeck.abstract, seatAt, empty] using h.valid.1 (TwoDeck.player p)) hlife hd.lands_outside
   have hi0 := AdvancedEffectFacts.ids he .One
   have hi1 := AdvancedEffectFacts.ids he .Two
   have ha : g.actor = g.active := by
@@ -25,7 +27,7 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
     have he := (h14 (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
       (by simp [TwoDeck.abstract,TwoDeck.phase,hp])).2
     have hn : TwoDeck.player g.actor = TwoDeck.player g.active := by
-      simpa [TwoDeck.abstract,TwoDeck.phase,hp] using he
+      simpa [TwoDeck.abstract,TwoDeck.phase,hp,point] using he
     cases ha : g.actor <;> cases hb : g.active <;> simp_all [TwoDeck.player]
   have hactive : (seatAt g g.active).life.val ≤ (seatAt r g.active).life.val :=
     AdvancedEffectFacts.active_life he
@@ -45,7 +47,7 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
           TwoDeck.other,Array.set_val_eq,hurtSeats,credited,idx,Foundation.other,hg,
           ho0.life,ho1.life,hm0.life,hm1.life]
     simp only [CombatState.finish,show (TwoDeck.abstract g).active = TwoDeck.player g.active from rfl,hdLife]
-    simp [finish,seats,hr,TwoDeck.abstract,TwoDeck.phase,TwoDeck.loss,ho,hz,ha]
+    simp [finish,seats,hr,TwoDeck.abstract,TwoDeck.phase,TwoDeck.loss,ho,hz,ha,point]
   have hid : (TwoDeck.boardIds (CombatState.finish (TwoDeck.abstract g) seats)).Sublist
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
@@ -53,6 +55,7 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
   refine ⟨?_,?_,?_⟩
   · rw [hab]
     apply CombatState.finish_valid h.valid (Or.inr (by simp [TwoDeck.abstract,TwoDeck.phase,hp]))
+      (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,holder])
       (by simp [TwoDeck.abstract,ho]) seats hs' hid
     exact hactive
   · have hb := AdvancedPreservation.effect_capacity he
@@ -68,10 +71,11 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
     rw [hnext]
     omega
   · apply (abstract_clock (finish r)).mpr
-    exact ⟨hl,by simp [finish]⟩
+    exact ⟨InteractionCombatClock.from_legacy _ hl,by simp [finish]⟩
 
 theorem assembled {decks g r} (h : Inv decks g)
-    (hp : g.phase = .Block ∨ g.phase = .Damage) (hg : g.outcome = none)
+    (hp : g.phase = .Block ∨ g.phase = .Damage) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (hg : g.outcome = none)
     (hd : AdvancedCombatData.Data decks g r)
     (ho : r.outcome = if (seatAt r (Foundation.other g.active)).life.val = 0
       then some {winner := g.active,reason := .Life} else none)
@@ -86,20 +90,22 @@ theorem assembled {decks g r} (h : Inv decks g)
     have hother : TwoDeck.player (Foundation.other g.active) = TwoDeck.other (TwoDeck.player g.active) := by cases g.active <;> rfl
     rw [hd.frame]
     simp [finish,seats,CombatState.finish,TwoDeck.abstract,TwoDeck.phase,TwoDeck.loss,
-      ho,seatAt,hother,TwoDeck.seat]
+      ho,seatAt,hother,TwoDeck.seat,point]
   have hid : (TwoDeck.boardIds (CombatState.finish (TwoDeck.abstract g) seats)).Sublist
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using (hd.ids .One).append (hd.ids .Two)
   refine ⟨?_,hd.budget,?_⟩
   · rw [hab]
-    apply CombatState.finish_valid h.valid ?_ (by simp [TwoDeck.abstract,hg]) seats hs hid
+    apply CombatState.finish_valid h.valid ?_ (by simp [TwoDeck.abstract,point])
+      (by simp [TwoDeck.abstract,holder]) (by simp [TwoDeck.abstract,hg]) seats hs hid
       hd.active_life
     rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]
-  · exact (abstract_clock (finish r)).mpr ⟨hl,by simp [finish]⟩
+  · exact (abstract_clock (finish r)).mpr ⟨InteractionCombatClock.from_legacy _ hl,by simp [finish]⟩
 
 theorem resolution {decks g before after} (h : Inv decks g)
-    (hp : g.phase = .Block ∨ g.phase = .Damage) (hg : g.outcome = none)
+    (hp : g.phase = .Block ∨ g.phase = .Damage) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (hg : g.outcome = none)
     (hd : AdvancedCombatData.Data decks g before) (hdom : AdvancedResolve.Domain before)
     (houtside : ∀ player, ∀ p ∈ (AdvancedSurvivors.board before player).val,
       AdvancedStepDomain.Land p → AdvancedNoncombat.Outside before p.id)
@@ -114,6 +120,6 @@ theorem resolution {decks g before after} (h : Inv decks g)
   have hdata := AdvancedCombatData.effect hd hdom he hlife houtside
   have hresult := AdvancedEffectFacts.outcome he
   rw [hactive,ho] at hresult
-  exact assembled h hp hg hdata hresult hl
+  exact assembled h hp point holder hg hdata hresult hl
 
 end AdvancedPostGame

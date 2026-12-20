@@ -42,11 +42,11 @@ theorem seat_valid {white initial mid after damage dt}
     (hm : Marked initial mid damage) (hk : Killed mid after dt)
     (hzero : ∀ p ∈ initial.board.val, TwoDeck.land p.card.val → amount damage p.id.val = 0) :
     TwoDeck.seatValid white (TwoDeck.seat after) := by
-  have hc := (seat_cards hm hk).trans h.1
+  have hc := (seat_cards hm hk).trans (by simpa using h.1)
   have htotal := hc.length_eq
   simp only [TwoDeck.allCards,TwoDeck.seat,List.length_append,List.length_map,
     DeploymentState.deck_length] at htotal
-  refine ⟨hc,?_,by simp only [TwoDeck.seat,List.length_map]; omega,
+  refine ⟨by simpa using hc,?_,by simp only [TwoDeck.seat,List.length_map]; omega,
     by simp only [TwoDeck.seat,List.length_map]; omega,
     by simp only [TwoDeck.seat,List.length_map]; omega,
     by simp only [TwoDeck.seat,List.length_map]; omega,?_⟩

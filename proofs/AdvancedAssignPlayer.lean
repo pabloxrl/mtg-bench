@@ -8,7 +8,8 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
 /-- Player-directed trample damage is a checked point allocation, followed by
     the same simultaneous damage-step machinery as blocker assignments. -/
 @[step] theorem assign {decks g} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) (attacker : U8)
+    (hp : g.phase = .Damage) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (ho : g.outcome = none) (attacker : U8)
     (actions : List Action) (hm : CombatAssignMenu.Menu g actions)
     (ha : Action.AssignPlayer attacker ∈ actions) :
     Game.apply g g.actor (.AssignPlayer attacker) ⦃ r => r.1 = .Ok () ∧
@@ -30,7 +31,7 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
   unfold Game.apply
   simp only [ho,core.option.Option.is_some,Option.isSome_none,
     Bool.false_eq_true,↓reduceIte,OpeningAPI.player_ne,ne_eq,not_true_eq_false,decide_false,bind_ok]
-  step with CombatAssignMenu.menu g hs hp ho as ⟨available,havailable⟩
+  step with CombatAssignMenu.menu g hs hp ho point as ⟨available,havailable⟩
   have havail : Action.AssignPlayer attacker ∈ available.val := by
     rw [← CombatAssignMenu.unique hm havailable]
     exact ha
@@ -55,7 +56,7 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
     omega
   simp only [hback]
   rw [← ho]
-  step with AdvancedAllocationInvariant.advance h hp ho i c hic c.assigned v rfl htotal as ⟨after,hinv,htrans⟩
+  step with AdvancedAllocationInvariant.advance h hp point holder ho i c hic c.assigned v rfl htotal as ⟨after,hinv,htrans⟩
   exact ⟨hinv,i,c,v,hic,hatt,hpermit,hv,htrans⟩
 
 end AdvancedAssignPlayer

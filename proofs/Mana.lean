@@ -25,10 +25,13 @@ instance : Inhabited cards.Facts := ⟨cards.CATALOG.val[0]⟩
 /-- Read-only card facts, for precisely the closed catalog. -/
 def facts (c : cards.Card) : cards.Facts := cards.CATALOG.val[c.val]!
 
-theorem facts_all_refines (c : cards.Card) (hc : c.val < 34) :
+theorem catalog_facts_refines (c : cards.Card) (hc : c.val < 37) :
     cards.Card.facts c = .ok (facts c) := by
   have hc37 : c.val < 37 := by omega
   simp [cards.Card.facts, Array.index_usize, facts, hc37, cards.CATALOG]
+
+theorem facts_all_refines (c : cards.Card) (hc : c.val < 34) :
+    cards.Card.facts c = .ok (facts c) := catalog_facts_refines c (by omega)
 
 theorem facts_refines (c : cards.Card) (hc : c.val < 34) :
     cards.Card.facts c = .ok (facts c) := facts_all_refines c (by omega)
@@ -229,15 +232,15 @@ def paymentSpec (board : List Permanent) (c : cards.Card) : Option (List Nat) :=
     let all := first ++ (scanned (remainingAt board first) board.length).take f.generic.val
     if all.length = f.colored.val + f.generic.val then some all else none
 
-theorem cost_bound (c : cards.Card) (hc : c.val < 34) :
+theorem cost_bound (c : cards.Card) (hc : c.val < 37) :
     (facts c).colored.val + (facts c).generic.val ≤ 6 := by
-  have h : ∀ i : Fin 34,
+  have h : ∀ i : Fin 37,
       cards.CATALOG.val[i.val]!.colored.val + cards.CATALOG.val[i.val]!.generic.val ≤ 6 := by
     intro i
     fin_cases i <;> decide +kernel
   exact h ⟨c.val, hc⟩
 
-@[step] theorem payment_refines (g : Game) (c : cards.Card) (hc : c.val < 34)
+@[step] theorem payment_refines (g : Game) (c : cards.Card) (hc : c.val < 37)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
       p.card.val < 34) :
@@ -245,7 +248,7 @@ theorem cost_bound (c : cards.Card) (hc : c.val < 34) :
       paymentSpec (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val c ⦄ := by
   have hcost := cost_bound c hc
   unfold Game.legacy_payment
-  rw [facts_refines c hc, Foundation.player_index_refines]
+  rw [catalog_facts_refines c hc, Foundation.player_index_refines]
   cases ha : g.active <;> simp only [bind_ok]
   all_goals
     simp only [ha, TwoDeck.player, TwoDeck.atPlayer] at hb hcards ⊢
@@ -365,7 +368,7 @@ theorem payment_sound (board : List Permanent) (c : cards.Card) (ids : List Nat)
     omega
 
 /-- Total correctness, including insufficient colored or total mana. -/
-@[step] theorem payment_checked (g : Game) (c : cards.Card) (hc : c.val < 34)
+@[step] theorem payment_checked (g : Game) (c : cards.Card) (hc : c.val < 37)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
       p.card.val < 34) :

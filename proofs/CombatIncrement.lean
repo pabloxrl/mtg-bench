@@ -58,7 +58,7 @@ theorem combat_unique {decks g} (h : CombatInvariant.Inv decks g)
     (c : Combat) (hc : c ∈ g.combat.val) (d : Combat) (hd : d ∈ g.combat.val)
     (hid : c.attacker = d.attacker) : c = d := by
   have hn : (g.combat.val.map (fun x => x.attacker.val)).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
     simpa [TwoDeck.abstract, TwoDeck.combat, List.map_map, Function.comp_def] using h17
   exact List.inj_on_of_nodup_map hn hc hd (congrArg UScalar.val hid)
 

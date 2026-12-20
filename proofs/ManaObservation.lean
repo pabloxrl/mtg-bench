@@ -244,10 +244,16 @@ theorem payment {decks g} (h : DeploymentInvariant.Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
     Game.legacy_payment g c ⦃ result => Payment g c result ⦄ := by
-  have d := DeploymentInvariant.domain h hp ho
-  apply WP.spec_mono (Mana.payment_checked g c (d.hand_cards c hc)
-    (by simpa [← d.actor] using d.board_bound)
-    (by simpa [← d.actor] using d.board_cards))
+  have sv := h.valid.1 (TwoDeck.player g.actor)
+  have card : c.val < 37 := DeploymentState.hand_supported sv
+    (List.mem_map.mpr ⟨c, by simpa using hc, rfl⟩)
+  have boards : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40 := by
+    simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
+  have cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34 := by
+    intro p member
+    exact ((h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.2 _
+      (List.mem_map.mpr ⟨p,member,rfl⟩)).1
+  apply WP.spec_mono (Mana.payment_checked g c card boards cards)
   rintro result ⟨_,_,hs⟩ selected hsel explicit hn hlen hel
   have hs := hs selected hsel
   have he : Equivalent (tapped (TurnCleanup.seatAt g g.active).board.val (selected.val.map UScalar.val))

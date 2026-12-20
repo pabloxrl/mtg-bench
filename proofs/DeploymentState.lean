@@ -53,7 +53,23 @@ theorem seat_total_with_stack {white s stacked} (h : seatValid white s stacked) 
   have he := h.1.length_eq
   simpa [allCards, deck_length, Nat.add_assoc] using he
 
-theorem hand_supported {white s} (h : seatValid white s) {c : Nat} (hc : c ∈ s.hand) : c < 37 := by
+theorem stack_partition (stack : List (Nat × Player)) :
+    (stack.filter (fun spell => spell.2 == .one)).length +
+      (stack.filter (fun spell => spell.2 == .two)).length = stack.length := by
+  induction stack with
+  | nil => simp
+  | cons spell rest ih =>
+    rcases spell with ⟨card, player⟩
+    cases player <;> simp_all <;> omega
+
+theorem stack_bound {decks s} (h : Valid decks s) : s.stack.length ≤ 80 := by
+  have one := seat_total_with_stack (h.1 .one)
+  have two := seat_total_with_stack (h.1 .two)
+  have partition := stack_partition s.stack
+  simp only [List.length_map] at one two
+  omega
+
+theorem hand_supported {white s stacked} (h : seatValid white s stacked) {c : Nat} (hc : c ∈ s.hand) : c < 37 := by
   apply deck_supported white c
   apply h.1.mem_iff.mp
   simp [allCards, hc]
@@ -102,7 +118,8 @@ def deploy (s : State) (i : Nat) (ids : List Nat) (land : Bool) : State :=
   { s with
     seats := fun p => if p = s.active then deploySeat (s.seats p) i s.nextId ids else s.seats p
     nextId := s.nextId + 1
-    landPlayed := if land then true else s.landPlayed }
+    landPlayed := if land then true else s.landPlayed
+    priorityPassed := false }
 
 theorem capacity {decks s} (h : Valid decks s) (hb : Budget s)
     {i : Nat} (hi : i < (s.seats s.active).hand.length) : s.nextId < 80 := by

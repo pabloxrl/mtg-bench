@@ -4147,10 +4147,10 @@
         "DeploymentMenus.menu"
       ],
       "assumptions": [
-        "Main1 or Main2; no outcome; supported hand/board cards; hand/board length \u226440"
+        "Main1 or Main2; no priority override or outcome; both boards at most 40 supported permanents; actor hand at most 40 supported cards."
       ],
       "status": "proved-refinement",
-      "scope": "Exact main-phase menu in original hand order; PlayLand iff land and land allowance remains; Cast iff creature and payable; Pass and Concede appended."
+      "scope": "Exact ordered main-phase list retains timing-eligible lands, all explicit payment/target casts, immediate mana activations, Pass and Concede."
     },
     {
       "theorem": "DeploymentAPI.play_land",
@@ -4161,10 +4161,10 @@
         "DeploymentAPI.Effect"
       ],
       "assumptions": [
-        "DeploymentAPI.Domain; next ID <80; in-range land in actor hand; land not yet played"
+        "DeploymentAPI.Domain; next ID below 80; selected land action is in the actual ordered menu."
       ],
       "status": "proved-refinement",
-      "scope": "Exact hand removal and append of one fresh untapped, sick, undamaged permanent; increments ID and sets land-played; other player and all remaining Game fields unchanged."
+      "scope": "Exact hand removal, fresh untapped/sick/undamaged permanent, ID increment, land allowance and pass-marker reset. Retains priority, pool and stack."
     },
     {
       "theorem": "DeploymentAPI.cast_creature",
@@ -4172,14 +4172,29 @@
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "DeploymentAPI.Effect",
-        "Mana.paymentSpec"
+        "DeploymentAPI.CastEffect",
+        "InteractionMana.Payable"
       ],
       "assumptions": [
-        "DeploymentAPI.Domain; next ID <80; in-range payable creature in actor hand"
+        "DeploymentAPI.Domain; chosen CastPaid action belongs to the exact menu."
       ],
       "status": "proved-refinement",
-      "scope": "Exact hand removal, selected payment tapping, append and ID increment; full frame and entry flags. Handles either main phase."
+      "scope": "Menu-derived payment acceptance and hand removal append the announced creature spell to the stack. Casting retains priority, clears passes and leaves battlefield and IDs unchanged."
+    },
+    {
+      "theorem": "DeploymentAPI.cast_targeted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentAPI.CastEffect",
+        "InteractionMana.Payable"
+      ],
+      "assumptions": [
+        "DeploymentAPI.Domain; chosen CastTargeted action belongs to the exact menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Menu-derived accepted payment removes the selected card and appends its chosen targets on the stack, retaining priority and the rest of the game frame."
     },
     {
       "theorem": "DeploymentAPI.illegal_unchanged",
@@ -4207,7 +4222,7 @@
         "DeploymentAPI.Domain; land legality condition fails"
       ],
       "status": "proved-refinement",
-      "scope": "Rejection iff the hand-index/type/one-land-per-turn conjunction fails, including empty hand and exhausted ID capacity."
+      "scope": "Failure of sorcery timing, selected land, or land allowance rejects atomically; includes out-of-range hand selection."
     },
     {
       "theorem": "DeploymentAPI.cast_rejected",
@@ -4215,13 +4230,14 @@
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "Mana.Payable"
+        "InteractionMana.Payable",
+        "InteractionCastTiming.eligible"
       ],
       "assumptions": [
         "DeploymentAPI.Domain; creature legality condition fails"
       ],
       "status": "proved-refinement",
-      "scope": "Rejection for invalid index, land passed as Cast or unaffordable creature; no spare-ID assumption."
+      "scope": "Failure of selected index, card timing, explicit pool payment or untargeted card shape rejects CastPaid atomically."
     },
     {
       "theorem": "DeploymentAPI.invalid_index",
@@ -4235,7 +4251,7 @@
         "DeploymentAPI.Domain; index \u2265hand length"
       ],
       "status": "proved-refinement",
-      "scope": "Both PlayLand and Cast reject every out-of-range usize index without mutation."
+      "scope": "PlayLand, CastPaid and CastTargeted reject every out-of-range usize hand index without mutation."
     },
     {
       "theorem": "DeploymentAPI.insufficient_mana",
@@ -4243,13 +4259,13 @@
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "Mana.Payable"
+        "InteractionMana.Payable"
       ],
       "assumptions": [
-        "DeploymentAPI.Domain; selected hand card; insufficient colored or total available mana"
+        "DeploymentAPI.Domain; selected hand card; proposed pool payment fails exact colored/generic affordability."
       ],
       "status": "proved-refinement",
-      "scope": "Explicit correspondence/rejection for either insufficient matching color or insufficient total, with complete state preservation."
+      "scope": "An unaffordable or incorrect explicit pool payment rejects CastPaid with complete state preservation."
     },
     {
       "theorem": "DeploymentInvariant.initialized",
@@ -4274,10 +4290,10 @@
         "DeploymentAPI.Effect"
       ],
       "assumptions": [
-        "Initialized DeploymentInvariant.Inv; either main phase; no outcome; legal in-range land; allowance remains"
+        "Initialized structural invariant, ID budget and global life clock; main phase with no priority override and no outcome; PlayLand belongs to the exact runtime menu"
       ],
       "status": "proved-refinement",
-      "scope": "Total extracted PlayLand preserves full TwoDeck.Valid and ID budget, conservation and unique IDs. Required arithmetic capacity is derived from remaining hand cards, not assumed anew."
+      "scope": "Actual legal PlayLand preserves structural validity, budget and life clock. Active ownership, empty stack, index/card support and ID capacity follow from the invariant and legal-menu membership."
     },
     {
       "theorem": "DeploymentInvariant.cast_valid",
@@ -4286,18 +4302,18 @@
       ],
       "specs": [
         "DeploymentInvariant.Inv",
-        "DeploymentAPI.Effect"
+        "DeploymentAPI.CastEffect"
       ],
       "assumptions": [
-        "Initialized DeploymentInvariant.Inv; either main phase; no outcome; legal in-range payable creature"
+        "Initialized structural invariant, ID budget and global life clock; main phase with no priority override and no outcome; CastPaid belongs to the exact runtime menu"
       ],
       "status": "proved-refinement",
-      "scope": "Total extracted Cast preserves full TwoDeck.Valid and ID budget, conservation and unique IDs; all payment/index/arithmetic safety established."
+      "scope": "Actual legal CastPaid removes the selected hand card, consumes the selected pool payment, appends the controlled spell to the stack and clears the pass marker. Preserves structural validity, budget and life clock; capacity and support follow from forty-card conservation. This is not the whole-game composition theorem."
     },
     {
       "theorem": "ManaChoices.payment_choice_refines",
       "rust_declarations": [
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.legacy_payment"
       ],
       "specs": [
         "ManaChoices.Monocolor",
@@ -4307,12 +4323,12 @@
         "Supported card and board; board length \u226440; monocolor board (derived from initialized invariant by DeploymentInvariant.monocolor)"
       ],
       "status": "proved-refinement",
-      "scope": "Every successful production selection has the same remaining affordability for every future same-color card as any explicit distinct eligible payment of the exact total. Non-payment permanent fields are framed by tap_payment_refines; unused mana wasting remains outside meaningful choices."
+      "scope": "Actual legacy replay source-selection equivalence, retaining subsequent same-color affordability on supported monocolor boards. Does not collapse or establish equivalence of runtime explicit mana choices, stack actions or response decisions."
     },
     {
       "theorem": "DeploymentInvariant.choices_valid",
       "rust_declarations": [
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.legacy_payment"
       ],
       "specs": [
         "ManaChoices.ChoiceEquivalence",
@@ -4322,7 +4338,7 @@
         "Initialized DeploymentInvariant.Inv; either main phase; no outcome; selected card in actor hand"
       ],
       "status": "proved-refinement",
-      "scope": "Actual payment-choice equivalence with supported-card, board-bound and monocolor conditions derived from initialized/preserved validity and deck conservation, for both decks and mirrors."
+      "scope": "Actual legacy replay source-selection equivalence, retaining subsequent same-color affordability on supported monocolor boards. Does not collapse or establish equivalence of runtime explicit mana choices, stack actions or response decisions."
     },
     {
       "theorem": "CombatMenus.attack_menu",
@@ -4540,10 +4556,10 @@
         "DeploymentInvariant.Inv"
       ],
       "assumptions": [
-        "Initialized deployment invariant, Main1 and no outcome."
+        "Initialized deployment invariant; Main1, no outcome, no priority override; pass history is true and stack is empty."
       ],
       "status": "proved-refinement",
-      "scope": "Exported Pass enters Attack and preserves the full invariant and ID budget."
+      "scope": "The actual empty-stack second Pass clears both mana pools and opens beginning-combat priority; preserves structural validity, ID budget and life clock. It does not declare attackers or collapse the first pass."
     },
     {
       "theorem": "CombatInvariant.attack_valid",
@@ -4793,10 +4809,10 @@
         "DeploymentInvariant.Inv"
       ],
       "assumptions": [
-        "Initialized invariant, Block, no outcome."
+        "Initialized invariant; Block, no outcome and no open priority override."
       ],
       "status": "proved-refinement",
-      "scope": "Exported FinishBlocks preserves full validity and ID budget in both pending and resolving branches."
+      "scope": "Actual FinishBlocks opens active-player AfterBlockers priority and preserves structural validity, ID budget and life clock. Damage begins only after the later empty-stack second pass."
     },
     {
       "theorem": "CombatInvariant.assign_valid",
@@ -4808,10 +4824,10 @@
         "CombatAssignMenu.Menu"
       ],
       "assumptions": [
-        "Initialized invariant, Damage, no outcome, legal Assign menu choice."
+        "Initialized invariant; Damage, no outcome, no priority override, priority holder is active; chosen action belongs to the checked allocation menu."
       ],
       "status": "proved-refinement",
-      "scope": "Exported Assign preserves full validity and ID budget in both pending and resolving branches, including simultaneous zone changes and life outcome."
+      "scope": "Actual point allocation preserves structural validity, budget and life clock across a pending assignment, terminal finish, or explicit first/normal damage response window. Dead combat references are pruned before priority."
     },
     {
       "theorem": "CombatAttackComplete.complete",
@@ -4972,10 +4988,10 @@
         "TurnCleanup.Effect"
       ],
       "assumptions": [
-        "Both seats have board/hand/library bounds forty; turn <83. Public Pass/Discard derive these from the initialized and preserved invariant."
+        "Both boards have at most forty permanents; turn <83. Whole-game API consumers must derive these bounds."
       ],
       "status": "proved-refinement",
-      "scope": "Exact hand-size guard, two board clears, actor/active switch, increment, land reset, untap, one ordered draw or correct empty-library winner/reason; full state frame."
+      "scope": "Exact hand-size guard, damage clearing, turn/active switch, increment, land reset, untap, and Upkeep priority opening. No draw occurs during cleanup."
     },
     {
       "theorem": "TurnAPI.terminal_absorbing",
@@ -8751,6 +8767,50 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second Pass derives empty-stack eligibility from the invariant, empties mana, initializes the early snapshot and composes one damage transition with the window-aware life bound."
+    },
+    {
+      "theorem": "DeploymentInvariant.targeted_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "DeploymentAPI.CastEffect"
+      ],
+      "assumptions": [
+        "Initialized structural invariant, ID budget and global life clock; main phase with no priority override and no outcome; CastTargeted belongs to the exact runtime menu"
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual legal CastTargeted removes the selected hand card, consumes the selected pool payment, appends the controlled spell with its announced targets to the stack and clears the pass marker. Preserves structural validity, budget and life clock; capacity and support follow from forty-card conservation. This is not the whole-game composition theorem."
+    },
+    {
+      "theorem": "AdvancedFinishInvariant.after_blockers_pass_valid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentInvariant.Inv",
+        "AdvancedFinish.AfterPools"
+      ],
+      "assumptions": [
+        "Initialized closed blocker-state invariant; active priority protocol; legal second Pass from the corresponding waiting AfterBlockers window."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass empties both pools, initializes early participants and advances one damage step. Pending allocation, terminal result and pruned first/normal priority-window outputs preserve the invariant."
+    },
+    {
+      "theorem": "TurnDraw.draws",
+      "rust_declarations": [
+        "mtg_engine.Game.draw_for_turn"
+      ],
+      "specs": [
+        "TurnDraw.Effect"
+      ],
+      "assumptions": [
+        "Active hand and library bounds forty."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual separate turn draw either transfers the last library card to hand or terminates with the opponent winning for EmptyLibrary; full unrelated-state frame."
     }
   ],
   "upstream_identifiers": [

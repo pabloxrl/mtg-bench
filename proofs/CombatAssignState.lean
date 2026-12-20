@@ -45,8 +45,8 @@ theorem assign_valid {decks s} (h : Valid decks s) (hp : s.phase = .damage)
     obtain ⟨d,hd,a,ha,hid,hb,hel,hs⟩ := hpending
     exact ⟨d,hd,hb,a,ha,hid,hel,hs⟩
   unfold Valid at h ⊢
-  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
-  refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,h14,?_,?_,?_,?_,hentries,?_,?_⟩
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,priority,empty,stacked,h15,h16,h17,h18,h19,h20,h21⟩
+  refine ⟨h1,h2,h3,h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,h14,priority,empty,stacked,?_,?_,?_,?_,hentries,?_,?_⟩
   all_goals simp_all [assign,hp,dealsDamage]
 
 theorem assign_budget (s : State) (i : Nat) (c : Combat) (xs : List Nat) (h : Budget s) :

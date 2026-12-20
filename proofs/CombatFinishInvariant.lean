@@ -14,7 +14,7 @@ theorem pending_witness {g i} (h : CombatPending.Domain g) (hn : CombatPending.N
   AdvancedPendingWitness.witness ((CombatPending.next_equiv h (some i)).mp hn)
 
 theorem ready_game_valid {decks g i} (h : Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none)
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none)
     (hn : CombatPending.Next (AdvancedGameDomain.prepare g) (some i)) :
     Inv decks (AdvancedGameDomain.prepare g) := by
   have hd := (domain h).phase_actor .Damage g.active
@@ -23,17 +23,17 @@ theorem ready_game_valid {decks g i} (h : Inv decks g)
   refine ⟨?_,h.budget,?_⟩
   · rw [he]
     apply CombatState.ready_valid h.valid (Or.inl (by simp [TwoDeck.abstract,TwoDeck.phase,hp]))
-      (by simpa [TwoDeck.abstract] using ho)
+      (by simp [TwoDeck.abstract,point]) (by simpa [TwoDeck.abstract] using ho)
     exact hw
   · refine ⟨?_,h.clock.2⟩
     intro p
     have hl := h.clock.1 p
-    simp only [TwoDeck.lifeCeiling,TwoDeck.combatAllowance,TwoDeck.abstract,TwoDeck.phase,hp] at hl ⊢
-    omega
+    simp [TwoDeck.lifeCeiling,TwoDeck.combatAllowance,TwoDeck.abstract,TwoDeck.phase,hp,point] at hl ⊢
+    split_ifs <;> omega
 
 @[step] theorem finish_blocks_valid {decks g} (h : Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) :
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) :
     Game.apply g g.actor .FinishBlocks ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ :=
-  AdvancedFinishInvariant.finish_blocks_valid h hp ho
+  AdvancedFinishInvariant.finish_blocks_valid h hp point ho
 
 end CombatInvariant
