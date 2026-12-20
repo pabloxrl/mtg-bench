@@ -10,7 +10,12 @@ def Micro : Action → Prop
   | .Attack _ | .Block _ _ | .Assign _ _ | .AssignPlayer _ => True
   | _ => False
 
-theorem effect_owner {g a after} (hm : Micro a) (h : Composition.Effect g a after) :
+def AllocationOwner (g : Game) : Action → Prop
+  | .Assign _ _ | .AssignPlayer _ => g.actor = g.active
+  | _ => True
+
+theorem effect_owner {g a after} (hm : Micro a) (actor : AllocationOwner g a)
+    (h : Composition.Effect g a after) :
     after.actor = g.actor ∧ after.active = g.active ∧ after.turn = g.turn ∧ after.rng = g.rng := by
   cases a <;> simp only [Micro] at hm
   all_goals try contradiction
@@ -22,11 +27,11 @@ theorem effect_owner {g a after} (hm : Micro a) (h : Composition.Effect g a afte
     exact ⟨rfl,rfl,rfl,rfl⟩
   case Assign attacker blocker =>
     obtain ⟨i,k,c,v,hc,ha,hb,hk,hv,hadvance⟩ := h
-    have hc := AdvancedFrame.control hadvance
+    have hc := AdvancedFrame.control hadvance actor
     exact hc
   case AssignPlayer attacker =>
     obtain ⟨i,c,v,hc,ha,hpermit,hv,hadvance⟩ := h
-    have hc := AdvancedFrame.control hadvance
+    have hc := AdvancedFrame.control hadvance actor
     exact hc
 
 /-- Successful micro choices and rejected attempts preserve the decision owner;
@@ -38,7 +43,15 @@ theorem owner {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (a : A
   apply WP.spec_mono (Composition.step_refines h p a)
   intro r hr
   cases he : r.1 with
-  | Ok u => cases u; exact effect_owner hm (hr.1.2.2 he)
+  | Ok u =>
+    cases u
+    obtain ⟨live,owner,actions,menu,member⟩ := hr.1.1.mp he
+    have actor : AllocationOwner g a := by
+      cases a <;> try trivial
+      all_goals
+        have closed := InteractionDecisionPhase.closed h.state.toInv (by trivial) menu member
+        exact InteractionDecisionPhase.damage_actor h.state.toInv closed.2 closed.1
+    exact effect_owner hm actor (hr.1.2.2 he)
   | Err error => rw [hr.1.2.1 error he]; exact ⟨rfl,rfl,rfl,rfl⟩
 
 theorem replay_owner {decks g} (h : InterfaceSafety.Domain decks g)

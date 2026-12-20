@@ -1,12 +1,12 @@
 import Composition
 import ManaTrace
+import InteractionTiming
 
 open Aeneas Aeneas.Std mtg_engine
 
 namespace Priority
 
-/-- The only nonland cards in the closed pool are vanilla creature spells.
-Their timing requires the active player's main phase and an empty stack. -/
+/-- Creature and sorcery timing requires the active player's main phase and an empty stack. Instant response timing is handled separately. -/
 def CastTiming (active actor : Player) (phase : Phase) (stackDepth : Nat) : Prop :=
   actor = active ∧ (phase = .Main1 ∨ phase = .Main2) ∧ stackDepth = 0
 
@@ -171,100 +171,58 @@ theorem resources {s es t} (h : Trace s es t) (p : Player) (lands : Nat) :
               simpa [actors,spent,reserve,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using ih (f+1)
 
 /-- The independent API menu offers creature casting only in a main phase. -/
-theorem menu_cast_main {g actions i} (hm : InterfaceMenu.Menu g actions)
-    (ha : Action.Cast i ∈ actions) : g.phase = .Main1 ∨ g.phase = .Main2 := by
-  cases ho : g.outcome with
-  | some o => simp [InterfaceMenu.Menu,ho] at hm; simp_all
-  | none =>
-    cases hp : g.phase with
-    | Main1 | Main2 => simp
-    | Mulligan =>
-      simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rw [hm] at ha
-      split at ha <;> simp_all
-    | Bottom =>
-      simp [InterfaceMenu.Menu,ho,hp,OpeningActions.bottoms] at hm
-      rw [hm] at ha; simp at ha
-    | Attack =>
-      simp [InterfaceMenu.Menu,ho,hp,CombatAPI.attackMenu,CombatMenus.attacks] at hm
-      rw [hm] at ha; simp at ha
-    | Block =>
-      simp [InterfaceMenu.Menu,ho,hp,CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices] at hm
-      rw [hm] at ha
-      simp only [List.mem_append,List.mem_cons,List.mem_singleton,reduceCtorEq,List.not_mem_nil,false_or,or_false,List.mem_flatMap] at ha
-      obtain ⟨p,hp,hcast⟩ := ha
-      unfold CombatMenus.blockChoices at hcast
-      split_ifs at hcast <;> simp_all
-    | Damage =>
-      simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp [AdvancedMenus.choices] at ha
-    | Cleanup =>
-      simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
-      rw [hm] at ha; simp at ha
+theorem menu_cast_main {decks g actions i payment} (h : InterfaceSafety.Domain decks g)
+    (hm : InterfaceMenu.Menu g actions) (ha : Action.CastPaid i payment ∈ actions) :
+    g.phase = .Main1 ∨ g.phase = .Main2 := by
+  have live : g.outcome = none := by
+    cases eq : g.outcome <;> simp_all [InterfaceMenu.Menu]
+  obtain ⟨r,returned,ok,valid⟩ := InterfaceClone.returns (InterfaceSafety.accepted h live actions hm _ ha)
+  have timing := InteractionTiming.paid h g.actor i payment
+  rw [returned,WP.spec_ok] at timing
+  exact (timing ok).1.2.1
 
-theorem menu_land_main {g actions i} (hm : InterfaceMenu.Menu g actions)
-    (ha : Action.PlayLand i ∈ actions) : g.phase = .Main1 ∨ g.phase = .Main2 := by
-  cases ho : g.outcome with
-  | some o => simp [InterfaceMenu.Menu,ho] at hm; simp_all
-  | none =>
-    cases hp : g.phase with
-    | Main1 | Main2 => simp
-    | Mulligan =>
-      simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rw [hm] at ha
-      split at ha <;> simp_all
-    | Bottom =>
-      simp [InterfaceMenu.Menu,ho,hp,OpeningActions.bottoms] at hm
-      rw [hm] at ha; simp at ha
-    | Attack =>
-      simp [InterfaceMenu.Menu,ho,hp,CombatAPI.attackMenu,CombatMenus.attacks] at hm
-      rw [hm] at ha; simp at ha
-    | Block =>
-      simp [InterfaceMenu.Menu,ho,hp,CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices] at hm
-      rw [hm] at ha
-      simp only [List.mem_append,List.mem_cons,List.mem_singleton,reduceCtorEq,List.not_mem_nil,false_or,or_false,List.mem_flatMap] at ha
-      obtain ⟨p,hp,hcast⟩ := ha
-      unfold CombatMenus.blockChoices at hcast
-      split_ifs at hcast <;> simp_all
-    | Damage =>
-      simp only [InterfaceMenu.Menu,ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at hm
-      rcases hm with ⟨_,he⟩ | ⟨j,c,_,_,he⟩ <;> rw [he] at ha <;> simp [AdvancedMenus.choices] at ha
-    | Cleanup =>
-      simp [InterfaceMenu.Menu,ho,hp,TurnMenus.discards] at hm
-      rw [hm] at ha; simp at ha
+theorem menu_land_main {decks g actions i} (h : InterfaceSafety.Domain decks g)
+    (hm : InterfaceMenu.Menu g actions) (ha : Action.PlayLand i ∈ actions) :
+    g.phase = .Main1 ∨ g.phase = .Main2 := by
+  have live : g.outcome = none := by
+    cases eq : g.outcome <;> simp_all [InterfaceMenu.Menu]
+  obtain ⟨r,returned,ok,valid⟩ := InterfaceClone.returns (InterfaceSafety.accepted h live actions hm _ ha)
+  have timing := InteractionTiming.land h g.actor i
+  rw [returned,WP.spec_ok] at timing
+  exact (timing ok).1.2.1
 
-theorem cast_timing {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (i : Usize) :
-    Game.apply g p (.Cast i) ⦃ r => r.1 = .Ok () → CastTiming g.active p g.phase 0 ⦄ := by
-  apply WP.spec_mono (InterfaceAPI.apply_exact h p (.Cast i))
-  intro r hr hok
-  obtain ⟨ho,hp,actions,hm,ha⟩ := hr.1.mp hok
-  have hphase := menu_cast_main hm ha
-  have hd := DeploymentInvariant.domain h.state.toInv hphase ho
-  exact ⟨hp.trans hd.actor,hphase,rfl⟩
+theorem cast_timing {decks g} (h : InterfaceSafety.Domain decks g) (p : Player)
+    (i : Usize) (payment : interaction.ManaPool) :
+    Game.apply g p (.CastPaid i payment) ⦃ r => r.1 = .Ok () →
+      CastTiming g.active p g.phase g.stack.length ∧ g.priority_point = none ⦄ := by
+  apply WP.spec_mono (InteractionTiming.paid h p i payment)
+  intro r timing ok
+  obtain ⟨⟨owner,phase,point,empty⟩,actor⟩ := timing ok
+  exact ⟨⟨actor,phase,by simp [alloc.vec.Vec.length,empty]⟩,point⟩
 
 theorem land_timing {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (i : Usize) :
-    Game.apply g p (.PlayLand i) ⦃ r => r.1 = .Ok () → CastTiming g.active p g.phase 0 ⦄ := by
-  apply WP.spec_mono (InterfaceAPI.apply_exact h p (.PlayLand i))
-  intro r hr hok
-  obtain ⟨ho,hp,actions,hm,ha⟩ := hr.1.mp hok
-  have hphase := menu_land_main hm ha
-  have hd := DeploymentInvariant.domain h.state.toInv hphase ho
-  exact ⟨hp.trans hd.actor,hphase,rfl⟩
+    Game.apply g p (.PlayLand i) ⦃ r => r.1 = .Ok () →
+      CastTiming g.active p g.phase g.stack.length ∧ g.priority_point = none ⦄ := by
+  apply WP.spec_mono (InteractionTiming.land h p i)
+  intro r timing ok
+  obtain ⟨⟨owner,phase,point,empty⟩,actor⟩ := timing ok
+  exact ⟨⟨actor,phase,by simp [alloc.vec.Vec.length,empty]⟩,point⟩
 
 theorem initialized_cast_timing (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
-      ∀ p i, Game.apply g p (.Cast i) ⦃ r =>
-        r.1 = .Ok () → CastTiming g.active p g.phase 0 ⦄ ⦄ := by
+      ∀ p i payment, Game.apply g p (.CastPaid i payment) ⦃ r =>
+        r.1 = .Ok () → CastTiming g.active p g.phase g.stack.length ∧ g.priority_point = none ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,hh,hg⟩ p i
-  exact cast_timing hg p i
+  rintro g ⟨initial,hi,hh,hg⟩ p i payment
+  exact cast_timing hg p i payment
 
 def readyFor (g : Game) (p : Player) : Nat :=
   (Mana.scanned (Mana.availableAt (TurnCleanup.seatAt g p).board.val)
     (TurnCleanup.seatAt g p).board.length).length
 
-def window (g : Game) : Window := ⟨g.active,false,readyFor g .One,readyFor g .Two,false⟩
+/-- The projection retains actual holder and consecutive-pass history. -/
+def window (g : Game) : Window := ⟨g.priority.holder,g.priority.passed,readyFor g .One,readyFor g .Two,false⟩
 
 theorem ready_bound {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) :
     readyFor g p ≤ 40 := by
@@ -274,34 +232,47 @@ theorem ready_bound {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) 
   simp only [List.length_range] at hn
   exact Nat.le_trans hn hb
 
-/-- Quiet-window control and resource projection apply to every reachable state.
-The 162-step bound is conservative (at most forty board entries per player), not
-an assumption of random behavior or cooperative priority passing. -/
+/-- Initialized actual pass effects and casting timing accompany the abstract
+    quiet-window resource projection. Its unrestricted activation-language lemma
+    applies to a fresh pass sequence; it does not erase the actual pass history. -/
 theorem initialized_windows (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      (g.outcome = none → InteractionInvariant.HasPriority g → Game.apply g g.actor .Pass ⦃ r =>
+        r.1 = .Ok () ∧ InteractionPassEffect.Effect g r.2 ⦄) ∧
       (∀ es t, Trace (window g) es t → es.length ≤ 162) ∧
-      (∀ players, (∃ es t, Trace (window g) es t ∧ t.closed = true ∧ actors es = players) ↔
+      (g.priority.passed = false → ∀ players,
+        (∃ es t, Trace (window g) es t ∧ t.closed = true ∧ actors es = players) ↔
         spent players .One ≤ readyFor g .One ∧ spent players .Two ≤ readyFor g .Two) ∧
       (∀ es t, Trace (window g) es t → ∀ p lands floating,
         ManaTrace.Expanded ⟨lands,reserve (window g) p,floating⟩ []
           ⟨lands,reserve t p,floating + spent (actors es) p⟩) ∧
-      (∀ p i, (Game.apply g p (.Cast i) ⦃ r =>
-        r.1 = .Ok () → CastTiming g.active p g.phase 0 ⦄) ∧
+      (∀ p i payment, (Game.apply g p (.CastPaid i payment) ⦃ r =>
+        r.1 = .Ok () → CastTiming g.active p g.phase g.stack.length ∧ g.priority_point = none ⦄) ∧
         (Game.apply g p (.PlayLand i) ⦃ r =>
-          r.1 = .Ok () → CastTiming g.active p g.phase 0 ⦄)) ∧
+          r.1 = .Ok () → CastTiming g.active p g.phase g.stack.length ∧ g.priority_point = none ⦄)) ∧
+      (∀ p i payment targets, Game.apply g p (.CastTargeted i payment targets) ⦃ r =>
+        r.1 = .Ok () → InteractionInvariant.HasPriority g ∧ p = g.priority.holder ∧
+        ((Mana.facts (InteractionActivation.seat g).hand.val[i.val]!).card_type = .Instant ∨ InteractionTiming.Sorcery g) ⦄) ∧
       (∀ depth, Quiet g.phase depth → ∀ p, ¬ CastTiming g.active p g.phase depth) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,hh,hg⟩
-  refine ⟨?_,fun ps => language ps g.active (readyFor g .One) (readyFor g .Two),
-    fun es t ht p lands floating => resources ht p lands floating,
-    fun p i => ⟨cast_timing hg p i,land_timing hg p i⟩,
+  refine ⟨?_,?_,?_,fun es t ht p lands floating => resources ht p lands floating,
+    fun p i payment => ⟨cast_timing hg p i payment,land_timing hg p i⟩,
+    fun p i payment targets => InteractionTiming.targeted hg p i payment targets,
     fun depth hquiet p => no_quiet_cast g.active p g.phase depth hquiet⟩
-  intro es t ht
-  have hb := length_bound ht
-  have h1 := ready_bound hg .One
-  have h2 := ready_bound hg .Two
-  simp only [fuel,window,Bool.false_eq_true,↓reduceIte] at hb
-  omega
+  · intro live priority
+    obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (InterfaceMenu.total hg.state.toInv)
+    apply WP.spec_mono (WP.spec_and (InteractionPriorityInvariant.accepted hg.state hg.control.window priority live
+      actions actual .Pass (InteractionWaitInvariant.pass_member g live priority actions.val menu))
+      (InteractionPassEffect.accepted hg.state hg.control.window priority live))
+    exact fun _ hr => ⟨hr.1.1,hr.2⟩
+  · intro es t ht
+    have hb := length_bound ht
+    have h1 := ready_bound hg .One
+    have h2 := ready_bound hg .Two
+    cases passed : g.priority.passed <;> simp only [fuel,window,passed,Bool.false_eq_true,↓reduceIte] at hb <;> omega
+  · intro first players
+    simpa [window,first] using language players g.priority.holder (readyFor g .One) (readyFor g .Two)
 
 end Priority

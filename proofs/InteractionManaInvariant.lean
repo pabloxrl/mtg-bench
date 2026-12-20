@@ -44,6 +44,58 @@ theorem abstract_activation (g : Game) (n : Usize) (next : interaction.ManaPool)
     constructor <;> funext p <;> cases p <;> simp [DeploymentInvariant.abstract_tapped]
 
 /-- A legal mana source changes its own tapped flag and pool, preserving all turn invariants. -/
+def Effect (g : Game) (id : U8) (r : Game) : Prop :=
+  ∃ (n : Usize) (p : Permanent) (next : interaction.ManaPool),
+    (InteractionActivation.seat g).board.val[n.val]? = some p ∧ p.id = id ∧
+    InteractionManaMenu.available (InteractionActivation.pool g) p ∧
+    InteractionMana.amounts next = (InteractionMana.amounts (InteractionActivation.pool g)).set
+      (InteractionManaMenu.kind p.card).val
+      ((InteractionMana.amounts (InteractionActivation.pool g))[(InteractionManaMenu.kind p.card).val]! + 1) ∧
+    r = {g with
+      seats := g.seats.set (OpeningTransition.actorIndex g.actor)
+        (Deployment.tapSeat (InteractionActivation.seat g) [n.val]),
+      mana := g.mana.set (OpeningTransition.actorIndex g.actor) next,
+      priority := {g.priority with passed := false}}
+
+@[step] theorem effect {decks g} (h : TurnPreserve.Inv decks g)
+    (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
+    (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
+    (actions : alloc.vec.Vec Action) (actual : Game.legal_actions g = .ok actions)
+    (id : U8) (member : Action.ActivateMana id ∈ actions.val) :
+    Game.apply g g.actor (.ActivateMana id) ⦃ r => r.1 = .Ok () ∧ Effect g id r.2 ⦄ := by
+
+  have menu := InteractionCastInvariant.menu h.toInv live priority
+  rw [actual,WP.spec_ok] at menu
+  have offered := source ((menu _).mp member)
+  have bound : (InteractionActivation.seat g).board.length ≤ 40 := by
+    simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
+      (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.1
+  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 34 := by
+    intro p hp
+    apply ((h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.2 (TwoDeck.permanent p) ?_).1
+    exact List.mem_map.mpr ⟨p,by simpa [activation_seat,seat_at] using hp,rfl⟩
+  have unique : ∀ p ∈ (InteractionActivation.seat g).board.val,
+      ∀ q ∈ (InteractionActivation.seat g).board.val, p.id = q.id → p = q := by
+    intro p hp q hq same
+    apply AdvancedGameDomain.unique h.toInv g.actor g.actor p q
+    · cases a : g.actor <;> simpa [InteractionActivation.seat,AdvancedResolve.seatAt,
+        OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,a] using hp
+    · cases a : g.actor <;> simpa [InteractionActivation.seat,AdvancedResolve.seatAt,
+        OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,a] using hq
+    · exact congrArg UScalar.val same
+  apply WP.spec_mono (Deployment.activate_mana_refines g id actions live
+    (InteractionWaitInvariant.holder h.toInv phase priority) actual member bound cards unique offered)
+  rintro r ⟨ok,n,p,next,lookup,identity,pool,frame⟩
+  have choice := offered
+  simp only [InteractionManaMenu.menu,List.mem_flatMap] at choice
+  obtain ⟨q,hq,action⟩ := choice
+  split at action
+  · rename_i available
+    have same : id = q.id := by simpa using action
+    have equal : p = q := unique p (List.mem_of_getElem? lookup) q hq (identity.trans same)
+    exact ⟨ok,n,p,next,lookup,identity,equal ▸ available,pool,frame⟩
+  · simp at action
+
 @[step] theorem activates_detailed {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)

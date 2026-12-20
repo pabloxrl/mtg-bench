@@ -6,7 +6,7 @@ claim for the explicit-stack source. The migrated combat completion components
 now check actual priority passes, with bounds of 408 actions from a damage
 allocation decision and 411 from FinishBlocks. Their closed-decision/protocol
 conditions are now initialized and preserved by the migrated interface domain;
-whole-engine effect/history consumers, full verification and independent review
+downstream resource/observation consumers, full verification and independent review
 remain required.
 
 The current priority components also check every legal non-pass choice against
@@ -21,8 +21,18 @@ opening/declaration/allocation/cleanup action, preserves the initialized window
 and protocol compatibility condition through `InterfacePreserve.accepted`.
 The constructor and API-history safety theorems quantify over all ten fixed
 forty-card constructors, including the internal StackFixture; it remains absent
-from CLI parsing. The downstream independent effect/history consumers still need migration before
-this becomes a whole-engine refinement claim.
+from CLI parsing. `Composition` now supplies independent exact effects for paid
+and targeted casting, mana activation, waiting passes, resolving passes, and
+empty-stack boundaries, and composes them into initialized typed histories.
+`Diagnostics` includes stack-owned cards in each forty-card total. The resource
+projection now retains actual floating mana: casting conserves all six payment
+coordinates without tapping a board, activation taps one eligible source and
+adds its color, and resolution preserves land budgets and mana. These checked
+components now compose into initialized typed resource histories and actual
+observed pool budgets. Cleanup pool expiration is an initialized and preserved
+condition, rather than a caller premise. They do not complete the downstream
+observation/bisimulation migration or live Forge/XMage synchronization. Those remain required before a
+whole-engine refinement or release claim.
 
 The original GH-9 milestone covered green and white teaching decks and their four
 ordered pairings. The GH-33 extension covers nine fixed forty-card constructors

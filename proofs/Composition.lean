@@ -1,6 +1,7 @@
 import InterfaceReplay
 import InterfaceObserve
 import OpeningExact
+import InteractionActionEffect
 
 open Aeneas Aeneas.Std mtg_engine
 namespace Composition
@@ -14,29 +15,23 @@ def Effect (g : Game) (a : Action) (after : Game) : Prop :=
   | .Mulligan => OpeningTransition.DeclarationEffect g true after ∧ OpeningExact.DeclarationRandomExact g true after
   | .Bottom i => OpeningTransition.BottomEffect g i after
   | .PlayLand i => DeploymentAPI.Effect g i true [] after
-  | .Cast i => ∃ ids, Mana.paymentSpec (seat g).board.val (seat g).hand.val[i.val]! = some ids ∧
-      DeploymentAPI.Effect g i false ids after
-  | .Pass => if g.phase = .Main1 then after = {g with phase := .Attack}
-      else TurnCleanup.Effect {g with phase := .Cleanup} after
+  | .CastPaid i payment => InteractionActionEffect.Cast g i payment .None after
+  | .CastTargeted i payment targets => InteractionActionEffect.Cast g i payment targets after
+  | .ActivateMana id => InteractionManaInvariant.Effect g id after
+  | .Pass => InteractionPassEffect.Effect g after
   | .Attack id => ∃ (n : Usize) (p : Permanent) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat),
       n.val < (seat g).board.val.length ∧ (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
       board.val = (seat g).board.val.set n.val {p with tapped := !Keywords.vigilance p.card.val} ∧
       combat.val = g.combat.val ++ [CombatAPI.newCombat id] ∧
       after = {g with seats := g.seats.set (OpeningTransition.actorIndex g.actor) {seat g with board}, combat}
-  | .FinishAttacks => after = if g.combat.val = [] then {g with phase := .Main2}
-      else {g with phase := .Block, actor := Foundation.other g.active}
+  | .FinishAttacks => after = InteractionCombatAdvance.opened g .AfterAttackers
   | .Block blocker attacker => ∃ (n : Usize) (c : Combat) (blockers : alloc.vec.Vec U8)
       (assigned : alloc.vec.Vec U16) (combat : alloc.vec.Vec Combat),
       n.val < g.combat.val.length ∧ g.combat.val[n.val]? = some c ∧ c.attacker = attacker ∧
       blockers.val = c.blockers.val ++ [blocker] ∧ assigned.val = c.assigned.val ++ [0#u16] ∧
       combat.val = g.combat.val.set n.val {c with blockers, assigned, blocked := true} ∧
       after = {g with combat}
-  | .FinishBlocks => ∃ initial,
-      initial.early_participants.val = g.combat.val.flatMap (AdvancedBegin.combatEarly g) ∧
-      initial = {AdvancedGameDomain.prepare g with
-        early_participants := initial.early_participants
-        first_damage_step := !initial.early_participants.val.isEmpty} ∧
-      AdvancedAdvance.Transition initial after
+  | .FinishBlocks => after = InteractionCombatAdvance.opened g .AfterBlockers
   | .Assign attacker blocker => ∃ (i k : Usize) (c : Combat) (v : U16),
       g.combat.val[i.val]? = some c ∧ c.attacker = attacker ∧
       c.blockers.val[k.val]? = some blocker ∧ k.val < c.assigned.val.length ∧
@@ -57,14 +52,24 @@ theorem accepted_effect {decks g} (h : Domain decks g) (ho : g.outcome = none)
     Game.apply g g.actor a ⦃ r => Effect g a r.2 ⦄ := by
   have hv := h.state
   have hh : (seat g).hand.length ≤ 40 := by
-    simpa [seat_at,TurnCleanup.seatAt] using (TurnBounds.card_bounds hv).2 g.actor |>.1
+    simpa [TwoDeck.abstract,TwoDeck.seat,seat_at] using (hv.valid.1 (TwoDeck.player g.actor)).2.2.1
   by_cases hc : a = .Concede
   · subst a
     apply WP.spec_mono (TurnOutcomes.concede hv.toInv ho)
     rintro ⟨result,r⟩ ⟨_,he⟩
     exact he
+  by_cases priority : InteractionInvariant.HasPriority g
+  · obtain ⟨actual,menu,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hv.toInv)
+    have same := InterfaceMenu.unique hm specified
+    apply WP.spec_mono (InteractionActionEffect.accepted hv h.control.window priority ho actual menu a (same ▸ ha))
+    intro r effect
+    cases a <;> first | exact effect | exact False.elim effect
+  have point : g.priority_point = none := by
+    cases eq : g.priority_point with
+    | none => rfl
+    | some window => exact False.elim (priority (by simp [InteractionInvariant.HasPriority,eq]))
   unfold InterfaceMenu.Menu at hm
-  simp only [ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at hm
+  simp only [ho,point,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at hm
   cases hp : g.phase with
   | Mulligan =>
     have hop := h.opening (Or.inl hp) ho
@@ -96,57 +101,18 @@ theorem accepted_effect {decks g} (h : Domain decks g) (ho : g.outcome = none)
     apply WP.spec_mono (OpeningAPI.bottom_valid hop hp i hi)
     rintro ⟨result,r⟩ ⟨_,_,_,he⟩; exact he
   | Main1 | Main2 =>
-    have hphase : g.phase = .Main1 ∨ g.phase = .Main2 := by simp_all
-    simp only [hp] at hm
-    rw [hm] at ha
-    cases a with
-    | PlayLand i =>
-      have hx := (DeploymentMenus.play_mem g i (by simpa [seat_at] using hh)).mp ha
-      obtain ⟨hi,⟨c,he,hl⟩,hland⟩ := hx
-      have hec : (seat g).hand.val[i.val]! = c := by
-        rw [← seat_at,List.getElem!_eq_getElem?_getD,he]; rfl
-      apply WP.spec_mono (DeploymentInvariant.play_valid hv.toInv hphase ho i
-        (by simpa [seat_at] using hi) (by simpa [hec] using hl) hland)
-      rintro ⟨result,r⟩ ⟨_,_,he⟩
-      exact he
-    | Cast i =>
-      have hx := (DeploymentMenus.cast_mem g i (by simpa [seat_at] using hh)).mp ha
-      obtain ⟨hi,c,he,hl,hpay⟩ := hx
-      have hec : (seat g).hand.val[i.val]! = c := by
-        rw [← seat_at,List.getElem!_eq_getElem?_getD,he]; rfl
-      have hactor := (DeploymentInvariant.domain hv.toInv hphase ho).actor
-      have hpay' : Mana.Payable (seat g).board.val (seat g).hand.val[i.val]! := by
-        simpa only [hec,← hactor,seat_at] using hpay
-      apply WP.spec_mono (DeploymentInvariant.cast_valid hv.toInv hphase ho i
-        (by simpa [seat_at] using hi) (by simpa [hec] using hl) hpay')
-      rintro ⟨result,r⟩ ⟨_,_,ids,hpay,he⟩
-      exact ⟨ids,hpay,he⟩
-    | Pass =>
-      first
-      | apply WP.spec_mono (CombatInvariant.enter_attack g (DeploymentInvariant.domain hv.toInv (Or.inl hp) ho) hp)
-        rintro ⟨result,r⟩ ⟨_,he⟩
-        simpa [Effect,hp] using he
-      | apply WP.spec_mono (TurnPass.pass_main2 hv hp ho)
-        rintro ⟨result,r⟩ ⟨_,_,he⟩
-        simpa [Effect,hp] using he
-    | Concede => exact False.elim (hc rfl)
-    | _ =>
-      simp only [DeploymentMenus.menu,List.mem_append,List.mem_cons,List.mem_singleton,
-        reduceCtorEq,List.not_mem_nil,or_false,false_or,DeploymentMenus.menuPrefix,List.mem_flatMap] at ha
-      obtain ⟨i,_,hi⟩ := ha
-      unfold DeploymentMenus.choices at hi
-      split at hi <;> (try split_ifs at hi) <;> simp_all
+    exact False.elim (priority (by simp [InteractionInvariant.HasPriority,hp]))
   | Attack =>
     simp only [hp] at hm
     rw [hm] at ha
     cases a with
     | Attack id =>
-      apply WP.spec_mono (CombatAPI.attack g (CombatInvariant.attack_domain hv.toInv hp ho) id
+      apply WP.spec_mono (CombatAPI.attack g (CombatInvariant.attack_domain hv.toInv hp point ho) id
         (CombatInvariant.combat_bound hv.toInv) ha)
       rintro ⟨result,r⟩ ⟨_,he⟩
       exact he
     | FinishAttacks =>
-      apply WP.spec_mono (CombatAPI.finish_attacks g (CombatInvariant.attack_domain hv.toInv hp ho))
+      apply WP.spec_mono (CombatAPI.finish_attacks g (CombatInvariant.attack_domain hv.toInv hp point ho))
       rintro ⟨result,r⟩ ⟨_,he⟩
       exact he
     | _ => simp_all [CombatAPI.attackMenu,CombatMenus.attacks]
@@ -155,23 +121,23 @@ theorem accepted_effect {decks g} (h : Domain decks g) (ho : g.outcome = none)
     rw [hm] at ha
     cases a with
     | Block b a =>
-      apply WP.spec_mono (CombatAPI.block g (CombatInvariant.block_domain hv.toInv hp ho) b a ha)
+      apply WP.spec_mono (CombatAPI.block g (CombatInvariant.block_domain hv.toInv hp point ho) b a ha)
       rintro ⟨result,r⟩ ⟨_,he⟩
       exact he
     | FinishBlocks =>
-      apply WP.spec_mono (AdvancedFinish.finish_blocks hv.toInv hp ho)
-      rintro ⟨result,r⟩ ⟨_,initial,hs,hf,he,_⟩
-      exact ⟨initial,hs,hf,he⟩
+      apply WP.spec_mono (CombatAPI.finish_blocks g (CombatInvariant.block_domain hv.toInv hp point ho))
+      exact fun _ hr => hr.2
     | _ => simp_all [CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices]
   | Damage =>
+    have holder : g.priority.holder = g.active := by rw [h.control.closed point (Or.inr (Or.inr (Or.inl hp)))]
     simp only [hp] at hm
     cases a with
     | Assign attacker blocker =>
-      apply WP.spec_mono (AdvancedAssignBlocker.assign hv.toInv hp ho attacker blocker actions hm ha)
+      apply WP.spec_mono (AdvancedAssignBlocker.assign hv.toInv hp point holder ho attacker blocker actions hm ha)
       rintro ⟨result,r⟩ ⟨_,_,he⟩
       exact he
     | AssignPlayer attacker =>
-      apply WP.spec_mono (AdvancedAssignPlayer.assign hv.toInv hp ho attacker actions hm ha)
+      apply WP.spec_mono (AdvancedAssignPlayer.assign hv.toInv hp point holder ho attacker actions hm ha)
       rintro ⟨result,r⟩ ⟨_,_,he⟩
       exact he
     | Concede => exact False.elim (hc rfl)
@@ -188,10 +154,10 @@ theorem accepted_effect {decks g} (h : Domain decks g) (ho : g.outcome = none)
       have hi' : (index i).val < (seat g).hand.length := by
         rw [DeploymentMenus.index_nat i (by omega)]; exact hn
       have hb := (TurnBounds.card_bounds hv).2
-      apply WP.spec_mono (TurnAPI.discard g hp ho
+      apply WP.spec_mono (TurnAPI.discard g hp point ho
         (fun p => (hb p).2.2.2) (fun p => (hb p).1) (fun p => (hb p).2.1)
-        (by simpa [TurnCleanup.seatAt,seat_at] using (hb g.actor).2.2.1)
-        (by have := (TurnBounds.turn_bound hv).2 ho; omega) (index i) hi')
+        (by simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt,seat_at] using (hb g.actor).2.2.1)
+        (TurnState.live_turn_bound hv.draws (by simp [TwoDeck.abstract,ho])) (index i) hi')
       rintro ⟨result,r⟩ ⟨_,he⟩
       exact he
     · exact False.elim (hc ha)
@@ -241,7 +207,10 @@ def InitialFields (g : Game) : Prop :=
   g.next_id = 0#u8 ∧ g.land_played = false ∧ g.combat.val = [] ∧
   g.kept = Array.repeat 2#usize false ∧ g.declarations = Array.repeat 2#usize none ∧
   g.mulligans = Array.repeat 2#usize 0#u8 ∧ g.bottom = Array.repeat 2#usize 0#u8 ∧
-  g.outcome = none
+  g.outcome = none ∧ g.stack.val = [] ∧ g.priority_point = none ∧
+  g.priority = ⟨g.active,g.active,false⟩ ∧ g.first_damage_step = false ∧
+  g.early_participants.val = [] ∧
+  ∀ p : TwoDeck.Player, (TwoDeck.atPlayer g.mana p).amounts.val = List.replicate 6 0#u16
 
 def Initial (seed : U64) (decks : Array cards.Deck 2#usize) (g : Game) : Prop :=
   OpeningExact.InitialExact seed decks g ∧ InitialFields g ∧
@@ -250,11 +219,12 @@ def Initial (seed : U64) (decks : Array cards.Deck 2#usize) (g : Game) : Prop :=
 theorem initial_fields (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => InitialFields g ⦄ := by
   unfold Game.new
+  simp only [interaction.ManaPool.empty,interaction.PriorityWindow.new,bind_ok]
   step
   step
   step
   step
-  simp [InitialFields,alloc.vec.Vec.new]
+  simp [InitialFields,alloc.vec.Vec.new,TwoDeck.atPlayer,Array.repeat]
 
 theorem initial_refines (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Initial seed decks g ∧ Domain (OpeningRound.get decks) g ⦄ := by

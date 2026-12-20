@@ -3455,7 +3455,8 @@
         "ManaBisim.payment_futures",
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
-        "Representation.redraw_round_body"
+        "Representation.redraw_round_body",
+        "InteractionResourceQuiet.initialized"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -5585,7 +5586,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every finite typed history from extracted initialization refines the composed independent stage effects, with no invariant supplied by callers."
+      "scope": "Every finite typed history from extracted initialization refines independent effects retaining explicit payments, targets, mana-source choices, priority passes, and stack resolution. No per-move invariant is supplied. Downstream abstraction consumers and full release checks remain separate gates."
     },
     {
       "theorem": "Composition.observation_refines",
@@ -5796,7 +5797,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "After any finite typed history from either deck pairing, the actual diagnostic terminates and returns Ok. No per-move invariant assumption."
+      "scope": "For all ten fixed forty-card constructors, the actual runtime diagnostic returns Ok after any initialized typed history; conservation counts stack-owned cards and permits the post-damage life bound."
     },
     {
       "theorem": "Composition.initialized_api",
@@ -5957,7 +5958,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every reachable quiet priority window has bounded explicit pass/activation traces, exact per-player resource projections and complete activation-language scheduling; actual accepted deployment obeys main-phase active-player timing. Not full expanded-game or observation equivalence."
+      "scope": "Actual reachable priority retains holder and passed state. Legal passes use the independent pass effect; paid creature casts and lands require active main-phase empty-stack timing, while targeted instant timing remains explicit. Legacy resource scheduling is a separately qualified mathematical projection."
     },
     {
       "theorem": "ManaGame.initialized_deployment",
@@ -5971,7 +5972,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact per-player resource traces for accepted actual land/cast calls following arbitrary initialized histories; validity, payment and monocolor premises are derived, not supplied per move."
+      "scope": "Accepted actual land and paid creature casts after arbitrary initialized histories have exact per-player traces from actual floating pools. Casting spends the announced payment and leaves boards unchanged; mana activation is a separate action."
     },
     {
       "theorem": "ManaHistory.initialized",
@@ -5984,7 +5985,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every actual initialized finite typed history, including rejected calls, has resource events tied to its independent stage steps and exact endpoint budgets for both players. This is the runtime-to-expanded-resource direction, not complete expanded-game language equivalence."
+      "scope": "Every initialized typed history, including rejected calls, has resource events tied to independent action steps and exact land, ready-source and floating-mana endpoints. The typed log retains all source, payment, target and pass choices; the auxiliary count projection erases source identity."
     },
     {
       "theorem": "ManaHistory.initialized_observation",
@@ -5999,7 +6000,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Initialized typed histories realize labeled explicit resource traces from zero lands to the exact budgets of either actual observer, together with full stage observation correspondence. Does not equate wasted-mana raw observations or menus."
+      "scope": "Initialized typed histories realize resource traces from empty boards and pools to the exact budgets of either actual observer. Cleanup pool expiration is initialized and preserved; full observation correspondence remains attached to each result."
     },
     {
       "theorem": "Substeps.initialized",
@@ -9166,6 +9167,77 @@
       ],
       "status": "proved-refinement",
       "scope": "Every actual priority action preserves window/phase compatibility, normal-damage eligibility and closed-decision protocol ownership, and cannot return to opening. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionPassEffect.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InteractionPassEffect.Effect"
+      ],
+      "assumptions": [
+        "Initialized turn invariant, compatible live priority window."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual priority passes independently distinguish waiting, LIFO creature/damage resolution and each empty-stack turn/combat boundary."
+    },
+    {
+      "theorem": "InteractionActionEffect.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InteractionActionEffect.Effect"
+      ],
+      "assumptions": [
+        "Initialized turn invariant, compatible live priority window, actual menu membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact independent nonpass effects retain announced targets, six-coordinate payment constraints and eligible mana source identity."
+    },
+    {
+      "theorem": "InteractionResources.paid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InteractionActionEffect.Cast",
+        "InteractionResources.pool"
+      ],
+      "assumptions": [
+        "Preserved interface domain."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual accepted creature payment conserves every mana coordinate and spends exactly the printed colored plus generic cost; boards and the other pool are unchanged."
+    },
+    {
+      "theorem": "InteractionResources.targeted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InteractionActionEffect.Cast",
+        "InteractionResources.pool"
+      ],
+      "assumptions": [
+        "Preserved interface domain."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted casts retain targets and the same exact payment conservation law."
+    },
+    {
+      "theorem": "InteractionResourceQuiet.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new",
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "InteractionResourceQuiet.Quiet"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Every initialized finite typed history preserves empty pools at cleanup. This condition discharges resource-history untap composition without a caller premise."
     }
   ],
   "upstream_identifiers": [
@@ -9259,6 +9331,7 @@
     "PrioritySpell.initialized",
     "AllocationMatrix.initialized_finish",
     "Ruleset.checked",
-    "AdvancedAllocationLegality.initialized"
+    "AdvancedAllocationLegality.initialized",
+    "InteractionResourceQuiet.initialized"
   ]
 }

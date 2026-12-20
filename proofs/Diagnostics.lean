@@ -1,4 +1,5 @@
 import Composition
+import InteractionStackCount
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -78,13 +79,13 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
       exact ⟨True.intro,by simpa [hend] using hids⟩
   · simp
 
-@[step] theorem seat_checked (s : Seat) (ids : alloc.vec.Vec U8)
-    (hc : s.hand.length + s.library.length + s.board.length + s.graveyard.length = 40)
+@[step] theorem seat_checked (s : Seat) (ids : alloc.vec.Vec U8) (stacked : Usize)
+    (hc : s.hand.length + s.library.length + s.board.length + s.graveyard.length + stacked.val = 40)
     (hsize : ids.length + s.board.length ≤ 80)
     (hn : (ids.val ++ s.board.val.map Permanent.id).Nodup)
     (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 34 ∧
       (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val)) :
-    Seat.check_invariants s ids ⦃ r =>
+    Seat.check_invariants s ids stacked ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = ids.val ++ s.board.val.map Permanent.id ⦄ := by
   have hh : s.hand.length ≤ 40 := by omega
   have hlib : s.library.length ≤ 40 := by omega
@@ -94,24 +95,27 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
   step as ⟨n1,h1⟩
   step as ⟨n2,h2⟩
   step as ⟨n3,h3⟩
-  have he : n3 = 40#usize := by apply UScalar.eq_of_val_eq; scalar_tac
+  step as ⟨n4,h4⟩
+  have he : n4 = 40#usize := by apply UScalar.eq_of_val_eq; scalar_tac
   simp only [he,bne_self_eq_false,Bool.false_eq_true,↓reduceIte]
   exact loop_checked s.board ids hb hsize hn hv
 
 open TurnCleanup in
 theorem seat_properties {decks g} (h : DeploymentInvariant.Inv decks g) (player : Player) :
     let s := seatAt g player
-    (s.hand.length + s.library.length + s.board.length + s.graveyard.length = 40) ∧
+    (s.hand.length + s.library.length + s.board.length + s.graveyard.length + InteractionStackCount.count g.stack.val player = 40) ∧
     s.life.val ≤ 20 + 400*g.turn.val ∧
     ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 34 ∧
       (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val) := by
   have hs := h.valid.1 (TwoDeck.player player)
-  have hc := hs.1.length_eq
-  rw [DeploymentState.deck_length] at hc
-  simp only [TwoDeck.abstract,TwoDeck.seat,TwoDeck.allCards,List.length_append,List.length_map] at hc
+  have hc := InteractionInventory.seat_total _ g (InteractionInventoryBridge.conserved h) player
   have hl := (AdvancedClock.abstract_clock g).mp h.clock |>.1 player
-  have hceil := AdvancedClock.ceiling_bound g h.valid.2.2.2.2.1
-  refine ⟨by dsimp [seatAt]; omega,Nat.le_trans hl hceil,?_⟩
+  have hceil : AdvancedClock.windowCeiling g ≤ 20 + 400*g.turn.val := by
+    have ordinary := AdvancedClock.ceiling_bound g h.valid.2.2.2.2.1
+    have turn : 1 ≤ g.turn.val := h.valid.2.2.2.2.1
+    unfold AdvancedClock.windowCeiling
+    split <;> omega
+  refine ⟨by simpa [seatAt,InteractionCleanup.seatAt,InteractionStackCount.count,Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using hc,Nat.le_trans hl hceil,?_⟩
   intro p hp
   have hv := hs.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
   refine ⟨CombatSnapshot.board_id_bound h player p hp,hv.1,?_⟩
@@ -124,7 +128,7 @@ theorem ids_unique {decks g} (h : DeploymentInvariant.Inv decks g) :
       (seatAt g .Two).board.val.map Permanent.id).Nodup := by
   apply List.Nodup.of_map (f := UScalar.val)
   simpa [TwoDeck.boardIds,TwoDeck.abstract,TwoDeck.seat,TwoDeck.permanent,
-    seatAt,TwoDeck.atPlayer,TwoDeck.player,List.map_append,List.map_map,Function.comp_def]
+    seatAt,InteractionCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player,List.map_append,List.map_map,Function.comp_def]
     using h.valid.2.1
 
 /-- The runtime diagnostic accepts every state in the preserved rules domain.
@@ -138,23 +142,32 @@ theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
   have hc := (TurnBounds.card_bounds h.state).1
   have ht := (TurnBounds.turn_bound h.state).1
   unfold Game.check_invariants
+  step with InteractionStackCount.counted g (by simpa [TwoDeck.abstract] using DeploymentState.stack_bound h.state.valid)
+    as ⟨seats,turn,next,counts,seats_eq,turn_eq,next_eq,counted⟩
+  subst seats turn next
   step as ⟨s0,hs0⟩
   have he0 : s0 = TurnCleanup.seatAt g .One := by
-    simpa [TurnCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player] using hs0
+    simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player] using hs0
   simp only [← hs0,he0]
-  step with seat_checked (TurnCleanup.seatAt g .One) (alloc.vec.Vec.new U8)
-    p0.1 (by simpa [alloc.vec.Vec.new] using Nat.le_trans ((hb .One).2.2.2) (by decide : 40 ≤ 80))
+  step as ⟨n0,hn0⟩
+  have count0 : n0.val = InteractionStackCount.count g.stack.val .One := by
+    simpa [TwoDeck.atPlayer,TwoDeck.player,hn0] using counted .One
+  step with seat_checked (TurnCleanup.seatAt g .One) (alloc.vec.Vec.new U8) n0
+    (by simpa [count0] using p0.1) (by simpa [alloc.vec.Vec.new] using Nat.le_trans ((hb .One).2.2.2) (by decide : 40 ≤ 80))
     (by simpa [alloc.vec.Vec.new] using (List.nodup_append.mp hn).1) p0.2.2
     as ⟨r0,ids,h0,hids⟩
   simp only [h0,core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
   step as ⟨s1,hs1⟩
   have he1 : s1 = TurnCleanup.seatAt g .Two := by
-    simpa [TurnCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player] using hs1
+    simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player] using hs1
   simp only [← hs1,he1]
   have hi : ids.length = (TurnCleanup.seatAt g .One).board.length := by
     have he := congrArg List.length hids
     simpa [alloc.vec.Vec.new] using he
-  step with seat_checked (TurnCleanup.seatAt g .Two) ids p1.1
+  step as ⟨n1,hn1⟩
+  have count1 : n1.val = InteractionStackCount.count g.stack.val .Two := by
+    simpa [TwoDeck.atPlayer,TwoDeck.player,hn1] using counted .Two
+  step with seat_checked (TurnCleanup.seatAt g .Two) ids n1 (by simpa [count1] using p1.1)
     (by rw [hi]; have := (hb .One).2.2.2; have := (hb .Two).2.2.2; omega)
     (by simpa [hids,alloc.vec.Vec.new] using hn) p1.2.2 as ⟨r1,ids1,h1,hids1⟩
   have hn80 : ¬ g.next_id > 80#u8 := by scalar_tac

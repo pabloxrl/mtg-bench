@@ -14,29 +14,29 @@ theorem attacks (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ ids : List U8, ids.Nodup → CombatAttackComplete.EligibleIDs g ids →
-        g.phase = .Attack → g.outcome = none →
+        g.phase = .Attack → g.priority_point = none → g.outcome = none →
         CombatReach.Reach Game.apply (ids.length+1) g (fun after =>
           CombatAttackComplete.Declared g ids after) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,hh,hg⟩ ids hn he hp ho
-  apply CombatReach.mono (CombatAttackComplete.complete hg.state.toInv hp ho ids hn he)
+  rintro g ⟨initial,hi,hh,hg⟩ ids hn he hp point ho
+  apply CombatReach.mono (CombatAttackComplete.complete hg.state.toInv hp point ho ids hn he)
   intro after h; exact h.2
 
 /-- Every legal block mapping, including no blockers and multiple blockers on
-one attacker, is realizable and followed by the exact damage-advance effect. -/
+one attacker, is realizable and followed by the explicit post-blockers response window. -/
 theorem blocks (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ choices, CombatBlockComplete.Legal g choices →
-        g.phase = .Block → g.outcome = none →
+        g.phase = .Block → g.priority_point = none → g.outcome = none →
         CombatReach.Reach Game.apply (choices.length+1) g (fun after =>
           ∃ declared : Game, declared.phase = .Block ∧
             (CombatBlockComplete.pairs declared.combat.val).Perm
               (CombatBlockComplete.pairs g.combat.val ++ choices) ∧
             CombatFinish.Started declared after) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,hh,hg⟩ choices hl hp ho
-  apply CombatReach.mono (CombatBlockComplete.complete_finish hg.state.toInv hp ho choices hl)
+  rintro g ⟨initial,hi,hh,hg⟩ choices hl hp point ho
+  apply CombatReach.mono (CombatBlockComplete.complete_finish hg.state.toInv hp point ho choices hl)
   rintro after ⟨_,declared,_,hp,he,ha⟩
   exact ⟨declared,hp,he,ha⟩
 
@@ -47,12 +47,12 @@ theorem allocations (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ plan, CombatAllocationPlan.LegalPlan (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) plan →
-        g.phase = .Block → g.outcome = none →
-        CombatReach.Bounded Game.apply 403 g
+        g.phase = .Block → g.priority_point = none → g.outcome = none →
+        CombatReach.Bounded Game.apply 411 g
           (fun r => CombatAllocationPlan.Finished g plan r ∧ r.phase = .Main2) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,hh,hg⟩ target ht hp ho
-  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg.state.toInv hp ho target ht)
+  rintro g ⟨initial,hi,hh,hg⟩ target ht hp point ho
+  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg.state.toInv hp point (hg.control.closed point (Or.inr (Or.inl hp))) ho target ht)
   intro after h; exact h.2
 
 end ReachableDecisions
