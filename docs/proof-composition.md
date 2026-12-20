@@ -8,6 +8,14 @@ allocation decision and 411 from FinishBlocks. Their closed-decision/protocol
 conditions must still be initialized and preserved by the revised global
 composition; full verification and independent review remain required.
 
+The current priority components also check every legal non-pass choice against
+the actual menu, including explicit payments and targets, and preserve the full
+turn invariant. Checked empty-stack second passes now cover upkeep/draw (including
+first-turn skip and empty-library loss), beginning combat, post-attackers, and
+end-step cleanup. The mana ability proof derives its untapped land source from
+the menu and preserves combat references. These components do not yet close
+resolving-pass preservation or the global initialized compatibility conditions.
+
 The original GH-9 milestone covered green and white teaching decks and their four
 ordered pairings. The GH-33 extension covers nine fixed forty-card constructors
 and all 81 ordered pairings; its [evidence and scope](proof-combat-advanced.md)

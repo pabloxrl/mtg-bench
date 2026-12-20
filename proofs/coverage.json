@@ -8904,6 +8904,141 @@
       ],
       "status": "proved-refinement",
       "scope": "Two actual legal passes empty both mana pools and execute normal damage, preserving the invariant and recording the actual transition. Whole-game priority compatibility initialization/preservation remains a separate obligation."
+    },
+    {
+      "theorem": "InteractionCastInvariant.paid",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "DeploymentAPI.CastEffect"
+      ],
+      "assumptions": [
+        "Established turn invariant, live priority outside opening/cleanup, and CastPaid membership in the actual legal menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual explicit-payment casting in any supported priority window preserves structural validity, allocation budget, life clock and pending-draw budget; payment success, support and stack capacity are derived. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionCastInvariant.targeted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "DeploymentAPI.CastEffect"
+      ],
+      "assumptions": [
+        "Established turn invariant, live priority outside opening/cleanup, and CastTargeted membership in the actual legal menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual targeted casting derives payment success and target announcement from the legal menu and preserves the full turn invariant while committing targets to the stack. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionManaInvariant.activates",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionManaState.activate"
+      ],
+      "assumptions": [
+        "Established turn invariant, live priority outside opening/cleanup, and ActivateMana membership in the actual legal menu."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual immediate mana activation derives the untapped supported source from the menu, taps only that land, increments its pool, clears pass history and preserves structural validity, combat references and all turn bounds. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionUpkeep.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionUpkeep.Effect"
+      ],
+      "assumptions": [
+        "Established turn invariant; live Main1 upkeep after turn one, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass empties both pools and draws exactly one card or ends for EmptyLibrary. Successful draw opens Draw priority; failure preserves the terminal library witness. Both preserve the full turn invariant. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionUpkeep.enter_main",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionUpkeep.entered"
+      ],
+      "assumptions": [
+        "Established turn invariant; live Main1 Draw window or first-turn upkeep, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass closes Draw or skips the first-turn draw, empties both pools and restores active-player Main1 priority, preserving the full turn invariant. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionPriorityActions.accepted_nonpass",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionMainMenu.Member"
+      ],
+      "assumptions": [
+        "Established turn invariant, live priority outside opening/cleanup, actual legal-menu membership and action other than Pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exhausts the actual priority menu and composes safe legal lands, explicit paid/targeted casts, immediate mana activation and concession. Legacy Cast and declaration actions are excluded by the checked menu. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionEndStep.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "TurnCleanup.Effect"
+      ],
+      "assumptions": [
+        "Established turn invariant; live Main2 EndStep window, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass empties both pools and executes cleanup, either exposing discard decisions or advancing to the next upkeep. Preserves structural validity, allocation, life and draw bounds. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionDeclare.beginning",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionDeclare.attack"
+      ],
+      "assumptions": [
+        "Established turn invariant; live Attack BeginningCombat window, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass empties both pools and exposes active-player attacker declarations, preserving the full turn invariant. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "InteractionDeclare.after_attackers",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionDeclare.block"
+      ],
+      "assumptions": [
+        "Established turn invariant; live Attack AfterAttackers window, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass empties both pools and either exposes nonactive-player blocker declarations or opens EndCombat with no attackers. Both branches preserve the full turn invariant. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
     }
   ],
   "upstream_identifiers": [
