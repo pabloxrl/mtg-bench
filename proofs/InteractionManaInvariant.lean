@@ -44,12 +44,17 @@ theorem abstract_activation (g : Game) (n : Usize) (next : interaction.ManaPool)
     constructor <;> funext p <;> cases p <;> simp [DeploymentInvariant.abstract_tapped]
 
 /-- A legal mana source changes its own tapped flag and pool, preserving all turn invariants. -/
-@[step] theorem activates {decks g} (h : TurnPreserve.Inv decks g)
+@[step] theorem activates_detailed {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
     (actions : alloc.vec.Vec Action) (actual : Game.legal_actions g = .ok actions)
     (id : U8) (member : Action.ActivateMana id ∈ actions.val) :
-    Game.apply g g.actor (.ActivateMana id) ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ⦄ := by
+    Game.apply g g.actor (.ActivateMana id) ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ∧
+      ∃ (n : Usize) (next : interaction.ManaPool), r.2 = {g with
+        seats := g.seats.set (OpeningTransition.actorIndex g.actor)
+          (Deployment.tapSeat (InteractionActivation.seat g) [n.val]),
+        mana := g.mana.set (OpeningTransition.actorIndex g.actor) next,
+        priority := {g.priority with passed := false}} ⦄ := by
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
   have offered := source ((menu _).mp member)
@@ -81,7 +86,7 @@ theorem abstract_activation (g : Game) (n : Usize) (next : interaction.ManaPool)
   have selected : TwoDeck.land (((TwoDeck.abstract g).seats (TwoDeck.abstract g).actor).board[n.val]).card := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at,TwoDeck.permanent,
       ← value] using land
-  refine ⟨ok,?_⟩
+  refine ⟨ok,?_,n,next,frame⟩
   rw [frame]
   refine ⟨⟨?_,?_,?_⟩,?_⟩
   · rw [abstract_activation]
@@ -93,5 +98,14 @@ theorem abstract_activation (g : Game) (n : Usize) (next : interaction.ManaPool)
     exact InteractionManaState.clock h.clock _ _
   · rw [abstract_activation]
     exact InteractionManaState.draws h.draws _ _
+
+@[step] theorem activates {decks g} (h : TurnPreserve.Inv decks g)
+    (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
+    (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
+    (actions : alloc.vec.Vec Action) (actual : Game.legal_actions g = .ok actions)
+    (id : U8) (member : Action.ActivateMana id ∈ actions.val) :
+    Game.apply g g.actor (.ActivateMana id) ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (activates_detailed h phase priority live actions actual id member)
+  exact fun _ hr => ⟨hr.1,hr.2.1⟩
 
 end InteractionManaInvariant

@@ -26,12 +26,12 @@ theorem live_attributes {decks g r} (h : Inv decks g) (ho : Origins g r)
 
 /-- Each retained group refers only to living creatures with the same static
     characteristics and blocking history; both allocation counters are reset. -/
-theorem entry_valid {decks g r} (h : Inv decks g) (ho : Origins g r)
-    (ha : r.active = g.active) (hp : r.phase = .Damage)
+theorem entry_valid_preserving {decks g r} (h : Inv decks g) (ho : Origins g r)
+    (ha : r.active = g.active) (attack_phase : r.phase = .Attack → g.phase = .Attack)
     (old : Combat) (hold : old ∈ g.combat.val) (hl : live r r.active old.attacker = true) :
     CombatState.Entry (TwoDeck.abstract r) (entry r old) := by
   have he := CombatState.entries h.valid (TwoDeck.combat old) (List.mem_map.mpr ⟨old,hold,rfl⟩)
-  obtain ⟨⟨a,ham,haid,hal,hat,has,_⟩,hlen,hblocked,hblocks,_,_⟩ := he
+  obtain ⟨⟨a,ham,haid,hal,hat,has,_⟩,hlen,hblocked,hblocks,oldattack,_⟩ := he
   obtain ⟨p,hpm,rfl⟩ := List.mem_map.mp ham
   have hid : p.id = old.attacker := by
     change p.id.val = old.attacker.val at haid
@@ -86,11 +86,22 @@ theorem entry_valid {decks g r} (h : Inv decks g) (ho : Origins g r)
     · change br.tapped = false
       rw [← hrt]
       exact hbt
-  · simp [TwoDeck.abstract,TwoDeck.phase,hp]
-  · simp [TwoDeck.abstract,TwoDeck.phase,hp]
+  · intro phase
+    have raw : r.phase = .Attack := by cases hp : r.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
+    have declared := oldattack (by simp [TwoDeck.abstract,TwoDeck.phase,attack_phase raw])
+    have blocks : old.blockers.val = [] := List.map_eq_nil_iff.mp declared.1
+    exact ⟨by simp [entry,Blockers,blocks],declared.2.1,by simp [entry]⟩
+  · intro phase
+    simp [entry,List.sum_replicate]
 
-theorem retained {decks g r} (h : Inv decks g) (ho : Origins g r)
+theorem entry_valid {decks g r} (h : Inv decks g) (ho : Origins g r)
     (ha : r.active = g.active) (hp : r.phase = .Damage)
+    (old : Combat) (hold : old ∈ g.combat.val) (hl : live r r.active old.attacker = true) :
+    CombatState.Entry (TwoDeck.abstract r) (entry r old) := by
+  apply entry_valid_preserving h ho ha (by simp [hp]) old hold hl
+
+theorem retained_preserving {decks g r} (h : Inv decks g) (ho : Origins g r)
+    (ha : r.active = g.active) (attack_phase : r.phase = .Attack → g.phase = .Attack)
     (he : r.combat.val.map TwoDeck.combat = entries r g.combat.val) :
     (∀ c ∈ (TwoDeck.abstract r).combat, CombatState.Entry (TwoDeck.abstract r) c) ∧
     ((TwoDeck.abstract r).combat.map TwoDeck.Combat.attacker).Nodup ∧
@@ -107,7 +118,7 @@ theorem retained {decks g r} (h : Inv decks g) (ho : Origins g r)
     rw [he] at hc
     simp only [entries,List.mem_map,List.mem_filter] at hc
     obtain ⟨old,⟨hold,hl⟩,rfl⟩ := hc
-    exact entry_valid h ho ha hp old hold hl
+    exact entry_valid_preserving h ho ha attack_phase old hold hl
   · change ((r.combat.val.map TwoDeck.combat).map TwoDeck.Combat.attacker).Nodup
     rw [he]
     apply (AdvancedSurvivorRelations.attacker_ids r g.combat.val).nodup
@@ -116,5 +127,13 @@ theorem retained {decks g r} (h : Inv decks g) (ho : Origins g r)
     rw [he]
     apply (AdvancedSurvivorRelations.blocker_ids r g.combat.val).nodup
     simpa [TwoDeck.abstract,TwoDeck.combat,List.flatMap_map,Function.comp_def] using hnb
+
+theorem retained {decks g r} (h : Inv decks g) (ho : Origins g r)
+    (ha : r.active = g.active) (hp : r.phase = .Damage)
+    (he : r.combat.val.map TwoDeck.combat = entries r g.combat.val) :
+    (∀ c ∈ (TwoDeck.abstract r).combat, CombatState.Entry (TwoDeck.abstract r) c) ∧
+    ((TwoDeck.abstract r).combat.map TwoDeck.Combat.attacker).Nodup ∧
+    ((TwoDeck.abstract r).combat.flatMap TwoDeck.Combat.blockers).Nodup := by
+  exact retained_preserving h ho ha (by simp [hp]) he
 
 end AdvancedPrunedEntries

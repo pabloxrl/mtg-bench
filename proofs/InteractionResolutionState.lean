@@ -27,10 +27,31 @@ theorem removed_domain (s r : Seat) (h : SeatDomain s)
     exact h.unique p ((AdvancedDeaths.survivor_origin _ _ _).mp hp).1
       q ((AdvancedDeaths.survivor_origin _ _ _).mp hq).1 he
 
+/-- Exact stable-seat and combat frame produced by the real state-based removals. -/
+def Removed (s r : Seat) : Prop :=
+  r.life = s.life ∧ r.hand = s.hand ∧ r.library = s.library ∧
+  r.graveyard.val = s.graveyard.val ++ AdvancedDeaths.deaths (Array.repeat 80#usize false) s.board.val ∧
+  r.board.val = AdvancedDeaths.survivors (Array.repeat 80#usize false) s.board.val
+
+def seated (after : Game) (spell : StackSpell) (grave : alloc.vec.Vec cards.Card) :=
+  after.seats.set (actorIndex spell.controller)
+    {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
+
+def cleared (after : Game) (spell : StackSpell) (grave : alloc.vec.Vec cards.Card) (r0 r1 : Seat) : Game :=
+  {after with seats := ((seated after spell grave).set 0#usize r0).set 1#usize r1}
+
+def Post (after : Game) (spell : StackSpell) (pruned : Game) : Prop :=
+  ∃ (grave : alloc.vec.Vec cards.Card) (r0 r1 : Seat),
+    grave.val = (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card] ∧
+    Removed (seated after spell grave).val[0] r0 ∧
+    Removed (seated after spell grave).val[1] r1 ∧
+    pruned = {cleared after spell grave r0 r1 with combat := pruned.combat} ∧
+    pruned.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries (cleared after spell grave r0 r1) after.combat.val
+
 /-- Structural conditions discharge both actual lethal-removal operations and
     actual combat pruning after damage. Effects and registry selection are
     still explicit inputs; this is not a reachability theorem. -/
-theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
+theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : U16)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (he : effects g spell.targets first second = .ok after)
@@ -46,7 +67,7 @@ theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
       pruned.active = after.active ∧ pruned.stack = after.stack ∧
       pruned.mana = after.mana ∧ pruned.priority = after.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
+        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧ Post after spell pruned ⦄ := by
   unfold Game.resolve_spell
   rw [player_index_exact, InteractionCasting.catalog_facts spell.card hc]
   simp only [bind_ok, hab]
@@ -101,6 +122,10 @@ theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
       exact ((AdvancedDeaths.survivor_origin _ _ _).mp hp').2
     · rw [hb1] at hp'
       exact ((AdvancedDeaths.survivor_origin _ _ _).mp hp').2
+  have post : Post after spell pruned := by
+    refine ⟨grave,r0,r1,hgrave,?_,?_,hpruned,hcombat⟩
+    · simpa only [Removed,seated,hs0] using And.intro hl0 (And.intro hh0 (And.intro hlib0 (And.intro hg0 hb0)))
+    · simpa [Removed,seated,hs1,Array.set_val_eq] using And.intro hl1 (And.intro hh1 (And.intro hlib1 (And.intro hg1 hb1)))
   step as ⟨s0, hs0⟩
   rw [hs0]
   by_cases h0z : pruned.seats.val[0].life = 0#u16
@@ -109,12 +134,34 @@ theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
     rw [hs1]
     by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
       simp only [h1z, ↓reduceIte, WP.spec_ok]
-    all_goals exact ⟨pruned, by simp [finish, h0z, h1z], preserved.1, preserved.2.1, preserved.2.2.1, preserved.2.2.2, stable⟩
+    all_goals exact ⟨pruned, by simp [finish, h0z, h1z], preserved.1, preserved.2.1, preserved.2.2.1, preserved.2.2.2, stable, post⟩
   · simp only [h0z, ↓reduceIte]
     step as ⟨s1, hs1⟩
     rw [hs1]
     by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
       simp only [h1z, ↓reduceIte, WP.spec_ok]
-    all_goals exact ⟨pruned, by simp [finish, h0z, h1z], preserved.1, preserved.2.1, preserved.2.2.1, preserved.2.2.2, stable⟩
+    all_goals exact ⟨pruned, by simp [finish, h0z, h1z], preserved.1, preserved.2.1, preserved.2.2.1, preserved.2.2.2, stable, post⟩
+
+/-- Retained stable-board contract, projected from the detailed actual frame. -/
+theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
+    (hc : spell.card.val < 37)
+    (hab : (Mana.facts spell.card).ability = .Damage first second)
+    (he : effects g spell.targets first second = .ok after)
+    (hg : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.length < Usize.max)
+    (domains : ∀ grave : alloc.vec.Vec cards.Card,
+      grave.val = (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card] →
+      let seated := after.seats.set (actorIndex spell.controller)
+        {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
+      SeatDomain seated.val[0] ∧ SeatDomain seated.val[1])
+    (hcs : after.combat.length ≤ 40)
+    (hblocks : ∀ c ∈ after.combat.val, c.blockers.length ≤ 40) :
+    Game.resolve_spell g spell ⦃ r => ∃ pruned, r = finish pruned ∧
+      pruned.active = after.active ∧ pruned.stack = after.stack ∧
+      pruned.mana = after.mana ∧ pruned.priority = after.priority ∧
+      (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
+        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
+  apply WP.spec_mono (resolves_detailed g after spell first second hc hab he hg domains hcs hblocks)
+  rintro r ⟨pruned,result,active,stack,mana,priority,stable,post⟩
+  exact ⟨pruned,result,active,stack,mana,priority,stable⟩
 
 end InteractionResolutionState

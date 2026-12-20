@@ -5329,7 +5329,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All seeds and nine deck pairings initialize the combined opening/public/draw-budget interface invariant."
+      "scope": "All seeds and all ten fixed forty-card constructors in either seat (nine existing constructors plus the internal StackFixture) initialize opening/public/draw-budget invariants and explicit window/phase/closed-protocol compatibility. This does not authorize exposing the internal spell pool through CLI parsing."
     },
     {
       "theorem": "InterfaceMenu.total",
@@ -5373,7 +5373,7 @@
         "Initialized combined invariant; live game; membership in the phase rules menu."
       ],
       "status": "proved-refinement",
-      "scope": "Every listed action terminates, succeeds and preserves the complete combined invariant including conditional opening bookkeeping."
+      "scope": "Every actual priority or closed-decision menu action terminates, succeeds and preserves card/identity/life/draw invariants, conditional opening bookkeeping and initialized window/phase/closed-protocol compatibility, including stack responses and resolution."
     },
     {
       "theorem": "InterfaceAPI.apply_exact",
@@ -9039,6 +9039,133 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual second Pass empties both pools and either exposes nonactive-player blocker declarations or opens EndCombat with no attackers. Both branches preserve the full turn invariant. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+    },
+    {
+      "theorem": "DeploymentResolveInvariant.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live priority outside opening/cleanup, actual last stack object and nondamage ability."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual supported creature resolution allocates one fresh permanent under its controller and transfers the popped stack card, preserving the complete turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionDamageInvariant.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live priority outside opening/cleanup, actual last stack object and supported damage ability."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual supported damage resolution preserves inventory, survivor bounds and identities, pruned combat entries, simultaneous life-loss result, life clock and draw budget. Noncontroller graveyard may contain all forty cards. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionResolutionInvariant.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live priority outside opening/cleanup, prior pass and nonempty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass resolves the last supported stack object and restores active-player priority, preserving the full turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionBlockBoundary.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live Block AfterBlockers window, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass after blocker responses empties mana and initializes damage from surviving combat entries; either player may have passed last. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionResumeInvariant.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live Damage AfterFirstDamage window, normal-step flag, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass after first-strike responses empties mana, restores active-player control and resumes normal damage or allocation. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionEndCombatInvariant.after_damage",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live AfterDamage priority outside opening/cleanup, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass after normal damage opens EndCombat and preserves the full turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionEndCombatInvariant.end_combat",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, live EndCombat priority outside opening/cleanup, prior pass and empty stack."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual second Pass at EndCombat clears combat and enters Main2 while preserving the full turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionPriorityInvariant.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Turn invariant, compatible window/phase, live priority and actual legal-menu membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exhaustive actual priority menu composes nonpass actions, first passes, resolving passes and every empty-stack second-pass boundary. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+    },
+    {
+      "theorem": "InteractionControlPriority.accepted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionControl.Compatible"
+      ],
+      "assumptions": [
+        "Turn invariant, compatible window/phase, live priority and actual legal-menu membership."
+      ],
+      "status": "proved-refinement",
+      "scope": "Every actual priority action preserves window/phase compatibility, normal-damage eligibility and closed-decision protocol ownership, and cannot return to opening. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
     }
   ],
   "upstream_identifiers": [

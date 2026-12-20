@@ -1,0 +1,70 @@
+import InteractionResolutionDomain
+import InteractionResolutionFrames
+import InteractionLandDamage
+import AdvancedPostSeat
+
+open Aeneas Aeneas.Std mtg_engine
+namespace InteractionDamageBoard
+open InteractionResolutionState
+
+theorem unique {decks g} (h : DeploymentInvariant.Inv decks g) : (InteractionIdentity.ids g).Nodup := by
+  simpa [TwoDeck.abstract,TwoDeck.boardIds,TwoDeck.seat,TwoDeck.permanent,
+    TwoDeck.atPlayer,InteractionIdentity.ids,List.map_map,Function.comp_def] using h.valid.2.1
+
+theorem lands {decks g} (h : DeploymentInvariant.Inv decks g) : InteractionLandDamage.Lands g := by
+  intro p member land
+  have domain := CombatSnapshot.domain h
+  rcases List.mem_append.mp member with member | member
+  · exact domain.marked_bound .One p member
+  · exact domain.marked_bound .Two p member
+
+/-- State-based removal leaves only supported nonlethal creatures; legal target
+    effects preserve land marks and every surviving object's immutable identity. -/
+theorem boards {decks g rest spell targets first second after pruned}
+    (h : DeploymentInvariant.Inv decks g)
+    (effect : InteractionEffects.Effects (InteractionStack.popped g rest) targets first second after)
+    (post : Post after spell pruned)
+    (stable : ∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
+      AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) :
+    ∀ player, ∀ p ∈ (TwoDeck.atPlayer pruned.seats (TwoDeck.player player)).board.val,
+      p.card.val < 34 ∧ p.damage.val ≤ 240 ∧
+        (TwoDeck.land p.card.val ∨ p.damage.val < TwoDeck.toughness p.card.val) := by
+  have landmarks := InteractionLandDamage.effects effect (unique (g := g) h) (lands (g := g) h)
+  have domain := CombatSnapshot.domain h
+  intro player p member
+  obtain ⟨old,origin,shape⟩ := InteractionResolutionFrames.origin effect post player p member
+  have card : old.card.val = p.card.val := congrArg TwoDeck.Permanent.card shape
+  have supported : p.card.val < 34 := by
+    rw [← card]
+    exact domain.cards player old origin
+  have alive := stable p (by
+    cases player
+    · exact List.mem_append_left _ member
+    · exact List.mem_append_right _ member)
+  have toughness := AdvancedPostSeat.toughness_facts p.card supported
+  have nonlethal : TwoDeck.land p.card.val ∨ p.damage.val < TwoDeck.toughness p.card.val := by
+    simp [AdvancedDeaths.dead,toughness.1] at alive
+    unfold TwoDeck.land
+    tauto
+  refine ⟨supported,?_,nonlethal⟩
+  rcases nonlethal with land | creature
+  · apply landmarks p ?_ land
+    have origin := ((InteractionResolutionFrames.post post).2 player).2.2.2.subset member
+    cases player
+    · exact List.mem_append_left _ origin
+    · exact List.mem_append_right _ origin
+  · omega
+
+theorem ids {g rest spell targets first second after pruned}
+    (effect : InteractionEffects.Effects (InteractionStack.popped g rest) targets first second after)
+    (post : Post after spell pruned) :
+    (InteractionIdentity.ids pruned).Sublist (InteractionIdentity.ids g) := by
+  have frame := InteractionResolutionFrames.post post
+  have zero := (((frame.2 .One).2.2.2).map (fun p => p.id.val))
+  have one := (((frame.2 .Two).2.2.2).map (fun p => p.id.val))
+  have subset : (InteractionIdentity.ids pruned).Sublist (InteractionIdentity.ids after) := zero.append one
+  have same := InteractionLandDamage.ids_same (InteractionEffectFrames.effects effect)
+  rw [same] at subset
+  exact subset
+
+end InteractionDamageBoard

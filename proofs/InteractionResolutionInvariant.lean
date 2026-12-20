@@ -1,0 +1,34 @@
+import InteractionDamageInvariant
+
+open Aeneas Aeneas.Std mtg_engine
+namespace InteractionResolutionInvariant
+
+/-- Every supported top stack object resolves through the actual LIFO pass,
+    preserving the full turn invariant and restoring active-player priority. -/
+@[step] theorem accepted {decks g} (h : TurnPreserve.Inv decks g)
+    (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
+    (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
+    (passed : g.priority.passed = true) (nonempty : 0 < g.stack.length) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ⦄ := by
+  obtain ⟨actions,menu,members⟩ := InterfaceClone.returns (InterfaceMenu.total h.toInv)
+  have resolve : ∀ (rest : alloc.vec.Vec StackSpell) (spell : StackSpell),
+      rest.val ++ [spell] = g.stack.val →
+      Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r =>
+        TurnPreserve.Inv decks {r with actor := r.active} ⦄ := by
+    intro rest spell stack
+    by_cases damage : ∃ first second, (Mana.facts spell.card).ability = .Damage first second
+    · obtain ⟨first,second,ability⟩ := damage
+      exact InteractionDamageInvariant.resolves h phase priority live rest spell stack.symm first second ability
+    · have creature : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second := by
+        intro first second ability
+        exact damage ⟨first,second,ability⟩
+      apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack.symm creature)
+      exact fun _ hr => hr.1
+  apply WP.spec_mono (InteractionPass.resolves g actions
+    (fun r => TurnPreserve.Inv decks {r with actor := r.active}) live menu
+    (InteractionWaitInvariant.pass_member g live priority actions.val members)
+    (InteractionWaitInvariant.holder h.toInv phase priority) passed nonempty resolve)
+  rintro ⟨result,r⟩ ⟨ok,resolved,valid,frame⟩
+  exact ⟨ok,frame ▸ valid⟩
+
+end InteractionResolutionInvariant

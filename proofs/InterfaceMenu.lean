@@ -85,6 +85,13 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
        apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh)
        intro r hr; simpa [Menu,ho,hp,point,DeploymentAPI.seat_at] using hr
 
+/-- The independent ordered menu specifies one list in every state. -/
+theorem unique {g a b} (ha : Menu g a) (hb : Menu g b) : a = b := by
+  cases outcome : g.outcome <;> cases point : g.priority_point <;> cases phase : g.phase <;>
+    simp only [Menu,outcome,point,phase,Option.isSome_none,Option.isSome_some,
+      Bool.false_eq_true,↓reduceIte] at ha hb
+  all_goals first | exact ha.trans hb.symm | exact CombatAssignMenu.unique ha hb
+
 /-- Rejection frames the actual complete Rust state, including RNG. -/
 theorem rejected {decks g} (h : DeploymentInvariant.Inv decks g)
     (ho : g.outcome = none) (a : Action)

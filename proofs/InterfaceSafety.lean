@@ -1,5 +1,6 @@
 import InterfaceMenu
 import TurnBounds
+import InteractionPriorityInvariant
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InterfaceSafety
@@ -9,13 +10,14 @@ open DeploymentAPI OpeningActions
     bookkeeping invariant; all stages carry the established public invariant. -/
 structure Domain (decks : Fin 2 → cards.Deck) (g : Game) : Prop where
   state : TurnPreserve.Inv (fun p => Opening.deckWhite (decks (OpeningInvariant.finPlayer p))) g
+  control : InteractionControl.Compatible g
   opening : (g.phase = .Mulligan ∨ g.phase = .Bottom) → g.outcome = none → OpeningInvariant.Inv decks g
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Domain (OpeningRound.get decks) g ⦄ := by
   apply WP.spec_mono (OpeningInvariant.initialized seed decks)
   intro g h
-  exact ⟨TurnOpening.from_opening h,fun _ _ => h⟩
+  exact ⟨TurnOpening.from_opening h,InteractionControl.opening h,fun _ _ => h⟩
 
 /-- Every menu entry terminates without a Rust failure and is accepted.
     Integer and indexing safety come from the initialized/preserved stage
@@ -26,12 +28,21 @@ theorem accepted {decks g} (h : Domain decks g) (ho : g.outcome = none)
       TurnPreserve.Inv (fun p => Opening.deckWhite (decks (OpeningInvariant.finPlayer p))) r.2 ⦄ := by
   have hv := h.state
   have hh : (seat g).hand.length ≤ 40 := by
-    simpa [seat_at,TurnCleanup.seatAt] using (TurnBounds.card_bounds hv).2 g.actor |>.1
+    simpa [TwoDeck.abstract,TwoDeck.seat,seat_at] using
+      (hv.valid.1 (TwoDeck.player g.actor)).2.2.1
   by_cases hc : a = .Concede
   · subst a
     exact TurnFrames.concede hv ho
+  by_cases priority : InteractionInvariant.HasPriority g
+  · obtain ⟨actual,menu,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hv.toInv)
+    have same := InterfaceMenu.unique hm specified
+    exact InteractionPriorityInvariant.accepted hv h.control.window priority ho actual menu a (same ▸ ha)
+  have point : g.priority_point = none := by
+    cases eq : g.priority_point with
+    | none => rfl
+    | some window => exact False.elim (priority (by simp [InteractionInvariant.HasPriority,eq]))
   unfold InterfaceMenu.Menu at hm
-  simp only [ho,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at hm
+  simp only [ho,point,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at hm
   cases hp : g.phase with
   | Mulligan =>
     have hop := h.opening (Or.inl hp) ho
@@ -63,66 +74,41 @@ theorem accepted {decks g} (h : Domain decks g) (ho : g.outcome = none)
     apply WP.spec_mono (TurnOpening.bottom hop hp i hi)
     rintro ⟨result,r⟩ ⟨hok,_,hinv⟩; exact ⟨hok,hinv⟩
   | Main1 | Main2 =>
-    have hphase : g.phase = .Main1 ∨ g.phase = .Main2 := by simp_all
-    simp only [hp] at hm
-    rw [hm] at ha
-    cases a with
-    | PlayLand i =>
-      have hx := (DeploymentMenus.play_mem g i (by simpa [seat_at] using hh)).mp ha
-      obtain ⟨hi,⟨c,he,hl⟩,hland⟩ := hx
-      have hec : (seat g).hand.val[i.val]! = c := by
-        rw [← seat_at,List.getElem!_eq_getElem?_getD,he]; rfl
-      exact TurnFrames.play_land hv hphase ho i (by simpa [seat_at] using hi) (by simpa [hec] using hl) hland
-    | Cast i =>
-      have hx := (DeploymentMenus.cast_mem g i (by simpa [seat_at] using hh)).mp ha
-      obtain ⟨hi,c,he,hl,hpay⟩ := hx
-      have hec : (seat g).hand.val[i.val]! = c := by
-        rw [← seat_at,List.getElem!_eq_getElem?_getD,he]; rfl
-      have hactor := (DeploymentInvariant.domain hv.toInv hphase ho).actor
-      apply TurnFrames.cast hv hphase ho i (by simpa [seat_at] using hi) (by simpa [hec] using hl)
-      simpa only [hec,← hactor,seat_at] using hpay
-    | Pass =>
-      first | exact TurnPass.pass_main1 hv hp ho
-            | apply WP.spec_mono (TurnPass.pass_main2 hv hp ho)
-              rintro ⟨result,r⟩ ⟨hok,hinv,_⟩; exact ⟨hok,hinv⟩
-    | Concede => exact False.elim (hc rfl)
-    | _ =>
-      simp only [DeploymentMenus.menu,List.mem_append,List.mem_cons,List.mem_singleton,
-        reduceCtorEq,List.not_mem_nil,or_false,false_or,DeploymentMenus.menuPrefix,List.mem_flatMap] at ha
-      obtain ⟨i,_,hi⟩ := ha
-      unfold DeploymentMenus.choices at hi
-      split at hi <;> (try split_ifs at hi) <;> simp_all
+    exfalso
+    exact priority (by simp [InteractionInvariant.HasPriority,hp])
   | Attack =>
     simp only [hp] at hm
     rw [hm] at ha
     cases a with
-    | Attack id => exact TurnCombat.attack hv hp ho id ha
-    | FinishAttacks => exact TurnCombat.finish_attacks hv hp ho
+    | Attack id => exact TurnCombat.attack hv hp point ho id ha
+    | FinishAttacks => exact TurnCombat.finish_attacks hv hp point ho
     | _ => simp_all [CombatAPI.attackMenu,CombatMenus.attacks]
   | Block =>
     simp only [hp] at hm
     rw [hm] at ha
     cases a with
-    | Block b a => exact TurnCombat.block hv hp ho b a ha
-    | FinishBlocks => exact TurnCombat.finish_blocks hv hp ho
+    | Block b a => exact TurnCombat.block hv hp point ho b a ha
+    | FinishBlocks => exact TurnCombat.finish_blocks hv hp point ho
     | _ => simp_all [CombatAPI.blockMenu,CombatMenus.blocks,CombatMenus.blockChoices]
   | Damage =>
+    have holder : g.priority.holder = g.active := by rw [h.control.closed point (Or.inr (Or.inr (Or.inl hp))) ]
     simp only [hp] at hm
     cases a with
-    | Assign attacker blocker => exact TurnCombat.assign hv hp ho attacker blocker actions hm ha
-    | AssignPlayer attacker => exact TurnCombat.assign_player hv hp ho attacker actions hm ha
+    | Assign attacker blocker => exact TurnCombat.assign hv hp point holder ho attacker blocker actions hm ha
+    | AssignPlayer attacker => exact TurnCombat.assign_player hv hp point holder ho attacker actions hm ha
     | Concede => exact False.elim (hc rfl)
     | _ =>
       rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩ <;>
         simp [AdvancedMenus.choices] at ha
   | Cleanup =>
+    have holder : g.priority.holder = g.active := by rw [h.control.closed point (Or.inr (Or.inr (Or.inr hp)))]
     simp only [hp] at hm
     rw [hm] at ha
     simp only [List.mem_append,List.mem_singleton] at ha
     rcases ha with ha | ha
     · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
       have hn := List.mem_range.mp hi
-      apply TurnDiscard.discard hv hp ho (index i)
+      apply TurnDiscard.discard hv hp point holder ho (index i)
       rw [DeploymentMenus.index_nat i (by omega)]
       exact hn
     · exact False.elim (hc ha)

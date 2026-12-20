@@ -5,16 +5,24 @@ previously integrated GH-9/GH-33 model. They are not a current full-refinement
 claim for the explicit-stack source. The migrated combat completion components
 now check actual priority passes, with bounds of 408 actions from a damage
 allocation decision and 411 from FinishBlocks. Their closed-decision/protocol
-conditions must still be initialized and preserved by the revised global
-composition; full verification and independent review remain required.
+conditions are now initialized and preserved by the migrated interface domain;
+whole-engine effect/history consumers, full verification and independent review
+remain required.
 
 The current priority components also check every legal non-pass choice against
 the actual menu, including explicit payments and targets, and preserve the full
 turn invariant. Checked empty-stack second passes now cover upkeep/draw (including
 first-turn skip and empty-library loss), beginning combat, post-attackers, and
 end-step cleanup. The mana ability proof derives its untapped land source from
-the menu and preserves combat references. These components do not yet close
-resolving-pass preservation or the global initialized compatibility conditions.
+the menu and preserves combat references. Resolving passes now preserve the full
+turn invariant for creatures and supported damage spells, including pruned combat
+entries and simultaneous outcomes. Every actual priority action, and every closed
+opening/declaration/allocation/cleanup action, preserves the initialized window
+and protocol compatibility condition through `InterfacePreserve.accepted`.
+The constructor and API-history safety theorems quantify over all ten fixed
+forty-card constructors, including the internal StackFixture; it remains absent
+from CLI parsing. The downstream independent effect/history consumers still need migration before
+this becomes a whole-engine refinement claim.
 
 The original GH-9 milestone covered green and white teaching decks and their four
 ordered pairings. The GH-33 extension covers nine fixed forty-card constructors

@@ -5,29 +5,45 @@ namespace InterfaceIndices
 open DeploymentAPI OpeningActions
 
 def Bounded (g : Game) (a : Action) : Prop := match a with
-  | .Bottom i | .PlayLand i | .Cast i | .Discard i => i.val < (seat g).hand.length
+  | .Bottom i | .PlayLand i | .CastPaid i _ | .CastTargeted i _ _ | .Discard i => i.val < (seat g).hand.length
   | _ => True
 
-theorem choices (g : Game) (s : Seat) (i : Nat) (hi : i < s.hand.length)
-    (hb : s.hand.length ≤ 40) (a : Action) (ha : a ∈ DeploymentMenus.choices g s i) :
-    match a with
-    | .PlayLand j | .Cast j => j.val < s.hand.length
-    | _ => False := by
-  have hib : i ≤ 40 := by omega
-  change i < s.hand.val.length at hi
-  unfold DeploymentMenus.choices at ha
-  split at ha <;> try simp_all
-  split_ifs at ha <;> simp_all only [List.mem_singleton,List.not_mem_nil]
-  all_goals subst a; simp [DeploymentMenus.index_nat i hib,hi]
+theorem priority_indices {g a} (hh : (seat g).hand.length ≤ 40)
+    (member : InteractionMainMenu.Member g a) : Bounded g a := by
+  rcases member with land | cast | mana | rfl | rfl
+  · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
+    obtain ⟨_,c,lookup,_,_⟩ := InteractionMainMenu.land_member g i hh (Or.inl land)
+    simpa [Bounded,activation_seat] using (List.getElem?_eq_some_iff.mp lookup).1
+  · have kind := InteractionPriorityActions.cast_kind cast
+    cases a <;> simp only [InteractionCastSelection.IsSpell] at kind
+    all_goals try contradiction
+    case CastPaid i pay =>
+      simpa [Bounded,activation_seat] using (InteractionCastSelection.paid _ _ _ _ _ i pay cast).1
+    case CastTargeted i pay targets =>
+      simpa [Bounded,activation_seat] using (InteractionCastSelection.targeted _ _ _ _ _ i pay targets cast).1
+  · obtain ⟨id,rfl⟩ := InteractionCastSelection.mana_shape _ _ _ mana
+    trivial
+  all_goals trivial
 
 theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
     (hm : InterfaceMenu.Menu g actions) : ∀ a ∈ actions, Bounded g a := by
   have hh : (seat g).hand.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,seat_at] using (h.valid.1 (TwoDeck.player g.actor)).2.2.1
-  unfold InterfaceMenu.Menu at hm
-  split at hm
-  · subst actions; simp
-  · cases hp : g.phase <;> simp only [hp] at hm
+  by_cases live : g.outcome = none
+  · by_cases priority : InteractionInvariant.HasPriority g
+    · obtain ⟨actual,menu,specified⟩ := InterfaceClone.returns (InterfaceMenu.total h)
+      have same := InterfaceMenu.unique hm specified
+      have members := InteractionCastInvariant.menu h live priority
+      rw [menu,WP.spec_ok] at members
+      intro a member
+      exact priority_indices hh ((members a).mp (same ▸ member))
+    have point : g.priority_point = none := by
+      cases eq : g.priority_point with
+      | none => rfl
+      | some window => exact False.elim (priority (by simp [InteractionInvariant.HasPriority,eq]))
+    unfold InterfaceMenu.Menu at hm
+    simp only [live,point,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at hm
+    cases hp : g.phase <;> simp only [hp] at hm
     case Mulligan =>
       split at hm <;> subst actions <;> simp [Bounded]
     case Bottom =>
@@ -40,16 +56,7 @@ theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
         simpa [Bounded,DeploymentMenus.index_nat i (by omega)] using hn
       · trivial
     case Main1 | Main2 =>
-      subst actions
-      intro a ha
-      simp only [DeploymentMenus.menu,List.mem_append,List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at ha
-      rcases ha with ha | rfl | rfl
-      · obtain ⟨i,hi,ha⟩ := List.mem_flatMap.mp ha
-        have hn := List.mem_range.mp hi
-        have hc := choices g (seat g) i (by simpa [seat_at] using hn) hh a (by simpa [seat_at] using ha)
-        cases a <;> simp_all [Bounded]
-      · trivial
-      · trivial
+      exact False.elim (priority (by simp [InteractionInvariant.HasPriority,hp]))
     case Attack =>
       subst actions
       intro a ha
@@ -84,7 +91,12 @@ theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
         simpa [Bounded,DeploymentMenus.index_nat i (by omega)] using hn
       · trivial
 
-/-- All four hand-index constructors reject every out-of-range index in every
+  · have over : g.outcome.isSome = true := by cases eq : g.outcome <;> simp_all
+    simp [InterfaceMenu.Menu,over] at hm
+    subst actions
+    simp
+
+/-- All five hand-index constructors reject every out-of-range index in every
     phase. Wrong callers and terminal attempts are covered by apply_exact. -/
 theorem rejected {decks g} (h : DeploymentInvariant.Inv decks g) (ho : g.outcome = none)
     (a : Action) (hi : ¬Bounded g a) :
