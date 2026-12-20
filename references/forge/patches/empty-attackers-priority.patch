@@ -1,0 +1,23 @@
+--- a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
++++ b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
+@@ -394,7 +394,7 @@
+                     declareAttackersTurnBasedAction();
+                     game.getStack().unfreezeStack();
+ 
+-                    givePriorityToPlayer = inCombat();
++                    givePriorityToPlayer = true;
+                     break;
+ 
+                 case COMBAT_DECLARE_BLOCKERS:
+@@ -422,9 +422,8 @@
+                         game.updateCombatForView();
+                     }
+ 
+-                    if (!combat.assignCombatDamage(false)) {
+-                        givePriorityToPlayer = false;
+-                    } else {
++                    // CR 510.3: priority remains even when no damage is assigned.
++                    if (combat.assignCombatDamage(false)) {
+                         combat.dealAssignedDamage();
+                     }
+                     break;

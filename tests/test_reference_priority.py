@@ -58,6 +58,40 @@ class PriorityTraceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(scenario)
 
+    def test_combat_rejection_probes_use_declaration_windows(self):
+        run = subprocess.run(['cargo', 'run', '--quiet', '--locked', '-p', 'mtg-engine',
+                              '--example', 'reference_trace', '--', '6', 'flying', 'reach',
+                              'combat-probes'], cwd=ROOT, text=True, capture_output=True, check=True)
+        states, actions = read_trace(run.stdout)
+        scenario = compile_trace('combat-probes', states, actions)
+        probes = set()
+        for i, action in enumerate(scenario['actions']):
+            if action.get('expect') != 'rejected':
+                continue
+            before, after = scenario['checkpoints'][i:i+2]
+            self.assertIsNone(before['priority_point'])
+            self.assertEqual(before, after)
+            self.assertEqual(action['player'], before['actor'])
+            probes.add(action['kind'])
+        self.assertEqual(probes, {'Attack', 'Block'})
+
+    def test_second_damage_priority_survives_first_strike_mutual_death(self):
+        run = subprocess.run(['cargo', 'run', '--quiet', '--locked', '-p', 'mtg-engine',
+                              '--example', 'reference_trace', '--', '1', 'strike', 'strike'],
+                             cwd=ROOT, text=True, capture_output=True, check=True)
+        states, actions = read_trace(run.stdout)
+        scenario = compile_trace('strike-priority', states, actions)
+        checkpoints = scenario['checkpoints']
+        index = next(i for i, state in enumerate(checkpoints)
+                     if state['priority_point'] == 'AfterFirstDamage' and not state['combat'])
+        for offset, point in enumerate(('AfterFirstDamage', 'AfterFirstDamage',
+                                        'AfterDamage', 'AfterDamage', 'EndCombat')):
+            self.assertEqual(checkpoints[index + offset]['priority_point'], point)
+            self.assertEqual(scenario['actions'][index + offset]['kind'], 'Pass')
+            self.assertEqual(checkpoints[index + offset]['actor'],
+                             checkpoints[index]['active'] if offset % 2 == 0
+                             else 1 - checkpoints[index]['active'])
+
     def test_multi_target_debug_and_draw_are_lossless(self):
         raw = parse_debug('Two(Creature(17), Player(One))')
         self.assertEqual(raw, {'type': 'Two', 'values': [

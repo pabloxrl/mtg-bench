@@ -305,3 +305,48 @@ The working-tree `./scripts/reference-validation` run subsequently passed both
 complete repetitions, detected the deliberate Forge first-checkpoint mutation,
 and reproduced the ordinary passive match after restoration. Final delivery still
 requires the same gate on the exact committed candidate through `./scripts/verify`.
+
+## Explicit priority campaign (GH-34, in progress)
+
+Protocol v2 relays each priority pass, immediate mana activation, six-color
+payment and cast-time target choice to the native engines. Stack snapshots
+include controller and target identities; snapshots also retain both mana pools
+and the native priority holder. Empty combat declarations retain their response
+windows. The adapters must not request another scripted allocation after the
+last action: a native combat-damage callback can still occur while executing
+that final action.
+
+A fresh `green-white`, seed 1, passive run matches both engines with this
+protocol. The internal stack seed 3 target scenario has an explicit terminal
+zone discrepancy: Arc Trail simultaneously deals lethal player damage and
+lethal damage to Ridgetop Raptor. Both native terminal snapshots retain the
+Raptor with one damage, whereas Rust performs its lethal-creature removal in
+the same state-based check. Forge's `GameAction.checkStateEffects` checks game
+over before processing creature deaths; XMage's `GameImpl.checkStateBasedActions`
+processes losing players before creature deaths, and the adapter snapshots on
+`leave`. This difference remains observable; the comparator does not move the
+creature or suppress the board/graveyard mismatch. It is not evidence of full
+agreement. Full campaign results and final candidate verification are pending.
+
+The initial v2 campaign completed all 50 scenarios against both engines: 48,540
+sampled checkpoints, matching outcomes throughout, and every required coverage
+label present. The passive case matches both engines; the other 98 executions
+have only terminal discrepancies. Identity-based inspection finds 52 retained
+native terminal creatures across those runs, all already in Rust graveyards;
+common battlefield objects agree in card identity, tapping, damage and sickness.
+The remaining differences are terminal combat and phase. Receipts retain all
+these differences explicitly. Repeated execution and mutation detection remain
+required by `reference-validation`, followed by exact-candidate verification.
+
+Native source overlays now also retain combat-damage priority with no assigned
+damage and decide skipped damage steps at the declare-blockers boundary. See
+the Forge patch README and XMage second-damage-priority note for rules rationale
+and licenses. The strike mirror and combat rejection probes execute live native
+choices; expected Rust snapshots never enter the native decision loops.
+
+The full v2 `./scripts/reference-validation` subsequently passed: two complete
+50-scenario runs reproduced the receipts, the deliberate first-checkpoint life
+mutation was detected only in Forge, and the final unmodified passive rerun
+matched both engines again. This validates reproducibility and detection, not
+absence of the documented terminal differences. Exact-candidate integration
+still requires full verification and independent review.

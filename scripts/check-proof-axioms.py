@@ -13,5 +13,6 @@ for name in re.findall(r"'([^']+)' does not depend on any axioms", log):
     found[name] = set()
 registry = json.loads(Path('proofs/coverage.json').read_text())
 expected = {p['theorem'] for p in registry['proofs']} | {n for s in registry['symbols'] for n in s['generated']}
+expected |= {p['theorem'] for p in registry.get('supporting_lemmas', [])}
 assert expected <= found.keys(), f'missing axiom audit: {expected - found.keys()}'
 print(f'axiom audit: {len(expected)} declarations; only Lean logical axioms permitted')

@@ -51,7 +51,7 @@ theorem effect_back {g b a middle} (h : Composition.Effect g (.Block b a) middle
     exact List.mem_map.mp hy
 
 theorem sound {decks g choices last} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) (h : Prefix g choices last) :
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) (h : Prefix g choices last) :
     InterfaceSafety.Domain decks last ∧ last.phase = .Block ∧ last.outcome = none ∧
     (pairs last.combat.val).Perm (pairs g.combat.val ++ choices) ∧
     (∀ x ∈ choices, Action.Block x.1 x.2 ∈ CombatAPI.blockMenu g) := by
@@ -65,10 +65,13 @@ theorem sound {decks g choices last} (hg : InterfaceSafety.Domain decks g)
     have phase : middle.phase = .Block ∧ middle.outcome = none := by
       obtain ⟨n,c,bs,assigned,combat,hn,hc,hid,hb,has,hcomb,rfl⟩ := effect
       exact ⟨hp,ho⟩
-    obtain ⟨hl,hlp,hlo,hpairs,hlegal⟩ := ih hs.2 phase.1 phase.2
+    have nextPoint : middle.priority_point = none := by
+      obtain ⟨i,c,bs,assigned,combat,_,_,_,_,_,_,rfl⟩ := effect
+      exact point
+    obtain ⟨hl,hlp,hlo,hpairs,hlegal⟩ := ih hs.2 phase.1 nextPoint phase.2
     have first : Action.Block b a ∈ CombatAPI.blockMenu g := by
       obtain ⟨_,_,actions,hm,ha⟩ := hs.1.1.mp rfl
-      have hm' : actions = CombatAPI.blockMenu g := by simpa [InterfaceMenu.Menu,ho,hp] using hm
+      have hm' : actions = CombatAPI.blockMenu g := by simpa [InterfaceMenu.Menu,ho,hp,point] using hm
       simpa only [hm'] using ha
     refine ⟨hl,hlp,hlo,?_,?_⟩
     · have he := hpairs.trans ((effect_pairs effect).append_right choices)
@@ -79,11 +82,11 @@ theorem sound {decks g choices last} (hg : InterfaceSafety.Domain decks g)
       · exact effect_back effect (hlegal x hx)
 
 theorem distinct {decks g choices last} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) (h : Prefix g choices last) :
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) (h : Prefix g choices last) :
     (choices.map Prod.fst).Nodup := by
-  obtain ⟨hl,_,_,he,_⟩ := sound hg hp ho h
+  obtain ⟨hl,_,_,he,_⟩ := sound hg hp point ho h
   have hn : (last.combat.val.flatMap (fun c => c.blockers.val.map UScalar.val)).Nodup := by
-    rcases hl.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h18,_,_,_⟩
+    rcases hl.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h18,_,_,_⟩
     simpa [TwoDeck.abstract,TwoDeck.combat,List.flatMap_map,Function.comp_def] using h18
   have hn' : ((pairs last.combat.val).map Prod.fst).Nodup := by
     apply List.Nodup.of_map (f := fun x : U8 => x.val)
@@ -93,7 +96,7 @@ theorem distinct {decks g choices last} (hg : InterfaceSafety.Domain decks g)
   exact (List.nodup_append.mp hn'').2.1
 
 theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none)
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none)
     (choices : List (U8 × U8)) (hl : Legal g choices) : ∃ last, Prefix g choices last := by
   induction choices generalizing g with
   | nil => exact ⟨g,.nil g⟩
@@ -101,7 +104,7 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
     have hx := hl.2 x (by simp)
     have hnd := List.nodup_cons.mp hl.1
     obtain ⟨⟨result,middle⟩,hr,hok,hinv⟩ := InterfaceClone.returns
-      (CombatInvariant.block_valid hg.state.toInv hp ho x.1 x.2 hx)
+      (CombatInvariant.block_valid hg.state.toInv hp point ho x.1 x.2 hx)
     dsimp only at hok
     rw [hok] at hr
     have hs := Composition.step_refines hg g.actor (.Block x.1 x.2)
@@ -150,26 +153,26 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
         rw [← htargets] at hm
         exact List.mem_map.mp hm
 
-    obtain ⟨last,tail⟩ := ih hs.2 hp ho hremain
+    obtain ⟨last,tail⟩ := ih hs.2 hp point ho hremain
     exact ⟨last,.cons hr tail⟩
 
 /-- Incremental block choices express exactly the legal complete mappings.
 Several blockers may target the same attacker; each blocker is used once. -/
 theorem choices {decks g} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) (xs : List (U8 × U8)) :
+    (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) (xs : List (U8 × U8)) :
     (∃ last, Prefix g xs last) ↔ Legal g xs := by
   constructor
   · rintro ⟨last,h⟩
-    exact ⟨distinct hg hp ho h,(sound hg hp ho h).2.2.2.2⟩
-  · intro hl; exact complete hg hp ho xs hl
+    exact ⟨distinct hg hp point ho h,(sound hg hp point ho h).2.2.2.2⟩
+  · intro hl; exact complete hg hp point ho xs hl
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
-      g.phase = .Block → g.outcome = none → ∀ xs,
+      g.phase = .Block → g.priority_point = none → g.outcome = none → ∀ xs,
         (∃ last, Prefix g xs last) ↔ Legal g xs ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks past)
-  rintro g ⟨initial,hi,history,hg⟩ hp ho xs
-  exact choices hg hp ho xs
+  rintro g ⟨initial,hi,history,hg⟩ hp point ho xs
+  exact choices hg hp point ho xs
 
 end BlockBatch

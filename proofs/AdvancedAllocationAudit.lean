@@ -40,10 +40,10 @@ theorem set_mono (xs : List U16) (k : Nat) (v : U16) (hk : k < xs.length)
 def Audit (decks : TwoDeck.Player → cards.Deck) (g r : Game) : Prop := ∃ mid,
   Context decks g mid ∧ snapshot mid = snapshot g ∧
   (∀ t, Fits mid t → Fits g t) ∧ PlayerSafe mid ∧
-  mid.phase = g.phase ∧ mid.outcome = g.outcome ∧ AdvancedAdvance.Transition mid r
+  mid.priority_point = g.priority_point ∧ mid.phase = g.phase ∧ mid.outcome = g.outcome ∧ AdvancedAdvance.Transition mid r
 
 theorem effect {decks g r actions attacker target}
-    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (ho : g.outcome = none)
+    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) (ho : g.outcome = none)
     (hs : PlayerSafe g) (hm : CombatAssignMenu.Menu g actions)
     (ha : action attacker target ∈ actions)
     (he : Composition.Effect g (action attacker target) r) : Audit decks g r := by
@@ -68,7 +68,7 @@ theorem effect {decks g r actions attacker target}
       rw [alloc.vec.Vec.set_val_eq]
       exact set_mono c.assigned.val k.val v hk (by omega)
     refine ⟨allocate g i c (c.assigned.set k v) c.assigned_player,
-      allocation h hp ho i c hc _ _ hlen hsum,snapshot_update g i c hc _ _,?_,?_,rfl,rfl,had⟩
+      allocation h hp point ho i c hc _ _ hlen hsum,snapshot_update g i c hc _ _,?_,?_,rfl,rfl,rfl,had⟩
     · intro t ht
       exact AdvancedAllocationMatrix.fits_backward i c hc hne _ _ hmono (Nat.le_refl _) ht
     · exact blocker_update hs i c hcm _ (point_mono c.assigned k v hk (by omega))
@@ -80,8 +80,8 @@ theorem effect {decks g r actions attacker target}
     have hsum : v.val + total c.assigned.val ≤ CombatPending.attackPower g c.attacker := by
       have hb := hpend.2.1
       omega
-    refine ⟨allocate g i c c.assigned v,allocation h hp ho i c hc _ _ rfl hsum,
-      snapshot_update g i c hc _ _,?_,player_update hs i c v hpermit,rfl,rfl,had⟩
+    refine ⟨allocate g i c c.assigned v,allocation h hp point ho i c hc _ _ rfl hsum,
+      snapshot_update g i c hc _ _,?_,player_update hs i c v hpermit,rfl,rfl,rfl,had⟩
     intro t ht
     exact AdvancedAllocationMatrix.fits_backward i c hc hne _ _
       (AdvancedAllocationMatrix.forall₂_refl _) (by omega) ht

@@ -6,8 +6,8 @@ claim for the explicit-stack source. The migrated combat completion components
 now check actual priority passes, with bounds of 408 actions from a damage
 allocation decision and 411 from FinishBlocks. Their closed-decision/protocol
 conditions are now initialized and preserved by the migrated interface domain;
-downstream resource/observation consumers, full verification and independent review
-remain required.
+resource/observation consumers now compile individually. The full source rebuild,
+live reference adapters, verification and independent review remain required.
 
 The current priority components also check every legal non-pass choice against
 the actual menu, including explicit payments and targets, and preserve the full
@@ -30,8 +30,10 @@ coordinates without tapping a board, activation taps one eligible source and
 adds its color, and resolution preserves land budgets and mana. These checked
 components now compose into initialized typed resource histories and actual
 observed pool budgets. Cleanup pool expiration is an initialized and preserved
-condition, rather than a caller premise. They do not complete the downstream
-observation/bisimulation migration or live Forge/XMage synchronization. Those remain required before a
+condition, rather than a caller premise. The downstream source-choice transport, bisimulation, resource-order, expanded
+history and per-damage-step allocation roots now compile. A 763-declaration
+axiom audit passes with only standard Lean logical axioms. The full source
+rebuild and live Forge/XMage synchronization remain required before a
 whole-engine refinement or release claim.
 
 The original GH-9 milestone covered green and white teaching decks and their four
@@ -82,71 +84,54 @@ These projections have different purposes and are not interchangeable.
 
 | Projection | Checked correspondence | Deliberately not asserted |
 | --- | --- | --- |
-| Equal-cost basic-land identities | `ManaBisim.payment_futures`: concrete alternative payment exists; all future typed calls preserve full projected observations and identical actual menus | Equality of raw tapped-land identities |
-| Floating/unused mana | `ManaExpanded` and `ManaCompact`: initialized successful gameplay languages expand/erase; independent explicit choices are available; whole structural state, rules history and authorized observations correspond | Equality of menus, rejected attempts or remaining physical budget after voluntary waste |
-| Quiet priority | `Priority` and `PrioritySpell`: finite pass/activation scheduling, exact resource accounting, announcement/resolution and subsequent history correspondence | A general stack, response spells or unsupported abilities |
-| Declaration/allocation substeps | `AttackBatch`, `BlockBatch`, `AllocationMatrix`, `DecisionTrace`, `Substeps`: complete-choice soundness/completeness, bounded real execution witnesses and exact boundary observations; exclusive decision ownership | Equality of each visible intermediate observation with the final decision |
-| Terminal life | `TurnOutcomes.signed_life` and `TerminalLife.initialized`: signed lethal test and resulting outcome agree; positive life is exact | Preservation of negative numerical life after the terminal event |
+| Basic-land source identities | `ManaBisim.payment_futures`: concrete source activations and transported future typed logs preserve projected observations and menus | Identical raw source-ID menus or tap identities |
+| Floating/unused mana | `ManaExpanded` retains every actual action and physical endpoint; `ManaCompact` supplies a separate canonical upper budget; `ManaWaste` transports successful futures | Equality of physical budgets or menus after waste |
+| Actual stack responses | `PrioritySpell.initialized`: paid/targeted announcement, arbitrary actual responses, current-top resolution and initialized observation/domain preservation | Unsupported spells, triggered or non-mana activated abilities |
+| Declaration/allocation substeps | `AttackBatch`, `BlockBatch`, `AllocationMatrix`, `DecisionTrace`, `Substeps`: complete-choice soundness/completeness, actual response boundaries and exclusive ownership | Equality of each intermediate observation with the final decision |
+| Terminal life | `TurnOutcomes.signed_life` and `TerminalLife.initialized`: signed lethal test and resulting outcome agree; positive life is exact | Negative numerical life after the terminal event |
 
 ### Mana choices, timing and waste
 
-`ManaObservation` retains every permanent field and board order except which
-interchangeable basic lands are tapped, and retains exact availability budgets.
-It preserves combat menus/power, deaths, clearing, untap and affordability.
-`ManaDeployment.initialized_complete` constructs every eligible equal-cost
-alternative deployment, proves its capacities and downstream domain, and compares
-actual menus and observations. `ManaBisim` transports this relation through every
-action, phase, rejection and terminal branch, then every future typed history.
+`ManaView` keeps exact priority, stack and pools. Its menu projection replaces
+only each actual mana-source ID with an activation label, retaining one occurrence
+per eligible source. Every other payment, target and action is retained exactly.
+`ManaDeployment` proves actual paired source activations and casts preserve this
+relation. `ManaBisim` transports every future typed call, including rejected
+calls, to a concrete log with identical callers and projected decisions.
 
-Waste requires inclusion rather than equality. `ManaOrder` proves budget
-monotonicity of legality and preserves it through deployment, cleanup, combat and
-decisions. `ManaOrderTrace.successful` simulates every successful continuation in
-the smaller-budget state. `ManaWaste.initialized` constructs a bounded deployment
-for any eligible excess-activation batch and proves all of its successful future
-continuations remain expressible canonically. It does not disguise the lost cast
-options as equal menus.
+`ManaOrderTrace.successful` transports successful histories when the first
+state has fewer ready lands. `ManaWaste.initialized` starts at an initialized
+fresh empty-stack window, executes arbitrary actual activations and two passes,
+and compares this with the two passes alone. The smaller budget preserves all
+its successful continuations by inclusion. No synthetic deployment substitutes
+for these runtime actions.
 
-`ManaTrace` independently models one-land activation, floating-mana spending,
-expiration, land entry and untap. `ManaHistory` ties those events to each actual
-rules step. `ManaCompact` proves the unique exact canonical endpoint for every
-action and initialized history, including actual observer budgets. Every explicit
-activation/floating/expiration realization of those same events has the same land
-counts and no larger effective budget.
-
-`ManaExpanded` is resource instrumentation of the extracted API, not a second
-handwritten game implementation. Its structural correspondence is the independent
-`Composition.History`; its resource transitions are the independent `ManaTrace`
-relation. Its cast-choice predicate uses explicit floating plus available mana,
-not the canonical payment decision. Other legality conditions use the independent
-API menu. Initialization establishes zero lands/mana; induction establishes the
-domain and resource bound at every prefix. `initialized_available` proves that
-every such explicit choice has both a successful actual call and a resource
-continuation. Thus the successful-call conjunct of its step relation is not an
-unproved restriction selecting only convenient traces.
-
-`initialized_complete` constructs an explicit-resource realization for every
-successful actual history. `initialized` erases every instrumented history to the
-same complete structural state, independent rules history and exact authorized
-observer. Resource timing is intentionally an overapproximation before priority
-restrictions are applied: permitting extra mana activations cannot introduce an
-unrepresentable gameplay continuation. The typed-API theorem separately covers
-all rejected calls; waste normalization compares successful gameplay languages.
+`ManaHistory` connects exact physical resource events to actual typed histories.
+`ManaCompact` constructs a separate collapsed upper budget; it does not identify
+this budget with the runtime pool after waste. `ManaExpanded` instruments the
+actual API: its only move wraps a typed action, and erasure retains source IDs,
+payments, targets and passes. Initialization and preservation establish exact
+resource endpoints, complete domains and the quiet-cleanup condition. Every
+successful actual history expands, and every independently legal action has a
+successful extracted call and resource continuation.
 
 ### Priority and complete decisions
 
-`Priority` tracks the holder, consecutive passes and each player's activation
-budget. Mana activation resets consecutive passes. A decreasing measure bounds
-quiet windows; constructive scheduling proves equality of activation languages
-after pass erasure and exact projection into explicit resources.
+The pure `Priority` quiet-window model remains a restricted scheduling lemma.
+The runtime stack theorem is `PrioritySpell.initialized`: both cast forms commit
+payment and targets, arbitrary actual response histories preserve the domain and
+observations, and a real second pass resolves the current LIFO object. Resolution
+includes creature entry or ordered damage to still-legal targets, graveyard
+movement, state-based removals and active-player priority. It imposes no quiet
+response restriction on the actual histories.
 
-`PrioritySpell.decomposition` equates the independent deployment effect with
-announcement followed by resolution: remove the chosen card and pay, retain the
-pending card, then enter it with the specified ID and flags. No new spell is
-legal with stack depth one. `PrioritySpell.initialized` connects every reachable
-cast to that decomposition and every closed quiet window, including optional
-mana activations. It proves the conservative 162-event bound, preserves explicit
-resource accounting and composes all subsequent instrumented histories and
-actual observations. This covers creature-spell resolution without responses in the closed pool.
+`AdvancedAllocationLegality.initialized_safe` additionally establishes and
+preserves legal player allocations and cleared allocation columns whenever
+priority is open. `AllocationBatch` audits one actual damage step through its
+next response window or terminal finish. `AllocationMatrix.initialized_finish`
+proves FinishBlocks opens priority and carries these conditions through arbitrary
+actual responses to later closed damage choices. Constructive whole-combat
+completion separately uses actual passes between its damage matrices.
 
 `AttackBatch` and `BlockBatch` prove both directions of the complete-choice
 language, including empty choices, every attacker ordering and multiple blockers
@@ -277,3 +262,9 @@ a separate kernel operation; simultaneous combat credits lifelink before applyin
 loss, with signed terminal-outcome agreement. See [checked evidence and delivery
 gates](proof-combat-advanced.md). Every new candidate still requires full
 verification and fresh independent review before integration.
+
+The historical `Game::legacy_action_sequences` replay adapter is outside the
+extracted transition boundary, like the deterministic bot and text parsing. It
+returns candidate action sequences without mutating state; every replayed call
+still runs through `Game::apply`. Historical replay translation is tested by
+compatibility regressions, not claimed as a Lean refinement of the adapter.

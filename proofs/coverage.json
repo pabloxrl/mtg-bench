@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "nine fixed forty-card constructors; all 81 ordered pairings; 34 approved definitions; flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch, lifelink and the Forest-conditioned graveyard trample grant",
+  "scope": "ten fixed forty-card constructors including internal StackFixture; all 100 ordered compositions; 37 approved definitions; supported combat keywords, explicit priority, LIFO stack, targeted damage and six-color mana payment",
   "trust": [
     "Lean kernel",
     "pinned Charon/Aeneas translation",
@@ -2429,7 +2429,8 @@
         "mtg_engine::registry::ManaCost",
         "mtg_engine::cards::GREEN_DECK",
         "mtg_engine::cards::WHITE_DECK",
-        "mtg_engine::cards::REGISTRY_FIXTURE_DECK"
+        "mtg_engine::cards::REGISTRY_FIXTURE_DECK",
+        "mtg_engine::cards::STACK_FIXTURE_DECK"
       ],
       "generated": [
         "mtg_engine.cards.Color",
@@ -2450,6 +2451,7 @@
         "mtg_engine.cards.GREEN_DECK",
         "mtg_engine.cards.WHITE_DECK",
         "mtg_engine.cards.REGISTRY_FIXTURE_DECK",
+        "mtg_engine.cards.STACK_FIXTURE_DECK",
         "mtg_engine.cards.HASTE_FIXTURE_DECK",
         "mtg_engine.cards.FLYING_FIXTURE_DECK",
         "mtg_engine.cards.REACH_FIXTURE_DECK",
@@ -2490,7 +2492,10 @@
         "mtg_engine.cards.DEFINITION_31",
         "mtg_engine.cards.DEFINITION_32",
         "mtg_engine.cards.DEFINITION_33",
-        "mtg_engine.cards.DEFINITION_BOUND"
+        "mtg_engine.cards.DEFINITION_BOUND",
+        "mtg_engine.cards.DEFINITION_34",
+        "mtg_engine.cards.DEFINITION_35",
+        "mtg_engine.cards.DEFINITION_36"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -2515,7 +2520,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "remaining": "Exact twenty-two-definition registry and all six forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
+      "remaining": "Exact thirty-seven-definition registry and all ten forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
     },
     {
       "rule": "Players and representation",
@@ -2528,14 +2533,32 @@
         "mtg_engine::{impl core::clone::Clone for mtg_engine::Permanent}::clone",
         "mtg_engine::Seat",
         "mtg_engine::{impl core::clone::Clone for mtg_engine::Seat}::clone",
-        "mtg_engine::{mtg_engine::Seat}::tap_payment",
+        "mtg_engine::{mtg_engine::Game}::apply",
         "mtg_engine::{mtg_engine::Seat}::mark_damage",
         "mtg_engine::{mtg_engine::Seat}::remove_lethal",
         "mtg_engine::{mtg_engine::Seat}::clear_damage",
         "mtg_engine::{mtg_engine::Seat}::untap",
         "mtg_engine::{mtg_engine::Seat}::check_invariants",
         "mtg_engine::{mtg_engine::Seat}::new",
-        "mtg_engine::{mtg_engine::Game}::new"
+        "mtg_engine::{mtg_engine::Game}::new",
+        "mtg_engine::Target",
+        "mtg_engine::Targets",
+        "mtg_engine::interaction::ManaPool",
+        "mtg_engine::interaction::PassResult",
+        "mtg_engine::interaction::PriorityWindow",
+        "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::PriorityWindow}::clone",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::new",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::holder",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::acted",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::pass",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::sorcery_timing",
+        "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::ManaPool}::clone",
+        "mtg_engine::interaction::{impl core::cmp::PartialEq<mtg_engine::interaction::ManaPool> for mtg_engine::interaction::ManaPool}::eq",
+        "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::empty",
+        "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::add",
+        "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::pay",
+        "mtg_engine::PriorityPoint",
+        "mtg_engine::StackSpell"
       ],
       "generated": [
         "mtg_engine.Player.Insts.CoreCloneClone.clone",
@@ -2546,9 +2569,21 @@
         "mtg_engine.Permanent.Insts.CoreCloneClone.clone",
         "mtg_engine.Seat",
         "mtg_engine.Seat.Insts.CoreCloneClone.clone",
-        "mtg_engine.Seat.tap_payment_loop.body",
-        "mtg_engine.Seat.tap_payment_loop",
-        "mtg_engine.Seat.tap_payment",
+        "mtg_engine.Game.apply_loop0_loop0.body",
+        "mtg_engine.Game.apply_loop0_loop0",
+        "mtg_engine.Game.apply_loop0.body",
+        "mtg_engine.Game.apply_loop0",
+        "mtg_engine.Game.apply_loop1_loop0.body",
+        "mtg_engine.Game.apply_loop1_loop0",
+        "mtg_engine.Game.apply_loop1.body",
+        "mtg_engine.Game.apply_loop1",
+        "mtg_engine.Game.apply_loop2.body",
+        "mtg_engine.Game.apply_loop2",
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
+        "mtg_engine.Game.apply",
         "mtg_engine.Seat.mark_damage_loop.body",
         "mtg_engine.Seat.mark_damage_loop",
         "mtg_engine.Seat.mark_damage",
@@ -2565,7 +2600,27 @@
         "mtg_engine.Seat.check_invariants_loop",
         "mtg_engine.Seat.check_invariants",
         "mtg_engine.Seat.new",
-        "mtg_engine.Game.new"
+        "mtg_engine.Game.new",
+        "mtg_engine.Target",
+        "mtg_engine.Targets",
+        "mtg_engine.interaction.ManaPool",
+        "mtg_engine.interaction.PassResult",
+        "mtg_engine.interaction.PriorityWindow",
+        "mtg_engine.interaction.PriorityWindow.Insts.CoreCloneClone.clone",
+        "mtg_engine.interaction.PriorityWindow.new",
+        "mtg_engine.interaction.PriorityWindow.impl.holder",
+        "mtg_engine.interaction.PriorityWindow.acted",
+        "mtg_engine.interaction.PriorityWindow.pass",
+        "mtg_engine.interaction.PriorityWindow.sorcery_timing",
+        "mtg_engine.interaction.ManaPool.Insts.CoreCloneClone.clone",
+        "mtg_engine.interaction.ManaPool.Insts.CoreCmpPartialEqManaPool.eq",
+        "mtg_engine.interaction.ManaPool.empty",
+        "mtg_engine.interaction.ManaPool.add",
+        "mtg_engine.interaction.ManaPool.pay_loop.body",
+        "mtg_engine.interaction.ManaPool.pay_loop",
+        "mtg_engine.interaction.ManaPool.pay",
+        "mtg_engine.PriorityPoint",
+        "mtg_engine.StackSpell"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -2591,7 +2646,10 @@
         "Composition.initialized_api",
         "Diagnostics.initialized_checked",
         "Composition.initialized_isolation",
-        "Representation.player_clone"
+        "Representation.player_clone",
+        "Representation.redraw_copy_body",
+        "Representation.redraw_copy",
+        "Representation.redraw_round_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -2698,6 +2756,8 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
         "mtg_engine.Game.apply"
       ],
       "specs": [
@@ -2749,22 +2809,42 @@
       "rule": "Mana and deployment",
       "rust": [
         "mtg_engine::remove_card",
-        "mtg_engine::{mtg_engine::Seat}::tap_payment",
-        "mtg_engine::{mtg_engine::Game}::payment",
-        "mtg_engine::{mtg_engine::Game}::apply"
+        "mtg_engine::{mtg_engine::Game}::apply",
+        "mtg_engine::{mtg_engine::Game}::legacy_payment",
+        "mtg_engine::interaction::ManaPool",
+        "mtg_engine::interaction::PassResult",
+        "mtg_engine::interaction::PriorityWindow",
+        "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::PriorityWindow}::clone",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::new",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::holder",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::acted",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::pass",
+        "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::sorcery_timing",
+        "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::ManaPool}::clone",
+        "mtg_engine::interaction::{impl core::cmp::PartialEq<mtg_engine::interaction::ManaPool> for mtg_engine::interaction::ManaPool}::eq",
+        "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::empty",
+        "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::add",
+        "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::pay",
+        "mtg_engine::interaction::PartialPayment",
+        "mtg_engine::interaction::append_allocations",
+        "mtg_engine::interaction::expand_kind",
+        "mtg_engine::interaction::payments",
+        "mtg_engine::{mtg_engine::Game}::mana_actions",
+        "mtg_engine::{mtg_engine::Game}::priority_actions",
+        "mtg_engine::{mtg_engine::Game}::target_legal",
+        "mtg_engine::{mtg_engine::Game}::damage_targets",
+        "mtg_engine::{mtg_engine::Game}::add_spell_actions",
+        "mtg_engine::mana_kind",
+        "mtg_engine::add_second_choices",
+        "mtg_engine::add_target_choices",
+        "mtg_engine::add_paid_casts",
+        "mtg_engine::add_card_casts",
+        "mtg_engine::add_hand_casts"
       ],
       "generated": [
         "mtg_engine.remove_card_loop.body",
         "mtg_engine.remove_card_loop",
         "mtg_engine.remove_card",
-        "mtg_engine.Seat.tap_payment_loop.body",
-        "mtg_engine.Seat.tap_payment_loop",
-        "mtg_engine.Seat.tap_payment",
-        "mtg_engine.Game.payment_loop0.body",
-        "mtg_engine.Game.payment_loop0",
-        "mtg_engine.Game.payment_loop1.body",
-        "mtg_engine.Game.payment_loop1",
-        "mtg_engine.Game.payment",
         "mtg_engine.Game.apply_loop0_loop0.body",
         "mtg_engine.Game.apply_loop0_loop0",
         "mtg_engine.Game.apply_loop0.body",
@@ -2777,7 +2857,67 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.legacy_payment_loop0.body",
+        "mtg_engine.Game.legacy_payment_loop0",
+        "mtg_engine.Game.legacy_payment_loop1.body",
+        "mtg_engine.Game.legacy_payment_loop1",
+        "mtg_engine.Game.legacy_payment",
+        "mtg_engine.interaction.ManaPool",
+        "mtg_engine.interaction.PassResult",
+        "mtg_engine.interaction.PriorityWindow",
+        "mtg_engine.interaction.PriorityWindow.Insts.CoreCloneClone.clone",
+        "mtg_engine.interaction.PriorityWindow.new",
+        "mtg_engine.interaction.PriorityWindow.impl.holder",
+        "mtg_engine.interaction.PriorityWindow.acted",
+        "mtg_engine.interaction.PriorityWindow.pass",
+        "mtg_engine.interaction.PriorityWindow.sorcery_timing",
+        "mtg_engine.interaction.ManaPool.Insts.CoreCloneClone.clone",
+        "mtg_engine.interaction.ManaPool.Insts.CoreCmpPartialEqManaPool.eq",
+        "mtg_engine.interaction.ManaPool.empty",
+        "mtg_engine.interaction.ManaPool.add",
+        "mtg_engine.interaction.ManaPool.pay_loop.body",
+        "mtg_engine.interaction.ManaPool.pay_loop",
+        "mtg_engine.interaction.ManaPool.pay",
+        "mtg_engine.interaction.PartialPayment",
+        "mtg_engine.interaction.append_allocations_loop.body",
+        "mtg_engine.interaction.append_allocations_loop",
+        "mtg_engine.interaction.append_allocations",
+        "mtg_engine.interaction.expand_kind_loop.body",
+        "mtg_engine.interaction.expand_kind_loop",
+        "mtg_engine.interaction.expand_kind",
+        "mtg_engine.interaction.payments_loop0_loop0.body",
+        "mtg_engine.interaction.payments_loop0_loop0",
+        "mtg_engine.interaction.payments_loop0_loop1.body",
+        "mtg_engine.interaction.payments_loop0_loop1",
+        "mtg_engine.interaction.payments_loop0.body",
+        "mtg_engine.interaction.payments_loop0",
+        "mtg_engine.interaction.payments",
+        "mtg_engine.Game.mana_actions_loop.body",
+        "mtg_engine.Game.mana_actions_loop",
+        "mtg_engine.Game.mana_actions",
+        "mtg_engine.Game.priority_actions",
+        "mtg_engine.Game.target_legal",
+        "mtg_engine.Game.damage_targets",
+        "mtg_engine.Game.add_spell_actions",
+        "mtg_engine.mana_kind",
+        "mtg_engine.add_second_choices_loop.body",
+        "mtg_engine.add_second_choices_loop",
+        "mtg_engine.add_second_choices",
+        "mtg_engine.add_target_choices_loop.body",
+        "mtg_engine.add_target_choices_loop",
+        "mtg_engine.add_target_choices",
+        "mtg_engine.add_paid_casts_loop.body",
+        "mtg_engine.add_paid_casts_loop",
+        "mtg_engine.add_paid_casts",
+        "mtg_engine.add_card_casts_loop.body",
+        "mtg_engine.add_card_casts_loop",
+        "mtg_engine.add_card_casts",
+        "mtg_engine.add_hand_casts_loop.body",
+        "mtg_engine.add_hand_casts_loop",
+        "mtg_engine.add_hand_casts"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -2819,7 +2959,9 @@
         "ManaBisim.payment_futures",
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
-        "Representation.redraw_round_body"
+        "Representation.redraw_round_body",
+        "ManaObservation.initialized",
+        "Composition.initialized_isolation"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -2831,28 +2973,13 @@
         "mtg_engine::{mtg_engine::Game}::blocker_used",
         "mtg_engine::{mtg_engine::Game}::legal_actions",
         "mtg_engine::{mtg_engine::Game}::combat_index",
-        "mtg_engine::{mtg_engine::Game}::apply"
+        "mtg_engine::{mtg_engine::Game}::apply",
+        "mtg_engine::{mtg_engine::Game}::decision_actions"
       ],
       "generated": [
         "mtg_engine.Game.blocker_used_loop.body",
         "mtg_engine.Game.blocker_used_loop",
         "mtg_engine.Game.blocker_used",
-        "mtg_engine.Game.legal_actions_loop0.body",
-        "mtg_engine.Game.legal_actions_loop0",
-        "mtg_engine.Game.legal_actions_loop1.body",
-        "mtg_engine.Game.legal_actions_loop1",
-        "mtg_engine.Game.legal_actions_loop2.body",
-        "mtg_engine.Game.legal_actions_loop2",
-        "mtg_engine.Game.legal_actions_loop3_loop0.body",
-        "mtg_engine.Game.legal_actions_loop3_loop0",
-        "mtg_engine.Game.legal_actions_loop3.body",
-        "mtg_engine.Game.legal_actions_loop3",
-        "mtg_engine.Game.legal_actions_loop4.body",
-        "mtg_engine.Game.legal_actions_loop4",
-        "mtg_engine.Game.legal_actions_loop5.body",
-        "mtg_engine.Game.legal_actions_loop5",
-        "mtg_engine.Game.legal_actions_loop6.body",
-        "mtg_engine.Game.legal_actions_loop6",
         "mtg_engine.Game.legal_actions",
         "mtg_engine.Game.combat_index_loop.body",
         "mtg_engine.Game.combat_index_loop",
@@ -2869,7 +2996,34 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
         "mtg_engine.Game.apply",
+        "mtg_engine.Game.decision_actions_loop0.body",
+        "mtg_engine.Game.decision_actions_loop0",
+        "mtg_engine.Game.decision_actions_loop1.body",
+        "mtg_engine.Game.decision_actions_loop1",
+        "mtg_engine.Game.decision_actions_loop2.body",
+        "mtg_engine.Game.decision_actions_loop2",
+        "mtg_engine.Game.decision_actions_loop3.body",
+        "mtg_engine.Game.decision_actions_loop3",
+        "mtg_engine.Game.decision_actions_loop4.body",
+        "mtg_engine.Game.decision_actions_loop4",
+        "mtg_engine.Game.decision_actions_loop5_loop0.body",
+        "mtg_engine.Game.decision_actions_loop5_loop0",
+        "mtg_engine.Game.decision_actions_loop5.body",
+        "mtg_engine.Game.decision_actions_loop5",
+        "mtg_engine.Game.decision_actions_loop6.body",
+        "mtg_engine.Game.decision_actions_loop6",
+        "mtg_engine.Game.decision_actions_loop7.body",
+        "mtg_engine.Game.decision_actions_loop7",
+        "mtg_engine.Game.decision_actions_loop8.body",
+        "mtg_engine.Game.decision_actions_loop8",
+        "mtg_engine.Game.decision_actions_loop9.body",
+        "mtg_engine.Game.decision_actions_loop9",
+        "mtg_engine.Game.decision_actions_loop10.body",
+        "mtg_engine.Game.decision_actions_loop10",
+        "mtg_engine.Game.decision_actions",
         "mtg_engine.cards.Card.keywords",
         "mtg_engine.keywords.Keywords.control_eligible",
         "mtg_engine.keywords.Keywords.tap_symbol_eligible",
@@ -2950,7 +3104,11 @@
         "Keywords.control_refines",
         "Keywords.block_refines",
         "Keywords.tapping_refines",
-        "Keywords.tap_symbol_refines"
+        "Keywords.tap_symbol_refines",
+        "Representation.menu_body_3",
+        "Representation.menu_body_7",
+        "Representation.menu_body_8",
+        "Representation.menu_body_9"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -2963,7 +3121,10 @@
         "mtg_engine::{mtg_engine::Seat}::remove_lethal",
         "mtg_engine::{mtg_engine::Game}::pending_damage",
         "mtg_engine::{mtg_engine::Game}::advance_damage",
-        "mtg_engine::{mtg_engine::Game}::apply"
+        "mtg_engine::{mtg_engine::Game}::apply",
+        "mtg_engine::{mtg_engine::Game}::damage_target",
+        "mtg_engine::{mtg_engine::Game}::resolve_spell",
+        "mtg_engine::{mtg_engine::Game}::surviving_combat"
       ],
       "generated": [
         "mtg_engine.Seat.mark_damage_loop.body",
@@ -2977,10 +3138,6 @@
         "mtg_engine.Game.pending_damage_loop0.body",
         "mtg_engine.Game.pending_damage_loop0",
         "mtg_engine.Game.pending_damage",
-        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
-        "mtg_engine.Game.resolve_damage_step_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0",
         "mtg_engine.Game.advance_damage",
         "mtg_engine.Game.apply_loop0_loop0.body",
         "mtg_engine.Game.apply_loop0_loop0",
@@ -2994,7 +3151,24 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
         "mtg_engine.Game.apply",
+        "mtg_engine.Game.damage_target_loop0_loop0.body",
+        "mtg_engine.Game.damage_target_loop0_loop0",
+        "mtg_engine.Game.damage_target_loop0.body",
+        "mtg_engine.Game.damage_target_loop0",
+        "mtg_engine.Game.damage_target",
+        "mtg_engine.Game.resolve_spell",
+        "mtg_engine.Game.surviving_combat_loop0_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0_loop0",
+        "mtg_engine.Game.surviving_combat_loop0.body",
+        "mtg_engine.Game.surviving_combat_loop0",
+        "mtg_engine.Game.surviving_combat",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0",
         "mtg_engine.keywords.Keywords.early_damage",
         "mtg_engine.keywords.Keywords.deals_in_step",
         "mtg_engine.keywords.Keywords.deathtouch_hit",
@@ -3015,11 +3189,6 @@
         "mtg_engine.Game.can_assign_player",
         "mtg_engine.Game.deals_damage",
         "mtg_engine.Game.resolve_damage_step",
-        "mtg_engine.Game.surviving_combat_loop0_loop0.body",
-        "mtg_engine.Game.surviving_combat_loop0_loop0",
-        "mtg_engine.Game.surviving_combat_loop0.body",
-        "mtg_engine.Game.surviving_combat_loop0",
-        "mtg_engine.Game.surviving_combat",
         "mtg_engine.Game.begin_damage_loop0_loop0.body",
         "mtg_engine.Game.begin_damage_loop0_loop0",
         "mtg_engine.Game.begin_damage_loop0.body",
@@ -3112,7 +3281,10 @@
         "mtg_engine::{mtg_engine::Seat}::clear_damage",
         "mtg_engine::{mtg_engine::Seat}::untap",
         "mtg_engine::{mtg_engine::Game}::cleanup",
-        "mtg_engine::{mtg_engine::Game}::apply"
+        "mtg_engine::{mtg_engine::Game}::apply",
+        "mtg_engine::{mtg_engine::Game}::open_priority",
+        "mtg_engine::{mtg_engine::Game}::advance_priority_window",
+        "mtg_engine::{mtg_engine::Game}::finish_combat"
       ],
       "generated": [
         "mtg_engine.pop_card",
@@ -3135,7 +3307,12 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.open_priority",
+        "mtg_engine.Game.advance_priority_window",
+        "mtg_engine.Game.finish_combat"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3191,10 +3368,6 @@
         "mtg_engine.mtg_kernel.lethal",
         "mtg_engine.Game.impl.outcome",
         "mtg_engine.Game.cleanup",
-        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
-        "mtg_engine.Game.resolve_damage_step_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0",
         "mtg_engine.Game.advance_damage",
         "mtg_engine.Game.apply_loop0_loop0.body",
         "mtg_engine.Game.apply_loop0_loop0",
@@ -3208,7 +3381,13 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0_loop0",
+        "mtg_engine.Game.resolve_damage_step_loop0.body",
+        "mtg_engine.Game.resolve_damage_step_loop0"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3256,25 +3435,13 @@
       "rust": [
         "mtg_engine::{mtg_engine::Game}::legal_actions",
         "mtg_engine::{mtg_engine::Game}::observe",
-        "mtg_engine::{mtg_engine::Game}::apply"
+        "mtg_engine::{mtg_engine::Game}::apply",
+        "mtg_engine::{mtg_engine::Game}::decision_actions",
+        "mtg_engine::{mtg_engine::Game}::priority_actions",
+        "mtg_engine::{mtg_engine::Game}::mana_actions",
+        "mtg_engine::{mtg_engine::Game}::add_spell_actions"
       ],
       "generated": [
-        "mtg_engine.Game.legal_actions_loop0.body",
-        "mtg_engine.Game.legal_actions_loop0",
-        "mtg_engine.Game.legal_actions_loop1.body",
-        "mtg_engine.Game.legal_actions_loop1",
-        "mtg_engine.Game.legal_actions_loop2.body",
-        "mtg_engine.Game.legal_actions_loop2",
-        "mtg_engine.Game.legal_actions_loop3_loop0.body",
-        "mtg_engine.Game.legal_actions_loop3_loop0",
-        "mtg_engine.Game.legal_actions_loop3.body",
-        "mtg_engine.Game.legal_actions_loop3",
-        "mtg_engine.Game.legal_actions_loop4.body",
-        "mtg_engine.Game.legal_actions_loop4",
-        "mtg_engine.Game.legal_actions_loop5.body",
-        "mtg_engine.Game.legal_actions_loop5",
-        "mtg_engine.Game.legal_actions_loop6.body",
-        "mtg_engine.Game.legal_actions_loop6",
         "mtg_engine.Game.legal_actions",
         "mtg_engine.Game.observe",
         "mtg_engine.Game.apply_loop0_loop0.body",
@@ -3289,7 +3456,39 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.decision_actions_loop0.body",
+        "mtg_engine.Game.decision_actions_loop0",
+        "mtg_engine.Game.decision_actions_loop1.body",
+        "mtg_engine.Game.decision_actions_loop1",
+        "mtg_engine.Game.decision_actions_loop2.body",
+        "mtg_engine.Game.decision_actions_loop2",
+        "mtg_engine.Game.decision_actions_loop3.body",
+        "mtg_engine.Game.decision_actions_loop3",
+        "mtg_engine.Game.decision_actions_loop4.body",
+        "mtg_engine.Game.decision_actions_loop4",
+        "mtg_engine.Game.decision_actions_loop5_loop0.body",
+        "mtg_engine.Game.decision_actions_loop5_loop0",
+        "mtg_engine.Game.decision_actions_loop5.body",
+        "mtg_engine.Game.decision_actions_loop5",
+        "mtg_engine.Game.decision_actions_loop6.body",
+        "mtg_engine.Game.decision_actions_loop6",
+        "mtg_engine.Game.decision_actions_loop7.body",
+        "mtg_engine.Game.decision_actions_loop7",
+        "mtg_engine.Game.decision_actions_loop8.body",
+        "mtg_engine.Game.decision_actions_loop8",
+        "mtg_engine.Game.decision_actions_loop9.body",
+        "mtg_engine.Game.decision_actions_loop9",
+        "mtg_engine.Game.decision_actions_loop10.body",
+        "mtg_engine.Game.decision_actions_loop10",
+        "mtg_engine.Game.decision_actions",
+        "mtg_engine.Game.priority_actions",
+        "mtg_engine.Game.mana_actions_loop.body",
+        "mtg_engine.Game.mana_actions_loop",
+        "mtg_engine.Game.mana_actions",
+        "mtg_engine.Game.add_spell_actions"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3328,7 +3527,11 @@
         "Composition.initialized_information",
         "ReachableDecisions.attacks",
         "ReachableDecisions.blocks",
-        "ReachableDecisions.allocations"
+        "ReachableDecisions.allocations",
+        "Representation.menu_body_3",
+        "Representation.menu_body_7",
+        "Representation.menu_body_8",
+        "Representation.menu_body_9"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3385,7 +3588,11 @@
         "mtg_engine.Game.apply_loop2",
         "mtg_engine.Game.apply_loop3.body",
         "mtg_engine.Game.apply_loop3",
+        "mtg_engine.Game.apply_loop4.body",
+        "mtg_engine.Game.apply_loop4",
         "mtg_engine.Game.apply",
+        "mtg_engine.Game.check_invariants_loop.body",
+        "mtg_engine.Game.check_invariants_loop",
         "mtg_engine.Game.check_invariants"
       ],
       "specs": [
@@ -3456,7 +3663,8 @@
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
         "Representation.redraw_round_body",
-        "InteractionResourceQuiet.initialized"
+        "InteractionResourceQuiet.initialized",
+        "AdvancedAllocationLegality.initialized_safe"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3509,7 +3717,7 @@
         "Foundation.numericFacts"
       ],
       "assumptions": [
-        "Card index < 14, represented by the quantified Fin 15 argument"
+        "Permanent card index below 34, represented by the quantified Fin 34 argument."
       ],
       "status": "proved-refinement",
       "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
@@ -3523,7 +3731,7 @@
         "Foundation.cardNames"
       ],
       "assumptions": [
-        "Card index < 14, represented by the quantified Fin 15 argument"
+        "Permanent card index below 34, represented by the quantified Fin 34 argument."
       ],
       "status": "proved-refinement",
       "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
@@ -3537,7 +3745,7 @@
         "TwoDeck.land"
       ],
       "assumptions": [
-        "Card index < 14, represented by the quantified Fin 15 argument"
+        "Permanent card index below 34, represented by the quantified Fin 34 argument."
       ],
       "status": "proved-refinement",
       "scope": "Only the stated function/property; no state validity or whole-rule preservation claim"
@@ -4083,7 +4291,7 @@
     {
       "theorem": "Mana.colored_selection",
       "rust_declarations": [
-        "mtg_engine.Game.payment_loop0"
+        "mtg_engine.Game.legacy_payment_loop0"
       ],
       "specs": [
         "Mana.scanned"
@@ -4097,7 +4305,7 @@
     {
       "theorem": "Mana.generic_selection",
       "rust_declarations": [
-        "mtg_engine.Game.payment_loop1"
+        "mtg_engine.Game.legacy_payment_loop1"
       ],
       "specs": [
         "Mana.scanned",
@@ -4112,7 +4320,7 @@
     {
       "theorem": "Mana.payment_checked",
       "rust_declarations": [
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.legacy_payment"
       ],
       "specs": [
         "Mana.Payable",
@@ -4389,7 +4597,7 @@
     {
       "theorem": "CombatMenus.assignment_loop",
       "rust_declarations": [
-        "mtg_engine.Game.legal_actions_loop4"
+        "mtg_engine.Game.decision_actions_loop6"
       ],
       "specs": [
         "List.map"
@@ -4431,7 +4639,7 @@
     {
       "theorem": "CombatLookup.attack_index",
       "rust_declarations": [
-        "mtg_engine.Game.apply_loop2"
+        "mtg_engine.Game.apply_loop3"
       ],
       "specs": [
         "List.Mem"
@@ -5635,7 +5843,7 @@
     {
       "theorem": "ManaTrace.payment_trace",
       "rust_declarations": [
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.legacy_payment"
       ],
       "specs": [
         "ManaTrace.Payment",
@@ -5651,7 +5859,7 @@
       "theorem": "ManaTrace.initialized_payment",
       "rust_declarations": [
         "mtg_engine.Game.new",
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.legacy_payment"
       ],
       "specs": [
         "ManaTrace.Payment",
@@ -5687,7 +5895,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact comparison for all three supported deck constructors."
+      "scope": "Exact comparison for all ten supported deck constructors."
     },
     {
       "theorem": "Catalog.card_clone",
@@ -5715,7 +5923,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact twenty-two-entry extracted numeric catalog constant."
+      "scope": "Exact thirty-seven-entry extracted numeric catalog constant."
     },
     {
       "theorem": "Catalog.card",
@@ -5729,7 +5937,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every supported index in Fin 15 has exact numeric facts, name, color and land classification."
+      "scope": "Every supported index in Fin 37 has exact numeric facts, name, color and land classification."
     },
     {
       "theorem": "Catalog.deck",
@@ -5742,7 +5950,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Both supported deck constructors return the exact ordered forty-card multiset, sixteen lands and twenty-four creatures."
+      "scope": "All ten supported deck constructors return the exact ordered forty-card recipe, sixteen lands and twenty-four nonlands."
     },
     {
       "theorem": "Diagnostics.loop_checked",
@@ -6019,7 +6227,7 @@
       "theorem": "ManaObservation.initialized",
       "rust_declarations": [
         "mtg_engine.Game.new",
-        "mtg_engine.Game.payment"
+        "mtg_engine.Game.legacy_payment"
       ],
       "specs": [
         "ManaObservation.Payment",
@@ -6033,7 +6241,6 @@
       "theorem": "ManaView.initialized",
       "rust_declarations": [
         "mtg_engine.Game.new",
-        "mtg_engine.Game.legal_actions",
         "mtg_engine.Game.observe"
       ],
       "specs": [
@@ -6042,7 +6249,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Two independently initialized histories related by Same have identical actual menus in every phase and equal projected actual observations, retaining all authorized fields and both availability budgets. Same is a comparison relation, not an assumed state invariant; this does not assert preservation by every future game step."
+      "scope": "Two independently initialized histories related by Same have equal projected menus and actual observations under the disclosed source-tap projection. Each activation occurrence remains represented and corresponds to a real legal source action; every payment, target and other action remains exact. Raw source-ID menus and raw observations are not equated."
     },
     {
       "theorem": "ManaDeployment.initialized_complete",
@@ -6053,20 +6260,19 @@
         "mtg_engine.Game.observe"
       ],
       "specs": [
-        "DeploymentAPI.Effect",
+        "InteractionManaInvariant.Effect",
         "ManaView.Same",
+        "ManaView.menu_view",
         "ManaView.project"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every eligible equal-cost land choice for an accepted reachable actual cast constructively yields a bounded alternative deployment, with proved downstream API domain, same complete projected state, equal actual menus and equal projected actual observations. Full future-history bisimulation and wasted/delayed floating-mana equivalence remain separate."
+      "scope": "Two actually offered basic-source activations from an initialized reachable state are accepted and constructively yield related states with preserved full API domains, equal projected menus and equal projected actual observations. Sources are explicit runtime calls; no synthetic automatic-payment deployment is substituted."
     },
     {
       "theorem": "ManaBisim.initialized",
       "rust_declarations": [
-        "mtg_engine.Game.new",
-        "mtg_engine.Game.legal_actions",
-        "mtg_engine.Game.observe"
+        "mtg_engine.Game.new"
       ],
       "specs": [
         "ManaView.Same",
@@ -6075,7 +6281,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Related initialized states remain related after every common typed future history, including all actions, rejection and terminal states. Actual legal menus and all authorized observation fields agree under the declared land-tap projection; initialization establishes and each move preserves the API domain."
+      "scope": "Related initialized states admit concrete corresponding arbitrary future typed logs, retaining callers and exact non-mana actions, and transporting activation IDs to actual source calls. Accepted-result equivalence, rejection atomicity and API domains are preserved at every step. Projected menus and observations retain explicit payments, targets, priority, stack and pools; raw source-ID menus are not equated."
     },
     {
       "theorem": "ManaBisim.payment_futures",
@@ -6090,7 +6296,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every eligible equal-cost explicit land payment after an initialized reachable cast constructively yields an alternative deployment with equivalent actual menus and projected observations for every future typed history. This does not identify wasted mana with available mana."
+      "scope": "Every pair of actual legal basic-source activations from an initialized reachable state yields states with corresponding arbitrary future typed histories. Future non-mana calls, payments and targets remain exact; source IDs have explicit actual counterparts. Wasted mana is not equated with available mana."
     },
     {
       "theorem": "DecisionTrace.initialized",
@@ -6155,7 +6361,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every completed actual assignment batch reconstructs legal blocker/player matrices and exact step effects, retaining survivor pruning and a separate normal-step matrix when required. Conditions follow from initialized and preserved API invariants."
+      "scope": "Every actual closed damage-assignment batch ending at its next response window or terminal finish reconstructs a legal blocker/player matrix and exact simultaneous step effects. Later damage steps require actual priority transitions and receive their own matrix audit. Conditions derive from initialized and preserved API invariants."
     },
     {
       "theorem": "ManaWaste.initialized",
@@ -6169,7 +6375,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every reachable accepted cast with any eligible excess activation batch has a concrete bounded alternative deployment; each successful future continuation is simulated canonically with exact ordered non-mana state and outcomes. Menus are included, not equated after waste."
+      "scope": "Every initialized fresh empty-stack priority window admits actual source activations followed by two actual passes. Passing without these activations dominates the resulting resource state and simulates every successful future continuation with concrete source IDs and the same callers and non-mana decisions. Projected menus are included, not equated after waste."
     },
     {
       "theorem": "ManaCompact.initialized",
@@ -6184,7 +6390,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every actual initialized history has exact canonical resource endpoints and full authorized observation correspondence. Every expanded activation/floating/expiration realization of its tied events has the same land counts and no larger effective budget."
+      "scope": "Every initialized typed history has an exact physical resource trace and full authorized observation correspondence. A separately constructed collapsed canonical budget has the same land counts and dominates resource realizations. It is an upper bound, not an asserted runtime endpoint after voluntary waste."
     },
     {
       "theorem": "ManaExpanded.initialized",
@@ -6202,7 +6408,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every initialized explicit-resource history erases to the full actual structural state and independent rules history; domain/budget preconditions are derived inductively. Explicitly legal actions are accepted and authorized observations match the independent view."
+      "scope": "Every initialized instrumented history retains actual source-ID activations, six-coordinate payments, targets and passes. Erasure removes only instrumentation. Exact physical resources, quiet-cleanup and complete domain conditions initialize and preserve; independently legal actions are accepted and authorized observations match."
     },
     {
       "theorem": "ManaExpanded.initialized_complete",
@@ -6216,7 +6422,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every successful actual game history has an initialized explicit-resource realization with the same action erasure and exact canonical endpoint resources. This compares successful gameplay languages; it does not equate errors or raw tap flags after waste."
+      "scope": "Every successful actual typed history expands to a trace with the same concrete actions and exact physical endpoint resources, including activation IDs, payments, targets and passes. No ghost tap operation or collapsed payment replaces a runtime call."
     },
     {
       "theorem": "ManaExpanded.initialized_available",
@@ -6230,7 +6436,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every independently legal explicit-resource choice after every initialized instrumented history has both a successful extracted call and a resource continuation. The successful-call conjunct of Step is proved redundant, not assumed as an extra legality restriction."
+      "scope": "Every independently legal explicit-resource choice after every initialized instrumented history has a successful extracted call and exact resource continuation. The successful-call conjunct of Step is derived rather than imposed as an extra legality restriction."
     },
     {
       "theorem": "PrioritySpell.initialized",
@@ -6242,13 +6448,12 @@
       "specs": [
         "PrioritySpell.Announce",
         "PrioritySpell.Resolve",
-        "Priority.Trace",
-        "ManaExpanded.Trace",
+        "Composition.History",
         "Composition.ObservationSpec"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Accepted casts decompose exactly into announcement and vanilla resolution. Every closed quiet response window is bounded and retains explicit mana budget; no cast is legal with a pending spell. All subsequent instrumented histories erase to complete actual states and authorized observations."
+      "scope": "Both actual cast forms refine announcement with payment and chosen targets. Arbitrary real response histories preserve complete domains and authorized observations. An actual second pass resolves exactly the current LIFO object, including creature entry, target revalidation, damage, graveyard movement and state-based removals; active-player priority resumes."
     },
     {
       "theorem": "AllocationMatrix.initialized_finish",
@@ -6263,7 +6468,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every completed FinishBlocks/Assign/AssignPlayer batch reconstructs legal matrices from its actual trace and exact simultaneous effects for both steps, including immediate resolution. No pre-supplied target or invariant is required."
+      "scope": "Actual FinishBlocks opens the AfterBlockers response window. Arbitrary actual response histories preserve the complete domain and allocation safety; each later closed damage batch reconstructs a legal matrix through its next response boundary. No pre-supplied target or invariant is required."
     },
     {
       "theorem": "Ruleset.checked",
@@ -6314,14 +6519,15 @@
         "mtg_engine.cards.HASTE_FIXTURE_DECK",
         "mtg_engine.cards.STRIKE_FIXTURE_DECK",
         "mtg_engine.cards.VENOM_FIXTURE_DECK",
-        "mtg_engine.cards.RAPTOR_FIXTURE_DECK"
+        "mtg_engine.cards.RAPTOR_FIXTURE_DECK",
+        "mtg_engine.cards.STACK_FIXTURE_DECK"
       ],
       "specs": [
         "Foundation.deckList"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All nine actual data arrays equal independently specified ordered forty-card recipes."
+      "scope": "All ten actual data arrays equal independently specified ordered forty-card recipes."
     },
     {
       "theorem": "Keywords.characteristics_refines",
@@ -6450,7 +6656,10 @@
         "mtg_engine.cards.DEFINITION_30",
         "mtg_engine.cards.DEFINITION_31",
         "mtg_engine.cards.DEFINITION_32",
-        "mtg_engine.cards.DEFINITION_33"
+        "mtg_engine.cards.DEFINITION_33",
+        "mtg_engine.cards.DEFINITION_34",
+        "mtg_engine.cards.DEFINITION_35",
+        "mtg_engine.cards.DEFINITION_36"
       ],
       "specs": [],
       "assumptions": [],
@@ -6466,7 +6675,7 @@
       "specs": [],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "The extracted safe-query guard equals the actual table extent, 34."
+      "scope": "The extracted safe-query guard equals the actual table extent, 37."
     },
     {
       "theorem": "AdvancedKeywords.early_refines",
@@ -7671,18 +7880,6 @@
       "scope": "Total actual target-damage correspondence: illegal-target no-op, player life subtraction, and exact creature marking."
     },
     {
-      "theorem": "InteractionCreatureTargets.seat_preserves",
-      "rust_declarations": [
-        "mtg_engine.Game.damage_target"
-      ],
-      "specs": [],
-      "assumptions": [
-        "SeatEffect from checked scan and original supported card/ID bounds and uniqueness."
-      ],
-      "status": "proved-refinement",
-      "scope": "Creature marking preserves battlefield length, supported card IDs, object-ID bounds and uniqueness for subsequent target checks."
-    },
-    {
       "theorem": "InteractionEffects.damage_ready",
       "rust_declarations": [
         "mtg_engine.Game.damage_target"
@@ -7693,30 +7890,6 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual target damage preserves the remaining target-check domain and arithmetic budget."
-    },
-    {
-      "theorem": "InteractionEffects.effects",
-      "rust_declarations": [
-        "mtg_engine.Game.resolve_spell"
-      ],
-      "specs": [],
-      "assumptions": [
-        "Bounded supported unique-ID battlefields and combined first/second damage budget."
-      ],
-      "status": "proved-refinement",
-      "scope": "Ordered damage effects compose actual target operations with no intervening lethal removal; subsequent domains are proved preserved."
-    },
-    {
-      "theorem": "InteractionEffects.effects_frame",
-      "rust_declarations": [
-        "mtg_engine.Game.resolve_spell"
-      ],
-      "specs": [],
-      "assumptions": [
-        "Effects relation supplied by checked ordered execution."
-      ],
-      "status": "proved-refinement",
-      "scope": "Ordered effects preserve all nonseat fields, hands, libraries and graveyards before resolver cleanup."
     },
     {
       "theorem": "InteractionDamageComplete.resolves",
@@ -7881,42 +8054,6 @@
       "scope": "Actual first pass preserves per-player inventory."
     },
     {
-      "theorem": "InteractionInventory.controller_grave_room",
-      "rust_declarations": [
-        "mtg_engine.Game.resolve_spell"
-      ],
-      "specs": [],
-      "assumptions": [
-        "Conserved input inventory and existing stack-object membership."
-      ],
-      "status": "proved-refinement",
-      "scope": "A stack object reserves space in its controller graveyard within the forty-card inventory."
-    },
-    {
-      "theorem": "InteractionInventory.stack_supported",
-      "rust_declarations": [
-        "mtg_engine.Game.resolve_spell"
-      ],
-      "specs": [],
-      "assumptions": [
-        "Conserved input inventory and existing stack-object membership."
-      ],
-      "status": "proved-refinement",
-      "scope": "Stack definition bounds derive from the supported deck inventory, including the internal fixture."
-    },
-    {
-      "theorem": "InteractionInventoryResolution.effects_conserve",
-      "rust_declarations": [
-        "mtg_engine.Game.damage_target"
-      ],
-      "specs": [],
-      "assumptions": [
-        "Checked Effects correspondence for ordered target operations."
-      ],
-      "status": "proved-refinement",
-      "scope": "Damage marking and ordered effects preserve both player inventories."
-    },
-    {
       "theorem": "InteractionInventoryResolution.removal_conserves",
       "rust_declarations": [
         "mtg_engine.Seat.remove_lethal"
@@ -7939,18 +8076,6 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual creature resolution transfers the popped card to controller battlefield and preserves both deck inventories; card/board bounds derive from conservation."
-    },
-    {
-      "theorem": "InteractionInventoryResolution.grave_move",
-      "rust_declarations": [
-        "mtg_engine.Game.resolve_spell"
-      ],
-      "specs": [],
-      "assumptions": [
-        "Exact stack decomposition and controller graveyard append."
-      ],
-      "status": "proved-refinement",
-      "scope": "Damage-spell stack-to-graveyard transfer preserves each player inventory."
     },
     {
       "theorem": "InteractionInventoryResolution.pruning_conserves",
@@ -8099,8 +8224,7 @@
     {
       "theorem": "InteractionDiscard.preserves",
       "rust_declarations": [
-        "mtg_engine.Game.apply",
-        "mtg_engine.Game.cleanup"
+        "mtg_engine.Game.apply"
       ],
       "specs": [],
       "assumptions": [
@@ -8208,8 +8332,7 @@
     {
       "theorem": "InteractionObjectBudget.discard",
       "rust_declarations": [
-        "mtg_engine.Game.apply",
-        "mtg_engine.Game.cleanup"
+        "mtg_engine.Game.apply"
       ],
       "specs": [],
       "assumptions": [
@@ -8831,21 +8954,6 @@
       "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
     },
     {
-      "theorem": "DeploymentInvariant.priority_cast_preserves",
-      "rust_declarations": [
-        "mtg_engine.Game.apply"
-      ],
-      "specs": [
-        "DeploymentAPI.CastEffect",
-        "DeploymentInvariant.Inv"
-      ],
-      "assumptions": [
-        "Established structural invariant, allocation budget and life clock; live priority in a non-opening/non-cleanup phase; eligible in-bounds selected card; actual committed CastEffect."
-      ],
-      "status": "proved-refinement",
-      "scope": "Composes the actual explicit cast effect with stack conservation and global invariants in main and combat priority windows. Does not itself derive menu acceptance or whole-game reachability."
-    },
-    {
       "theorem": "InteractionWaitInvariant.passes",
       "rust_declarations": [
         "mtg_engine.Game.apply"
@@ -8893,8 +9001,7 @@
     {
       "theorem": "InteractionResumeCombatReach.resume",
       "rust_declarations": [
-        "mtg_engine.Game.apply",
-        "mtg_engine.Game.advance_damage"
+        "mtg_engine.Game.apply"
       ],
       "specs": [
         "CombatReach.Reach",
@@ -9229,8 +9336,7 @@
     {
       "theorem": "InteractionResourceQuiet.initialized",
       "rust_declarations": [
-        "mtg_engine.Game.new",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.new"
       ],
       "specs": [
         "InteractionResourceQuiet.Quiet"
@@ -9238,6 +9344,63 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Every initialized finite typed history preserves empty pools at cleanup. This condition discharges resource-history untap composition without a caller premise."
+    },
+    {
+      "theorem": "AdvancedAllocationLegality.initialized_safe",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "AdvancedAllocationLegality.Invariant",
+        "AdvancedAllocationZeros.ZeroFace"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "All actual initialized typed histories preserve legal player-directed allocation and zero player allocations whenever priority is open. Actual damage resolution, target effects and combat pruning establish or preserve the condition; rejected calls are atomic."
+    },
+    {
+      "theorem": "Representation.menu_body_3",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop3.body",
+        "mtg_engine.Game.decision_actions_loop2.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact equality of the duplicate extracted action-menu body to its canonical body, including failures; canonical menu semantics are established by initialized API refinement."
+    },
+    {
+      "theorem": "Representation.menu_body_7",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop7.body",
+        "mtg_engine.Game.decision_actions_loop1.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact equality of the duplicate extracted action-menu body to its canonical body, including failures; canonical menu semantics are established by initialized API refinement."
+    },
+    {
+      "theorem": "Representation.menu_body_8",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop8.body",
+        "mtg_engine.Game.decision_actions_loop2.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact equality of the duplicate extracted action-menu body to its canonical body, including failures; canonical menu semantics are established by initialized API refinement."
+    },
+    {
+      "theorem": "Representation.menu_body_9",
+      "rust_declarations": [
+        "mtg_engine.Game.decision_actions_loop9.body",
+        "mtg_engine.Game.decision_actions_loop2.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact equality of the duplicate extracted action-menu body to its canonical body, including failures; canonical menu semantics are established by initialized API refinement."
     }
   ],
   "upstream_identifiers": [
@@ -9332,6 +9495,41 @@
     "AllocationMatrix.initialized_finish",
     "Ruleset.checked",
     "AdvancedAllocationLegality.initialized",
-    "InteractionResourceQuiet.initialized"
+    "InteractionResourceQuiet.initialized",
+    "AdvancedAllocationLegality.initialized_safe"
+  ],
+  "supporting_lemmas": [
+    {
+      "theorem": "InteractionCreatureTargets.seat_preserves",
+      "scope": "Creature marking preserves battlefield length, supported card IDs, object-ID bounds and uniqueness for subsequent target checks."
+    },
+    {
+      "theorem": "InteractionEffects.effects",
+      "scope": "Ordered damage effects compose actual target operations with no intervening lethal removal; subsequent domains are proved preserved."
+    },
+    {
+      "theorem": "InteractionEffects.effects_frame",
+      "scope": "Ordered effects preserve all nonseat fields, hands, libraries and graveyards before resolver cleanup."
+    },
+    {
+      "theorem": "InteractionInventory.controller_grave_room",
+      "scope": "A stack object reserves space in its controller graveyard within the forty-card inventory."
+    },
+    {
+      "theorem": "InteractionInventory.stack_supported",
+      "scope": "Stack definition bounds derive from the supported deck inventory, including the internal fixture."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.effects_conserve",
+      "scope": "Damage marking and ordered effects preserve both player inventories."
+    },
+    {
+      "theorem": "InteractionInventoryResolution.grave_move",
+      "scope": "Damage-spell stack-to-graveyard transfer preserves each player inventory."
+    },
+    {
+      "theorem": "DeploymentInvariant.priority_cast_preserves",
+      "scope": "Composes the actual explicit cast effect with stack conservation and global invariants in main and combat priority windows. Does not itself derive menu acceptance or whole-game reachability."
+    }
   ]
 }

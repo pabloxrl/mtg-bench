@@ -24,6 +24,16 @@ public final class XMageAdapter {
     static final List<Object> checkpoints = new ArrayList<>();
     static final List<String> engineErrors=new ArrayList<>();
     static int cursor;
+    static boolean explicitPriority() { return scenario.get("version").getAsInt()==2; }
+    static int seatOf(UUID id) {
+        if (id==null) return 0;
+        for (int p=0;p<2;p++) if (players[p].getId().equals(id)) return p;
+        throw new IllegalStateException("Unknown native player " + id);
+    }
+    static List<Integer> manaPool(Player player) {
+        mage.players.ManaPool pool=player.getManaPool();
+        return List.of(pool.getWhite(),pool.getBlue(),pool.getBlack(),pool.getRed(),pool.getGreen(),pool.getColorless());
+    }
     static final BitSet consumed = new BitSet();
     static final Map<Integer,Deque<JsonArray>> permutations = new HashMap<>();
     static void consume(int index) {
@@ -47,7 +57,10 @@ public final class XMageAdapter {
     static final Map<String,Integer> damagePrefixes = new HashMap<>();
     static final Set<String> sampledDamage = new HashSet<>();
     static final Map<String,Map<String,Map<String,Integer>>> stepAllocations = new HashMap<>();
-    static boolean allocationAction() { return kind().equals("Assign") || kind().equals("AssignPlayer"); }
+    static boolean allocationAction() {
+        return cursor < scenario.getAsJsonArray("actions").size()
+            && (kind().equals("Assign") || kind().equals("AssignPlayer"));
+    }
     static void collectAllocations(int attackerSeat) {
         stepAllocations.clear(); damagePrefixes.clear(); sampledDamage.clear();
         while (cursor<scenario.getAsJsonArray("actions").size() && allocationAction()) {
@@ -68,14 +81,14 @@ public final class XMageAdapter {
         "basiclands.Mountain", "r.RagingGoblin", "g.GoblinChariot",
         "y.YouthfulKnight", "t.TundraWolves", "f.FencingAce", "r.RidgetopRaptor",
         "s.StampedingRhino", "c.ChargingMonstrosaur", "s.SedgeScorpion", "m.MossViper",
-        "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk"};
+        "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk", "s.Shock", "l.LightningStrike", "a.ArcTrail"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
         "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider",
         "Mountain", "Raging Goblin", "Goblin Chariot",
         "Youthful Knight", "Tundra Wolves", "Fencing Ace", "Ridgetop Raptor",
         "Stampeding Rhino", "Charging Monstrosaur", "Sedge Scorpion", "Moss Viper",
-        "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk"};
+        "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk", "Shock", "Lightning Strike", "Arc Trail"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");
@@ -130,6 +143,24 @@ public final class XMageAdapter {
             }
         }
         state.put("combat",combat);
+        if (explicitPriority()) {
+            int holder=seatOf(game.getState().getPriorityPlayerId());
+            state.put("actor",holder);
+            state.put("priority",Map.of("active",seatOf(game.getActivePlayerId()),"holder",holder,
+                "passed",game.getPlayer(players[1-holder].getId()).isPassed()));
+            state.put("mana",Arrays.stream(players).map(p->manaPool(game.getPlayer(p.getId()))).toList());
+            List<Object> stack=new ArrayList<>();
+            for (mage.game.stack.StackObject item:game.getStack()) {
+                List<Object> targets=new ArrayList<>();
+                for (mage.target.Target target:item.getStackAbility().getTargets()) for (UUID id:target.getTargets()) {
+                    if (game.getPlayer(id)!=null) targets.add(Map.of("player",seatOf(id)));
+                    else targets.add(Map.of("card",stable(id)));
+                }
+                stack.add(Map.of("card",stable(item.getSourceId()),"controller",seatOf(item.getControllerId()),"targets",targets));
+            }
+            Collections.reverse(stack);
+            state.put("stack",stack);
+        }
         return state;
     }
 
@@ -178,9 +209,68 @@ public final class XMageAdapter {
                 if (!getHand().contains(card) || !target.canTarget(getId(),card,source,game)) throw new IllegalStateException("Illegal bottom choice");
                 target.add(card,game); consume(index); return true;
             }
+            if (explicitPriority() && kind().equals("CastTargeted")) {
+                JsonArray targets=next().getAsJsonArray("targets");
+                if (targetIndex>=targets.size()) throw new IllegalStateException("Missing target choice");
+                JsonObject chosen=targets.get(targetIndex++).getAsJsonObject();
+                UUID id=chosen.has("player") ? players[chosen.get("player").getAsInt()].getId()
+                    : ids.get(chosen.get("card").getAsString());
+                if (!target.canTarget(getId(),id,source,game)) return false;
+                target.add(id,game); return true;
+            }
             return super.chooseTarget(outcome,target,source,game);
         }
+        int targetIndex;
+        boolean explicitChoice(Game game) {
+            if (++callbacks>100000) throw new IllegalStateException("Priority callback limit");
+            // Native engines omit the declaration callback when no attacker is eligible.
+            // Execute the declaration-time rejection probe against native eligibility.
+            if (game.getStep().getType()==PhaseStep.DECLARE_ATTACKERS &&
+                kind().equals("Attack") && next().has("expect") && getAvailableAttackers(game).isEmpty()) {
+                Map<String,Object> before=rawState(game);
+                Permanent attacker=game.getPermanent(ids.get(next().get("card").getAsString()));
+                if (next().get("player").getAsInt()!=seat ||
+                    attacker.canAttack(players[1-seat].getId(),game) || !before.equals(rawState(game)))
+                    throw new IllegalStateException("Skipped declaration probe accepted or changed state");
+                consume(cursor);
+            }
+            if (game.getStep().getType()==PhaseStep.DECLARE_ATTACKERS && kind().equals("FinishAttacks") &&
+                game.getCombat().getGroups().isEmpty() && getAvailableAttackers(game).isEmpty()) consume(cursor);
+            checkpoints.add(rawState(game));
+            if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong native priority holder at " + game.getStep().getType());
+            if (kind().equals("Pass")) { consume(cursor); pass(game); return false; }
+            if (kind().equals("Concede")) { concede(game); consume(cursor); return false; }
+            Map<String,Object> before=rawState(game);
+            boolean accepted;
+            targetIndex=0;
+            Card card=game.getCard(ids.get(next().get("card").getAsString()));
+            List<Integer> pool=manaPool(this);
+            switch (kind()) {
+                case "PlayLand": accepted=playLand(card,game,false); break;
+                case "ActivateMana":
+                    Permanent land=game.getPermanent(card.getId());
+                    var abilities=land.getAbilities().getActivatedManaAbilities(Zone.BATTLEFIELD);
+                    if (abilities.size()!=1) throw new UnsupportedOperationException("Ambiguous mana ability");
+                    accepted=activateAbility(abilities.get(0),game); break;
+                case "CastPaid": case "CastTargeted":
+                    accepted=cast(card.getSpellAbility(),game,false,null);
+                    if (accepted) {
+                        List<Integer> remaining=manaPool(game.getPlayer(getId()));
+                        JsonArray payment=next().getAsJsonArray("payment");
+                        for (int color=0;color<6;color++)
+                            if (pool.get(color)-remaining.get(color)!=payment.get(color).getAsInt())
+                                throw new IllegalStateException("Native payment differs from explicit six-color choice");
+                    }
+                    break;
+                default: throw new UnsupportedOperationException("Unexpected priority action " + kind());
+            }
+            if (next().has("expect")) {
+                if (accepted || !before.equals(rawState(game))) throw new IllegalStateException("Rejected choice changed native state");
+            } else if (!accepted) throw new IllegalStateException("Native action rejected: " + kind());
+            consume(cursor); return true;
+        }
         @Override public boolean priority(Game game) {
+            if (explicitPriority()) return explicitChoice(game);
             // XMage skips the attacker-selection callback when no creature can
             // attack. Still execute the scripted native eligibility probe before
             // synchronizing the empty declaration to the postcombat checkpoint.
@@ -232,6 +322,7 @@ public final class XMageAdapter {
             return false;
         }
         @Override public boolean playMana(Ability ability, ManaCost unpaid, String prompt, Game game) {
+            if (explicitPriority()) return false; // Only the already activated pool may pay.
             for (JsonElement id : next().getAsJsonArray("payment")) {
                 Permanent land = game.getPermanent(ids.get(id.getAsString()));
                 if (!land.isTapped()) {
@@ -275,7 +366,7 @@ public final class XMageAdapter {
             }
             if (!kind().equals("FinishBlocks")) throw new IllegalStateException("Missing FinishBlocks");
             consume(cursor);
-            collectAllocations(1-seat);
+            if (!explicitPriority()) collectAllocations(1-seat);
         }
 
         @Override public List<Integer> getMultiAmountWithIndividualConstraints(Outcome outcome,
@@ -328,7 +419,7 @@ public final class XMageAdapter {
             @Override public boolean requiresLayout() { return false; }
         });
         scenario = JsonParser.parseString(Files.readString(Path.of(args[0]))).getAsJsonObject();
-        if (scenario.get("version").getAsInt() != 1) throw new IllegalArgumentException("Protocol version");
+        if (scenario.get("version").getAsInt() != 1 && !explicitPriority()) throw new IllegalArgumentException("Protocol version");
         for (int p=0;p<2;p++) {
             Deque<JsonArray> queue=new ArrayDeque<>();
             for (JsonElement element:scenario.getAsJsonArray("actions")) {
@@ -344,9 +435,10 @@ public final class XMageAdapter {
                     super.fireEvent(event);
                     if (event.getType()==mage.game.events.GameEvent.EventType.COMBAT_DAMAGE_STEP_PRE) {
                         String step=getStep().getType()==PhaseStep.FIRST_COMBAT_DAMAGE ? "early" : "normal";
+                        if (explicitPriority() && allocationAction()) collectAllocations(seatOf(getActivePlayerId()));
                         if (damagePrefixes.containsKey(step) && sampledDamage.add(step)) {
                             Map<String,Object> state=rawState(this); state.put("action_prefix_length",damagePrefixes.get(step));
-                            state.put("before_damage",true); state.put("first_damage_step",step.equals("early")); checkpoints.add(state);
+                            state.put("before_damage",true); state.put("actor",seatOf(getActivePlayerId())); state.put("first_damage_step",step.equals("early")); checkpoints.add(state);
                         }
                     }
                 }

@@ -29,7 +29,7 @@ theorem effect_eligible {g id middle} (h : Composition.Effect g (.Attack id) mid
   exact ⟨q,eligible_set hq (by simpa [hid] using fresh.2),hqid,hl,ht,hs,fresh.1⟩
 
 theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none) (h : Prefix g ids last) :
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) (h : Prefix g ids last) :
     InterfaceSafety.Domain decks last ∧ last.phase = .Attack ∧ last.outcome = none ∧
     last.combat.val.map Combat.attacker = g.combat.val.map Combat.attacker ++ ids ∧
     EligibleIDs g ids := by
@@ -43,10 +43,13 @@ theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
     have phase : middle.phase = .Attack ∧ middle.outcome = none := by
       obtain ⟨n,p,board,combat,hn,hp',hid,hb,hc,rfl⟩ := effect
       exact ⟨hp,ho⟩
-    obtain ⟨hl,hlp,hlo,hcombat,hel⟩ := ih hs.2 phase.1 phase.2
+    have nextPoint : middle.priority_point = none := by
+      obtain ⟨n,p,board,combat,hn,hp',hid,hb,hc,rfl⟩ := effect
+      exact point
+    obtain ⟨hl,hlp,hlo,hcombat,hel⟩ := ih hs.2 phase.1 nextPoint phase.2
     have first : EligibleIDs g [id] := by
       obtain ⟨_,_,actions,hm,ha⟩ := hs.1.1.mp rfl
-      have hm' : actions = CombatAPI.attackMenu g := by simpa [InterfaceMenu.Menu,ho,hp] using hm
+      have hm' : actions = CombatAPI.attackMenu g := by simpa [InterfaceMenu.Menu,ho,hp,point] using hm
       rw [hm'] at ha
       have ha' : Action.Attack id ∈ CombatMenus.attacks g.combat.val (seat g).board.val := by
         simpa [CombatAPI.attackMenu] using ha
@@ -63,10 +66,10 @@ theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
       · exact effect_eligible effect hel x hx
 
 theorem distinct {decks g ids last} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none) (h : Prefix g ids last) : ids.Nodup := by
-  obtain ⟨hl,_,_,he,_⟩ := sound hg hp ho h
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) (h : Prefix g ids last) : ids.Nodup := by
+  obtain ⟨hl,_,_,he,_⟩ := sound hg hp point ho h
   have hn : (last.combat.val.map (fun x => x.attacker.val)).Nodup := by
-    rcases hl.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
+    rcases hl.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
     simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using h17
   have hn' : (last.combat.val.map Combat.attacker).Nodup := by
     apply List.Nodup.of_map (f := fun x : U8 => x.val)
@@ -75,7 +78,7 @@ theorem distinct {decks g ids last} (hg : InterfaceSafety.Domain decks g)
   exact (List.nodup_append.mp hn').2.1
 
 theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none)
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none)
     (ids : List U8) (hn : ids.Nodup) (he : EligibleIDs g ids) :
     ∃ last, Prefix g ids last := by
   induction ids generalizing g with
@@ -87,7 +90,7 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
       apply List.mem_append_left
       exact (CombatMenus.attack_mem _ _ _).mpr (by simpa using hel)
     obtain ⟨⟨result,middle⟩,hr,hok,hinv⟩ := InterfaceClone.returns
-      (CombatInvariant.attack_valid hg.state.toInv hp ho id hlegal)
+      (CombatInvariant.attack_valid hg.state.toInv hp point ho id hlegal)
     dsimp only at hok
     rw [hok] at hr
     have hs := Composition.step_refines hg g.actor (.Attack id)
@@ -107,29 +110,29 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
         exact hnd.1 (heq ▸ hnext)
       · have hne : next ≠ id := by intro eq; exact hnd.1 (eq ▸ hnext)
         simpa [hcombat,List.map_append,CombatAPI.newCombat,hqid,hne] using hfresh
-    obtain ⟨last,tail⟩ := ih hs.2 hp ho hnd.2 hremain
+    obtain ⟨last,tail⟩ := ih hs.2 hp point ho hnd.2 hremain
     exact ⟨last,.cons hr tail⟩
 
 /-- Exact choice-language equivalence, including empty declarations and every
 ordering. No duplicate or initially ineligible attacker can be introduced by
 incremental calls; every allowed complete set has a successful realization. -/
 theorem choices {decks g} (hg : InterfaceSafety.Domain decks g)
-    (hp : g.phase = .Attack) (ho : g.outcome = none) (ids : List U8) :
+    (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) (ids : List U8) :
     (∃ last, Prefix g ids last) ↔ ids.Nodup ∧ EligibleIDs g ids := by
   constructor
   · rintro ⟨last,h⟩
-    exact ⟨distinct hg hp ho h,(sound hg hp ho h).2.2.2.2⟩
-  · rintro ⟨hn,he⟩; exact complete hg hp ho ids hn he
+    exact ⟨distinct hg hp point ho h,(sound hg hp point ho h).2.2.2.2⟩
+  · rintro ⟨hn,he⟩; exact complete hg hp point ho ids hn he
 
 /-- The state invariant is established by the actual constructor and preserved
 through any earlier history, including rejected calls and either deck mirror. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
-      g.phase = .Attack → g.outcome = none → ∀ ids,
+      g.phase = .Attack → g.priority_point = none → g.outcome = none → ∀ ids,
         (∃ last, Prefix g ids last) ↔ ids.Nodup ∧ EligibleIDs g ids ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks past)
-  rintro g ⟨initial,hi,history,hg⟩ hp ho ids
-  exact choices hg hp ho ids
+  rintro g ⟨initial,hi,history,hg⟩ hp point ho ids
+  exact choices hg hp point ho ids
 
 end AttackBatch

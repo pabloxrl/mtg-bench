@@ -208,6 +208,25 @@ fn instants_are_available_in_every_priority_window_but_not_declarations() {
     }
 }
 #[test]
+fn lethal_player_damage_and_creature_damage_share_the_sba_check() {
+    let mut g = ready();
+    let target = creature(&mut g, Player::Two, "Ridgetop Raptor");
+    g.seats[0].hand = vec![card("Arc Trail")];
+    g.mana[0] = pay(2);
+    g.seats[1].life = 1;
+    cast(
+        &mut g,
+        "Arc Trail",
+        Targets::Two(Target::Player(Player::Two), target),
+    );
+    resolve(&mut g);
+    assert_eq!(g.outcome().unwrap().winner, Some(Player::One));
+    assert!(g.seats[1].graveyard.contains(&card("Ridgetop Raptor")));
+    assert!(!g.target_legal(target));
+    assert!(g.seats[0].graveyard.contains(&card("Arc Trail")));
+    assert!(g.legal_actions().is_empty());
+}
+#[test]
 fn spell_finishes_before_simultaneous_life_state_based_actions() {
     let mut g = ready();
     g.seats[0].hand = vec![card("Arc Trail")];

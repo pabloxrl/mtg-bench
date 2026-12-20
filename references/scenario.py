@@ -83,7 +83,10 @@ def compile_trace(name, states, actions):
                     entry['targets'] != targets(observed['targets'])):
                     raise ValueError('Stack identity ledger disagrees with Rust')
             result.update(stack=deepcopy(stack), mana=[pool['amounts'] for pool in state['mana']],
-                          priority_point=state['priority_point'], priority=deepcopy(state['priority']))
+                          priority_point=state['priority_point'], priority={
+                              'active': ['One', 'Two'].index(state['priority']['active']),
+                              'holder': ['One', 'Two'].index(state['priority']['holder']),
+                              'passed': state['priority']['passed']})
         return result
 
     scenario['checkpoints'].append(snapshot(states[0]))

@@ -1,0 +1,90 @@
+import ManaView
+
+open Aeneas Aeneas.Std mtg_engine
+namespace ManaSourceTransport
+open ManaView ManaObservation
+
+theorem eligible {g id r} (h : InteractionManaInvariant.Effect g id r) :
+    ∃ (n : Usize), n.val < (InteractionActivation.seat g).board.val.length ∧
+      Mana.availableAt (InteractionActivation.seat g).board.val n.val = true := by
+  obtain ⟨n,p,next,lookup,identity,available,pool,frame⟩ := h
+  refine ⟨n,(List.getElem?_eq_some_iff.mp lookup).1,?_⟩
+  change Option.any Mana.available ((InteractionActivation.seat g).board.val[n.val]?) = true
+  rw [lookup]
+  exact (InteractionDecisionProjection.available_iff _ _).mp available |>.1
+
+/-- Corresponding explicit activations may use different interchangeable source
+IDs. Both are actual legal-source effects and preserve the complete comparison
+relation, including the exact resulting colored pools and priority state. -/
+theorem activation {decks g h ga hb left right}
+    (domain : DeploymentInvariant.Inv decks g) (e : Same g h)
+    (a : InteractionManaInvariant.Effect g left ga)
+    (b : InteractionManaInvariant.Effect h right hb) : Same ga hb := by
+  obtain ⟨i,p,next,lookup,identity,available,amounts,frame⟩ := a
+  obtain ⟨j,q,next',lookup',identity',available',amounts',frame'⟩ := b
+  have bounds := (List.getElem?_eq_some_iff.mp lookup).1
+  have bounds' := (List.getElem?_eq_some_iff.mp lookup').1
+  have flag : Mana.available p = true := ((InteractionDecisionProjection.available_iff _ _).mp available).1
+  have flag' : Mana.available q = true := ((InteractionDecisionProjection.available_iff _ _).mp available').1
+  have source : Mana.availableAt (InteractionActivation.seat g).board.val i.val = true := by
+    change Option.any Mana.available ((InteractionActivation.seat g).board.val[i.val]?) = true
+    rw [lookup]; exact flag
+  have source' : Mana.availableAt (InteractionActivation.seat h).board.val j.val = true := by
+    change Option.any Mana.available ((InteractionActivation.seat h).board.val[j.val]?) = true
+    rw [lookup']; exact flag'
+  have mono := actor_monocolor domain
+  have other := monocolor_transport (e.boards g.actor) _ mono
+  have belongs : p ∈ ManaGame.boardAt g g.actor := by
+    simpa [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+      DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using List.mem_of_getElem? lookup
+  have kind := mono_kind mono p belongs flag
+  have member : q ∈ ManaGame.boardAt h g.actor := by
+    rw [e.actor]
+    simpa [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+      DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using List.mem_of_getElem? lookup'
+  have kind' := mono_kind other q member flag'
+  have pools : next = next' := by
+    apply InteractionPaymentComplete.amounts_injective
+    rw [amounts,amounts',kind,kind',pool_same e]
+  have before : Equivalent (InteractionActivation.seat g).board.val (InteractionActivation.seat h).board.val := by
+    have relation := e.boards g.actor
+    have actors := e.actor
+    cases ga : g.actor <;> cases hb : h.actor <;>
+      simp_all [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+        InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player]
+  have equivalent : Equivalent
+      (Deployment.tapped (InteractionActivation.seat g).board.val [i.val])
+      (Deployment.tapped (InteractionActivation.seat h).board.val [j.val]) := by
+    have selected : ∀ n ∈ [i.val], n < (InteractionActivation.seat g).board.val.length ∧
+        Mana.availableAt (InteractionActivation.seat g).board.val n = true := by
+      intro n member; simpa using List.mem_singleton.mp member ▸ And.intro bounds source
+    have selected' : ∀ n ∈ [j.val], n < (InteractionActivation.seat h).board.val.length ∧
+        Mana.availableAt (InteractionActivation.seat h).board.val n = true := by
+      intro n member; simpa using List.mem_singleton.mp member ▸ And.intro bounds' source'
+    constructor
+    · rw [tapped_board _ _ selected,tapped_board _ _ selected']
+      exact before.1
+    · rw [ManaGame.ready_tapped _ _ (by simp) selected,ManaGame.ready_tapped _ _ (by simp) selected']
+      rw [before.2]
+      rfl
+  rw [frame,frame']
+  refine {
+    actor := e.actor,active := e.active,turn := e.turn,phase := e.phase,rng := e.rng,
+    nextId := e.nextId,land := e.land,combat := e.combat,kept := e.kept,
+    declarations := e.declarations,mulligans := e.mulligans,bottom := e.bottom,outcome := e.outcome,
+    first_step := e.first_step,early := e.early,priority_point := e.priority_point,
+    priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := e.stack,
+    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_}
+  all_goals
+    intro player
+    have life := e.life player
+    have hand := e.hand player
+    have library := e.library player
+    have grave := e.graveyard player
+    have board := e.boards player
+    cases actor : g.actor <;> cases player <;>
+      simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,InteractionActivation.seat,
+        Deployment.tapSeat,TwoDeck.atPlayer,TwoDeck.player,OpeningTransition.actorIndex,
+        Array.set_val_eq,← e.actor]
+
+end ManaSourceTransport

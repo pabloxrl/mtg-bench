@@ -25,10 +25,26 @@ public final class ForgeAdapter {
     static JsonObject scenario;
     static Game game;
     static int cursor, callbacks;
+    static boolean explicitPriority() { return scenario.get("version").getAsInt()==2; }
+    static final byte[] MANA_COLORS = {MagicColor.WHITE,MagicColor.BLUE,MagicColor.BLACK,
+        MagicColor.RED,MagicColor.GREEN,MagicColor.COLORLESS};
+    static List<Integer> manaPool(Player player) {
+        List<Integer> result=new ArrayList<>();
+        for (byte color:MANA_COLORS) result.add(player.getManaPool().getAmountOfColor(color));
+        return result;
+    }
+    static Map<String,Object> target(GameObject target) {
+        if (target instanceof Player) return Map.of("player",((Player)target).getId());
+        if (target instanceof Card) return Map.of("card",stable((Card)target));
+        throw new UnsupportedOperationException("Unsupported stack target: " + target);
+    }
     static final Map<String,Integer> damagePrefixes = new HashMap<>();
     static final Set<String> sampledDamage = new HashSet<>();
     static final Map<String,Map<String,Map<String,Integer>>> stepAllocations = new HashMap<>();
-    static boolean allocationAction() { return kind().equals("Assign") || kind().equals("AssignPlayer"); }
+    static boolean allocationAction() {
+        return cursor < scenario.getAsJsonArray("actions").size()
+            && (kind().equals("Assign") || kind().equals("AssignPlayer"));
+    }
     static void collectAllocations(int attackerSeat) {
         stepAllocations.clear(); damagePrefixes.clear(); sampledDamage.clear();
         while (cursor<scenario.getAsJsonArray("actions").size() && allocationAction()) {
@@ -106,7 +122,33 @@ public final class ForgeAdapter {
             relation.put("attacker",stable(attacker)); relation.put("blockers",pile(game.getCombat().getBlockers(attacker)));
             relation.put("blocked",game.getCombat().isBlocked(attacker)); relations.add(relation);
         }
-        state.put("combat",relations); return state;
+        state.put("combat",relations);
+        if (explicitPriority()) {
+            Player deciding=game.getPhaseHandler().getPriorityPlayer();
+            int holder=deciding==null ? 0 : deciding.getId();
+            state.put("actor",holder);
+            try {
+                var field=game.getPhaseHandler().getClass().getDeclaredField("pFirstPriority");
+                field.setAccessible(true);
+                Player first=(Player)field.get(game.getPhaseHandler());
+                state.put("priority",Map.of("active",state.get("active"),"holder",holder,
+                    "passed",first!=null && deciding!=first));
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Pinned native priority round unavailable",error);
+            }
+            state.put("mana",game.getRegisteredPlayers().stream().map(ForgeAdapter::manaPool).toList());
+            List<Object> stack=new ArrayList<>();
+            for (SpellAbilityStackInstance item:game.getStack()) {
+                SpellAbility sa=item.getSpellAbility();
+                List<Object> targets=new ArrayList<>();
+                for (SpellAbility part=sa;part!=null;part=part.getSubAbility())
+                    for (GameObject t:part.getTargets()) targets.add(target(t));
+                stack.add(Map.of("card",stable(sa.getHostCard()),"controller",sa.getActivatingPlayer().getId(),"targets",targets));
+            }
+            Collections.reverse(stack); // Native stack iteration starts at the top.
+            state.put("stack",stack);
+        }
+        return state;
     }
     static class Lobby extends LobbyPlayer implements IGameEntitiesFactory {
         final int seat;
@@ -150,7 +192,80 @@ public final class ForgeAdapter {
             }
             return result;
         }
+        int targetIndex;
+        List<SpellAbility> explicitChoice() {
+            if (++callbacks>100000) throw new IllegalStateException("Priority callback limit");
+            // Preserve declaration-time eligibility probes when native selection is skipped.
+            if (game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_ATTACKERS) &&
+                kind().equals("Attack") && next().has("expect") && !CombatUtil.canAttack(player)) {
+                Map<String,Object> before=rawState();
+                Card attacker=card(next().get("card").getAsString());
+                if (next().get("player").getAsInt()!=seat ||
+                    CombatUtil.canAttack(attacker,game.getPlayers().get(1-seat)) || !before.equals(rawState()))
+                    throw new IllegalStateException("Skipped declaration probe accepted or changed state");
+                consume(cursor);
+            }
+            if (game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_ATTACKERS) && kind().equals("FinishAttacks") &&
+                game.getCombat().getAttackers().isEmpty() && !CombatUtil.canAttack(player)) consume(cursor);
+            if (game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS) &&
+                kind().equals("Block") && next().has("expect")) {
+                Player defender=game.getPlayers().get(next().get("player").getAsInt());
+                if (!CombatUtil.canBlock(defender,game.getCombat())) {
+                    Map<String,Object> before=rawState();
+                    Card blocker=card(next().get("blocker").getAsString());
+                    Card attacker=card(next().get("attacker").getAsString());
+                    if (blocker.getController()!=defender ||
+                        CombatUtil.canBlock(attacker,blocker,game.getCombat()) || !before.equals(rawState()))
+                        throw new IllegalStateException("Skipped blocker probe accepted or changed state");
+                    consume(cursor);
+                }
+            }
+            if (game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS) && kind().equals("FinishBlocks")) {
+                Player defender=game.getPlayers().get(next().get("player").getAsInt());
+                if (!CombatUtil.canBlock(defender,game.getCombat())) consume(cursor);
+            }
+            checkpoints.add(rawState());
+            if (next().get("player").getAsInt()!=seat) throw new IllegalStateException("Wrong native priority holder at " + game.getPhaseHandler().getPhase());
+            if (kind().equals("Pass")) { consume(cursor); return null; }
+            if (kind().equals("Concede")) { player.concede(); consume(cursor); return null; }
+            Card c=card(next().get("card").getAsString());
+            SpellAbility chosen=null;
+            if (kind().equals("PlayLand")) chosen=new LandAbility(c,c.getCurrentState());
+            else if (kind().equals("ActivateMana")) {
+                if (c.getManaAbilities().size()!=1) throw new UnsupportedOperationException("Ambiguous mana ability");
+                chosen=c.getManaAbilities().get(0);
+            } else if (kind().equals("CastPaid") || kind().equals("CastTargeted")) {
+                for (SpellAbility sa:c.getSpellAbilities()) if (sa.isSpell()) {
+                    if (chosen!=null) throw new UnsupportedOperationException("Ambiguous spell mode");
+                    chosen=sa;
+                }
+            } else throw new UnsupportedOperationException("Unexpected priority action " + kind());
+            if (chosen==null) throw new IllegalStateException("Missing native ability");
+            chosen.setActivatingPlayer(player); targetIndex=0;
+            if (next().has("expect")) {
+                Map<String,Object> before=rawState();
+                boolean accepted=chosen.canPlay() && PlaySpellAbility.playSpellAbility(this,player,chosen);
+                if (accepted || !before.equals(rawState())) throw new IllegalStateException("Rejected choice changed native state");
+                consume(cursor); return explicitChoice();
+            }
+            if (!chosen.canPlay()) throw new IllegalStateException("Native ability not playable: " + kind());
+            return List.of(chosen);
+        }
+        @Override public boolean chooseTargetsFor(SpellAbility sa) {
+            if (!explicitPriority() || !kind().equals("CastTargeted"))
+                throw new UnsupportedOperationException("Unscripted target choice");
+            JsonArray targets=next().getAsJsonArray("targets");
+            if (targetIndex>=targets.size()) throw new IllegalStateException("Missing target choice");
+            JsonObject specified=targets.get(targetIndex++).getAsJsonObject();
+            GameObject chosen=specified.has("player") ? game.getPlayers().get(specified.get("player").getAsInt())
+                : card(specified.get("card").getAsString());
+            if (!sa.canTarget(chosen)) return false;
+            if (chosen instanceof Player) sa.getTargets().add((Player)chosen);
+            else sa.getTargets().add((Card)chosen);
+            return true;
+        }
         @Override public List<SpellAbility> chooseSpellAbilityToPlay() {
+            if (explicitPriority()) return explicitChoice();
             // Native empty combat can skip declareAttackers entirely. Probe its
             // eligibility API before advancing the explicit empty declaration.
             if (game.getStack().isEmpty() && game.getPhaseHandler().getPlayerTurn()==player &&
@@ -218,6 +333,22 @@ public final class ForgeAdapter {
             };
         }
         @Override public boolean payManaCost(ManaCost cost,CostPartMana part,SpellAbility sa,String prompt,ManaConversionMatrix matrix,boolean effect) {
+            if (explicitPriority()) {
+                ManaCostBeingPaid remaining=new ManaCostBeingPaid(cost);
+                if (cost.isZero()) return true; // Basic-land mana abilities have no mana cost.
+                JsonArray payment=next().getAsJsonArray("payment");
+                List<Mana> selected=new ArrayList<>();
+                for (int color=0;color<MANA_COLORS.length;color++) {
+                    int count=payment.get(color).getAsInt();
+                    for (Mana mana:player.getManaPool())
+                        if (count>0 && mana.getColor()==MANA_COLORS[color]) { selected.add(mana); count--; }
+                    if (count!=0) return false;
+                }
+                // The native payer decides which cost shard each explicitly selected unit pays.
+                for (Mana mana:selected)
+                    if (!player.getManaPool().tryPayCostWithMana(sa,remaining,mana,false)) return false;
+                return remaining.isPaid();
+            }
             if (!cost.isZero()) {
                 for (JsonElement id:next().getAsJsonArray("payment")) {
                     Card land=card(id.getAsString());
@@ -264,14 +395,15 @@ public final class ForgeAdapter {
                 combat.addBlocker(attacker,blocker); consume(cursor);
             }
             if (!kind().equals("FinishBlocks")) throw new IllegalStateException("Missing FinishBlocks"); consume(cursor);
-            collectAllocations(1-seat);
+            if (!explicitPriority()) collectAllocations(1-seat);
         }
 
         @Override public Map<Card,Integer> assignCombatDamage(Card attacker,CardCollectionView blockers,CardCollectionView remaining,int damage,GameEntity defender,boolean override) {
             String step=game.getPhaseHandler().is(PhaseType.COMBAT_FIRST_STRIKE_DAMAGE) ? "early" : "normal";
+            if (explicitPriority() && allocationAction()) collectAllocations(seat);
             if (damagePrefixes.containsKey(step) && sampledDamage.add(step)) {
                 Map<String,Object> state=rawState(); state.put("action_prefix_length",damagePrefixes.get(step));
-                state.put("before_damage",true); state.put("first_damage_step",step.equals("early")); checkpoints.add(state);
+                state.put("before_damage",true); state.put("actor",seat); state.put("first_damage_step",step.equals("early")); checkpoints.add(state);
             }
             Map<Card,Integer> result=new LinkedHashMap<>();
             if (blockers.isEmpty()) { result.put(null,damage); return result; }
@@ -311,7 +443,7 @@ public final class ForgeAdapter {
     public static void main(String[] args) throws Exception {
         PrintStream protocol=System.out; System.setOut(System.err);
         scenario=JsonParser.parseString(Files.readString(Path.of(args[0]))).getAsJsonObject();
-        if (scenario.get("version").getAsInt()!=1) throw new IllegalArgumentException("Protocol version");
+        if (scenario.get("version").getAsInt()!=1 && !explicitPriority()) throw new IllegalArgumentException("Protocol version");
         for (int p=0;p<2;p++) {
             Deque<JsonArray> queue=new ArrayDeque<>();
             for (JsonElement element:scenario.getAsJsonArray("actions")) {

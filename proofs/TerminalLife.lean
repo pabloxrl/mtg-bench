@@ -47,32 +47,35 @@ theorem resolution {g r} (h : CombatResolution.Effect g r) : Step g r := by
     omega
   simp only [Step,he]
 
-/-- Each resolved step has its own signed terminal check. A terminal early step
-    ends combat; survivors proceed to normal-step choices or resolution. -/
+/-- Each resolved step performs its signed terminal check, then either ends
+combat or opens its actual response window after resetting survivor allocations. -/
 inductive Audited (g : Game) : Game → Prop where
   | pending : Audited g g
-  | normal (first) : Step g first → Audited g (AdvancedClock.finish first)
-  | early_terminal (first) : Step g first → first.outcome ≠ none → Audited g (AdvancedClock.finish first)
-  | early_pending (first second) : Step g first → first.outcome = none →
-      AdvancedAdvance.Pruned first second → Audited g second
-  | early_normal (first second last) : Step g first → first.outcome = none →
-      AdvancedAdvance.Pruned first second → Step second last → Audited g (AdvancedClock.finish last)
+  | terminal (resolved) : Step g resolved → resolved.outcome ≠ none →
+      Audited g (InteractionCombatAdvance.finished resolved)
+  | normal (resolved pruned) : Step g resolved → resolved.outcome = none →
+      AdvancedAdvance.Pruned resolved pruned →
+      Audited g (InteractionCombatAdvance.opened pruned .AfterDamage)
+  | early (resolved pruned) : Step g resolved → resolved.outcome = none →
+      AdvancedAdvance.Pruned resolved pruned →
+      Audited g (InteractionCombatAdvance.opened pruned .AfterFirstDamage)
 
 theorem advance {g r} (h : AdvancedAdvance.Transition g r) : Audited g r := by
   cases h with
   | pending => exact .pending
-  | normal first _ _ he => exact .normal first (resolution he)
-  | early_terminal first _ _ he ho => exact .early_terminal first (resolution he) ho
-  | early_pending first second _ _ _ he ho hr _ => exact .early_pending first _ (resolution he) ho hr
-  | early_normal first second last _ _ he ho hr _ hl => exact .early_normal first second last (resolution he) ho hr (resolution hl)
+  | terminal resolved hn effect over => exact .terminal resolved (resolution effect) over
+  | normal resolved pruned hn effect live normal frame retained =>
+    exact .normal resolved pruned (resolution effect) live ⟨frame,retained⟩
+  | early resolved pruned hn effect live first frame retained =>
+    exact .early resolved pruned (resolution effect) live ⟨frame,retained⟩
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
-      g.phase = .Damage → g.outcome = none → Game.advance_damage g ⦃ r => Audited g r ⦄ ⦄ := by
+      g.phase = .Damage → g.priority_point = none → g.outcome = none → Game.advance_damage g ⦃ r => Audited g r ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks past)
-  rintro g ⟨initial,hi,history,hg⟩ hp ho
-  apply WP.spec_mono (AdvancedAdvance.advance g (AdvancedGameDomain.domain hg.state.toInv hp))
+  rintro g ⟨initial,hi,history,hg⟩ hp point ho
+  apply WP.spec_mono (AdvancedAdvance.advance g (AdvancedGameDomain.domain hg.state.toInv hp point))
   exact fun r hr => advance hr.1
 
 end TerminalLife

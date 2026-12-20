@@ -16,6 +16,27 @@ def coverage(scenario):
     states = scenario['checkpoints']
     for index, action in enumerate(scenario['actions']):
         before, after = states[index:index+2]
+        if scenario.get('version') == 2:
+            if action['kind'] == 'ActivateMana':
+                seen.add('explicit-mana-activation')
+            if action['kind'] in ('CastPaid', 'CastTargeted') and action.get('expect') != 'rejected':
+                seen.add('spell-announcement')
+                if before['stack']:
+                    seen.add('stack-response')
+                if action.get('targets'):
+                    seen.add('targets-at-announcement')
+            if len(after['stack']) < len(before['stack']):
+                seen.add('lifo-resolution')
+                targets = before['stack'][-1]['targets']
+                live = {c['id'] for board in before['boards'] for c in board}
+                legal = sum('player' in target or target['card'] in live for target in targets)
+                if targets and legal == 0:
+                    seen.add('all-targets-illegal')
+                elif 0 < legal < len(targets):
+                    seen.add('partially-legal-targets')
+            if action['kind'] == 'Pass' and before['priority']['passed'] and not before['stack']:
+                if any(sum(pool) for pool in before['mana']) and not any(sum(pool) for pool in after['mana']):
+                    seen.add('mana-pool-expiration')
         if action['kind'] == 'Attack' and action.get('expect') != 'rejected':
             name = scenario['cards'][action['card']]
             keywords = _CARD_KEYWORDS[name]
@@ -90,10 +111,11 @@ def coverage(scenario):
             seen.add('explicit-mulligan-permutations')
         if action['kind'] == 'Bottom':
             seen.add('mulligan-bottom')
-        if action['kind'] == 'Cast' and action.get('payment'):
+        if action['kind'] in ('Cast', 'CastPaid', 'CastTargeted') and action.get('payment'):
             seen.add('explicit-colored-payment')
         if action.get('expect') == 'rejected':
-            seen.add({'PlayLand': 'land-limit-rejection', 'Cast': 'unaffordable-cast-rejection',
+            seen.add({'PlayLand': 'land-limit-rejection', 'Cast': 'unaffordable-cast-rejection', 'CastPaid': 'unaffordable-cast-rejection',
+                      'CastTargeted': 'unaffordable-cast-rejection',
                       'Attack': 'sick-attack-rejection', 'Block': 'flying-block-rejection'}[action['kind']])
         if action['kind'] == 'Discard':
             seen.add('cleanup-discard')

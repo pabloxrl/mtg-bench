@@ -12,33 +12,19 @@ theorem concede {g h a b} (e : Same g h)
   rw [ha,hb]
   exact {e with outcome := by simp only [e.actor]}
 
+theorem opened {g h} (e : Same g h) (point : PriorityPoint) :
+    Same (InteractionCombatAdvance.opened g point) (InteractionCombatAdvance.opened h point) :=
+  {e with
+    actor := e.active, priority_point := rfl,
+    priority := by simp only [InteractionCombatAdvance.opened,e.active]}
+
 theorem finish_attacks {g h a b} (e : Same g h)
     (ha : Composition.Effect g .FinishAttacks a) (hb : Composition.Effect h .FinishAttacks b) : Same a b := by
-  simp only [Composition.Effect] at ha hb
-  by_cases hempty : g.combat.val = []
-  · have hempty' : h.combat.val = [] := by simpa only [e.combat] using hempty
-    simp only [hempty,↓reduceIte] at ha
-    simp only [hempty',↓reduceIte] at hb
-    rw [ha,hb]
-    exact phase e .Main2
-  · have hempty' : h.combat.val ≠ [] := by simpa only [e.combat] using hempty
-    simp only [hempty,↓reduceIte] at ha
-    simp only [hempty',↓reduceIte] at hb
-    rw [ha,hb]
-    exact {e with phase := rfl,actor := by simp only [e.active]}
+  rw [ha,hb]
+  exact opened e .AfterAttackers
 
-theorem pass {g h a b} (e : Same g h)
-    (ha : Composition.Effect g .Pass a) (hb : Composition.Effect h .Pass b) : Same a b := by
-  simp only [Composition.Effect] at ha hb
-  rw [← e.phase] at hb
-  split at ha
-  · rename_i hmain
-    simp only [hmain,↓reduceIte] at hb
-    rw [ha,hb]
-    exact phase e .Attack
-  · rename_i hmain
-    simp only [hmain,↓reduceIte] at hb
-    exact ManaCleanup.cleanup (phase e .Cleanup) ha hb
+-- The actual two-pass transition is compared after combat and stack resolution
+-- in ManaPriorityTransport, which depends on the boundary helpers here.
 
 theorem discarded {g h : Game} (e : Same g h) (hand grave : alloc.vec.Vec cards.Card) :
     Same (TurnAPI.discarded g hand grave) (TurnAPI.discarded h hand grave) := by
@@ -58,6 +44,10 @@ theorem discarded {g h : Game} (e : Same g h) (hand grave : alloc.vec.Vec cards.
   · exact e.outcome
   all_goals try exact e.first_step
   all_goals try exact e.early
+  all_goals try exact e.priority_point
+  all_goals try exact e.priority
+  all_goals try exact e.mana
+  all_goals try exact e.stack
   all_goals
     intro p
     have hl := e.life p
@@ -67,7 +57,7 @@ theorem discarded {g h : Game} (e : Same g h) (hand grave : alloc.vec.Vec cards.
     have hb := e.boards p
     have ha := e.actor
     cases hgactor : g.actor <;> cases hhactor : h.actor <;> cases p <;>
-      simp_all [TurnAPI.discarded,TurnCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
+      simp_all [TurnAPI.discarded,TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
         OpeningTransition.actorIndex,Array.set_val_eq,DeploymentAPI.seat,
         OpeningRound.get,OpeningTransition.actorFin,Equivalent]
 

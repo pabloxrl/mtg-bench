@@ -47,6 +47,8 @@ def output (g : Game) (s0 s1 next : Seat) (turn : U16) (outcome : Option Outcome
     turn
     phase := .Main1
     land_played := false
+    priority_point := some .Upkeep
+    priority := ⟨Foundation.other g.active,Foundation.other g.active,false⟩
     outcome }
 
 set_option maxHeartbeats 2000000 in
@@ -76,13 +78,17 @@ theorem outputs {g h} (e : State g h) {s0 s1 t0 t1 n m turn turn' outcome outcom
   · intro p; exact (hs p).board
   · exact e.first_step
   · exact e.early
+  · rfl
+  · simp only [output,e.active]
+  · exact e.mana
+  · exact e.stack
 
 set_option maxHeartbeats 3000000 in
 theorem cleanup {g h a b} (e : State g h)
     (ha : TurnCleanup.Effect g a) (hb : TurnCleanup.Effect h b) : State a b := by
   have hhand : (TurnCleanup.seatAt g g.active).hand = (TurnCleanup.seatAt h h.active).hand := by
     rw [← e.active]; exact e.hand g.active
-  unfold TurnCleanup.Effect at ha hb
+  unfold TurnCleanup.Effect InteractionCleanup.Effect at ha hb
   rw [← hhand] at hb
   split at ha
   · rename_i hlarge
@@ -91,8 +97,8 @@ theorem cleanup {g h a b} (e : State g h)
     exact e
   · rename_i hsmall
     simp only [hsmall,↓reduceIte] at hb
-    obtain ⟨s0,s1,n,liba,handa,ta,h0,h1,hn,ht,ha⟩ := ha
-    obtain ⟨t0,t1,m,libb,handb,tb,k0,k1,km,kt,hb⟩ := hb
+    obtain ⟨s0,s1,n,ta,h0,h1,hn,ht,ha⟩ := ha
+    obtain ⟨t0,t1,m,tb,k0,k1,km,kt,hb⟩ := hb
     have e0 : Seats s0 t0 := cleared (seats e .One) h0 k0
     have e1 : Seats s1 t1 := cleared (seats e .Two) h1 k1
     have en : Seats n m := by
@@ -100,30 +106,7 @@ theorem cleanup {g h a b} (e : State g h)
       rw [← e.active]
       split <;> assumption
     have et : ta = tb := by apply UScalar.eq_of_val_eq; rw [ht,kt,e.turn]
-    have finish (hla : liba = libb) (hha : handa = handb) (oa ob : Option Outcome) (heo : oa = ob) :
-        State (output g s0 s1 {n with library := liba,hand := handa} ta oa)
-          (output h t0 t1 {m with library := libb,hand := handb} tb ob) := by
-      apply outputs e e0 e1 _ et heo
-      exact ⟨en.life,hha,hla,en.graveyard,en.board⟩
-    rcases ha with ⟨hena,hla,hha,rfl⟩ | ⟨ca,hla,hha,rfl⟩
-    · rcases hb with ⟨henb,hlb,hhb,rfl⟩ | ⟨cb,hlb,hhb,rfl⟩
-      · apply finish
-        · apply alloc.vec.Vec.ext; rw [hla,hlb]
-        · rw [hha,hhb,en.hand]
-        · simp only [e.active]
-      · have he := hena
-        rw [en.library,← hlb] at he
-        simp at he
-    · rcases hb with ⟨henb,hlb,hhb,rfl⟩ | ⟨cb,hlb,hhb,rfl⟩
-      · have he := henb
-        rw [← en.library,← hla] at he
-        simp at he
-      · have he : liba.val ++ [ca] = libb.val ++ [cb] := by rw [hla,hlb,en.library]
-        have hlists := List.append_inj' he (by simp)
-        have hc : ca = cb := by simpa using hlists.2
-        apply finish
-        · apply alloc.vec.Vec.ext; exact hlists.1
-        · apply alloc.vec.Vec.ext; rw [hha,hhb,en.hand,hc]
-        · exact e.outcome
+    rw [ha,hb]
+    exact outputs e e0 e1 en et e.outcome
 
 end ManaOrderCleanup

@@ -42,7 +42,7 @@ Composition.initialized_history
 Composition.initialized_observation
 Composition.observation_refines
 Composition.step_refines
-Deployment.tap_payment_refines
+Deployment.activate_mana_refines
 DeploymentAPI.cast_creature
 DeploymentAPI.cast_rejected
 DeploymentAPI.illegal_unchanged

@@ -16,7 +16,7 @@ args = parser.parse_args()
 
 registry = json.loads(Path('proofs/coverage.json').read_text())
 assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
-assert registry['scope'] == 'nine fixed forty-card constructors; all 81 ordered pairings; 34 approved definitions; flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch, lifelink and the Forest-conditioned graveyard trample grant'
+assert registry['scope'] == 'ten fixed forty-card constructors including internal StackFixture; all 100 ordered compositions; 37 approved definitions; supported combat keywords, explicit priority, LIFO stack, targeted damage and six-color mana payment'
 assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
 assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
 actual = {x['rust']: x['generated'] for x in inventory()}
@@ -69,7 +69,10 @@ print(f'coverage: {len(actual)} Rust symbols, {len(registry["rules"])} rules, {l
 # Span membership also catches new private helpers accidentally left outside roots.
 lean = Path('proofs/generated/MtgEngine.lean').read_text()
 spans = {(p, int(line)) for p, line in re.findall(r"Source: '(crates/[^']+)', lines (\d+):", lean)}
+# Historical replay expansion only chooses calls; Game.apply validates each call.
+# Like bot and text parsing, this compatibility adapter is tested, not refined.
 excluded = {('crates/engine/src/lib.rs', 'bot'),
+            ('crates/engine/src/lib.rs', 'legacy_action_sequences'),
             ('crates/engine/src/cards.rs', 'parse'), ('crates/engine/src/cards.rs', 'named')}
 # Explicit ingestion/compiler boundary: these functions cannot construct game handles.
 excluded.update(('crates/engine/src/registry.rs', name) for name in (

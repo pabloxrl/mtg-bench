@@ -6,13 +6,15 @@ import subprocess
 import tempfile
 
 
-def patched_classes(root, cache, pin, javac, classpath):
+def patched_classes(root, cache, pin, javac, classpath, engine="xmage"):
     patches = pin.get('patches', [])
     if not patches:
         return None
-    target = cache / 'xmage-patched-classes'
+    if engine not in ('xmage', 'forge'):
+        raise ValueError('Unknown reference source')
+    target = cache / f'{engine}-patched-classes'
     target.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='mtg-xmage-patch-') as temporary:
+    with tempfile.TemporaryDirectory(prefix=f'mtg-{engine}-patch-') as temporary:
         work = Path(temporary)
         for patch in patches:
             patch_path = root / patch['path']
@@ -20,7 +22,7 @@ def patched_classes(root, cache, pin, javac, classpath):
                 raise ValueError(f'Upstream patch checksum mismatch: {patch_path}')
             source = work / patch['source']
             source.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(root / 'third_party/xmage' / patch['source'], source)
+            shutil.copyfile(root / 'third_party' / engine / patch['source'], source)
             subprocess.run(['git', 'apply', '--check', str(patch_path)], cwd=work, check=True)
             subprocess.run(['git', 'apply', str(patch_path)], cwd=work, check=True)
         subprocess.run([str(javac), '-cp', classpath, '-d', str(target),

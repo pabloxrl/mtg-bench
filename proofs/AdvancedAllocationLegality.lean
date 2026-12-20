@@ -1,5 +1,5 @@
 import Composition
-import AdvancedAllocationComplete
+import AdvancedAllocationZeros
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedAllocationLegality
@@ -78,15 +78,15 @@ theorem finish (g : Game) : PlayerSafe (AdvancedClock.finish g) := by
 theorem advance {g r} (h : PlayerSafe g) (he : AdvancedAdvance.Transition g r) : PlayerSafe r := by
   cases he with
   | pending => exact h
-  | normal | early_terminal | early_normal => exact finish _
-  | early_pending first second i hn hf he ho hr hp =>
-    apply zero
-    intro c hc
-    exact (AdvancedAllocationTargets.pruned_zero hr c hc).2
+  | terminal => exact zero (AdvancedAllocationZeros.finished _)
+  | normal resolved pruned hn effect live normal frame retained =>
+    exact zero (AdvancedAllocationZeros.entries retained)
+  | early resolved pruned hn effect live first frame retained =>
+    exact zero (AdvancedAllocationZeros.entries retained)
 
 theorem non_damage_zero_pure {decks s} (h : TwoDeck.Valid decks s)
     (hp : s.phase ≠ .damage) (c : TwoDeck.Combat) (hc : c ∈ s.combat) : c.assignedPlayer = 0 := by
-  rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,h12,h13,_,_,h16,_,_,h19,_,_⟩
+  rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_,h12,h13,_,_,_,_,_,h16,_,_,h19,_,_⟩
   cases hs : s.phase with
   | mulligan => rw [(h12 hs).2.2.2.2] at hc; contradiction
   | bottom => rw [(h13 hs).2.2.2] at hc; contradiction
@@ -104,7 +104,9 @@ theorem non_damage {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase ≠
     cases hs : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
   exact non_damage_zero_pure h.valid hpure (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
 
-def ZeroFace (g : Game) : Prop := ∀ c ∈ g.combat.val, c.assigned_player.val = 0
+abbrev ZeroFace := AdvancedAllocationZeros.ZeroFace
+
+def Invariant (g : Game) : Prop := PlayerSafe g ∧ (InteractionInvariant.HasPriority g → ZeroFace g)
 
 theorem non_damage_zero {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase ≠ .Damage) : ZeroFace g := by
   intro c hc
@@ -112,80 +114,12 @@ theorem non_damage_zero {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phas
     cases hs : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
   exact non_damage_zero_pure h.valid hpure (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
 
-def Ordinary : Action → Prop
-  | .Assign _ _ | .AssignPlayer _ | .FinishBlocks | .Concede => False
-  | _ => True
-
-theorem advance_opening (g : Game) : (Mulligan.advanceGame g).combat = g.combat := by
-  unfold Mulligan.advanceGame
-  split_ifs <;> rfl
-
-theorem declaration_combat {g r m} (he : OpeningTransition.DeclarationEffect g m r) : r.combat = g.combat := by
-  unfold OpeningTransition.DeclarationEffect at he
-  dsimp only at he
-  split at he
-  · rw [he]; rfl
-  · obtain ⟨ss,rr,kk,mm,bb,_,rfl⟩ := he
-    exact advance_opening _
-
-theorem cleanup_combat {g r} (he : TurnCleanup.Effect g r) : r.combat = g.combat := by
-  unfold TurnCleanup.Effect at he
-  split at he
-  · rw [he]
-  · obtain ⟨s0,s1,ready,library,hand,turn,_,_,_,_,he⟩ := he
-    rcases he with ⟨_,_,_,rfl⟩ | ⟨c,_,_,rfl⟩ <;> rfl
-
-theorem ordinary_zero {g a r} (hz : ZeroFace g) (hn : Ordinary a)
-    (he : Composition.Effect g a r) : ZeroFace r := by
-  cases a with
-  | Assign _ _ | AssignPlayer _ | FinishBlocks | Concede => contradiction
-  | Keep | Mulligan => intro c hc; rw [declaration_combat he.1] at hc; exact hz c hc
-  | Bottom i =>
-    obtain ⟨hand,library,b,_,_,_,rfl⟩ := he
-    intro c hc
-    rw [advance_opening] at hc
-    exact hz c hc
-  | PlayLand i =>
-    obtain ⟨hand,board,next,_,_,_,rfl⟩ := he
-    exact hz
-  | Cast i =>
-    obtain ⟨ids,_,hand,board,next,_,_,_,rfl⟩ := he
-    exact hz
-  | Pass =>
-    simp only [Composition.Effect] at he
-    split at he
-    · rw [he]; exact hz
-    · intro c hc; rw [cleanup_combat he] at hc; exact hz c hc
-  | FinishAttacks =>
-    simp only [Composition.Effect] at he
-    split at he <;> rw [he] <;> exact hz
-  | Attack id =>
-    obtain ⟨n,p,board,combat,_,_,_,_,hcombat,rfl⟩ := he
-    intro c hc
-    change c ∈ combat.val at hc
-    rw [hcombat] at hc
-    rcases List.mem_append.mp hc with hc | hc
-    · exact hz c hc
-    · simp only [List.mem_singleton] at hc
-      rw [hc]; rfl
-  | Block blocker attacker =>
-    obtain ⟨n,c,blockers,assigned,combat,_,hc,_,_,_,hcombat,rfl⟩ := he
-    intro d hd
-    change d ∈ combat.val at hd
-    rw [hcombat] at hd
-    rcases List.mem_or_eq_of_mem_set hd with hd | rfl
-    · exact hz d hd
-    · exact hz c (List.mem_of_getElem? hc)
-  | Discard i =>
-    obtain ⟨hand,grave,_,_,he⟩ := he
-    intro c hc
-    rw [cleanup_combat he] at hc
-    exact hz c hc
+abbrev Ordinary := AdvancedAllocationZeros.Ordinary
 
 theorem damage_not_ordinary {g actions a} (hm : InterfaceMenu.Menu g actions)
-    (hp : g.phase = .Damage) (ha : a ∈ actions) (hn : Ordinary a) : False := by
+    (hp : g.phase = .Damage) (point : g.priority_point = none) (ha : a ∈ actions) (hn : Ordinary a) : False := by
   unfold InterfaceMenu.Menu at hm
-  rw [hp] at hm
+  simp only [hp,point,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at hm
   split at hm
   · rw [hm] at ha; contradiction
   · rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩
@@ -193,7 +127,7 @@ theorem damage_not_ordinary {g actions a} (hm : InterfaceMenu.Menu g actions)
       subst a; exact hn
     · simp only [AdvancedMenus.choices,List.mem_append] at ha
       rcases ha with (ha | ha) | ha
-      · split at ha <;> simp_all [Ordinary]
+      · split at ha <;> simp_all [Ordinary,AdvancedAllocationZeros.Ordinary]
       · obtain ⟨b,_,rfl⟩ := List.mem_map.mp ha; exact hn
       · simp only [List.mem_singleton] at ha
         subst a; exact hn
@@ -210,42 +144,46 @@ theorem point_mono (xs : alloc.vec.Vec U16) (k : Usize) (v : U16)
     simpa only [getElem!_def,hset,Option.getD_some] using hv
   · simp [List.getElem?_set,hj,Ne.symm hj]
 
-theorem effects {decks g a r actions} (h : CombatInvariant.Inv decks g) (hs : PlayerSafe g)
+theorem effects {decks g a r actions} (h : CombatInvariant.Inv decks g) (hs : Invariant g)
     (hm : InterfaceMenu.Menu g actions) (ha : a ∈ actions)
-    (he : Composition.Effect g a r) : PlayerSafe r := by
+    (he : Composition.Effect g a r) : Invariant r := by
   cases a with
   | Assign attacker blocker =>
+    obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed h (a := .Assign attacker blocker) trivial hm ha
+    have phase : g.phase = .Damage := phase
     obtain ⟨i,k,c,v,hc,_,_,hk,hv,had⟩ := he
-    apply advance _ had
-    exact blocker_update hs i c (List.mem_of_getElem? hc) _ (point_mono c.assigned k v hk (by omega))
+    refine ⟨advance (blocker_update hs.1 i c (List.mem_of_getElem? hc) _
+      (point_mono c.assigned k v hk (by omega))) had,?_⟩
+    apply AdvancedAllocationZeros.advance_priority _ _ had
+    · exact phase
+    · exact point
   | AssignPlayer attacker =>
+    obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed h (a := .AssignPlayer attacker) trivial hm ha
+    have phase : g.phase = .Damage := phase
     obtain ⟨i,c,v,_,_,hp,_,had⟩ := he
-    exact advance (player_update hs i c v hp) had
+    refine ⟨advance (player_update hs.1 i c v hp) had,?_⟩
+    apply AdvancedAllocationZeros.advance_priority _ _ had
+    · exact phase
+    · exact point
   | Concede =>
     rw [he]
     exact hs
-  | FinishBlocks =>
-    have hp : g.phase ≠ .Damage := by
-      intro hp
-      unfold InterfaceMenu.Menu at hm
-      rw [hp] at hm
-      split at hm
-      · rw [hm] at ha; contradiction
-      · rcases hm with ⟨_,rfl⟩ | ⟨i,c,_,_,rfl⟩ <;> simp [AdvancedMenus.choices] at ha
-    obtain ⟨initial,_,hf,had⟩ := he
-    apply advance _ had
-    apply zero
-    rw [hf]
-    exact non_damage_zero (g := g) h hp
-  | Keep | Mulligan | Bottom _ | PlayLand _ | Cast _ | Pass | Attack _ | FinishAttacks | Block _ _ | Discard _ =>
-    have hp : g.phase ≠ .Damage := fun hp => damage_not_ordinary hm hp ha True.intro
-    apply zero
-    apply ordinary_zero (non_damage_zero h hp) ?_ he
-    trivial
+  | Keep | Mulligan | Bottom _ | PlayLand _ | CastPaid _ _ | CastTargeted _ _ _ | ActivateMana _ |
+      Pass | Attack _ | FinishAttacks | Block _ _ | FinishBlocks | Discard _ =>
+    have before : ZeroFace g := by
+      by_cases priority : InteractionInvariant.HasPriority g
+      · exact hs.2 priority
+      · have point : g.priority_point = none := by
+          cases hp : g.priority_point with
+          | none => rfl
+          | some w => exact False.elim (priority (by simp [InteractionInvariant.HasPriority,hp]))
+        exact non_damage_zero h (fun phase => damage_not_ordinary hm phase point ha True.intro)
+    have after := AdvancedAllocationZeros.ordinary before (by trivial) he
+    exact ⟨zero after,fun _ => after⟩
 
-theorem step {decks g} (h : InterfaceSafety.Domain decks g) (hs : PlayerSafe g)
+theorem step {decks g} (h : InterfaceSafety.Domain decks g) (hs : Invariant g)
     (p : Player) (a : Action) : Game.apply g p a ⦃ r =>
-      InterfaceSafety.Domain decks r.2 ∧ PlayerSafe r.2 ⦄ := by
+      InterfaceSafety.Domain decks r.2 ∧ Invariant r.2 ⦄ := by
   apply WP.spec_mono (Composition.step_refines h p a)
   rintro ⟨result,r⟩ ⟨he,hr⟩
   refine ⟨hr,?_⟩
@@ -255,9 +193,9 @@ theorem step {decks g} (h : InterfaceSafety.Domain decks g) (hs : PlayerSafe g)
     exact effects h.state.toInv hs hm ha (he.2.2 rfl)
   | Err err => rw [he.2.1 err rfl]; exact hs
 
-theorem history {decks g} (h : InterfaceSafety.Domain decks g) (hs : PlayerSafe g)
+theorem history {decks g} (h : InterfaceSafety.Domain decks g) (hs : Invariant g)
     (xs : List (Player × Action)) : InterfaceReplay.replay g xs ⦃ r =>
-      InterfaceSafety.Domain decks r ∧ PlayerSafe r ⦄ := by
+      InterfaceSafety.Domain decks r ∧ Invariant r ⦄ := by
   induction xs generalizing g with
   | nil => simpa [InterfaceReplay.replay] using And.intro h hs
   | cons x xs ih =>
@@ -265,17 +203,22 @@ theorem history {decks g} (h : InterfaceSafety.Domain decks g) (hs : PlayerSafe 
     step with step h hs x.1 x.2 as ⟨result,r,hr,hsr⟩
     exact ih hr hsr
 
-/-- The extra player-column condition is initialized and preserved along every
-    actual history, including rejected actions, rather than supplied by callers. -/
+/-- Allocation safety and cleared columns before priority are initialized and
+preserved along every actual call, including spell responses and rejections. -/
+theorem initialized_safe (seed : U64) (decks : Array cards.Deck 2#usize)
+    (past : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ r =>
+      InterfaceSafety.Domain (OpeningRound.get decks) r ∧ Invariant r ⦄ := by
+  step with Composition.initial_refines seed decks as ⟨g,hi,hg⟩
+  apply history hg
+  have empty : g.combat.val = [] := hi.2.1.2.2.2.2.2.2.1
+  have cleared : ZeroFace g := by intro c member; rw [empty] at member; contradiction
+  exact ⟨zero cleared,fun _ => cleared⟩
+
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (past : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ r =>
-      InterfaceSafety.Domain (OpeningRound.get decks) r ∧ PlayerSafe r ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨g,hi,hg⟩
-  apply history hg
-  apply non_damage hg.state.toInv
-  have hp := hi.2.1.2.2.1
-  rw [hp]
-  decide
+      InterfaceSafety.Domain (OpeningRound.get decks) r ∧ PlayerSafe r ⦄ :=
+  WP.spec_mono (initialized_safe seed decks past) (fun _ h => ⟨h.1,h.2.1⟩)
 
 end AdvancedAllocationLegality

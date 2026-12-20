@@ -69,31 +69,31 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       (∀ ids, ids.Nodup → CombatAttackComplete.EligibleIDs g ids →
-        g.phase = .Attack → g.outcome = none →
+        g.phase = .Attack → g.priority_point = none → g.outcome = none →
         Completes g (ids.length+1) (CombatAttackComplete.Declared g ids)) ∧
       (∀ choices, CombatBlockComplete.Legal g choices →
-        g.phase = .Block → g.outcome = none →
+        g.phase = .Block → g.priority_point = none → g.outcome = none →
         Completes g (choices.length+1) (fun after => ∃ declared : Game,
           declared.phase = .Block ∧
           (CombatBlockComplete.pairs declared.combat.val).Perm
             (CombatBlockComplete.pairs g.combat.val ++ choices) ∧
           CombatFinish.Started declared after)) ∧
       (∀ target, CombatAllocationPlan.LegalPlan (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) target →
-        g.phase = .Block → g.outcome = none →
-        Completes g 403 (fun r => CombatAllocationPlan.Finished g target r ∧ r.phase = .Main2)) ⦄ := by
+        g.phase = .Block → g.priority_point = none → g.outcome = none →
+        Completes g 411 (fun r => CombatAllocationPlan.Finished g target r ∧ r.phase = .Main2)) ⦄ := by
   apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks past)
     (WP.spec_and (ReachableDecisions.attacks seed decks past)
       (WP.spec_and (ReachableDecisions.blocks seed decks past)
         (ReachableDecisions.allocations seed decks past))))
   rintro g ⟨⟨initial,hi,history,hg⟩,ha,hb,hd⟩
   refine ⟨?_,?_,?_⟩
-  · intro ids hn he hp ho
-    obtain ⟨xs,last,hlen,hex,hp⟩ := witness (ha ids hn he hp ho)
+  · intro ids hn he hp point ho
+    obtain ⟨xs,last,hlen,hex,hp⟩ := witness (ha ids hn he hp point ho)
     exact completion hg ⟨xs,last,by omega,hex,hp⟩
-  · intro choices hl hp ho
-    obtain ⟨xs,last,hlen,hex,hp⟩ := witness (hb choices hl hp ho)
+  · intro choices hl hp point ho
+    obtain ⟨xs,last,hlen,hex,hp⟩ := witness (hb choices hl hp point ho)
     exact completion hg ⟨xs,last,by omega,hex,hp⟩
-  · intro target hl hp ho
-    exact completion hg (bounded_witness (hd target hl hp ho))
+  · intro target hl hp point ho
+    exact completion hg (bounded_witness (hd target hl hp point ho))
 
 end DecisionTrace

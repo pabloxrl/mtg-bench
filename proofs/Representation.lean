@@ -28,4 +28,10 @@ theorem declaration_eq (a b : MulliganDeclaration) :
     simp [MulliganDeclaration.Insts.CoreCmpPartialEqMulliganDeclaration.eq,
       MulliganDeclaration.read_discriminant]
 
+/-- Duplicate extracted menu bodies inherit the canonical loop refinement. -/
+theorem menu_body_3 : Game.decision_actions_loop3.body = Game.decision_actions_loop2.body := rfl
+theorem menu_body_7 : Game.decision_actions_loop7.body = Game.decision_actions_loop1.body := rfl
+theorem menu_body_8 : Game.decision_actions_loop8.body = Game.decision_actions_loop2.body := rfl
+theorem menu_body_9 : Game.decision_actions_loop9.body = Game.decision_actions_loop2.body := rfl
+
 end Representation

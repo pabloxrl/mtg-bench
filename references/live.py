@@ -17,9 +17,12 @@ def canonical(seat):
 def compare_live(scenario, raw, engine):
     if raw.get('status') != 'executed' or raw['action_prefix_length'] != len(scenario['actions']):
         raise ComparisonFailure(f'{engine}: incomplete execution')
+    explicit = scenario.get('version', 1) == 2
     required = {0, len(scenario['actions'])}
     for index, state in enumerate(scenario['checkpoints']):
-        if state['phase'] in ('Main1', 'Main2'):
+        if explicit and (state.get('priority_point') is not None or state['phase'] in ('Main1', 'Main2')) and state.get('outcome') is None:
+            required.add(index)
+        elif not explicit and state['phase'] in ('Main1', 'Main2'):
             required.add(index)
         elif index and state['phase'] == 'Damage' and scenario['checkpoints'][index-1].get('first_damage_step') != state.get('first_damage_step'):
             required.add(index)
@@ -44,6 +47,22 @@ def compare_live(scenario, raw, engine):
                  'COMBAT_FIRST_STRIKE_DAMAGE': 'Main2', 'DRAW': 'Main1'}.get(native_phase)
         if observed.get('before_damage'):
             phase = 'Damage'
+        if explicit:
+            windows = {'UPKEEP': 'Upkeep', 'DRAW': 'Draw',
+                       'BEGIN_COMBAT': 'BeginningCombat', 'COMBAT_BEGIN': 'BeginningCombat',
+                       'DECLARE_ATTACKERS': 'AfterAttackers', 'COMBAT_DECLARE_ATTACKERS': 'AfterAttackers',
+                       'DECLARE_BLOCKERS': 'AfterBlockers', 'COMBAT_DECLARE_BLOCKERS': 'AfterBlockers',
+                       'FIRST_COMBAT_DAMAGE': 'AfterFirstDamage', 'COMBAT_FIRST_STRIKE_DAMAGE': 'AfterFirstDamage',
+                       'COMBAT_DAMAGE': 'AfterDamage', 'END_COMBAT': 'EndCombat', 'COMBAT_END': 'EndCombat',
+                       'END_TURN': 'EndStep', 'END_OF_TURN': 'EndStep'}
+            point = None if observed.get('before_damage') else windows.get(native_phase)
+            # Compare actual rules windows; the Rust phase field retains the
+            # last closed decision while a priority_point is open.
+            phase = point or phase
+            if (index == len(scenario['actions']) and native_phase == 'DRAW'
+                    and raw['reason'] in ('EmptyLibrary', 'Milled')):
+                # Failed draw ends the game before draw-step priority exists.
+                phase = 'Main1'
         if phase is None:
             raise ComparisonFailure(f'{engine}: unsupported checkpoint phase {native_phase}')
         def combat(values):
@@ -56,6 +75,16 @@ def compare_live(scenario, raw, engine):
                'active': observed['active'],
                'actor': 1-observed['active'] if phase == 'Block' else observed['active'],
                'combat': combat(observed['combat'])}
+        if explicit:
+            want['phase'] = expected.get('priority_point') or expected['phase']
+            got['actor'] = observed['actor']
+            for field in ('stack', 'mana'):
+                want[field] = expected[field]
+                got[field] = observed[field]
+            # Pregame and closed allocation callbacks have no priority owner.
+            if expected['outcome'] is None and (expected.get('priority_point') is not None or expected['phase'] in ('Main1', 'Main2')):
+                want['priority'] = expected['priority']
+                got['priority'] = observed['priority']
         if observed.get('before_damage'):
             want['first_damage_step'] = expected.get('first_damage_step', False)
             got['first_damage_step'] = observed['first_damage_step']

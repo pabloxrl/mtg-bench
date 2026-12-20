@@ -1,0 +1,14 @@
+--- a/Mage/src/main/java/mage/game/turn/CombatDamageStep.java
++++ b/Mage/src/main/java/mage/game/turn/CombatDamageStep.java
+@@ -39,8 +39,9 @@
+ 
+     @Override
+     public boolean skipStep(Game game, UUID activePlayerId) {
+-        // 508.8
+-        if (game.getCombat().noAttackers()) {
++        // CR 508.8 is decided when declare blockers begins. Later deaths
++        // do not remove damage-step priority (CR 510.3-510.4).
++        if (Boolean.TRUE.equals(game.getState().getValue("mtg-bench-skip-combat-damage"))) {
+             return true;
+         }
+         // 510.4

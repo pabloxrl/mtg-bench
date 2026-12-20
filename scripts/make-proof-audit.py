@@ -10,6 +10,11 @@ for proof in registry['proofs']:
     for rust in proof['rust_declarations']:
         lines += [f'  unless info.type.getUsedConstants.contains `{rust} do',
                   f'    throwError "{name}: statement does not mention {rust}"']
+# Supporting lemmas remain checked and axiom-audited, but are not advertised
+# as standalone refinement of a generated Rust declaration.
+for lemma in registry.get('supporting_lemmas', []):
+    name = lemma['theorem']
+    lines += [f'#check {name}', f'#print axioms {name}']
 # Audit the generated implementation too: a checked but axiomatic helper is a hole.
 for name in sorted({n for s in registry['symbols'] for n in s['generated']}):
     lines.append(f'#print axioms {name}')

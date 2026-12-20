@@ -1,5 +1,5 @@
 //! Privileged full-state trace producer for differential tests, never a policy interface.
-use mtg_engine::{bot, Action, Deck, Game, Phase};
+use mtg_engine::{bot, Action, Deck, Game, Phase, Target, Targets};
 
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -28,6 +28,7 @@ fn run() -> Result<(), String> {
         "spread",
         "probes",
         "combat-probes",
+        "stack-targets",
     ]
     .contains(&strategy)
     {
@@ -68,7 +69,7 @@ fn run() -> Result<(), String> {
             }
         }
         if strategy == "combat-probes" {
-            let rejected = if observation.phase == Phase::Attack
+            let rejected = if observation.actions.contains(&Action::FinishAttacks)
                 && observation.combat.is_empty()
                 && !combat_probed[0]
             {
@@ -76,7 +77,7 @@ fn run() -> Result<(), String> {
                     .iter()
                     .find(|p| !p.card.is_land() && !p.tapped && p.sick && !p.card.keywords().haste)
                     .map(|p| (0, Action::Attack(p.id)))
-            } else if observation.phase == Phase::Block && !combat_probed[1] {
+            } else if observation.actions.contains(&Action::FinishBlocks) && !combat_probed[1] {
                 observation.boards[actor.index()]
                     .iter()
                     .filter(|p| {
@@ -114,7 +115,10 @@ fn run() -> Result<(), String> {
                 combat_probed[slot] = true;
             }
         }
-        let action = if strategy == "spread" && observation.phase == Phase::Damage {
+        let action = if strategy == "spread"
+            && observation.phase == Phase::Damage
+            && observation.priority_point.is_none()
+        {
             observation
                 .actions
                 .iter()
@@ -157,6 +161,49 @@ fn run() -> Result<(), String> {
                 .ok_or("passive trace has no prescribed action")?
         } else {
             bot(&observation).ok_or("nonterminal state without action")?
+        };
+        // This deterministic audit policy uses only the deciding observation.
+        // Responses prefer an already targeted creature, exercising revalidation.
+        let action = if strategy == "stack-targets" && matches!(action, Action::CastTargeted { .. })
+        {
+            observation
+                .actions
+                .iter()
+                .filter_map(|candidate| match candidate {
+                    Action::CastTargeted {
+                        targets: Targets::One(Target::Creature(id)),
+                        ..
+                    } => {
+                        let creature = observation.boards.iter().flatten().find(|p| p.id == *id)?;
+                        let pending = observation.stack.iter().any(|spell| match spell.targets {
+                            Targets::One(Target::Creature(target)) => target == *id,
+                            Targets::Two(Target::Creature(a), Target::Creature(b)) => {
+                                a == *id || b == *id
+                            }
+                            Targets::Two(Target::Creature(a), _)
+                            | Targets::Two(_, Target::Creature(a)) => a == *id,
+                            _ => false,
+                        });
+                        Some((
+                            (
+                                !pending,
+                                creature
+                                    .card
+                                    .facts()
+                                    .toughness
+                                    .saturating_sub(creature.damage),
+                                *id,
+                            ),
+                            candidate,
+                        ))
+                    }
+                    _ => None,
+                })
+                .min_by_key(|(key, _)| *key)
+                .map(|(_, chosen)| chosen.clone())
+                .unwrap_or(action)
+        } else {
+            action
         };
         println!("action\t{actor:?}\t{action:?}");
         game.apply(actor, action).map_err(|e| format!("{e:?}"))?;

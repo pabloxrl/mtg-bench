@@ -1,0 +1,11 @@
+--- a/Mage/src/main/java/mage/game/turn/DeclareBlockersStep.java
++++ b/Mage/src/main/java/mage/game/turn/DeclareBlockersStep.java
+@@ -25,6 +25,8 @@
+ 
+     @Override
+     public boolean skipStep(Game game, UUID activePlayerId) {
++        // CR 508.8 decides skipping here, not after later combatant removal.
++        game.getState().setValue("mtg-bench-skip-combat-damage", game.getCombat().noAttackers());
+         if (game.getCombat().noAttackers()) {
+             return true;
+         }

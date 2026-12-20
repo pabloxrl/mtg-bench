@@ -7,13 +7,19 @@ open ManaObservation ManaView
 theorem finish {g h} (e : Same g h) : Same (AdvancedClock.finish g) (AdvancedClock.finish h) :=
   {e with phase := rfl, combat := rfl, first_step := rfl, early := rfl}
 
+theorem finished {g h} (e : Same g h) :
+    Same (InteractionCombatAdvance.finished g) (InteractionCombatAdvance.finished h) :=
+  {e with
+    phase := rfl, combat := rfl, first_step := rfl, early := rfl,
+    priority_point := rfl, actor := e.active}
+
 theorem next_step {g h} (e : Same g h) : Same (AdvancedClock.nextStep g) (AdvancedClock.nextStep h) :=
   {e with first_step := rfl}
 
 theorem live {g h} (e : Same g h) (p : Player) (id : U8) :
     AdvancedSurvivors.live g p id = AdvancedSurvivors.live h p id := by
   have he := congrArg Option.isSome (lookup_equal e p id)
-  simpa only [Option.isSome_map,AdvancedSurvivors.live,AdvancedSurvivors.board,ManaGame.boardAt,TurnCleanup.seatAt] using he
+  simpa only [Option.isSome_map,AdvancedSurvivors.live,AdvancedSurvivors.board,ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt] using he
 
 theorem entries {g h} (e : Same g h) (cs : List Combat) :
     AdvancedSurvivors.entries g cs = AdvancedSurvivors.entries h cs := by

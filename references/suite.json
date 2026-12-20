@@ -240,6 +240,16 @@
       "pairing": "venom-venom",
       "seed": 3,
       "strategy": "bot"
+    },
+    {
+      "pairing": "stack_internal-stack_internal",
+      "seed": 2,
+      "strategy": "stack-targets"
+    },
+    {
+      "pairing": "stack_internal-stack_internal",
+      "seed": 3,
+      "strategy": "stack-targets"
     }
   ],
   "required_coverage": [
@@ -278,6 +288,14 @@
     "deathtouch-trample-multiple-blockers",
     "lifelink-life-gain",
     "lifelink-on-dying-creature",
-    "lifelink-with-lethal-combat"
+    "lifelink-with-lethal-combat",
+    "explicit-mana-activation",
+    "spell-announcement",
+    "stack-response",
+    "targets-at-announcement",
+    "lifo-resolution",
+    "all-targets-illegal",
+    "partially-legal-targets",
+    "mana-pool-expiration"
   ]
 }

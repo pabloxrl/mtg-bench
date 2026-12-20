@@ -9,7 +9,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace Ruleset
 
 /-- Final typed-API composition over every finite reachable history and all
-four ordered deck pairings. The caller supplies no state invariant. Successful
+supported forty-card deck compositions. The caller supplies no state invariant. Successful
 computation, complete rules effects, rejection atomicity, observation and the
 next-call preconditions all follow from initialization and preservation.
 The separately registered abstraction roots specify the exact mana/priority/

@@ -16,13 +16,13 @@ structure Context (decks : TwoDeck.Player → cards.Deck) (base initial : Game) 
 /-- The allocated, pre-damage state is not a public decision boundary when all
     points are assigned. Its needed composition conditions are derived here. -/
 theorem allocation {decks g} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) (i : Usize) (c : Combat)
+    (hp : g.phase = .Damage) (point : g.priority_point = none) (ho : g.outcome = none) (i : Usize) (c : Combat)
     (hc : g.combat.val[i.val]? = some c) (xs : alloc.vec.Vec U16) (face : U16)
     (hlen : xs.length = c.assigned.length)
     (hsum : face.val + total xs.val ≤ CombatPending.attackPower g c.attacker) :
     Context decks g (allocate g i c xs face) := by
   have hcm := List.mem_of_getElem? hc
-  have hd := AdvancedGameDomain.domain h hp
+  have hd := AdvancedGameDomain.domain h hp point
   obtain ⟨p,hpm,hid,hcard,_⟩ := CombatPending.attacker h c hcm
   have hpower : CombatPending.attackPower g c.attacker = TwoDeck.power p.card.val := by
     rw [← hid,CombatPending.power_lookup h p hpm]
@@ -53,12 +53,12 @@ theorem allocation {decks g} (h : CombatInvariant.Inv decks g)
   have he := AdvancedAllocationState.entries h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
     i.val (TwoDeck.combat c) hcp (xs.val.map UScalar.val) face.val hlenp hpure
   have hna : ((TwoDeck.abstract g).combat.map TwoDeck.Combat.attacker).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,ha,_⟩
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,ha,_⟩
     exact ha
   have hnb : ((TwoDeck.abstract g).combat.flatMap TwoDeck.Combat.blockers).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hb,_⟩
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hb,_⟩
     exact hb
-  have hdata := AdvancedCombatData.combat (AdvancedCombatData.current h hp)
+  have hdata := AdvancedCombatData.combat (AdvancedCombatData.current h hp point)
     (g.combat.set i {c with assigned := xs,assigned_player := face})
   refine ⟨hdomain,hdata,allocation_basis g i c hc xs face,AdvancedStart.alive (g := g) h ho,?_,?_,?_⟩
   · rw [hab]; exact he

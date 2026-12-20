@@ -2,11 +2,13 @@
 
 This is a closed two-player teaching game, not a general Magic engine or a
 Constructed format. Player One starts by agreement (CR 103.1). Each chosen deck
-has 40 cards: 16 of its basic land and 24 creatures. Exact recipes are listed
+has 40 cards. Public teaching decks contain 16 basic lands and 24 creatures;
+the internal stack scenario replaces twelve creatures with reviewed damage spells. Exact recipes are listed
 in the [shared registry guide](shared-registry.md). Mirror matches work.
 Flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch
 and lifelink are supported, together with the Forest-conditioned graveyard trample
-grant. There are no sideboards, tokens, other keywords, instants,
+grant. Internal stack scenarios also support Shock, Lightning Strike and Arc Trail.
+There are no sideboards, tokens, other keywords,
 non-mana activated abilities, triggers, planeswalkers, or multiplayer.
 
 ## Sources
@@ -31,9 +33,9 @@ The Rust catalog has the same facts; `scripts/check-catalog` checks their parity
   At seven mulligans only keeping is legal. The first chosen bottom card is
   deepest; every permutation is expressible. Players who keep leave the rounds.
 - First player skips their first draw (103.8a); thereafter untap (502), upkeep
-  with no effects, and one draw (504). Empty-library draw loses (704.5b).
+  with shared priority, and one draw followed by priority (504). Empty-library draw loses (704.5b).
 - Main phases (505): one land per turn (305.2), colored and generic costs
-  (107.4, 601.2f–h), creature spells resolve (608). Unsupported card names are
+  (107.4, 601.2f–h), creature spells enter the stack and resolve after both players pass (608). Unsupported card names are
   explicitly rejected; there is no public constructor for arbitrary cards.
 - Summoning sickness (302.6) prevents attacking unless the creature has haste.
   Haste changes this eligibility, not stored control history or other timing
@@ -66,34 +68,38 @@ The Rust catalog has the same facts; `scripts/check-catalog` checks their parity
   including RNG state. A concession is available to the deciding player;
   out-of-turn concession is outside this turn-based API.
 
-## Collapsed choices and representation
+## Priority, payment and decision ownership
 
-Only lands produce mana, each deck is monocolored, and no card reacts to mana
-abilities, tapping lands, casting, entering, or passing priority. Casting pays
-with matching-color lands first, then any available basic lands for generic
-cost. It taps exactly the cost, never an unusable color for colored mana.
-Choosing between identical untapped basic lands has no rules consequence here.
-Explicit floating mana is omitted: spending it can always be represented by
-activating those same lands during payment; unused mana disappears at the
-step/phase boundary (106.4). Tapping lands purely to waste mana is omitted.
+Both players receive priority in active-player order at each supported window.
+One pass transfers priority; consecutive passes resolve the top stack object or,
+if the stack is empty, advance the step or phase. Taking an action resets the
+pass count. Resolution gives priority to the active player. Creature spells and
+Arc Trail require the active player's main phase and an empty stack; Shock and
+Lightning Strike can respond whenever their controller has priority.
 
-All priority passes with no legal non-mana spell or ability are collapsed
-(117.3–117.4); creature spells resolve without responses. There is no opportunity
-for either player to alter the board between attack/block/damage choices in this
-pool. The incremental declaration and allocation actions are UI/API substeps of
-one rules decision, not additional priority windows. Every complete legal
-attack set, block assignment, and damage allocation is expressible. Intermediate
-choices are visible but the other player cannot act on them. Empty combat
-skips blocking and damage. Forced single-blocker allocation is currently still
-shown one point at a time for a consistent interface.
+Basic-land mana abilities resolve immediately without using the stack. Each
+`ActivateMana` names an untapped source and adds one unit of its color. Casting
+names six payment amounts and any required targets, consumes floating mana,
+removes the card from hand and adds its stack object atomically. Invalid casts
+leave the entire state unchanged. Pools empty at step and phase boundaries.
+Targets must be legal when chosen and are rechecked at resolution. A spell with
+all targets illegal has no effects; a spell with some legal targets applies its
+corresponding effects only to those targets. State-based removals happen before
+priority returns, including removal of dead combat participants.
 
-The formal mana projection compares successful gameplay-action languages and
-non-mana state/outcomes. Equal-cost land choices retain exact budgets and menus;
-voluntary waste can reduce availability, so neither raw tap flags nor rejected
-cast responses are equated after waste. The full typed-API refinement separately
-covers all rejected calls. The substep comparison observes complete decision
-boundaries while retaining visible intermediate choices and exclusive ownership.
-See [the composed proof boundary](proof-composition.md) for the exact statements.
+Declaration and damage-allocation actions are incremental API decisions owned
+by one player; they do not grant intermediate priority. Actual response windows
+separate attackers, blockers, first-strike damage and normal damage. Empty combat
+skips blockers and damage. Legal-action masks and private observations are shown
+only to the deciding player. Bots and scripted CLI play make explicit legal
+choices for mana sources, payments, targets and passes.
+
+The formal source-choice comparison transports actual source IDs between
+otherwise equivalent states. It compares projected activation labels and full
+non-mana choices; it does not assert identical raw source-ID menus. Voluntary
+waste reduces future resource availability, so its successful continuations are
+compared by inclusion. Every instrumented trace retains all actual actions.
+See [the composed proof boundary](proof-composition.md) for proof and delivery status.
 
 Life uses nonnegative `u16` remaining life: each simultaneous step computes
 `max(0, life + lifelink gain - damage)` before checking lethal life. This preserves the outcome but does not preserve the

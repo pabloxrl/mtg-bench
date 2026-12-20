@@ -35,9 +35,9 @@ theorem target_exists (g : Game)
     (ha : (g.combat.val.map Combat.attacker).Nodup)
     (hb : ∀ c ∈ g.combat.val, c.blockers.val.Nodup)
     (hlen : ∀ c ∈ g.combat.val, c.assigned.val.length = c.blockers.val.length) :
-    ∃ t : Target, Full g t := by
+    ∃ t : AdvancedAllocationTargets.Target, Full g t := by
   classical
-  let t : Target := fun a b => if h : ∃ v, Point g a b v then Classical.choose h else 0
+  let t : AdvancedAllocationTargets.Target := fun a b => if h : ∃ v, Point g a b v then Classical.choose h else 0
   have value : ∀ a b v, Point g a b v → t a b = v := by
     intro a b v hv
     dsimp only [t]
@@ -63,13 +63,13 @@ theorem initialized_ids {decks g} (h : CombatInvariant.Inv decks g) :
       (∀ c ∈ g.combat.val, c.blockers.val.Nodup) := by
   constructor
   · have hn : (g.combat.val.map (fun c => c.attacker.val)).Nodup := by
-      rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_,_⟩
+      rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_,_⟩
       simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using hn
     exact List.Nodup.of_map UScalar.val (by simpa [List.map_map,Function.comp_def] using hn)
   · exact AdvancedAllocationTargets.blockers_nodup h
 
 theorem initialized_target {decks g} (h : CombatInvariant.Inv decks g) :
-    ∃ t : Target, Full g t := by
+    ∃ t : AdvancedAllocationTargets.Target, Full g t := by
   have ids := initialized_ids h
   exact target_exists g ids.1 ids.2 (fun c hc => (CombatSnapshot.domain h).references c hc |>.1)
 

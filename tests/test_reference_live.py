@@ -22,6 +22,29 @@ class LiveComparisonTests(unittest.TestCase):
         self.raw = {'status': 'executed', 'action_prefix_length': 1,
                     'raw_checkpoints': [observed], 'terminal': terminal, 'winner': 0, 'reason': 'Life'}
 
+    def test_explicit_priority_pool_and_stack_are_compared(self):
+        self.scenario['version'] = 2
+        for state in self.scenario['checkpoints']:
+            state.update(priority_point='BeginningCombat', actor=1,
+                         priority={'active': 0, 'holder': 1, 'passed': True},
+                         mana=[[0, 0, 0, 1, 0, 0], [0]*6],
+                         stack=[{'card': 'a', 'controller': 0, 'targets': [{'player': 1}]}])
+        for observed in self.raw['raw_checkpoints'] + [self.raw['terminal']]:
+            observed.update(step='BEGIN_COMBAT', actor=1,
+                            priority=deepcopy(self.scenario['checkpoints'][0]['priority']),
+                            mana=deepcopy(self.scenario['checkpoints'][0]['mana']),
+                            stack=deepcopy(self.scenario['checkpoints'][0]['stack']))
+        self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
+        for field, value in [('actor', 0), ('priority', {'active': 0, 'holder': 1, 'passed': False}),
+                             ('mana', [[0]*6, [0]*6]),
+                             ('stack', [{'card': 'a', 'controller': 0, 'targets': [{'player': 0}]}])]:
+            with self.subTest(field=field):
+                changed = deepcopy(self.raw)
+                changed['raw_checkpoints'][0][field] = value
+                result = compare_live(self.scenario, changed, 'xmage')
+                self.assertEqual(result['status'], 'diverged')
+                self.assertEqual(result['first_divergence']['checkpoint'], 0)
+
     def test_live_first_divergence_and_outcome(self):
         self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
         self.raw['raw_checkpoints'][0]['seats'][0]['life'] = 19

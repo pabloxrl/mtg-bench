@@ -125,7 +125,7 @@ theorem hurt {g h} (e : State g h) (activeLife life : U16) (p : Player) :
   have hb := e.boards p
   have hact := e.active
   constructor <;> cases ha : g.active <;> cases ha' : h.active <;> cases p <;>
-    simp_all [CombatResolution.hurtSeats,AdvancedResolve.hurtSeats,AdvancedResolve.credited,AdvancedResolve.idx,AdvancedResolve.seatAt,CombatSnapshot.seatAt,TurnCleanup.seatAt,ManaGame.boardAt,
+    simp_all [CombatResolution.hurtSeats,AdvancedResolve.hurtSeats,AdvancedResolve.credited,AdvancedResolve.idx,AdvancedResolve.seatAt,CombatSnapshot.seatAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,
       TwoDeck.player,TwoDeck.atPlayer,Array.set_val_eq,OpeningTransition.actorIndex,Foundation.other]
 
 theorem scalar_array_injective {n : Usize} {a b : Array U16 n}
@@ -191,10 +191,14 @@ theorem resolution {g h a b} (e : State g h)
   · simp only [e.active,e.outcome]
   all_goals try exact e.first_step
   all_goals try exact e.early
+  all_goals try exact e.priority_point
+  all_goals try exact e.priority
+  all_goals try exact e.mana
+  all_goals try exact e.stack
   all_goals
     intro p
     cases p <;>
-      simp [TurnCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
+      simp [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
         Array.set_val_eq,List.getElem_set] <;>
       first
       | exact e0.life

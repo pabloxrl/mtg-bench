@@ -1,4 +1,4 @@
-import ManaDeployment
+import ManaCastTransport
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaTransport
@@ -19,14 +19,15 @@ theorem deployment {g h i land a b ga hb} (e : Same g h)
   have hentry : DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]! =
       DeploymentAPI.entry h (DeploymentAPI.seat h).hand.val[i.val]! := by
     simp only [DeploymentAPI.entry,e.nextId,hhand]
-  obtain ⟨handa,ba,na,hha,hba,hna,rfl⟩ := ha
-  obtain ⟨handb,bb,nb,hhb,hbb,hnb,rfl⟩ := hh
+  obtain ⟨rfl,rfl,handa,ba,na,hha,hba,hna,rfl⟩ := ha
+  obtain ⟨_,rfl,handb,bb,nb,hhb,hbb,hnb,rfl⟩ := hh
   have hsamehand : handa = handb := by
     apply alloc.vec.Vec.ext
     rw [hha,hhb,hhand]
   have hsamenext : na = nb := by
     apply UScalar.eq_of_val_eq
     rw [hna,hnb,e.nextId]
+  simp only [Deployment.tapped_nil] at he
   have hboards : Equivalent ba.val bb.val := by
     constructor
     · rw [hba,hbb]
@@ -49,6 +50,10 @@ theorem deployment {g h i land a b ga hb} (e : Same g h)
   · exact e.outcome
   all_goals try exact e.first_step
   all_goals try exact e.early
+  all_goals try exact e.priority_point
+  all_goals try exact e.mana
+  all_goals try exact e.stack
+  all_goals try (rw [e.priority])
   all_goals
     intro p
     have hl := e.life p
@@ -58,14 +63,29 @@ theorem deployment {g h i land a b ga hb} (e : Same g h)
     have hb := e.boards p
     have ha := e.actor
     cases hgactor : g.actor <;> cases hhactor : h.actor <;> cases p <;>
-      simp_all [TurnCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
+      simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,
         OpeningTransition.actorIndex,Array.set_val_eq,DeploymentAPI.seat,
         OpeningRound.get,OpeningTransition.actorFin,Equivalent]
 
-theorem legal {decks g h p a} (e : Same g h) (hg : DeploymentInvariant.Inv decks g)
-    (hl : InterfaceAPI.Legal g p a) : InterfaceAPI.Legal h p a := by
-  obtain ⟨ho,hp,actions,hm,ha⟩ := hl
-  exact ⟨by simpa only [e.outcome] using ho,hp.trans e.actor,actions,menu_transport e hg hm,ha⟩
+def NonMana (action : Action) : Prop := ∀ id, action ≠ .ActivateMana id
+
+theorem action_equal {a b} (nonmana : NonMana a)
+    (labels : InteractionDecisionProjection.decision a = InteractionDecisionProjection.decision b) : a = b := by
+  cases a <;> cases b <;> simp_all [NonMana,InteractionDecisionProjection.decision]
+  exact nonmana _ rfl
+
+/-- Non-mana choices transport exactly. Mana-source choices use their explicit
+correspondence witness instead of falsely equating source-ID menus. -/
+theorem legal {decks decks' g h p a} (e : Same g h)
+    (hg : DeploymentInvariant.Inv decks g) (hh : DeploymentInvariant.Inv decks' h)
+    (nonmana : NonMana a) (hl : InterfaceAPI.Legal g p a) : InterfaceAPI.Legal h p a := by
+  obtain ⟨live,actor,actions,menu,member⟩ := hl
+  obtain ⟨other,actual,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh)
+  obtain ⟨choice,offered,labels⟩ := InteractionDecisionProjection.offered
+    (menu_transport e hg menu specified) member
+  have same := action_equal nonmana labels
+  subst choice
+  exact ⟨by simpa only [e.outcome] using live,actor.trans e.actor,other.val,specified,offered⟩
 
 theorem seat_boards {g h} (e : Same g h) :
     Equivalent (DeploymentAPI.seat g).board.val (DeploymentAPI.seat h).board.val := by
@@ -81,27 +101,31 @@ theorem paid {a b : List Permanent} {ids js : List Nat} (e : Equivalent a b)
   · rw [tapped_board a ids hids,tapped_board b js hjs,e.1]
   · rw [ManaGame.ready_tapped a ids hi hids,ManaGame.ready_tapped b js hj hjs,hlen,e.2]
 
-/-- Subsequent actual casts preserve the full payment-choice relation. Success
-in the first game forces success in the related game through menu transport. -/
+/-- Paid creature casting uses the selected floating-pool payment, with no
+implicit source taps. Both resulting states retain the same announced object. -/
 theorem cast {decks decks' g h} (e : Same g h)
     (hg : InterfaceSafety.Domain decks g) (hh : InterfaceSafety.Domain decks' h)
-    (actor : Player) (i : Usize) :
-    (do let a ← Game.apply g actor (.Cast i)
-        let b ← Game.apply h actor (.Cast i)
+    (actor : Player) (i : Usize) (payment : interaction.ManaPool) :
+    (do let a ← Game.apply g actor (.CastPaid i payment)
+        let b ← Game.apply h actor (.CastPaid i payment)
         .ok (a,b)) ⦃ r => r.1.1 = .Ok () → r.2.1 = .Ok () ∧ Same r.1.2 r.2.2 ⦄ := by
-  step with Composition.step_refines hg actor (.Cast i) as ⟨ra,ha,hga⟩
-  step with Composition.step_refines hh actor (.Cast i) as ⟨rb,hb',hhb⟩
-  intro hok
-  have hok' := hb'.1.mpr (legal e hg.state.toInv (ha.1.mp hok))
-  obtain ⟨ids,hpay,he⟩ := ha.2.2 hok
-  obtain ⟨js,hpay',he'⟩ := hb'.2.2 hok'
-  have hs := Mana.payment_sound _ _ _ hpay
-  have hs' := Mana.payment_sound _ _ _ hpay'
-  have hhand : (DeploymentAPI.seat g).hand = (DeploymentAPI.seat h).hand := by
-    rw [← DeploymentAPI.seat_at g,← DeploymentAPI.seat_at h,← e.actor]
-    exact e.hand g.actor
-  have hlen : ids.length = js.length := by rw [hs.2.1,hs'.2.1,hhand]
-  exact ⟨hok',deployment e he he' (paid (seat_boards e) hs.1 hs'.1 hlen hs.2.2.1 hs'.2.2.1)⟩
+  step with Composition.step_refines hg actor (.CastPaid i payment) as ⟨ra,ha,hga⟩
+  step with Composition.step_refines hh actor (.CastPaid i payment) as ⟨rb,hb,hhb⟩
+  intro ok
+  have other := hb.1.mpr (legal e hg.state.toInv hh.state.toInv (by intro id eq; cases eq) (ha.1.mp ok))
+  exact ⟨other,ManaCastTransport.cast e (ha.2.2 ok) (hb.2.2 other)⟩
+
+theorem targeted {decks decks' g h} (e : Same g h)
+    (hg : InterfaceSafety.Domain decks g) (hh : InterfaceSafety.Domain decks' h)
+    (actor : Player) (i : Usize) (payment : interaction.ManaPool) (targets : Targets) :
+    (do let a ← Game.apply g actor (.CastTargeted i payment targets)
+        let b ← Game.apply h actor (.CastTargeted i payment targets)
+        .ok (a,b)) ⦃ r => r.1.1 = .Ok () → r.2.1 = .Ok () ∧ Same r.1.2 r.2.2 ⦄ := by
+  step with Composition.step_refines hg actor (.CastTargeted i payment targets) as ⟨ra,ha,hga⟩
+  step with Composition.step_refines hh actor (.CastTargeted i payment targets) as ⟨rb,hb,hhb⟩
+  intro ok
+  have other := hb.1.mpr (legal e hg.state.toInv hh.state.toInv (by intro id eq; cases eq) (ha.1.mp ok))
+  exact ⟨other,ManaCastTransport.cast e (ha.2.2 ok) (hb.2.2 other)⟩
 
 theorem play_land {decks decks' g h} (e : Same g h)
     (hg : InterfaceSafety.Domain decks g) (hh : InterfaceSafety.Domain decks' h)
@@ -110,12 +134,12 @@ theorem play_land {decks decks' g h} (e : Same g h)
         let b ← Game.apply h actor (.PlayLand i)
         .ok (a,b)) ⦃ r => r.1.1 = .Ok () → r.2.1 = .Ok () ∧ Same r.1.2 r.2.2 ⦄ := by
   step with Composition.step_refines hg actor (.PlayLand i) as ⟨ra,ha,hga⟩
-  step with Composition.step_refines hh actor (.PlayLand i) as ⟨rb,hb',hhb⟩
-  intro hok
-  have hok' := hb'.1.mpr (legal e hg.state.toInv (ha.1.mp hok))
-  have he : Equivalent (Deployment.tapped (DeploymentAPI.seat g).board.val [])
+  step with Composition.step_refines hh actor (.PlayLand i) as ⟨rb,hb,hhb⟩
+  intro ok
+  have other := hb.1.mpr (legal e hg.state.toInv hh.state.toInv (by intro id eq; cases eq) (ha.1.mp ok))
+  have boards : Equivalent (Deployment.tapped (DeploymentAPI.seat g).board.val [])
       (Deployment.tapped (DeploymentAPI.seat h).board.val []) := by
     simpa only [Deployment.tapped_nil] using seat_boards e
-  exact ⟨hok',deployment e (ha.2.2 hok) (hb'.2.2 hok') he⟩
+  exact ⟨other,deployment e (ha.2.2 ok) (hb.2.2 other) boards⟩
 
 end ManaTransport

@@ -10,13 +10,30 @@
           "path": "references/xmage/patches/london-bottom-after-redraw.patch",
           "sha256": "16ee9cca582127e856929d9330dd1ddf291a60abf4f327e4b1f2f1c4fe655cd6",
           "source": "Mage/src/main/java/mage/game/mulligan/LondonMulligan.java"
+        },
+        {
+          "path": "references/xmage/patches/combat-damage-skip-boundary.patch",
+          "sha256": "54015335b13e9b20d2eac88e78ac883b2c916c78ec7b1b0156e7f82f0be246a9",
+          "source": "Mage/src/main/java/mage/game/turn/DeclareBlockersStep.java"
+        },
+        {
+          "path": "references/xmage/patches/second-damage-priority.patch",
+          "sha256": "17f409589dc8666387a946f7879718df85572857d50943d3d0c6886b7dbd8b37",
+          "source": "Mage/src/main/java/mage/game/turn/CombatDamageStep.java"
         }
       ]
     },
     "forge": {
       "url": "https://github.com/Card-Forge/forge.git",
       "commit": "9d1e21ce79daa7bae7c27d2b5f24376a1ac91198",
-      "license": "GPL-3.0"
+      "license": "GPL-3.0",
+      "patches": [
+        {
+          "path": "references/forge/patches/empty-attackers-priority.patch",
+          "sha256": "217d769a575204dbc2ce7a60b698eb7f28c289ce934f8f7f819afd1a0b5a78fc",
+          "source": "forge-game/src/main/java/forge/game/phase/PhaseHandler.java"
+        }
+      ]
     }
   },
   "jdk": {
