@@ -4124,18 +4124,19 @@
       "scope": "Actual payment succeeds iff both matching-color and total available-land counts suffice; exact ordered result, distinct eligible indices, exact total and colored requirement. Includes both insufficient-color and insufficient-total rejection."
     },
     {
-      "theorem": "Deployment.tap_payment_refines",
+      "theorem": "Deployment.activate_mana_refines",
       "rust_declarations": [
-        "mtg_engine.Seat.tap_payment"
+        "mtg_engine.Game.apply"
       ],
       "specs": [
-        "Deployment.tapSeat"
+        "Deployment.tapSeat",
+        "InteractionMana.amounts"
       ],
       "assumptions": [
-        "Payment length \u22646; every payment index in board bounds"
+        "Legal ActivateMana action, deciding player holds priority, bounded supported board, unique source identity and available source derived by menu."
       ],
       "status": "proved-refinement",
-      "scope": "Exact full-seat result: only selected board positions become tapped; all cards, IDs, damage, sickness and other zones/life are unchanged. No index failure; total termination."
+      "scope": "Actual explicit mana activation taps exactly one selected source, credits its pool, retains stack and priority holder, and clears consecutive passes; exact full-state frame."
     },
     {
       "theorem": "DeploymentMenus.main_menu",
@@ -7187,6 +7188,107 @@
       ],
       "status": "proved-refinement",
       "scope": "Simultaneous exact membership for all payment choices. Initialized/preserved whole-game composition remains separate."
+    },
+    {
+      "theorem": "InteractionPaymentOrder.payments_order",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [
+        "InteractionPaymentOrder.payments",
+        "InteractionPaymentOrder.enumerate",
+        "InteractionPaymentOrder.completed"
+      ],
+      "assumptions": [
+        "Generic cost at most six; arbitrary pool and colored cost."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact ordered list of six-kind payment quantities from actual runtime enumeration, including early colored-cost rejection and completion filtering. Strengthens set-membership soundness/completeness for deterministic legal-menu ordering."
+    },
+    {
+      "theorem": "InteractionPaymentOrder.payments_exact_order",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [
+        "InteractionPaymentOrder.payments",
+        "InteractionPaymentOrder.decode"
+      ],
+      "assumptions": [
+        "Generic cost at most six; arbitrary pool and colored cost."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact ordered list of runtime ManaPool values, with a checked inverse from independent natural-number quantities."
+    },
+    {
+      "theorem": "InteractionCastOrder.card_order",
+      "rust_declarations": [
+        "mtg_engine.add_card_casts"
+      ],
+      "specs": [
+        "InteractionCastOrder.choices"
+      ],
+      "assumptions": [
+        "Card index below 37; at most 82 targets; existing action count plus 435584 below Usize.max."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact per-card ordered actions: every payment and its ordered target choices; no collapsed source choice."
+    },
+    {
+      "theorem": "InteractionHandOrder.hand_order",
+      "rust_declarations": [
+        "mtg_engine.add_hand_casts"
+      ],
+      "specs": [
+        "InteractionHandOrder.menu"
+      ],
+      "assumptions": [
+        "At most 40 supported hand cards, at most 82 targets; existing action count plus 40*435584 below Usize.max."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact concatenation of eligible per-card choices in hand order, retaining every payment and target combination."
+    },
+    {
+      "theorem": "InteractionGameOrder.spell_actions_order",
+      "rust_declarations": [
+        "mtg_engine.Game.add_spell_actions"
+      ],
+      "specs": [
+        "InteractionGameOrder.casts"
+      ],
+      "assumptions": [
+        "Both boards at most 40 supported permanents; actor hand at most 40 supported cards; room for 40*435584 additional actions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact game spell menu from deciding-player hand/pool, public target order, and actual sorcery/instant timing."
+    },
+    {
+      "theorem": "InteractionGameOrder.priority_actions_order",
+      "rust_declarations": [
+        "mtg_engine.Game.priority_actions"
+      ],
+      "specs": [
+        "InteractionGameOrder.priority"
+      ],
+      "assumptions": [
+        "Both boards at most 40 supported permanents; actor hand at most 40 supported cards."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact priority menu order: immediate mana activations, explicit casts, Pass, Concede."
+    },
+    {
+      "theorem": "InteractionMainOrder.legal_order",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [
+        "InteractionMainOrder.menu"
+      ],
+      "assumptions": [
+        "Main1 or Main2, no priority override and no outcome; both boards at most 40 supported permanents; actor hand at most 40 supported cards."
+      ],
+      "status": "proved-refinement",
+      "scope": "Exact main-phase menu order: timing-eligible lands, explicit casts, mana activations, Pass, Concede; new choices remain explicit."
     },
     {
       "theorem": "InteractionPaidCastMenu.paid_casts_refines",

@@ -1,5 +1,6 @@
 import Mana
 import OpeningAPI
+import InteractionActivation
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -50,38 +51,39 @@ theorem tapSeat_step (s : Seat) (prior : List Nat) (i : Usize)
   simp only [alloc.vec.Vec.set_val_eq, alloc.vec.Vec.from_val]
   exact tapped_push s.board.val prior i.val hi
 
-@[step] theorem tap_payment_refines (s : Seat) (payment : Slice Usize)
-    (hp : payment.length ≤ 6)
-    (hi : ∀ i ∈ payment.val, i.val < s.board.length) :
-    Seat.tap_payment s payment ⦃ r => r = tapSeat s (payment.val.map UScalar.val) ⦄ := by
-  unfold Seat.tap_payment Seat.tap_payment_loop
-  apply loop.spec_decr_nat
-    (fun x => payment.length - x.2.val)
-    (fun x => x.2.val ≤ payment.length ∧
-      x.1 = tapSeat s ((payment.val.take x.2.val).map UScalar.val))
-  · rintro ⟨cur, i⟩ ⟨hb, he⟩
-    dsimp only at hb he
-    unfold Seat.tap_payment_loop.body
-    by_cases hlt : i < Slice.len payment
-    · have hidx : i.val < payment.val.length := by scalar_tac
-      simp only [hlt, ↓reduceIte]
-      step
-      have hland : i2.val < s.board.length := by
-        rw [i2_post]
-        exact hi _ (List.getElem_mem _)
-      have hcur : i2.val < cur.board.length := by simpa [he, tapSeat] using hland
-      step
-      step
-      rw [index_mut_back_post]
-      refine ⟨by scalar_tac, ?_, by scalar_tac⟩
-      subst cur
-      rw [p_post]
-      rw [tapSeat_step s _ i2 hland]
-      rw [i3_post, List.take_succ, List.getElem?_eq_getElem hidx]
-      simp only [List.map_append, List.map_cons, List.map_nil, Option.toList_some, i2_post]
-    · simp only [hlt, ↓reduceIte, WP.spec_ok]
-      have hend : i.val = payment.length := by scalar_tac
-      simpa [hend] using he
-  · simp [tapSeat]
+/-- Activating one selected mana source has an immediate full-state effect:
+    tap that source, credit its pool, retain the stack and holder, clear passes. -/
+@[step] theorem activate_mana_refines (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
+    (live : g.outcome = none) (holder : g.priority.holder = g.actor)
+    (menu : Game.legal_actions g = .ok actions)
+    (member : Action.ActivateMana id ∈ actions.val)
+    (bound : (InteractionActivation.seat g).board.length ≤ 40)
+    (cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 34)
+    (unique : ∀ p ∈ (InteractionActivation.seat g).board.val,
+      ∀ q ∈ (InteractionActivation.seat g).board.val, p.id = q.id → p = q)
+    (source : Action.ActivateMana id ∈ InteractionManaMenu.menu (InteractionActivation.pool g)
+      (InteractionActivation.seat g).board.val) :
+    Game.apply g g.actor (.ActivateMana id) ⦃ r => r.1 = .Ok () ∧ ∃ (n : Usize) (p : Permanent) (next : interaction.ManaPool),
+      (InteractionActivation.seat g).board.val[n.val]? = some p ∧ p.id = id ∧
+      InteractionMana.amounts next = (InteractionMana.amounts (InteractionActivation.pool g)).set
+        (InteractionManaMenu.kind p.card).val
+        ((InteractionMana.amounts (InteractionActivation.pool g))[(InteractionManaMenu.kind p.card).val]! + 1) ∧
+      r.2 = {g with
+        seats := g.seats.set (OpeningTransition.actorIndex g.actor)
+          (tapSeat (InteractionActivation.seat g) [n.val]),
+        mana := g.mana.set (OpeningTransition.actorIndex g.actor) next,
+        priority := {g.priority with passed := false}} ⦄ := by
+  apply WP.spec_mono (InteractionActivation.activates g id actions live holder menu member bound cards unique source)
+  rintro ⟨result,r⟩ ⟨ok,n,p,next,lookup,identity,pool,frame⟩
+  refine ⟨ok,n,p,next,lookup,identity,pool,?_⟩
+  obtain ⟨index,value⟩ := List.getElem?_eq_some_iff.mp lookup
+  have board : (InteractionActivation.seat g).board.set n {p with tapped := true} =
+      (tapSeat (InteractionActivation.seat g) [n.val]).board := by
+    apply (alloc.vec.Vec.eq_iff _ _).mpr
+    simp only [alloc.vec.Vec.set_val_eq, tapSeat, alloc.vec.Vec.from_val]
+    have step := tapped_push (InteractionActivation.seat g).board.val [] n.val index
+    simpa only [tapped_nil, value, List.nil_append] using step
+  rw [frame, board]
+  rfl
 
 end Deployment

@@ -1,5 +1,10 @@
 # Mana and deployment correspondence (GH-5)
 
+GH-34 migration status: the explicit activation and pool-payment component proofs
+below compile against current extraction. Legacy deployment and whole-game
+composition callers are still being migrated; this document does not establish
+whole-game refinement for the new priority model.
+
 > This is the historical stage proof map. References to later obligations or
 > incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
 > now supplies the initialized whole-rules proofs and current release boundary.
@@ -24,9 +29,15 @@ Both loops have decreasing termination measures; scalar casts, additions,
 indexing and pushes are checked. Insufficient color and insufficient total
 produce `none`, not a successful-execution assumption.
 
-`Deployment.tap_payment_refines` gives the exact full-seat result: selected
-positions become tapped and every other field is unchanged. This includes
-unselected permanents, IDs, cards, marked damage, sickness, life and all zones.
+`Deployment.activate_mana_refines` checks explicit mana activation: the selected
+source taps, its mana kind is credited to the pool, and the pass marker clears.
+The stack, priority holder, unselected permanents, IDs, cards, marked damage,
+sickness, life and other zones are unchanged. Mana activation is immediate.
+
+`InteractionPaymentOrder.payments_order` proves the exact ordered payment list
+from actual pool enumeration, including colored-cost rejection and the completion
+filter. It complements payment soundness/completeness and preserves the ordering
+needed by deterministic legal-action consumers.
 
 `ManaChoices.payment_choice_refines` relates the actual fixed selection to any
 explicit distinct eligible payment of the exact total. On a monocolored board,
