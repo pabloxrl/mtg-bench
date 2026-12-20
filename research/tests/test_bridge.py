@@ -40,8 +40,8 @@ class Bridge(unittest.TestCase):
         cat = self.catalog()
         first = b.build(cat, ROOT)
         self.assertEqual(first, b.build(cat, ROOT))
-        self.assertEqual([x['engine_id'] for x in first['cards']], list(range(34)))
-        self.assertEqual(len({x['oracle_id'] for x in first['cards']}), 34)
+        self.assertEqual([x['engine_id'] for x in first['cards']], list(range(37)))
+        self.assertEqual(len({x['oracle_id'] for x in first['cards']}), 37)
         bear = b.inspect_card(cat, ROOT, 'Grizzly Bears', True)
         self.assertEqual(bear['implementation_status'], 'supported_two_deck')
         self.assertEqual(bear['proof_status'], 'registered_refinement')
@@ -55,6 +55,10 @@ class Bridge(unittest.TestCase):
             added = b.inspect_card(cat, ROOT, name, True)
             self.assertEqual(added['implementation_status'], 'supported_registry_fixture')
             self.assertEqual(added['proof_status'], 'registered_refinement')
+        for name in ('Shock', 'Lightning Strike', 'Arc Trail'):
+            internal = b.inspect_card(cat, ROOT, name, True)
+            self.assertEqual(internal['implementation_status'], 'supported_internal_fixture')
+            self.assertEqual(internal['proof_status'], 'registered_refinement')
         self.assertTrue(any(x['status'] == 'not_legal' for x in bear['standard_legality']))
         self.assertTrue(any(x['rule'] == 'Catalog and decks' and 'Catalog.table' in x['theorems'] for x in first['proof']['rules']))
         self.assertNotIn('image', json.dumps(first).lower())
@@ -116,7 +120,7 @@ class Bridge(unittest.TestCase):
 
     def test_fixture_matches_pinned_source_projection_and_no_artwork(self):
         pin, _ = b.contract(ROOT)
-        self.assertEqual(len(self.rows), 35)
+        self.assertEqual(len(self.rows), 38)
         self.assertEqual(self.rows, c.scrub(self.rows))
         for entry in pin['cards']:
             row = next(r for r in self.rows if r['oracle_id'] == entry['oracle_id'])

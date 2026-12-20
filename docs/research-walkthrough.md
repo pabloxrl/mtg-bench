@@ -116,8 +116,11 @@ The manifest separates:
 
 - **Standard legality:** dated, platform-qualified provider statuses, including
   banned/not legal; this does not establish implemented behavior.
-- **Implementation:** exactly the existing two-deck allowlist, with stable numeric
-  engine IDs. Every other catalog identity has no engine ID.
+- **Implementation:** the reviewed executable registry, with stable numeric
+  engine IDs. Original decks report `supported_two_deck`; public teaching
+  fixtures report `supported_registry_fixture`. The three internal stack spells
+  report `supported_internal_fixture`, which does not make them public CLI deck
+  choices. Other catalog identities have no engine ID.
 - **Proof:** references to the actual `proofs/coverage.json` rule/theorem registry,
   scope, assumptions, trust and exclusions. `registered_refinement` means a
   registry reference, **not that the bridge command ran Lean**. The unchanged

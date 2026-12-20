@@ -60,7 +60,8 @@ def contract(root):
                 or game.get("colors") != ([] if land else [color]) or game.get("color_identity") != [color]
                 or game.get("cmc") != generic + int(expected[3])
                 or (land and game.get("produced_mana") != [color])
-                or not game["type_line"].startswith("Basic Land — " if land else "Creature — ")):
+                or not (game["type_line"].startswith("Basic Land — " if land else "Creature — ")
+                        or game["type_line"] in ("Instant", "Sorcery"))):
             raise s.SnapshotError(f"Unsupported semantics in pinned card {fact['name']}.")
     coverage = json.loads((root / "proofs/coverage.json").read_text())
     if any(row["status"] != "proved-refinement" for row in coverage["rules"]):
@@ -77,6 +78,8 @@ def build(directory, root):
     reviewed = json.loads((Path(root) / "data/registry-reviewed.json").read_text())
     teaching = {component["oracle_id"] for deck in ("green", "white")
                 for component in reviewed["decks"][deck]}
+    public = {component["oracle_id"] for deck, components in reviewed["decks"].items()
+              if deck != "stack_internal" for component in components}
     output = []
     with c.connect() as db:
         c.attach(db, Path(directory))
@@ -89,7 +92,8 @@ def build(directory, root):
             legality = e.rows(db, "SELECT DISTINCT platform,status,observed_at,source_updated_at FROM standard_legality WHERE oracle_id=? AND card_version=? ORDER BY platform,status,observed_at,source_updated_at", [entry["oracle_id"], entry["card_version"]])
             output.append({"engine_id": entry["engine_id"], "name": entry["gameplay"]["name"],
                            "oracle_id": entry["oracle_id"], "card_version": entry["card_version"],
-                           "implementation_status": "supported_two_deck" if entry["oracle_id"] in teaching else "supported_registry_fixture",
+                           "implementation_status": "supported_two_deck" if entry["oracle_id"] in teaching else
+                               "supported_registry_fixture" if entry["oracle_id"] in public else "supported_internal_fixture",
                            "standard_legality": legality,
                            "proof_status": "registered_refinement", "proof_reference": "proofs/coverage.json"})
     result = {"bridge_version": VERSION, "catalog": meta, "pin_hash": s.digest(pin),

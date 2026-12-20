@@ -304,5 +304,32 @@
     "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
     "type_line": "Creature \u2014 Basilisk",
     "scryfall_uri": "https://scryfall.com/card/ima/165/greater-basilisk?utm_source=api"
+  },
+  {
+    "name": "Shock",
+    "mana_cost": "{R}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Shock deals 2 damage to any target.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/msc/809/shock?utm_source=api"
+  },
+  {
+    "name": "Lightning Strike",
+    "mana_cost": "{1}{R}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Lightning Strike deals 3 damage to any target.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/msh/142/lightning-strike?utm_source=api"
+  },
+  {
+    "name": "Arc Trail",
+    "mana_cost": "{1}{R}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Arc Trail deals 2 damage to any target and 1 damage to any other target.",
+    "type_line": "Sorcery",
+    "scryfall_uri": "https://scryfall.com/card/pca/39/arc-trail?utm_source=api"
   }
 ]
