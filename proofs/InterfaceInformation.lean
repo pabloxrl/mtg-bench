@@ -13,6 +13,10 @@ structure Same (v : Player) (g h : Game) : Prop where
   phase : g.phase = h.phase
   outcome : g.outcome = h.outcome
   land : g.land_played = h.land_played
+  point : g.priority_point = h.priority_point
+  mana : g.mana = h.mana
+  stack : g.stack = h.stack
+  priority : g.priority = h.priority
   combat : g.combat = h.combat
   first_step : g.first_damage_step = h.first_damage_step
   early : g.early_participants = h.early_participants
@@ -70,6 +74,10 @@ theorem menu_unique {g : Game} {a b : List Action}
   · simp only [InterfaceMenu.Menu,ho,↓reduceIte] at ha hb
     exact ha.trans hb.symm
   · simp only [InterfaceMenu.Menu,ho,↓reduceIte] at ha hb
+    by_cases point : g.priority_point.isSome = true
+    · simp only [point,↓reduceIte] at ha hb
+      exact ha.trans hb.symm
+    simp only [point,↓reduceIte] at ha hb
     cases hp : g.phase <;> simp only [hp] at ha hb
     all_goals first | exact ha.trans hb.symm | exact damage_unique ha hb
 
@@ -82,17 +90,36 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
     · exact e.boards .Two
   have hh : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand =
       (TwoDeck.atPlayer h.seats (TwoDeck.player h.actor)).hand := by
-    simpa [TurnCleanup.seatAt,hv,ha] using e.hand
+    simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt,hv,ha] using e.hand
   have hn : (DeploymentAPI.seat g).hand.length = (DeploymentAPI.seat h).hand.length := by
     simpa only [DeploymentAPI.seat_at] using congrArg alloc.vec.Vec.length hh
   have hhand : (DeploymentAPI.seat g).hand = (DeploymentAPI.seat h).hand := by
     simpa only [DeploymentAPI.seat_at] using hh
-  have hchoice : DeploymentMenus.choices g (DeploymentAPI.seat g) =
-      DeploymentMenus.choices h (DeploymentAPI.seat h) := by
-    funext i
-    unfold DeploymentMenus.choices
-    rw [hhand,e.land]
-    simp only [e.active,hb]
+  have actorHand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := by
+    cases hg : g.actor <;> have hh' := ha.symm.trans hg
+    all_goals simpa [InteractionActivation.seat,OpeningTransition.actorIndex,
+      DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorFin,hg,hh'] using hhand
+  have timing : InteractionGameCastMenu.sorcery g = InteractionGameCastMenu.sorcery h := by
+    simp only [InteractionGameCastMenu.sorcery,e.point,e.actor,e.priority,e.stack,e.phase]
+  have targets : InteractionTargetPool.targets g = InteractionTargetPool.targets h := by
+    have b0 := hb .one
+    have b1 := hb .two
+    unfold InteractionTargetPool.targets
+    change g.seats[0].board = h.seats[0].board at b0
+    change g.seats[1].board = h.seats[1].board at b1
+    rw [b0,b1]
+  have casts : InteractionGameOrder.casts g = InteractionGameOrder.casts h := by
+    simp only [InteractionGameOrder.casts,actorHand,InteractionActivation.pool,
+      e.mana,e.actor,timing,targets]
+  have mana : InteractionManaMenu.menu (InteractionActivation.pool g)
+      (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val =
+      InteractionManaMenu.menu (InteractionActivation.pool h)
+      (TwoDeck.atPlayer h.seats (TwoDeck.player h.actor)).board.val := by
+    simp only [InteractionActivation.pool,e.mana,e.actor,hb]
+  have main : DeploymentMenus.menu g = DeploymentMenus.menu h := by
+    simp only [DeploymentMenus.menu,InteractionMainOrder.menu,timing,actorHand,e.land,casts,mana]
+  have priority : InteractionGameOrder.priority g = InteractionGameOrder.priority h := by
+    simp only [InteractionGameOrder.priority,mana,casts]
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
     simp only [CombatPending.Pending,CombatPending.attackPower,CombatPending.board,AdvancedParticipation.eligible,e.first_step,e.early,e.active,hb]
@@ -123,18 +150,21 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
       intro j hj d he hp
       exact hfirst j hj d (by simpa [e.combat] using he) ((hd d).mpr hp)
   unfold InterfaceMenu.Menu at hm ⊢
-  rw [← e.outcome,← e.phase]
-  split at hm <;> simp_all only [↓reduceIte]
+  rw [← e.outcome,← e.phase,← e.point]
+  split at hm <;> simp_all only [Bool.false_eq_true,↓reduceIte]
+  by_cases point : g.priority_point.isSome = true
+  · simpa only [point,↓reduceIte,priority] using hm
+  simp only [point,↓reduceIte] at hm ⊢
   cases hp : g.phase <;> simp only [hp] at hm ⊢
   · simpa [e.mulligans,ha] using hm
   · simpa [hhand] using hm
-  · simpa [DeploymentMenus.menu,DeploymentMenus.menuPrefix,hchoice,hhand] using hm
+  · simpa [main] using hm
   · simpa [CombatAPI.attackMenu,e.combat,ha,hb] using hm
   · simpa [CombatAPI.blockMenu,e.combat,e.active,ha,hb] using hm
   · rcases hm with ⟨hi,he⟩ | ⟨i,c,hi,hc,he⟩
     · exact Or.inl ⟨next none hi,he⟩
     · exact Or.inr ⟨i,c,next (some i) hi,by simpa [e.combat] using hc,by simpa only [choices] using he⟩
-  · simpa [DeploymentMenus.menu,DeploymentMenus.menuPrefix,hchoice,hhand] using hm
+  · simpa [main] using hm
   · simpa [hhand] using hm
 
 end InterfaceInformation

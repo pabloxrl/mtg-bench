@@ -7,9 +7,9 @@ open OpeningActions
 def discards (n : Nat) : List Action := (List.range n).map (fun i => .Discard (index i))
 
 @[step] theorem discard_menu_loop_spec (seat : Seat) (hbound : seat.hand.length ≤ 40) :
-    Game.legal_actions_loop6 seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
+    Game.decision_actions_loop10 seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = discards seat.hand.length ⦄ := by
-  unfold Game.legal_actions_loop6
+  unfold Game.decision_actions_loop10
   apply loop.spec_decr_nat
     (fun x => seat.hand.length - x.2.val)
     (fun x => x.2.val ≤ seat.hand.length ∧ x.1.val = discards x.2.val)
@@ -18,7 +18,7 @@ def discards (n : Nat) : List Action := (List.range n).map (fun i => .Discard (i
     have hl : actions.length = i.val := by
       change actions.val.length = i.val
       simp [ha, discards]
-    unfold Game.legal_actions_loop6.body
+    unfold Game.decision_actions_loop10.body
     by_cases hc : i < alloc.vec.Vec.len seat.hand
     · simp only [hc, ↓reduceIte]
       step
@@ -31,12 +31,13 @@ def discards (n : Nat) : List Action := (List.range n).map (fun i => .Discard (i
   · simp [discards]
 
 @[step] theorem discard_menu_spec (g : Game)
-    (hp : g.phase = .Cleanup) (ho : g.outcome = none)
+    (hp : g.phase = .Cleanup) (ho : g.outcome = none) (point : g.priority_point = none)
     (hbound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 40) :
     Game.legal_actions g ⦃ v =>
       v.val = discards (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ++ [.Concede] ⦄ := by
   unfold Game.legal_actions
-  simp [ho, core.option.Option.is_some]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
   all_goals

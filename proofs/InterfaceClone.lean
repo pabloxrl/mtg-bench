@@ -1,4 +1,5 @@
 import CombatMenus
+import InteractionPriority
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InterfaceClone
@@ -59,15 +60,23 @@ theorem returns {α : Type} {m : Result α} {P : α → Prop}
   cases o <;> simp [core.option.Option.Insts.CoreCloneClone.clone,
     Outcome.Insts.CoreCloneClone,Outcome.Insts.CoreCloneClone.clone]
 
+@[simp] theorem priority_point (p : Option PriorityPoint) :
+    core.option.Option.Insts.CoreCloneClone.clone PriorityPoint.Insts.CoreCloneClone p = .ok p := by
+  cases p <;> simp [core.option.Option.Insts.CoreCloneClone.clone,
+    PriorityPoint.Insts.CoreCloneClone.clone]
+
 theorem game (g : Game) : Game.Insts.CoreCloneClone.clone g = .ok g := by
   unfold Game.Insts.CoreCloneClone.clone
   rw [clone_array _ g.seats (fun _ => seat _)]
+  rw [clone_array _ g.mana (fun _ => rfl)]
+  rw [clone_vec _ g.stack InteractionPriority.clone_spell]
   rw [clone_array _ g.kept (fun _ => rfl)]
   rw [clone_array _ g.declarations declaration]
   rw [clone_array _ g.mulligans (fun _ => rfl)]
   rw [clone_array _ g.bottom (fun _ => rfl)]
   simp [combat_vec, Player.Insts.CoreCloneClone.clone,Phase.Insts.CoreCloneClone.clone,
     core.clone.impls.CloneU16.clone,core.clone.impls.CloneU64.clone,
-    core.clone.impls.CloneU8.clone,core.clone.impls.CloneBool.clone,lift]
+    core.clone.impls.CloneU8.clone,core.clone.impls.CloneBool.clone,lift,
+    interaction.PriorityWindow.Insts.CoreCloneClone.clone]
 
 end InterfaceClone

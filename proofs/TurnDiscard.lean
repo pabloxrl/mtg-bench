@@ -22,7 +22,8 @@ theorem abstract_discard (g : Game) (i : Usize) (hand graveyard : alloc.vec.Vec 
       seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq,hh,hg,
       List.eraseIdx_map,DeploymentInvariant.card_at,DeploymentInvariant.card_default]
 
-theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
+theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (ho : g.outcome = none)
     (i : Usize) (hi : i.val < (seat g).hand.length)
     (hand graveyard : alloc.vec.Vec cards.Card)
     (hh : hand.val = (seat g).hand.val.eraseIdx i.val)
@@ -32,6 +33,7 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.o
   refine ⟨⟨?_,?_,?_⟩,?_⟩
   · rw [hab]
     apply TurnDiscardState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
+      (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,holder])
       (by simp [TwoDeck.abstract,ho]) i.val
     cases ha : g.actor <;>
       simpa [TwoDeck.abstract,TwoDeck.atPlayer,TwoDeck.player,TwoDeck.seat,seat,
@@ -45,36 +47,42 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.o
     rw [hab]
     cases ha : g.actor <;> simpa [TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance,
       TurnDiscardState.discard,TurnDiscardState.discardSeat,
-      TwoDeck.abstract,TwoDeck.phase,TwoDeck.player,ha,hp] using hc
+      TwoDeck.abstract,TwoDeck.phase,TwoDeck.player,ha,hp,point] using hc
   · have hb := h.draws
     rw [hab]
     cases ha : g.actor <;>
       simpa [TurnState.DrawBudget,TurnDiscardState.discard,TurnDiscardState.discardSeat,
         TwoDeck.abstract,TwoDeck.player,ha] using hb
 
-theorem discard {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
+theorem discard {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (ho : g.outcome = none)
     (i : Usize) (hi : i.val < (seat g).hand.length) :
     Game.apply g g.actor (.Discard i) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   have ht := TurnState.live_turn_bound h.draws (by simp [TwoDeck.abstract,ho])
   have hb : ∀ p, (seatAt g p).board.length ≤ 40 := by
     intro p
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.2.2.1
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt,InteractionCleanup.seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.2.2.1
   have hh : ∀ p, (seatAt g p).hand.length ≤ 40 := by
     intro p
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.1
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt,InteractionCleanup.seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.1
   have hl : ∀ p, (seatAt g p).library.length ≤ 40 := by
     intro p
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.1
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt,InteractionCleanup.seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.1
   have hg : (seat g).graveyard.length ≤ 40 := by
     have hs := (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.1
     cases ha : g.actor <;>
       simpa [TwoDeck.abstract,TwoDeck.atPlayer,TwoDeck.player,TwoDeck.seat,seat,
         OpeningRound.get,actorFin,actorIndex,ha] using hs
-  apply WP.spec_mono (TurnAPI.discard g hp ho hb hh hl hg ht i hi)
+  apply WP.spec_mono (TurnAPI.discard g hp point ho hb hh hl hg ht i hi)
   rintro ⟨result,r⟩ ⟨hok,hand,graveyard,hhand,hgrave,he⟩
   refine ⟨hok,?_⟩
-  have hn := prepared h hp ho i hi hand graveyard hhand hgrave
-  apply TurnPass.preserves hn rfl ho
+  have hn := prepared h hp point holder ho i hi hand graveyard hhand hgrave
+  have stack_empty : g.stack.val = [] := by
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,empty,_⟩
+    have he := empty ⟨by simp [TwoDeck.abstract,TwoDeck.phase,hp],
+      by simp [TwoDeck.abstract,TwoDeck.phase,hp],by simp [TwoDeck.abstract,point]⟩
+    exact List.map_eq_nil_iff.mp he
+  apply TurnPass.preserves hn rfl point holder stack_empty ho
   simpa [normalized,TurnAPI.discarded,hp] using he
 
 end TurnDiscard

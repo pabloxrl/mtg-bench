@@ -27,12 +27,13 @@ theorem bottom {decks g} (h : OpeningInvariant.Inv decks g) (hp : g.phase = .Bot
   rintro ⟨result,r⟩ ⟨hok,hinv,_⟩
   exact ⟨hok,hinv,from_opening hinv⟩
 
-/-- Entering first main after both kept hands and all chosen bottom cards
-    performs no draw and frames both seats and the turn counter exactly. -/
+/-- Completed opening opens the first upkeep window without drawing. The
+    first upkeep boundary separately skips the draw. -/
 theorem first_draw_skip (g : Game)
     (hb0 : g.bottom.val[0].val = 0) (hb1 : g.bottom.val[1].val = 0)
     (hk0 : g.kept.val[0] = true) (hk1 : g.kept.val[1] = true) :
-    Game.advance_mulligan g = .ok {g with phase := .Main1,actor := g.active} := by
+    Game.advance_mulligan g = .ok {g with
+      phase := .Main1,actor := g.active, priority_point := some .Upkeep, priority := ⟨g.active,g.active,false⟩} := by
   rw [Mulligan.advance_exact]
   simp [Mulligan.advanceGame,hb0,hb1,hk0,hk1]
 

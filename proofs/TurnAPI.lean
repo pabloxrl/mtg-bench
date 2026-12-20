@@ -1,4 +1,5 @@
 import TurnCleanup
+import TurnMenus
 import DeploymentInvariant
 
 open Aeneas Aeneas.Std mtg_engine
@@ -17,31 +18,33 @@ theorem terminal_absorbing (g : Game) (ho : g.outcome.isSome = true)
       Game.legal_actions g = .ok (alloc.vec.Vec.new Action) :=
   ⟨OpeningAPI.game_over g p a ho, terminal_menu g ho⟩
 
+def EndEffect (g r : Game) : Prop :=
+  ∃ pool : interaction.ManaPool, InteractionMana.amounts pool = List.replicate 6 0 ∧
+    r = {g with
+      actor := g.active, priority_point := some .EndStep,
+      mana := Array.repeat 2#usize pool, priority := ⟨g.active,g.active,false⟩}
+
+/-- Main two's empty-stack second pass opens end-step priority. Cleanup is
+    reached only after the later end-step window closes. -/
 @[step] theorem pass_main2 (g : Game) (d : Domain g) (hp : g.phase = .Main2)
-    (hb : ∀ p, (TurnCleanup.seatAt g p).board.length ≤ 40)
-    (hh : ∀ p, (TurnCleanup.seatAt g p).hand.length ≤ 40)
-    (hl : ∀ p, (TurnCleanup.seatAt g p).library.length ≤ 40)
-    (ht : g.turn.val < 83) :
-    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧
-      TurnCleanup.Effect {g with phase := .Cleanup} r.2 ⦄ := by
-  unfold Game.apply
-  simp only [d.outcome, core.option.Option.is_some, Option.isSome_none,
-    Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
-  step with domain_menu g d
-  rw [contains_refines]
-  have hm : Action.Pass ∈ v.val := by simp [v_post, DeploymentMenus.menu]
-  simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
-  rw [player_index_exact]
-  simp only [bind_ok, hp, Phase.Insts.CoreCmpPartialEqPhase.eq, Phase.read_discriminant]
-  simp only [show (6#isize = 2#isize) = False from by scalar_tac, decide_false, Bool.false_eq_true, ↓reduceIte]
-  rw [← d.outcome]
-  step with TurnCleanup.cleanup {g with phase := .Cleanup} hb hh hl ht
-  simp_all
+    (passed : g.priority.passed = true) (empty : g.stack.val = []) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ EndEffect g r.2 ⦄ := by
+  obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g d)
+  have member : Action.Pass ∈ actions.val := by
+    rw [order]
+    exact (domain_membership g d _).mpr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+  apply InteractionPass.advances g actions (EndEffect g) d.outcome actual member d.holder passed
+    (by simp [alloc.vec.Vec.length,empty])
+  intro pool zero
+  rw [InteractionBoundaries.main_two
+    {g with actor := g.active, mana := Array.repeat 2#usize pool, priority := {g.priority with holder := g.priority.active, passed := false}}
+    d.point hp, WP.spec_ok]
+  exact ⟨pool,zero,rfl⟩
 
 def discarded (g : Game) (hand graveyard : alloc.vec.Vec cards.Card) : Game :=
   {g with seats := g.seats.set (actorIndex g.actor) {seat g with hand, graveyard}}
 
-theorem discard (g : Game) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
+theorem discard (g : Game) (hp : g.phase = .Cleanup) (point : g.priority_point = none) (ho : g.outcome = none)
     (hb : ∀ p, (TurnCleanup.seatAt g p).board.length ≤ 40)
     (hh : ∀ p, (TurnCleanup.seatAt g p).hand.length ≤ 40)
     (hl : ∀ p, (TurnCleanup.seatAt g p).library.length ≤ 40)
@@ -53,12 +56,12 @@ theorem discard (g : Game) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
         graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!] ∧
         TurnCleanup.Effect (discarded g hand graveyard) r.2 ⦄ := by
   have hhand : (seat g).hand.length ≤ 40 := by
-    cases ha : g.actor <;> simpa [seat,OpeningRound.get,actorFin,TurnCleanup.seatAt,
+    cases ha : g.actor <;> simpa [seat,OpeningRound.get,actorFin,TurnCleanup.seatAt,InteractionCleanup.seatAt,
       TwoDeck.atPlayer,TwoDeck.player,actorIndex,ha] using hh g.actor
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
-  step with TurnMenus.discard_menu_spec g hp ho (hh g.actor) as ⟨actions,ha⟩
+  step with TurnMenus.discard_menu_spec g hp ho point (hh g.actor) as ⟨actions,ha⟩
   rw [contains_refines]
   have heSeat : TwoDeck.atPlayer g.seats (TwoDeck.player g.actor) = seat g := by
     cases hact : g.actor <;> simp [TwoDeck.atPlayer,TwoDeck.player,seat,OpeningRound.get,actorFin,actorIndex,hact]
@@ -93,13 +96,13 @@ theorem discard (g : Game) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
     intro p
     have hpbound := hb p
     cases p <;> cases hac : g.actor <;>
-      simpa [TurnCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
+      simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
         TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,hac] using hpbound
   have hl' : ∀ p, (TurnCleanup.seatAt (discarded g hand graveyard) p).library.length ≤ 40 := by
     intro p
     have hpbound := hl p
     cases p <;> cases hac : g.actor <;>
-      simpa [TurnCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
+      simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
         TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,hac] using hpbound
   have hh' : ∀ p, (TurnCleanup.seatAt (discarded g hand graveyard) p).hand.length ≤ 40 := by
     intro p
@@ -111,7 +114,7 @@ theorem discard (g : Game) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
       change (seat g).hand.val.length ≤ 40 at hhand
       omega
     cases p <;> cases hac : g.actor <;>
-      simp_all [TurnCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
+      simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
         TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq]
   rw [← ho]
   change (do
@@ -120,7 +123,7 @@ theorem discard (g : Game) (hp : g.phase = .Cleanup) (ho : g.outcome = none)
       ∃ hand graveyard, hand.val = (seat g).hand.val.eraseIdx i.val ∧
         graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!] ∧
         TurnCleanup.Effect (discarded g hand graveyard) r.2 ⦄
-  step with TurnCleanup.cleanup (discarded g hand graveyard) hb' hh' hl' ht as ⟨after,hafter⟩
+  step with TurnCleanup.cleanup (discarded g hand graveyard) hb' ht as ⟨after,hafter⟩
   exact ⟨hand,graveyard,hhandout,by simpa [hc] using hgrave,hafter⟩
 
 end TurnAPI

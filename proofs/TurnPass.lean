@@ -2,57 +2,60 @@ import TurnAPI
 import TurnBudget
 import TurnClock
 import CombatEntry
+import TurnPriorityState
 
 open Aeneas Aeneas.Std mtg_engine
 namespace TurnPass
 open TurnCleanup TurnPreserve
 
-theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (ho : g.outcome = none)
+theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (empty : g.stack.val = []) (ho : g.outcome = none)
     (he : Effect {g with phase := .Cleanup} r) : Inv decks r := by
   have ht := TurnState.live_turn_bound h.draws (by simp [TwoDeck.abstract,ho])
-  have hbudget := TurnBudget.effect_budget (g := {g with phase := .Cleanup}) ho he h.draws h.budget
+  have hbudget := TurnBudget.effect_budget (g := {g with phase := .Cleanup}) ho point he h.draws h.budget
   have hc : TwoDeck.LifeClock (TwoDeck.abstract {g with phase := .Cleanup}) := by
     simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,
-      TwoDeck.combatAllowance,TwoDeck.phase,hp] using h.clock
-  have hclock := TurnClock.effect (g := {g with phase := .Cleanup}) rfl h.valid.2.2.2.2.1 hc he
+      TwoDeck.combatAllowance,TwoDeck.phase,hp,point] using h.clock
+  have hclock := TurnClock.effect (g := {g with phase := .Cleanup}) rfl point h.valid.2.2.2.2.1 hc he
   refine ⟨⟨?_,hbudget.2,hclock⟩,hbudget.1⟩
   have hsphase : seatAt {g with phase := .Cleanup} g.active = seatAt g g.active := rfl
   by_cases hlarge : 7 < (seatAt g g.active).hand.length
-  · have heq : r = {g with phase := .Cleanup} := by simpa only [Effect, hsphase, if_pos hlarge] using he
+  · have heq : r = {g with phase := .Cleanup} := by simpa only [Effect, InteractionCleanup.Effect, hsphase, if_pos hlarge] using he
     rw [heq]
     apply TurnState.restage_valid h.valid (Or.inl (by simp [TwoDeck.abstract,TwoDeck.phase,hp]))
-      (by simp [TwoDeck.abstract,ho]) .cleanup (Or.inr rfl)
+      (by simp [TwoDeck.abstract,ho]) (by simp [TwoDeck.abstract,point])
+      (by simp [TwoDeck.abstract,holder]) (by simp [TwoDeck.abstract,empty]) .cleanup (Or.inr rfl)
     intro _
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using hlarge
-  · have he' : Effect g r := by simpa only [Effect, hsphase, if_neg hlarge] using he
-    exact advanced_valid h.toInv (Or.inl hp) ho ht hlarge he'
+    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt,InteractionCleanup.seatAt] using hlarge
+  · have he' : Effect g r := by simpa only [Effect, InteractionCleanup.Effect, hsphase, if_neg hlarge] using he
+    exact advanced_valid h.toInv (Or.inl hp) ho empty ht hlarge he'
 
-theorem pass_main2 {decks g} (h : Inv decks g) (hp : g.phase = .Main2) (ho : g.outcome = none) :
-    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ∧
-      Effect {g with phase := .Cleanup} r.2 ⦄ := by
-  have ht := TurnState.live_turn_bound h.draws (by simp [TwoDeck.abstract,ho])
-  have hb : ∀ p, (seatAt g p).board.length ≤ 40 := by
-    intro p
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.2.2.1
-  have hh : ∀ p, (seatAt g p).hand.length ≤ 40 := by
-    intro p
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.1
-  have hl : ∀ p, (seatAt g p).library.length ≤ 40 := by
-    intro p
-    simpa [TwoDeck.abstract,TwoDeck.seat,seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.1
-  apply WP.spec_mono (TurnAPI.pass_main2 g (DeploymentInvariant.domain h.toInv (Or.inr hp) ho) hp hb hh hl ht)
-  rintro ⟨result,r⟩ ⟨hok,he⟩
-  refine ⟨hok,?_,he⟩
-  exact preserves h hp ho he
-
-theorem pass_main1 {decks g} (h : Inv decks g) (hp : g.phase = .Main1) (ho : g.outcome = none) :
-    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  apply WP.spec_mono (CombatInvariant.enter_attack g (DeploymentInvariant.domain h.toInv (Or.inl hp) ho) hp)
-  rintro ⟨result,r⟩ ⟨hok,rfl⟩
-  refine ⟨hok,⟨?_,h.budget,?_⟩,h.draws⟩
-  · exact CombatState.enter_attack_valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
-      (by simp [TwoDeck.abstract,ho])
+theorem pass_main2 {decks g} (h : Inv decks g) (hp : g.phase = .Main2)
+    (point : g.priority_point = none) (ho : g.outcome = none)
+    (passed : g.priority.passed = true) (empty : g.stack.val = []) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ∧ TurnAPI.EndEffect g r.2 ⦄ := by
+  apply WP.spec_mono (TurnAPI.pass_main2 g (DeploymentInvariant.domain h.toInv (Or.inr hp) point ho) hp passed empty)
+  rintro ⟨result,r⟩ ⟨ok,effect⟩
+  obtain ⟨pool,zero,rfl⟩ := effect
+  refine ⟨ok,?_,pool,zero,rfl⟩
+  have base : TwoDeck.Valid decks (TwoDeck.abstract {g with mana := Array.repeat 2#usize pool}) := h.valid
+  have valid := TurnPriorityState.valid base (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
+    (by simp [TwoDeck.abstract,ho])
+  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  · simpa [TwoDeck.abstract,TurnPriorityState.endStep,TwoDeck.priorityPoint] using valid
   · simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,
-      TwoDeck.combatAllowance,TwoDeck.phase,hp] using h.clock
+      TwoDeck.combatAllowance,TwoDeck.phase,TwoDeck.priorityPoint,hp,point] using h.clock
+  · simpa [TurnState.DrawBudget,TwoDeck.abstract,TwoDeck.seat,TwoDeck.priorityPoint,point] using h.draws
+
+theorem pass_main1 {decks g} (h : Inv decks g) (hp : g.phase = .Main1)
+    (point : g.priority_point = none) (ho : g.outcome = none)
+    (passed : g.priority.passed = true) (empty : g.stack.val = []) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (WP.spec_and (CombatInvariant.enter_attack_valid h.toInv hp point ho passed empty)
+    (CombatInvariant.enter_attack g (DeploymentInvariant.domain h.toInv (Or.inl hp) point ho) hp passed empty))
+  rintro ⟨result,r⟩ ⟨⟨ok,valid⟩,_,pool,zero,frame⟩
+  refine ⟨ok,valid,?_⟩
+  rw [frame]
+  simpa [TurnState.DrawBudget,TwoDeck.abstract,TwoDeck.seat,TwoDeck.priorityPoint,point] using h.draws
 
 end TurnPass

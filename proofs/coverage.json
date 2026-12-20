@@ -4840,10 +4840,11 @@
         "CombatAttackComplete.Declared"
       ],
       "assumptions": [
-        "Initialized invariant, Attack, no outcome; any distinct optional list of eligible attacker IDs."
+        "Initialized invariant, Attack, no outcome; any distinct optional list of eligible attacker IDs.",
+        "No open priority override during declarations."
       ],
       "status": "proved-refinement",
-      "scope": "Constructs a successful history of exactly list length plus one actual Game.apply transitions: every requested attack, then FinishAttacks. Final declared IDs are exactly the original declarations plus the requested list; empty choices are included."
+      "scope": "Constructs a successful history of exactly list length plus one actual Game.apply transitions: every requested attack, then FinishAttacks. Final declared IDs are exactly the original declarations plus the requested list; empty choices are included. Finishing opens AfterAttackers priority with Attack phase retained."
     },
     {
       "theorem": "CombatBlockComplete.complete",
@@ -4856,7 +4857,8 @@
         "CombatBlockComplete.pairs"
       ],
       "assumptions": [
-        "Initialized invariant, Block, no outcome; any initially legal list of blocker/attacker pairs with distinct blockers."
+        "Initialized invariant, Block, no outcome; any initially legal list of blocker/attacker pairs with distinct blockers.",
+        "No open priority override during declarations."
       ],
       "status": "proved-refinement",
       "scope": "Constructs all incremental block assignments. Targets may repeat; the exact resulting blocker/attacker multiset is the old multiset plus the requested pairs."
@@ -4869,13 +4871,14 @@
       "specs": [
         "CombatReach.Reach",
         "CombatBlockComplete.Legal",
-        "CombatFinish.Advance"
+        "CombatFinish.Started"
       ],
       "assumptions": [
-        "Initialized invariant, Block, no outcome; any initially legal list of blocker/attacker pairs with distinct blockers."
+        "Initialized invariant, Block, no outcome; any initially legal list of blocker/attacker pairs with distinct blockers.",
+        "No open priority override during declarations."
       ],
       "status": "proved-refinement",
-      "scope": "Constructs the assignments followed by FinishBlocks, including empty choices, retaining exact declarations, full invariant and pending-or-resolution effect."
+      "scope": "Constructs all chosen assignments followed by FinishBlocks, including empty choices, retaining exact declarations and invariant while opening active-player AfterBlockers priority."
     },
     {
       "theorem": "CombatAllocationPlan.complete",
@@ -5071,7 +5074,7 @@
         "Both kept flags true and both bottom counts zero, established by the opening invariant."
       ],
       "status": "proved-refinement",
-      "scope": "First-main entry preserves both seats and turn exactly: no extra draw, and actor is active."
+      "scope": "Completed opening opens first-turn Upkeep priority and frames both seats and the turn counter; the later upkeep boundary skips the first draw."
     },
     {
       "theorem": "TurnOpening.declaration",
@@ -5110,13 +5113,13 @@
       ],
       "specs": [
         "TurnPreserve.Inv",
-        "TurnCleanup.Effect"
+        "CombatInvariant.EnterEffect"
       ],
       "assumptions": [
-        "Initialized strengthened invariant, indicated main phase, no outcome."
+        "Initialized turn invariant; indicated main phase, no priority override and no outcome; second pass with an empty stack."
       ],
       "status": "proved-refinement",
-      "scope": "Main1 enters Attack; Main2 enters mandatory cleanup or advances through exact cleanup. Full validity, ID and draw budgets preserved; no fresh turn-capacity assumption."
+      "scope": "Actual second pass empties pools and opens beginning-combat or end-step priority, respectively. Preserves structural validity, identity budget, life clock and the pending-draw-aware turn budget; does not skip response windows."
     },
     {
       "theorem": "TurnPass.pass_main2",
@@ -5125,13 +5128,13 @@
       ],
       "specs": [
         "TurnPreserve.Inv",
-        "TurnCleanup.Effect"
+        "TurnAPI.EndEffect"
       ],
       "assumptions": [
-        "Initialized strengthened invariant, indicated main phase, no outcome."
+        "Initialized turn invariant; indicated main phase, no priority override and no outcome; second pass with an empty stack."
       ],
       "status": "proved-refinement",
-      "scope": "Main1 enters Attack; Main2 enters mandatory cleanup or advances through exact cleanup. Full validity, ID and draw budgets preserved; no fresh turn-capacity assumption."
+      "scope": "Actual second pass empties pools and opens beginning-combat or end-step priority, respectively. Preserves structural validity, identity budget, life clock and the pending-draw-aware turn budget; does not skip response windows."
     },
     {
       "theorem": "TurnDiscard.discard",
@@ -5144,10 +5147,10 @@
         "TurnCleanup.Effect"
       ],
       "assumptions": [
-        "Initialized strengthened invariant, Cleanup, no outcome and any in-range hand index."
+        "Initialized turn invariant; Cleanup, no outcome, no priority override, priority holder active, in-range hand index."
       ],
       "status": "proved-refinement",
-      "scope": "Exact chosen hand-to-graveyard move followed by cleanup; full validity, conservation, ID capacity and draw budget preserved, including the final discard."
+      "scope": "Exact chosen discard followed by checked cleanup, preserving validity and budgets. The final discard opens next upkeep priority without drawing."
     },
     {
       "theorem": "TurnFrames.play_land",
@@ -5158,10 +5161,10 @@
         "TurnPreserve.Inv"
       ],
       "assumptions": [
-        "Initialized strengthened invariant, no outcome and corresponding proved action/menu premises."
+        "Initialized turn invariant, main phase, no priority override/outcome, and membership of the explicit action in the exact legal menu."
       ],
       "status": "proved-refinement",
-      "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
+      "scope": "Preserves the pending-draw-aware library/turn potential across actual land deployment or explicit pool-paid stack casting."
     },
     {
       "theorem": "TurnFrames.cast",
@@ -5172,10 +5175,10 @@
         "TurnPreserve.Inv"
       ],
       "assumptions": [
-        "Initialized strengthened invariant, no outcome and corresponding proved action/menu premises."
+        "Initialized turn invariant, main phase, no priority override/outcome, and membership of the explicit action in the exact legal menu."
       ],
       "status": "proved-refinement",
-      "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
+      "scope": "Preserves the pending-draw-aware library/turn potential across actual land deployment or explicit pool-paid stack casting."
     },
     {
       "theorem": "TurnFrames.concede",
@@ -5289,7 +5292,7 @@
         "Initialized strengthened invariant, corresponding phase, no outcome; Discard index in range."
       ],
       "status": "proved-refinement",
-      "scope": "Turn capacity follows from the preserved library potential: at most 82 including terminal states and at most 81 while live. Earlier life loss/concession can terminate sooner."
+      "scope": "Preserved turn bound is at most 82; live states after leaving upkeep are at most 81. Upkeep may hold one pending draw. Actual pass/discard preconditions are consumed."
     },
     {
       "theorem": "TurnBounds.discard_bounded",
@@ -5304,7 +5307,7 @@
         "Initialized strengthened invariant, corresponding phase, no outcome; Discard index in range."
       ],
       "status": "proved-refinement",
-      "scope": "Turn capacity follows from the preserved library potential: at most 82 including terminal states and at most 81 while live. Earlier life loss/concession can terminate sooner."
+      "scope": "Preserved turn bound is at most 82; live states after leaving upkeep are at most 81. Upkeep may hold one pending draw. Actual pass/discard preconditions are consumed."
     },
     {
       "theorem": "InterfaceClone.game",
@@ -5341,7 +5344,7 @@
         "Established public validity and ID budget."
       ],
       "status": "proved-refinement",
-      "scope": "Total ordered menus equal the independent phase menu relations, including empty terminal menus."
+      "scope": "Exact ordered runtime menus select explicit priority-window choices before phase decisions, including each mana source, payment and announced target; terminal menus remain empty."
     },
     {
       "theorem": "InterfaceMenu.rejected",
@@ -5470,7 +5473,7 @@
         "Both states satisfy established public invariants and agree on viewer-authorized information."
       ],
       "status": "proved-refinement",
-      "scope": "Exact observation equality including public declarations, own hand, zones/counts, actor-dependent menus and terminal behavior. No future-draw secrecy claim."
+      "scope": "Exact observation equality including public priority point, mana, announced stack objects, declarations, own hand, zones/counts and actor-only menus. Same records public priority protocol as well as visible state. Opponent hand identities, library order and RNG are excluded; no future-draw secrecy claim."
     },
     {
       "theorem": "InterfaceObserve.total",
@@ -8811,6 +8814,50 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual separate turn draw either transfers the last library card to hand or terminates with the opponent winning for EmptyLibrary; full unrelated-state frame."
+    },
+    {
+      "theorem": "TurnFrames.targeted",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized strengthened invariant, no outcome and corresponding proved action/menu premises."
+      ],
+      "status": "proved-refinement",
+      "scope": "Carries the library/turn potential through the existing exact deployment/concession correspondence and validity proof."
+    },
+    {
+      "theorem": "DeploymentInvariant.priority_cast_preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "DeploymentAPI.CastEffect",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Established structural invariant, allocation budget and life clock; live priority in a non-opening/non-cleanup phase; eligible in-bounds selected card; actual committed CastEffect."
+      ],
+      "status": "proved-refinement",
+      "scope": "Composes the actual explicit cast effect with stack conservation and global invariants in main and combat priority windows. Does not itself derive menu acceptance or whole-game reachability."
+    },
+    {
+      "theorem": "InteractionWaitInvariant.passes",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "TurnPreserve.Inv",
+        "InteractionWaitInvariant.waiting"
+      ],
+      "assumptions": [
+        "Established turn invariant; live priority in a non-opening/non-cleanup phase; no previous pass."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual first pass derives legality and holder from the invariant and exact menu, switches decision owner, preserves zones, mana, stack, life clock and pending-draw budget. Global protocol compatibility still needs initialization and preservation across every boundary."
     }
   ],
   "upstream_identifiers": [

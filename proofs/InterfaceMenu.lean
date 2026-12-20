@@ -9,6 +9,7 @@ namespace InterfaceMenu
     combat and cleanup models. List order is part of the interface contract. -/
 def Menu (g : Game) (actions : List Action) : Prop :=
   if g.outcome.isSome then actions = [] else
+  if g.priority_point.isSome then actions = InteractionGameOrder.priority g else
   match g.phase with
   | .Mulligan => actions = if (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7
       then [.Keep, .Mulligan, .Concede] else [.Keep, .Concede]
@@ -28,41 +29,61 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
   | none =>
     have hh : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 40 := by
       simpa [TwoDeck.abstract,TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.actor)).2.2.1
-    cases hp : g.phase with
-    | Mulligan =>
-      apply WP.spec_mono (OpeningActions.mulligan_menu_spec g hp ho)
+    have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
+      intro p
+      simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
+    have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 34 := by
+      intro player p hp
+      exact ((h.valid.1 player).2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
+    cases point : g.priority_point with
+    | some window =>
+      simp only [Game.legal_actions,ho,point,core.option.Option.is_some,
+        Option.isSome_none,Option.isSome_some,Bool.false_eq_true,↓reduceIte]
+      apply WP.spec_mono (InteractionGameOrder.priority_actions_order g
+        (by intro i; fin_cases i; exact boards .one; exact boards .two)
+        (by intro i; fin_cases i; exact cards .one; exact cards .two)
+        (boards (TwoDeck.player g.actor)) (cards (TwoDeck.player g.actor))
+        (by cases ha : g.actor <;> simpa [InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,ha] using hh)
+        (by intro c hc; exact DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+              (List.mem_map.mpr ⟨c,by cases ha : g.actor <;> simpa [InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,ha] using hc,rfl⟩)))
       intro r hr
-      simpa [Menu,ho,hp] using hr
-    | Bottom =>
-      have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 7 := by
-        have hv := h.valid
-        rcases hv with ⟨_,_,_,_,_,_,_,_,h9,h10,_,_,_,_,_,_,_,_,_,_,_⟩
-        have hc := (h9 (by simp [TwoDeck.abstract,TwoDeck.phase,hp])).2.2 (TwoDeck.player g.actor)
-        have hm := h10 (TwoDeck.player g.actor)
-        simp only [TwoDeck.abstract,TwoDeck.seat,List.length_map] at hc hm
-        change (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.val.length ≤ 7
-        omega
-      apply WP.spec_mono (OpeningActions.bottom_menu_spec g hp ho hb)
-      intro r hr
-      simpa [Menu,ho,hp,DeploymentAPI.seat_at] using hr
-    | Main1 =>
-      apply WP.spec_mono (DeploymentAPI.domain_menu g (DeploymentInvariant.domain h (Or.inl hp) ho))
-      intro r hr; simpa [Menu,ho,hp] using hr
-    | Main2 =>
-      apply WP.spec_mono (DeploymentAPI.domain_menu g (DeploymentInvariant.domain h (Or.inr hp) ho))
-      intro r hr; simpa [Menu,ho,hp] using hr
-    | Attack =>
-      apply WP.spec_mono (CombatAPI.attack_domain_menu g (CombatInvariant.attack_domain h hp ho))
-      intro r hr; simpa [Menu,ho,hp] using hr
-    | Block =>
-      apply WP.spec_mono (CombatAPI.block_domain_menu g (CombatInvariant.block_domain h hp ho))
-      intro r hr; simpa [Menu,ho,hp] using hr
-    | Damage =>
-      apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho)
-      intro r hr; simpa [Menu,ho,hp] using hr
-    | Cleanup =>
-      apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho hh)
-      intro r hr; simpa [Menu,ho,hp,DeploymentAPI.seat_at] using hr
+      simpa [Menu,ho,point] using hr.2
+    | none =>
+     cases hp : g.phase with
+     | Mulligan =>
+       apply WP.spec_mono (OpeningActions.mulligan_menu_spec g hp ho point)
+       intro r hr
+       simpa [Menu,ho,hp,point] using hr
+     | Bottom =>
+       have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 7 := by
+         have hv := h.valid
+         rcases hv with ⟨_,_,_,_,_,_,_,_,h9,h10,_,_,_,_,_,_,_,_,_,_,_⟩
+         have hc := (h9 (by simp [TwoDeck.abstract,TwoDeck.phase,hp])).2.2 (TwoDeck.player g.actor)
+         have hm := h10 (TwoDeck.player g.actor)
+         simp only [TwoDeck.abstract,TwoDeck.seat,List.length_map] at hc hm
+         change (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.val.length ≤ 7
+         omega
+       apply WP.spec_mono (OpeningActions.bottom_menu_spec g hp ho point hb)
+       intro r hr
+       simpa [Menu,ho,hp,point,DeploymentAPI.seat_at] using hr
+     | Main1 =>
+       apply WP.spec_mono (DeploymentAPI.domain_menu g (DeploymentInvariant.domain h (Or.inl hp) point ho))
+       intro r hr; simpa [Menu,ho,hp,point] using hr
+     | Main2 =>
+       apply WP.spec_mono (DeploymentAPI.domain_menu g (DeploymentInvariant.domain h (Or.inr hp) point ho))
+       intro r hr; simpa [Menu,ho,hp,point] using hr
+     | Attack =>
+       apply WP.spec_mono (CombatAPI.attack_domain_menu g (CombatInvariant.attack_domain h hp point ho))
+       intro r hr; simpa [Menu,ho,hp,point] using hr
+     | Block =>
+       apply WP.spec_mono (CombatAPI.block_domain_menu g (CombatInvariant.block_domain h hp point ho))
+       intro r hr; simpa [Menu,ho,hp,point] using hr
+     | Damage =>
+       apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho point)
+       intro r hr; simpa [Menu,ho,hp,point] using hr
+     | Cleanup =>
+       apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh)
+       intro r hr; simpa [Menu,ho,hp,point,DeploymentAPI.seat_at] using hr
 
 /-- Rejection frames the actual complete Rust state, including RNG. -/
 theorem rejected {decks g} (h : DeploymentInvariant.Inv decks g)

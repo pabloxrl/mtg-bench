@@ -40,7 +40,7 @@ theorem assigned_update (g : Game) (i : Usize) (c : Combat)
 /-- Allocation edits preserve every part of the damage-step snapshot. -/
 def snapshot (g : Game) :=
   (g.seats,g.active,g.actor,g.turn,g.phase,g.rng,g.next_id,g.land_played,
-    g.kept,g.declarations,g.mulligans,g.bottom,g.outcome,g.first_damage_step,g.early_participants,
+    g.priority_point,g.mana,g.stack,g.priority,g.kept,g.declarations,g.mulligans,g.bottom,g.outcome,g.first_damage_step,g.early_participants,
     g.combat.val.map (fun c => (c.attacker,c.blockers,c.blocked)))
 
 theorem snapshot_update (g : Game) (i : Usize) (c : Combat)
@@ -53,10 +53,10 @@ theorem snapshot_update (g : Game) (i : Usize) (c : Combat)
       (c.attacker,c.blockers,c.blocked) := by simp [hci]
   rw [← he,List.set_getElem_self]
 
-theorem pending_exists {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) :
+theorem pending_exists {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) :
     ∃ c ∈ g.combat.val, CombatPending.Pending g c := by
-  rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h20,_⟩
-  obtain ⟨c,hc,hb,a,ha,hid,hel,hs⟩ := h20 (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
+  rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h20,_⟩
+  obtain ⟨c,hc,hb,a,ha,hid,hel,hs⟩ := h20 (by simp [TwoDeck.abstract,TwoDeck.phase,hp]) (by simp [TwoDeck.abstract,point])
   obtain ⟨raw,hraw,rfl⟩ := List.mem_map.mp hc
   obtain ⟨p,hp',rfl⟩ := List.mem_map.mp ha
   have hid' : p.id = raw.attacker := by change p.id.val = raw.attacker.val at hid; scalar_tac
@@ -66,12 +66,12 @@ theorem pending_exists {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase
     exact hs
   · simpa only [AdvancedParticipation.eligible_abstract] using hel
 
-theorem next_exists {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) :
+theorem next_exists {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) :
     ∃ (i : Usize) (c : Combat), CombatPending.Next g (some i) ∧ g.combat.val[i.val]? = some c := by
   obtain ⟨pending,hn⟩ := WP.spec_exists (CombatPending.pending_checked h)
   cases pending with
   | none =>
-    obtain ⟨c,hc,hp⟩ := pending_exists h hp
+    obtain ⟨c,hc,hp⟩ := pending_exists h hp point
     exact False.elim (hn c hc hp)
   | some i =>
     exact ⟨i,hn.2.choose,hn,hn.2.choose_spec.1⟩
@@ -79,7 +79,7 @@ theorem next_exists {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = 
 theorem blockers_nodup {decks g} (h : CombatInvariant.Inv decks g) (c : Combat) (hc : c ∈ g.combat.val) :
     c.blockers.val.Nodup := by
   have hn : ((TwoDeck.abstract g).combat.flatMap TwoDeck.Combat.blockers).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩; exact hn
+    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩; exact hn
   have he := (List.nodup_flatMap.mp hn).1 (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
   exact List.Nodup.of_map UScalar.val he
 

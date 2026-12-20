@@ -16,11 +16,12 @@ def Effect (g : Game) (attacker blocker : U8) (r : Game) : Prop :=
     CombatFinish.Advance (allocate g i c (c.assigned.set k v) c.assigned_player) r
 
 @[step] theorem assign {decks g} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) (attacker blocker : U8)
+    (hp : g.phase = .Damage) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (ho : g.outcome = none) (attacker blocker : U8)
     (actions : List Action) (hm : CombatAssignMenu.Menu g actions)
     (ha : Action.Assign attacker blocker ∈ actions) :
     Game.apply g g.actor (.Assign attacker blocker) ⦃ r => r.1 = .Ok () ∧ Effect g attacker blocker r.2 ⦄ := by
-  apply WP.spec_mono (AdvancedAssignBlocker.assign h hp ho attacker blocker actions hm ha)
+  apply WP.spec_mono (AdvancedAssignBlocker.assign h hp point holder ho attacker blocker actions hm ha)
   rintro ⟨result,r⟩ ⟨hok,_,i,k,c,v,hic,hatt,hkb,hka,hv,he⟩
   refine ⟨hok,i,k,c,v,hic,hatt,hkb,hka,hv,?_,he⟩
   rcases hm with ⟨_,rfl⟩ | ⟨j,d,hn,hjd,rfl⟩

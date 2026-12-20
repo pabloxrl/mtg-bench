@@ -64,6 +64,51 @@ theorem valid_preserved {decks s} (h : Valid decks s)
     · exact h17 a b old
     · exact ⟨card,nonland⟩
 
+/- Casting during any supported priority window preserves structural validity.
+    Opening and cleanup decisions cannot be used as spell-casting windows. -/
+set_option maxHeartbeats 2000000 in
+theorem priority_valid {decks s} (h : Valid decks s)
+    (phase : s.phase ≠ .mulligan ∧ s.phase ≠ .bottom ∧ s.phase ≠ .cleanup)
+    (priority : s.priorityPoint.isSome = true ∨ s.phase = .main1 ∨ s.phase = .main2)
+    (live : s.outcome = none)
+    (i : Nat) (targets : List Target) (next : List Nat) (hi : i < (s.seats s.actor).hand.length)
+    (card : (s.seats s.actor).hand[i]! < 37) (nonland : ¬land (s.seats s.actor).hand[i]!) :
+    Valid decks (cast s i targets next) := by
+  have seats : ∀ p, seatValid (decks p) ((cast s i targets next).seats p)
+      (((cast s i targets next).stack.filter (fun spell => spell.2 == p)).map Prod.fst) := by
+    intro p
+    by_cases same : p = s.actor
+    · subst p
+      simpa [cast, List.filter_append] using seat_preserved (h.1 s.actor) i hi
+    · simpa [cast, same, Ne.symm same, List.filter_append] using h.1 p
+  have board : boardIds (cast s i targets next) = boardIds s := by
+    cases a : s.actor <;> simp [cast, castSeat, boardIds, a]
+  unfold Valid at h ⊢
+  rcases h with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21,h22,h23,h24⟩
+  refine ⟨seats, by simpa only [board] using h2, by change ∀ id ∈ boardIds (cast s i targets next), id < s.nextId; rw [board]; exact h3,
+    h4,h5,h6,h7,h8,?_,h10,h11,?_,?_,h14,h15,?_,?_,?_,h19,h20,h21,?_,?_,?_⟩
+  · simp [cast,phase.1,phase.2.1]
+  · simp [cast,phase.1]
+  · simp [cast,phase.2.1]
+  · rcases priority with window | first | second
+    · have opened : s.priorityPoint ≠ none := by intro eq; simp [eq] at window
+      simp [cast,opened]
+    · simp [cast,first]
+    · simp [cast,second]
+  · intro spell member
+    simp only [cast,List.mem_append,List.mem_singleton] at member
+    rcases member with old | rfl
+    · exact h17 spell old
+    · exact ⟨card,nonland⟩
+  · simp [cast,phase.2.2]
+  · simpa only [cast,castSeat,apply_ite,ite_self] using h22
+  · intro damage closed
+    rcases priority with window | first | second
+    · simp [show s.priorityPoint = none from closed] at window
+    · simp_all [cast]
+    · simp_all [cast]
+  · simpa only [cast,castSeat,apply_ite,ite_self] using h24
+
 theorem budget_preserved (s : State) (i : Nat) (targets : List Target) (next : List Nat) (h : Budget s) : Budget (cast s i targets next) := by
   cases a : s.actor <;> simpa [cast, castSeat, Budget, used, a] using h
 

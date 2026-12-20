@@ -14,18 +14,18 @@ def Legal (g : Game) (choices : List (U8 × U8)) : Prop :=
 
 /-- All optional blocker-to-attacker maps are constructible incrementally.
     Only blockers must be distinct; targets may repeat, allowing multiple blockers. -/
-theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)
+theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none)
     (choices : List (U8 × U8)) (hl : Legal g choices) :
-    Reach Game.apply choices.length g (fun r => Inv decks r ∧ r.phase = .Block ∧ r.outcome = none ∧
+    Reach Game.apply choices.length g (fun r => Inv decks r ∧ r.phase = .Block ∧ r.priority_point = none ∧ r.outcome = none ∧
       (pairs r.combat.val).Perm (pairs g.combat.val ++ choices)) := by
   induction choices generalizing g with
-  | nil => exact ⟨h,hp,ho,by simp⟩
+  | nil => exact ⟨h,hp,point,ho,by simp⟩
   | cons x xs ih =>
     have hx := hl.2 x (by simp)
     have hnd := List.nodup_cons.mp hl.1
     refine ⟨.Block x.1 x.2,?_⟩
-    apply WP.spec_mono (WP.spec_and (block_valid h hp ho x.1 x.2 hx)
-      (CombatAPI.block g (block_domain h hp ho) x.1 x.2 hx))
+    apply WP.spec_mono (WP.spec_and (block_valid h hp point ho x.1 x.2 hx)
+      (CombatAPI.block g (block_domain h hp point ho) x.1 x.2 hx))
     rintro ⟨result,r⟩ ⟨⟨hok,hinv⟩,_,i,c,bs,assigned,combat,hi,hic,hatt,hbs,has,hcombat,rfl⟩
     have hci : g.combat.val[i.val] = c := by simpa [List.getElem?_eq_getElem hi] using hic
     have hflat : (combat.val.flatMap (fun d => d.blockers.val)).Perm
@@ -68,22 +68,22 @@ theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho : g.out
         rw [← htargets] at hm
         exact List.mem_map.mp hm
     refine ⟨hok,?_⟩
-    apply mono (ih hinv hp ho hremain)
-    rintro after ⟨hv,hp',ho',hpair⟩
-    refine ⟨hv,hp',ho',?_⟩
+    apply mono (ih hinv hp point ho hremain)
+    rintro after ⟨hv,hp',point',ho',hpair⟩
+    refine ⟨hv,hp',point',ho',?_⟩
     apply hpair.trans
     simpa [List.append_assoc] using hpairs.append_right xs
 
-theorem complete_finish {decks g} (h : Inv decks g) (hp : g.phase = .Block) (ho : g.outcome = none)
+theorem complete_finish {decks g} (h : Inv decks g) (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none)
     (choices : List (U8 × U8)) (hl : Legal g choices) :
     Reach Game.apply (choices.length+1) g (fun r => Inv decks r ∧
       ∃ declared, Inv decks declared ∧ declared.phase = .Block ∧
         (pairs declared.combat.val).Perm (pairs g.combat.val ++ choices) ∧
         CombatFinish.Started declared r) := by
-  apply CombatReach.bind (complete h hp ho choices hl)
-  rintro declared ⟨hv,hp',ho',hpair⟩
+  apply CombatReach.bind (complete h hp point ho choices hl)
+  rintro declared ⟨hv,hp',point',ho',hpair⟩
   refine ⟨.FinishBlocks,?_⟩
-  apply WP.spec_mono (WP.spec_and (finish_blocks_valid hv hp' ho') (CombatFinish.finish_blocks hv hp' ho'))
+  apply WP.spec_mono (WP.spec_and (finish_blocks_valid hv hp' point' ho') (CombatAPI.finish_blocks declared (block_domain hv hp' point' ho')))
   rintro ⟨result,r⟩ ⟨⟨hok,hinv⟩,_,he⟩
   exact ⟨hok,hinv,declared,hv,hp',hpair,he⟩
 

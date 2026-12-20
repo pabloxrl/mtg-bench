@@ -31,10 +31,11 @@ theorem progress {decks g t r} (h : CombatInvariant.Inv decks g) (ht : Fits g t)
 /-- Every unfinished legal target offers a real exported action that preserves
     the plan and advances by exactly one point, for either a blocker or player. -/
 theorem choose {decks g t} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) (ht : Fits g t) :
+    (hp : g.phase = .Damage) (point : g.priority_point = none)
+    (holder : g.priority.holder = g.active) (ho : g.outcome = none) (ht : Fits g t) :
     ∃ a : Action, Game.apply g g.actor a ⦃ r =>
       r.1 = .Ok () ∧ CombatInvariant.Inv decks r.2 ∧ Progress g t r.2 ⦄ := by
-  obtain ⟨index,c,hn,hic⟩ := next_exists h hp
+  obtain ⟨index,c,hn,hic⟩ := next_exists h hp point
   have hcm := List.mem_of_getElem? hic
   have hpend : CombatPending.Pending g c := by
     obtain ⟨_,d,hd,hpending,_⟩ := hn
@@ -49,7 +50,7 @@ theorem choose {decks g t} (h : CombatInvariant.Inv decks g)
     have ha : Action.Assign c.attacker blocker ∈ actions :=
       (CombatAssignMenu.assign_mem g c c.attacker blocker).mpr ⟨rfl,hbmem⟩
     refine ⟨.Assign c.attacker blocker,?_⟩
-    apply WP.spec_mono (AdvancedAssignBlocker.assign h hp ho c.attacker blocker actions hm ha)
+    apply WP.spec_mono (AdvancedAssignBlocker.assign h hp point holder ho c.attacker blocker actions hm ha)
     rintro ⟨result,r⟩ ⟨hok,hinv,i,j,d,v,hid,hatt,hjb,hja,hv,he⟩
     have hdc : d = c := CombatIncrement.combat_unique h d (List.mem_of_getElem? hid) c hcm hatt
     subst d
@@ -76,7 +77,7 @@ theorem choose {decks g t} (h : CombatInvariant.Inv decks g)
   · have ha : Action.AssignPlayer c.attacker ∈ actions :=
       (CombatAssignMenu.player_mem g c c.attacker).mpr ⟨rfl,hpermit⟩
     refine ⟨.AssignPlayer c.attacker,?_⟩
-    apply WP.spec_mono (AdvancedAssignPlayer.assign h hp ho c.attacker actions hm ha)
+    apply WP.spec_mono (AdvancedAssignPlayer.assign h hp point holder ho c.attacker actions hm ha)
     rintro ⟨result,r⟩ ⟨hok,hinv,i,d,v,hid,hatt,_,hv,he⟩
     have hdc : d = c := CombatIncrement.combat_unique h d (List.mem_of_getElem? hid) c hcm hatt
     subst d

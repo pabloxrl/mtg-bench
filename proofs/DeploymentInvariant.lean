@@ -228,6 +228,33 @@ theorem cast_preserves {decks g} (h : Inv decks g) (d : Domain g)
   · rw [frame]; exact DeploymentCastState.budget_preserved _ _ _ _ h.budget
   · rw [frame]; exact DeploymentCastState.clock_preserved _ _ _ _ h.clock
 
+/-- The actual committed cast preserves the game invariant in a live priority
+    window, including combat. Target and payment commitments come from CastEffect. -/
+theorem priority_cast_preserves {decks g} (h : Inv decks g)
+    (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
+    (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
+    (i : Usize) (payment : interaction.ManaPool) (targets : Targets) (r : Game)
+    (hi : i.val < (seat g).hand.val.length)
+    (eligible : InteractionCastTiming.eligible (seat g).hand.val[i.val]! (InteractionGameCastMenu.sorcery g) = true)
+    (he : CastEffect g i payment targets r) : Inv decks r := by
+  obtain ⟨next,frame⟩ := abstract_cast g i payment targets r he
+  have card : (seat g).hand.val[i.val]!.val < 37 := by
+    apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+    exact List.mem_map.mpr ⟨_, by simpa [hi] using List.getElem_mem hi, rfl⟩
+  have nonland := eligible_nonland _ _ eligible
+  constructor
+  · rw [frame]
+    apply DeploymentCastState.priority_valid h.valid
+    · cases hp : g.phase <;> simp_all [TwoDeck.abstract, TwoDeck.phase]
+    · cases hp : g.phase <;> cases hw : g.priority_point <;>
+        simp_all [InteractionInvariant.HasPriority, TwoDeck.abstract, TwoDeck.phase]
+    · simp [TwoDeck.abstract, live]
+    · simpa [TwoDeck.abstract, TwoDeck.seat] using hi
+    · simpa [TwoDeck.abstract, TwoDeck.seat, card_at] using card
+    · simpa [TwoDeck.abstract, TwoDeck.seat, card_at] using nonland
+  · rw [frame]; exact DeploymentCastState.budget_preserved _ _ _ _ h.budget
+  · rw [frame]; exact DeploymentCastState.clock_preserved _ _ _ _ h.clock
+
 theorem cast_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
     (ho : g.outcome = none) (i : Usize) (payment : interaction.ManaPool)

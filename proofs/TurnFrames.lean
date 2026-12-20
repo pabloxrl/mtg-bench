@@ -9,8 +9,20 @@ open TurnPreserve OpeningTransition DeploymentAPI
 def Frame (g r : Game) : Prop := r.turn = g.turn ∧
   ∀ p, (TwoDeck.atPlayer r.seats p).library = (TwoDeck.atPlayer g.seats p).library
 
+theorem budget_frame {s r : TwoDeck.State} (h : TurnState.DrawBudget s) (ho : s.outcome = none)
+    (sum : (r.seats .one).library.length + (r.seats .two).library.length + r.turn =
+      (s.seats .one).library.length + (s.seats .two).library.length + s.turn)
+    (pending : s.priorityPoint = some .upkeep → r.priorityPoint = some .upkeep) :
+    TurnState.DrawBudget r := by
+  unfold TurnState.DrawBudget at h ⊢
+  rw [ho] at h
+  simp only [↓reduceIte] at h
+  rw [sum]
+  split_ifs at h ⊢ <;> simp_all <;> omega
+
 theorem frame_budget {g r} (h : TurnState.DrawBudget (TwoDeck.abstract g))
-    (ho : g.outcome = none) (hf : Frame g r) : TurnState.DrawBudget (TwoDeck.abstract r) := by
+    (ho : g.outcome = none) (hf : Frame g r)
+    (pending : g.priority_point = some .Upkeep → r.priority_point = some .Upkeep) : TurnState.DrawBudget (TwoDeck.abstract r) := by
   obtain ⟨ht,hl⟩ := hf
   have hsum : ((TwoDeck.abstract r).seats .one).library.length +
       ((TwoDeck.abstract r).seats .two).library.length + (TwoDeck.abstract r).turn =
@@ -18,14 +30,14 @@ theorem frame_budget {g r} (h : TurnState.DrawBudget (TwoDeck.abstract g))
       ((TwoDeck.abstract g).seats .two).library.length + (TwoDeck.abstract g).turn := by
     simp only [TwoDeck.abstract,TwoDeck.seat,List.length_map,ht,hl]
   have hnone : (TwoDeck.abstract g).outcome = none := by simp [TwoDeck.abstract,ho]
-  unfold TurnState.DrawBudget at h ⊢
-  rw [hnone] at h
-  simp only [↓reduceIte] at h
-  rw [hsum]
-  split <;> omega
+  have upkeep (g : Game) : (TwoDeck.abstract g).priorityPoint = some .upkeep ↔ g.priority_point = some .Upkeep := by
+    cases point : g.priority_point with
+    | none => simp [TwoDeck.abstract,point]
+    | some window => cases window <;> simp [TwoDeck.abstract,point,TwoDeck.priorityPoint]
+  exact budget_frame h hnone hsum (fun hp => (upkeep r).mpr (pending ((upkeep g).mp hp)))
 
 theorem deployment_frame {g r i land ids} (he : DeploymentAPI.Effect g i land ids r) : Frame g r := by
-  obtain ⟨hand,board,next,_,_,_,rfl⟩ := he
+  obtain ⟨rfl,rfl,hand,board,next,_,_,_,rfl⟩ := he
   refine ⟨rfl,?_⟩
   intro p
   cases p <;> cases ha : g.actor <;>
@@ -48,33 +60,44 @@ theorem assign_frame {g r i c xs face}
     (he : AdvancedAdvance.Transition (AdvancedAllocationDomain.allocate g i c xs face) r) : Frame g r :=
   AdvancedFrame.advance (g := AdvancedAllocationDomain.allocate g i c xs face) he
 
-/-- The extra draw bound accompanies the already checked production deployment
-    effects; it is not assumed afresh after a cast or land play. -/
+theorem cast_frame {g r i payment targets} (he : DeploymentAPI.CastEffect g i payment targets r) : Frame g r := by
+  obtain ⟨hand,stack,next,_,_,_,rfl⟩ := he
+  refine ⟨rfl,?_⟩
+  intro p
+  cases p <;> cases ha : g.actor <;>
+    simp [TwoDeck.atPlayer,seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq]
+
+/-- The extra draw bound accompanies the actual stack-casting effects. -/
 theorem play_land {decks g} (h : Inv decks g)
-    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
-    (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : (seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19)
-    (hland : g.land_played = false) :
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none) (ho : g.outcome = none)
+    (i : Usize) (hm : Action.PlayLand i ∈ DeploymentMenus.menu g) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  apply WP.spec_mono (DeploymentInvariant.play_valid h.toInv hp ho i hi hl hland)
-  rintro ⟨result,r⟩ ⟨hok,hi,he⟩
-  exact ⟨hok,hi,frame_budget h.draws ho (deployment_frame he)⟩
+  apply WP.spec_mono (DeploymentInvariant.play_valid h.toInv hp point ho i hm)
+  rintro ⟨result,r⟩ ⟨ok,valid,effect⟩
+  exact ⟨ok,valid,frame_budget h.draws ho (deployment_frame effect) (by simp [point])⟩
 
 theorem cast {decks g} (h : Inv decks g)
-    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
-    (i : Usize) (hi : i.val < (seat g).hand.length)
-    (hl : ¬((seat g).hand.val[i.val]!.val = 0 ∨ (seat g).hand.val[i.val]!.val = 7 ∨ (seat g).hand.val[i.val]!.val = 19))
-    (hm : Mana.Payable (seat g).board.val (seat g).hand.val[i.val]!) :
-    Game.apply g g.actor (.Cast i) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
-  apply WP.spec_mono (DeploymentInvariant.cast_valid h.toInv hp ho i hi hl hm)
-  rintro ⟨result,r⟩ ⟨hok,hi,ids,_,he⟩
-  exact ⟨hok,hi,frame_budget h.draws ho (deployment_frame he)⟩
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none) (ho : g.outcome = none)
+    (i : Usize) (payment : interaction.ManaPool) (hm : Action.CastPaid i payment ∈ DeploymentMenus.menu g) :
+    Game.apply g g.actor (.CastPaid i payment) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (DeploymentInvariant.cast_valid h.toInv hp point ho i payment hm)
+  rintro ⟨result,r⟩ ⟨ok,valid,effect⟩
+  exact ⟨ok,valid,frame_budget h.draws ho (cast_frame effect) (by simp [point])⟩
+
+theorem targeted {decks g} (h : Inv decks g)
+    (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none) (ho : g.outcome = none)
+    (i : Usize) (payment : interaction.ManaPool) (targets : Targets)
+    (hm : Action.CastTargeted i payment targets ∈ DeploymentMenus.menu g) :
+    Game.apply g g.actor (.CastTargeted i payment targets) ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
+  apply WP.spec_mono (DeploymentInvariant.targeted_valid h.toInv hp point ho i payment targets hm)
+  rintro ⟨result,r⟩ ⟨ok,valid,effect⟩
+  exact ⟨ok,valid,frame_budget h.draws ho (cast_frame effect) (by simp [point])⟩
 
 theorem concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
     Game.apply g g.actor .Concede ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   apply WP.spec_mono (TurnOutcomes.concede h.toInv ho)
   rintro ⟨result,r⟩ ⟨hok,rfl⟩
   exact ⟨hok,TurnOutcomes.concession_valid h.toInv ho,
-    frame_budget h.draws ho ⟨rfl,fun _ => rfl⟩⟩
+    frame_budget h.draws ho ⟨rfl,fun _ => rfl⟩ (fun hp => hp)⟩
 
 end TurnFrames
