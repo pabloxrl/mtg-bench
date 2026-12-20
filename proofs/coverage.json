@@ -4891,10 +4891,10 @@
         "AdvancedAllocationTargets.Resolved"
       ],
       "assumptions": [
-        "Initialized invariant, Damage, no outcome, fitting legal target with blocker/player columns."
+        "Established structural invariant; closed live damage decision with holder=active; a legal matrix Fits."
       ],
       "status": "proved-refinement",
-      "scope": "Constructs at most 201 actual Assign/AssignPlayer transitions to complete one step. Blocker overassignment is allowed; the player column requires trample and lethal blocker allocations."
+      "scope": "At most 201 actual allocation decisions realize one matrix and expose its actual damage priority window or terminal outcome. Later passes are explicit in complete_combat."
     },
     {
       "theorem": "CombatAllocationPlan.finish_complete",
@@ -4907,10 +4907,10 @@
         "AdvancedAllocationTargets.Finished"
       ],
       "assumptions": [
-        "Initialized invariant, Block, no outcome, legal state-dependent plan for both damage steps."
+        "Established structural invariant; closed live blocker decision; priority active and holder equal active player with pass marker reset; legal boundary plans (constructed internally for canonical theorem)."
       ],
       "status": "proved-refinement",
-      "scope": "Constructs FinishBlocks and all necessary blocker/player assignments through both steps, including surviving normal-step choices. At most 403 transitions; canonical plan existence is separately constructed."
+      "scope": "At most 411 actual API actions: FinishBlocks opens priority, two passes initialize damage, and completion handles at most two matrices and every response window. Explicit initialized/reachable protocol compatibility is a separate whole-game obligation."
     },
     {
       "theorem": "TurnSeats.clear_loop",
@@ -8858,6 +8858,52 @@
       ],
       "status": "proved-refinement",
       "scope": "Actual first pass derives legality and holder from the invariant and exact menu, switches decision owner, preserves zones, mana, stack, life clock and pending-draw budget. Global protocol compatibility still needs initialization and preservation across every boundary."
+    },
+    {
+      "theorem": "InteractionEndCombatReach.complete",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Established structural invariant; live post-damage priority; no prior pass; empty stack; phase outside opening and cleanup."
+      ],
+      "status": "proved-refinement",
+      "scope": "Four exported Pass decisions reach Main2 through post-damage and end-combat priority, empty both pools at the boundaries, and preserve the structural invariant and clocks. Whole-game priority compatibility initialization/preservation remains a separate obligation."
+    },
+    {
+      "theorem": "InteractionResumeCombat.advance",
+      "rust_declarations": [
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [
+        "AdvancedAdvance.Transition",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Established structural invariant; Damage/AfterFirstDamage; active actor/holder, reset pass marker; normal-step flag; empty stack; live game."
+      ],
+      "status": "proved-refinement",
+      "scope": "Normal-damage resume from first-strike priority preserves the full structural invariant and clocks in pending-allocation, automatic-resolution and terminal branches. Whole-game priority compatibility initialization/preservation remains a separate obligation."
+    },
+    {
+      "theorem": "InteractionResumeCombatReach.resume",
+      "rust_declarations": [
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.advance_damage"
+      ],
+      "specs": [
+        "CombatReach.Reach",
+        "DeploymentInvariant.Inv"
+      ],
+      "assumptions": [
+        "Established structural invariant; Damage/AfterFirstDamage; active actor/holder, reset pass marker; normal-step flag; empty stack; live game."
+      ],
+      "status": "proved-refinement",
+      "scope": "Two actual legal passes empty both mana pools and execute normal damage, preserving the invariant and recording the actual transition. Whole-game priority compatibility initialization/preservation remains a separate obligation."
     }
   ],
   "upstream_identifiers": [

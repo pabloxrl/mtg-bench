@@ -83,13 +83,14 @@ theorem canonical_fits {decks g} (h : CombatInvariant.Inv decks g) (hz : Zero g)
 theorem canonical_plan (decks : TwoDeck.Player → cards.Deck) : Plan decks canonical :=
   fun _ h _ _ hz => canonical_fits h hz
 
-/-- Initialized invariants alone suffice for a successful, bounded completion.
-    No caller supplies a damage-domain premise or existence of a legal plan. -/
+/-- A closed blocker boundary with the reachable reset protocol admits bounded
+    completion. No caller supplies a damage domain or a legal-plan witness. -/
 theorem finish_canonical {decks g} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) :
-    CombatReach.Bounded Game.apply 403 g
+    (hp : g.phase = .Block) (point : g.priority_point = none)
+    (protocol : g.priority = ⟨g.active,g.active,false⟩) (ho : g.outcome = none) :
+    CombatReach.Bounded Game.apply 411 g
       (fun r => CombatInvariant.Inv decks r ∧ Finished g canonical r ∧ r.phase = .Main2) :=
-  finish_complete h hp ho canonical (canonical_plan decks)
+  finish_complete h hp point protocol ho canonical (canonical_plan decks)
 
 end AdvancedAllocationTargets
 

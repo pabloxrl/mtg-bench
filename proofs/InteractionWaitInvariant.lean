@@ -32,25 +32,32 @@ theorem abstract_waiting (g : Game) :
       waiting (TwoDeck.abstract g) := by
   cases h : g.actor <;> simp [TwoDeck.abstract,waiting,h,InteractionPriority.other,TwoDeck.other,TwoDeck.player]
 
-/-- The actual first-pass transition preserves structural validity, allocation,
-    the global life clock, and the pending draw budget. -/
+/-- The actual first-pass frame preserves structural validity and clocks. -/
+theorem preserves_state {decks g} (h : DeploymentInvariant.Inv decks g)
+    (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
+    (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none) :
+    DeploymentInvariant.Inv decks {g with
+      actor := InteractionPriority.other g.actor,
+      priority := {g.priority with holder := InteractionPriority.other g.actor, passed := true}} := by
+  constructor
+  · rw [abstract_waiting]
+    apply valid h.valid
+    · cases hp : g.phase <;> simp_all [TwoDeck.abstract, TwoDeck.phase]
+    · cases hp : g.phase <;> cases hw : g.priority_point <;>
+        simp_all [InteractionInvariant.HasPriority, TwoDeck.abstract, TwoDeck.phase]
+    · simp [TwoDeck.abstract,live]
+  · simpa only [abstract_waiting,waiting,DeploymentState.Budget,DeploymentState.used] using h.budget
+  · simpa only [abstract_waiting,waiting,TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance] using h.clock
+
+/-- The first pass also preserves the pending draw budget. -/
 theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none) :
     TurnPreserve.Inv decks {g with
       actor := InteractionPriority.other g.actor,
       priority := {g.priority with holder := InteractionPriority.other g.actor, passed := true}} := by
-  constructor
-  · constructor
-    · rw [abstract_waiting]
-      apply valid h.toInv.valid
-      · cases hp : g.phase <;> simp_all [TwoDeck.abstract, TwoDeck.phase]
-      · cases hp : g.phase <;> cases hw : g.priority_point <;>
-          simp_all [InteractionInvariant.HasPriority, TwoDeck.abstract, TwoDeck.phase]
-      · simp [TwoDeck.abstract,live]
-    · simpa only [abstract_waiting,waiting,DeploymentState.Budget,DeploymentState.used] using h.toInv.budget
-    · simpa only [abstract_waiting,waiting,TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance] using h.toInv.clock
-  · simpa only [abstract_waiting,waiting,TurnState.DrawBudget] using h.draws
+  refine ⟨preserves_state h.toInv phase priority live,?_⟩
+  simpa only [abstract_waiting,waiting,TurnState.DrawBudget] using h.draws
 
 set_option maxHeartbeats 1000000 in
 theorem holder {decks g} (h : DeploymentInvariant.Inv decks g)
@@ -99,5 +106,18 @@ theorem pass_member (g : Game) (live : g.outcome = none)
   rw [InteractionPass.waiting g actions live menu (pass_member g live priority actions.val hm)
     (holder h.toInv phase priority) first, WP.spec_ok]
   exact ⟨rfl,preserves h phase priority live,rfl⟩
+
+@[step] theorem passes_state {decks g} (h : DeploymentInvariant.Inv decks g)
+    (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
+    (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
+    (first : g.priority.passed = false) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ DeploymentInvariant.Inv decks r.2 ∧
+      r.2 = {g with
+        actor := InteractionPriority.other g.actor,
+        priority := {g.priority with holder := InteractionPriority.other g.actor, passed := true}} ⦄ := by
+  obtain ⟨actions,menu,hm⟩ := InterfaceClone.returns (InterfaceMenu.total h)
+  rw [InteractionPass.waiting g actions live menu (pass_member g live priority actions.val hm)
+    (holder h phase priority) first, WP.spec_ok]
+  exact ⟨rfl,preserves_state h phase priority live,rfl⟩
 
 end InteractionWaitInvariant

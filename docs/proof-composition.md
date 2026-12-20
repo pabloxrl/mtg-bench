@@ -1,5 +1,13 @@
 # Composed rules refinement and release audit
 
+GH-34 migration status: the whole-engine composition claims below describe the
+previously integrated GH-9/GH-33 model. They are not a current full-refinement
+claim for the explicit-stack source. The migrated combat completion components
+now check actual priority passes, with bounds of 408 actions from a damage
+allocation decision and 411 from FinishBlocks. Their closed-decision/protocol
+conditions must still be initialized and preserved by the revised global
+composition; full verification and independent review remain required.
+
 The original GH-9 milestone covered green and white teaching decks and their four
 ordered pairings. The GH-33 extension covers nine fixed forty-card constructors
 and all 81 ordered pairings; its [evidence and scope](proof-combat-advanced.md)
@@ -232,8 +240,8 @@ The static graveyard grant is re-evaluated in the surviving state.
 Initialized and preserved game invariants supply card, identity, assignment,
 life-clock and numeric bounds. Legal target matrices have blocker and player
 columns; only the player column requires trample and lethal blocker assignments.
-A complete step takes at most 201 actual API actions, two steps 402, and
-FinishBlocks plus completion 403. Canonical plans establish existence, while
+A complete step takes at most 201 actual API actions, two steps with explicit priority passes 408, and
+FinishBlocks plus completion 411. Canonical plans establish existence, while
 reverse batch proofs reconstruct matrices from actual API histories. Normal-step
 choices are retained after early deaths instead of assuming a fixed initial matrix.
 

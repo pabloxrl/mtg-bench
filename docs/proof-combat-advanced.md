@@ -1,5 +1,13 @@
 # Advanced combat refinement (GH-33)
 
+GH-34 migration status: the whole-engine composition claims below describe the
+previously integrated GH-9/GH-33 model. They are not a current full-refinement
+claim for the explicit-stack source. The migrated combat completion components
+now check actual priority passes, with bounds of 408 actions from a damage
+allocation decision and 411 from FinishBlocks. Their closed-decision/protocol
+conditions must still be initialized and preserved by the revised global
+composition; full verification and independent review remain required.
+
 The supported domain has 34 approved definitions and nine fixed forty-card
 constructors, including all 81 ordered pairings. Actual Rust extraction, checked
 Lean refinements and initialized/preserved composition cover all five advanced
@@ -89,8 +97,8 @@ simultaneous gain before each lethal check. Public-information and mana-equivale
 proofs transport the public graveyard/Forest condition and early snapshot.
 
 Allocation proofs construct actual legal API choices for blocker and player
-columns. Each step completes within 201 actions, both steps within 402, and
-FinishBlocks plus completion within 403. A constructed canonical plan establishes
+columns. Each step completes within 201 actions, both steps and explicit priority passes within 408, and
+FinishBlocks plus completion within 411. A constructed canonical plan establishes
 existence from initialized invariants. Normal-step targets use actual survivors.
 Reverse batch soundness reconstructs targets from actual successful assignments;
 `AdvancedAllocationLegality.initialized` initializes and preserves the positive

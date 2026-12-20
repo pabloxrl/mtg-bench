@@ -20,47 +20,103 @@ theorem block_zero {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase = .
   omega
 
 theorem started_boundary {decks g r} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none) (he : CombatFinish.Started g r)
-    (hr : r.phase ≠ .Main2) : r.phase = .Damage ∧ r.outcome = none ∧ Zero r := by
-  obtain ⟨initial,_,hf,ht⟩ := he
-  have hphase : initial.phase = .Damage := by rw [hf]
-  have hout : initial.outcome = none := by rw [hf]; exact ho
-  have hzero : Zero initial := by rw [hf]; exact block_zero (g := g) h hp
-  cases ht with
-  | pending => exact ⟨hphase,hout,hzero⟩
-  | normal => exact False.elim (hr rfl)
-  | early_terminal => exact False.elim (hr rfl)
-  | early_normal => exact False.elim (hr rfl)
-  | early_pending first second i hn hfirst he hout hprune hpending =>
-    refine ⟨?_,?_,pruned_zero hprune⟩
-    · rw [hprune.1]
-      exact (AdvancedClock.effect_frames he).2.1.trans hphase
-    · rw [hprune.1]; exact hout
+    (hp : g.phase = .Block) (ho : g.outcome = none) (he : CombatFinish.Started g r) :
+    r.phase = .Block ∧ r.priority_point = some .AfterBlockers ∧ r.outcome = none ∧ Zero r := by
+  rw [he]
+  exact ⟨hp,rfl,ho,block_zero (g := g) h hp⟩
+
+/-- Declaration completion and the two no-response passes are three separate
+    API decisions, ending at the first actual damage/allocation boundary. -/
+theorem start_reach {decks g} (h : CombatInvariant.Inv decks g)
+    (phase : g.phase = .Block) (point : g.priority_point = none)
+    (protocol : g.priority = ⟨g.active,g.active,false⟩) (live : g.outcome = none) :
+    Reach Game.apply 3 g (fun r => CombatInvariant.Inv decks r ∧ AdvancedFinish.AfterPools g r) := by
+  refine ⟨.FinishBlocks,WP.spec_mono (WP.spec_and
+    (AdvancedFinishInvariant.finish_blocks_valid h phase point live)
+    (CombatAPI.finish_blocks g (CombatInvariant.block_domain h phase point live))) ?_⟩
+  rintro ⟨result,r⟩ ⟨⟨ok,opened⟩,_,rfl⟩
+  refine ⟨ok,.Pass,WP.spec_mono (InteractionWaitInvariant.passes_state opened
+    (by simp [phase]) (by simp [InteractionInvariant.HasPriority]) live rfl) ?_⟩
+  rintro ⟨result,r⟩ ⟨ok,waited,rfl⟩
+  have hw : CombatInvariant.Inv decks (AdvancedFinish.waiting g) := waited
+  obtain ⟨actions,menu,members⟩ := InterfaceClone.returns (InterfaceMenu.total hw)
+  refine ⟨ok,.Pass,?_⟩
+  exact AdvancedFinishInvariant.after_blockers_pass_valid h phase point protocol live actions menu
+    (InteractionWaitInvariant.pass_member (AdvancedFinish.waiting g) live
+      (by simp [InteractionInvariant.HasPriority,AdvancedFinish.waiting,InteractionCombatAdvance.opened]) _ members)
 
 def Finished (g : Game) (plan : Game → Target) (r : Game) : Prop := ∃ initial,
-  CombatFinish.Started g initial ∧
-  ((initial.phase = .Main2 ∧ r = initial) ∨ CombatResolved initial (plan initial) plan r)
+  AdvancedFinish.AfterPools g initial ∧
+    (ClosedAfter initial r ∨ NormalResolved initial plan r ∨
+      (initial.phase = .Damage ∧ Zero initial ∧ CombatResolved initial (plan initial) plan r))
 
-/-- Block completion plus at most two complete allocation matrices. The bound
-    includes the FinishBlocks API action; all postconditions use actual effects. -/
+/-- FinishBlocks, two passes, and at most two matrices with response windows.
+    Plans are selected only at the actual allocation states reached. -/
 theorem finish_complete {decks g} (h : CombatInvariant.Inv decks g)
-    (hp : g.phase = .Block) (ho : g.outcome = none)
+    (hp : g.phase = .Block) (point : g.priority_point = none)
+    (protocol : g.priority = ⟨g.active,g.active,false⟩) (ho : g.outcome = none)
     (plan : Game → Target) (hplan : Plan decks plan) :
-    Bounded Game.apply 403 g (fun r => CombatInvariant.Inv decks r ∧ Finished g plan r ∧ r.phase = .Main2) := by
-  refine Or.inr ⟨.FinishBlocks,?_⟩
-  apply WP.spec_mono (WP.spec_and (AdvancedFinishInvariant.finish_blocks_valid h hp ho)
-    (CombatFinish.finish_blocks h hp ho))
-  rintro ⟨result,initial⟩ ⟨⟨hok,hi⟩,_,he⟩
-  refine ⟨hok,?_⟩
-  by_cases hm : initial.phase = .Main2
-  · exact bounded_stop ⟨hi,⟨initial,he,Or.inl ⟨hm,rfl⟩⟩,hm⟩
-  · obtain ⟨hphase,hout,hzero⟩ := started_boundary h hp ho he hm
-    have ht := hplan initial hi hphase hout hzero
+    Bounded Game.apply 411 g (fun r => CombatInvariant.Inv decks r ∧ Finished g plan r ∧ r.phase = .Main2) := by
+  apply bounded_bind (m := 408) (reach_bounded (start_reach h hp point protocol ho))
+  rintro initial ⟨hi,started⟩
+  have saved := started
+  obtain ⟨pool,prepared,zero,snapshot,frame,transition,clock⟩ := started
+  have pphase : prepared.phase = .Damage := by rw [frame]
+  have ppoint : prepared.priority_point = none := by rw [frame]; exact point
+  have pholder : prepared.priority.holder = prepared.active := by rw [frame]; simp [AdvancedGameDomain.prepare,protocol]
+  have pout : prepared.outcome = none := by rw [frame]; exact ho
+  have pzero : Zero prepared := by rw [frame]; exact block_zero (g := g) h hp
+  have pempty : prepared.stack.val = [] := by
+    rw [frame]
+    exact AdvancedCombatData.empty_stack (g := g) h (Or.inl hp) point
+  cases transition with
+  | pending i pending =>
+    have fits := hplan initial hi pphase pout pzero
     have hn : NormalPlan decks plan := fun g h hp _ ho hz => hplan g h hp ho hz
-    apply bounded_mono (complete_combat hi hphase hout ht plan hn)
-    rintro after ⟨hv,hr⟩
-    have hpafter : after.phase = .Main2 := by
-      rcases hr with ⟨_,hh⟩ | ⟨middle,_,_,_,_,_,hh⟩ <;> exact hh
-    exact ⟨hv,⟨initial,he,Or.inr hr⟩,hpafter⟩
+    apply bounded_mono (complete_combat hi pphase ppoint pholder pout fits plan hn)
+    rintro after ⟨hv,done⟩
+    exact ⟨hv,⟨initial,saved,Or.inr (Or.inr ⟨pphase,pzero,done⟩)⟩,combat_phase done⟩
+  | terminal result hn effect over =>
+    exact bounded_stop ⟨hi,⟨_,saved,Or.inl (Or.inl ⟨rfl,rfl⟩)⟩,rfl⟩
+  | normal result pruned hn effect alive normal prunedFrame retained =>
+    have phase : (InteractionCombatAdvance.opened pruned .AfterDamage).phase = .Damage := by
+      change pruned.phase = .Damage
+      rw [prunedFrame]
+      exact (AdvancedClock.effect_frames effect).2.1.trans pphase
+    have live : (InteractionCombatAdvance.opened pruned .AfterDamage).outcome = none := by
+      change pruned.outcome = none
+      rw [prunedFrame]
+      exact alive
+    have empty : (InteractionCombatAdvance.opened pruned .AfterDamage).stack.val = [] := by
+      change pruned.stack.val = []
+      rw [prunedFrame,AdvancedEffectFacts.frame effect]
+      exact pempty
+    apply bounded_mono (bounded_add (close_window hi phase rfl live rfl empty) 404)
+    rintro after ⟨hv,done⟩
+    exact ⟨hv,⟨_,saved,Or.inl done⟩,closed_phase done⟩
+  | early result pruned hn effect alive early prunedFrame retained =>
+    have phase : (InteractionCombatAdvance.opened pruned .AfterFirstDamage).phase = .Damage := by
+      change pruned.phase = .Damage
+      rw [prunedFrame]
+      exact (AdvancedClock.effect_frames effect).2.1.trans pphase
+    have live : (InteractionCombatAdvance.opened pruned .AfterFirstDamage).outcome = none := by
+      change pruned.outcome = none
+      rw [prunedFrame]
+      exact alive
+    have empty : (InteractionCombatAdvance.opened pruned .AfterFirstDamage).stack.val = [] := by
+      change pruned.stack.val = []
+      rw [prunedFrame,AdvancedEffectFacts.frame effect]
+      exact pempty
+    have normal : (InteractionCombatAdvance.opened pruned .AfterFirstDamage).first_damage_step = false := by
+      change pruned.first_damage_step = false
+      rw [prunedFrame]
+      rfl
+    have fresh : Zero (InteractionCombatAdvance.opened pruned .AfterFirstDamage) := by
+      change Zero pruned
+      exact pruned_zero ⟨prunedFrame,retained⟩
+    have hn : NormalPlan decks plan := fun g h hp _ ho hz => hplan g h hp ho hz
+    apply bounded_mono (bounded_add (complete_early hi phase rfl rfl rfl normal empty live fresh plan hn) 201)
+    rintro after ⟨hv,done⟩
+    exact ⟨hv,⟨_,saved,Or.inr (Or.inl done)⟩,normal_phase done⟩
 
 end AdvancedAllocationTargets
