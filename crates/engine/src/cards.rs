@@ -5,6 +5,7 @@ pub enum Color {
     Green,
     White,
     Red,
+    Blue,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Deck {
@@ -19,6 +20,8 @@ pub enum Deck {
     RaptorFixture,
     /// Internal forty-card scenario composition; intentionally absent from CLI parsing.
     StackFixture,
+    /// Internal spell-composition fixture, pending formal release gates.
+    SpellFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
@@ -47,6 +50,7 @@ impl Deck {
             Self::VenomFixture => VENOM_FIXTURE_DECK,
             Self::RaptorFixture => RAPTOR_FIXTURE_DECK,
             Self::StackFixture => STACK_FIXTURE_DECK,
+            Self::SpellFixture => SPELL_FIXTURE_DECK,
         };
         Vec::from(definitions)
     }
@@ -153,7 +157,8 @@ const _: () = assert!(crate::registry::valid_decks(
         STRIKE_FIXTURE_DECK,
         VENOM_FIXTURE_DECK,
         RAPTOR_FIXTURE_DECK,
-        STACK_FIXTURE_DECK
+        STACK_FIXTURE_DECK,
+        SPELL_FIXTURE_DECK
     ],
     DEFINITION_COUNT,
 ));

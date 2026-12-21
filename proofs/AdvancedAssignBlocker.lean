@@ -55,7 +55,7 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
     change c.assigned.val.length = c.blockers.val.length at he
     omega
   step as ⟨old,backAssigned,hold,hbackAssigned⟩
-  have holdbound : old.val ≤ 5 := by rw [hold]; exact assigned_point hs c hc k.val hka
+  have holdbound : old.val ≤ 23 := by rw [hold]; exact assigned_point hs c hc k.val hka
   step as ⟨v,hv⟩
   have htotal : total (c.assigned.set k v).val = total c.assigned.val + 1 := by
     rw [alloc.vec.Vec.set_val_eq]

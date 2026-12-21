@@ -1,12 +1,17 @@
 """Describe exercised transitions; this measures scenarios, never formal proof."""
 
 import json
-from references.scenario import SOURCE
+from references.scenario import SOURCE, REVIEW
 
 _CARD_KEYWORDS = {r['gameplay']['name']: set(r['gameplay'].get('keywords', []))
                   for r in json.loads(SOURCE.read_text())['cards']}
 _LANDS = {r['gameplay']['name'] for r in json.loads(SOURCE.read_text())['cards']
           if r['gameplay']['type_line'].startswith('Basic Land — ')}
+
+_NAMES_BY_ORACLE = {r['oracle_id']: r['gameplay']['name']
+                    for r in json.loads(SOURCE.read_text())['cards']}
+_OPERATIONS = {_NAMES_BY_ORACLE[r['oracle_id']]: r['operation']
+               for r in json.loads(REVIEW.read_text())['cards']}
 
 
 def coverage(scenario):
@@ -27,9 +32,46 @@ def coverage(scenario):
                     seen.add('targets-at-announcement')
             if len(after['stack']) < len(before['stack']):
                 seen.add('lifo-resolution')
-                targets = before['stack'][-1]['targets']
+                resolved = before['stack'][-1]
+                operation = _OPERATIONS[scenario['cards'][resolved['card']]]
+                targets = resolved['targets']
                 live = {c['id'] for board in before['boards'] for c in board}
-                legal = sum('player' in target or target['card'] in live for target in targets)
+                prior = {c['id']: c for board in before['boards'] for c in board}
+                current = {c['id']: c for board in after['boards'] for c in board}
+                def legal_target(target):
+                    if 'player' in target:
+                        return True
+                    card = prior.get(target['card'])
+                    if card is None:
+                        return False
+                    if operation == 'destroy:flying':
+                        return card.get('effective', {}).get('flying', False)
+                    if operation == 'destroy:tapped':
+                        return card['tapped']
+                    return True
+                legal = sum(legal_target(target) for target in targets)
+                if operation.startswith('draw:'):
+                    player = resolved['controller']
+                    drawn = len(before['zones'][player]['library']) - len(after['zones'][player]['library'])
+                    if drawn == int(operation.split(':')[1]):
+                        seen.add('draw-' + str(drawn))
+                    if after['outcome'] and after['outcome']['reason'] == 'EmptyLibrary':
+                        seen.add('spell-draw-deck-out')
+                if operation.startswith('destroy:') and legal:
+                    if any(t.get('card') in prior and t['card'] not in current for t in targets):
+                        seen.add(operation.replace(':', '-'))
+                if operation.startswith('modify:') and legal:
+                    for target in targets:
+                        key = target.get('card')
+                        if key not in prior or key not in current:
+                            continue
+                        old, new = prior[key].get('effective'), current[key].get('effective')
+                        if old is None or new is None:
+                            continue
+                        if old['power'] != new['power'] or old['toughness'] != new['toughness']:
+                            seen.add('temporary-power-toughness-' + operation.split(':')[1].split(',')[0])
+                        if not old['flying'] and new['flying']:
+                            seen.add('temporary-flying')
                 if targets and legal == 0:
                     seen.add('all-targets-illegal')
                 elif 0 < legal < len(targets):
@@ -134,6 +176,9 @@ def coverage(scenario):
                     seen.add('untap')
                 if old and card['card'] not in _LANDS and old['summoning_sick'] and not card['summoning_sick']:
                     seen.add('summoning-eligibility')
+                if (old and after['turn'] > before['turn'] and old.get('effective') != card.get('effective')
+                        and old.get('effective') is not None and card.get('effective') is not None):
+                    seen.add('temporary-effect-expiration')
                 if old and old['damage'] > 0 and card['damage'] == 0:
                     seen.add('cleanup-damage')
     outcome = states[-1]['outcome']

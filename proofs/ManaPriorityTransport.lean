@@ -166,7 +166,8 @@ namespace ManaBoundary
 open ManaView
 /-- Actual Pass transport covers first-pass ownership, a single stack resolution,
 and every empty-stack boundary including draw, cleanup and combat windows. -/
-theorem pass {g h a b} (e : Same g h)
+theorem pass {decks decks' g h a b} (e : Same g h)
+    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
     (ha : Composition.Effect g .Pass a) (hb : Composition.Effect h .Pass b) : Same a b := by
   change InteractionPassEffect.Effect g a at ha
   change InteractionPassEffect.Effect h b at hb
@@ -180,5 +181,5 @@ theorem pass {g h a b} (e : Same g h)
       priority := by simp only [e.priority,e.actor]}
   · by_cases empty : g.stack.val = [] <;> simp only [empty,↓reduceIte] at ha hb
     · exact ManaPriorityTransport.boundary e ha hb
-    · exact ManaSpellResolution.resolved e ha hb
+    · exact ManaSpellResolution.resolved e domain domain' ha hb
 end ManaBoundary

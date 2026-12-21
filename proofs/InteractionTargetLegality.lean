@@ -72,7 +72,7 @@ theorem listed (g : Game) (fresh : InteractionIdentity.Fresh g) (target : Target
     intro i; fin_cases i
     · exact bounds .One
     · exact bounds .Two
-  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34 := by
+  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46 := by
     intro i; fin_cases i
     · exact h.supported .One
     · exact h.supported .Two
@@ -108,8 +108,8 @@ theorem announced (decks : Player → cards.Deck) (g : Game) (h : Domain decks g
     Game.apply g g.actor (.CastTargeted i pay ts) ⦃ r =>
       r.1 = .Ok () ∧ Domain decks r.2 ∧ AllLegal g ts ⦄ := by
   have offered := InteractionCastSelection.legal_spell decks g h live priority actions menu (.CastTargeted i pay ts) trivial member
-  obtain ⟨hi, eligible, payable, a, b, hab, selected⟩ := InteractionCastSelection.targeted _ _ _ _ _ i pay ts offered
-  have valid := announced decks g h (b != 0#u16) ts selected
+  obtain ⟨hi, eligible, payable, two, selected⟩ := InteractionCastSelection.targeted _ _ _ _ _ i pay ts offered
+  have valid := announced decks g h two ts selected
   apply WP.spec_mono (InteractionCastComposition.targeted decks g h live priority actions menu i pay ts member)
   intro r hr
   exact ⟨hr.1, hr.2, valid⟩

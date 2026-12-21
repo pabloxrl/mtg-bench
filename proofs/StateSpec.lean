@@ -18,6 +18,9 @@ structure Permanent where
   tapped : Bool
   sick : Bool
   damage : Nat
+  temporaryPower : Int := 0
+  temporaryToughness : Int := 0
+  temporaryGrants : mtg_engine.keywords.Keywords := ⟨false, false, false, false, false, false, false, false, false⟩
 structure Seat where
   life : Nat
   hand : List Nat
@@ -96,6 +99,7 @@ def deck (white : mtg_engine.cards.Deck) : List Nat :=
   | .RaptorFixture => List.replicate 16 19 ++ List.replicate 12 25 ++ List.replicate 12 27
 
   | .StackFixture => List.replicate 16 19 ++ [20,21,25,34,35,36].flatMap (List.replicate 4)
+  | .SpellFixture => [0,0,0,0,0,0,7,7,7,7,7,7,37,37,37,37,37,37,19,19,19,19,19,19,1,1,8,8,34,34,35,35,38,39,40,41,42,43,44,45]
 
 def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
   | .White | .FlyingFixture | .StrikeFixture => .White
@@ -103,9 +107,14 @@ def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
   | _ => .Green
 
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
-def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19
+def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19 ∨ c = 37
 def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1,3,3] : List Nat)[c]!
 def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1,3,5] : List Nat)[c]!
+/-- Runtime characteristic layers: printed values plus selected temporary
+    additions, clamped only when converted to combat's unsigned quantity. -/
+def combatPower (p : Permanent) : Nat := ((power p.card : Int) + p.temporaryPower).toNat
+def effectiveToughness (p : Permanent) : Int := (toughness p.card : Int) + p.temporaryToughness
+
 def flying (id : Nat) : Bool := id == 15 || id == 16
 def reach (id : Nat) : Bool := id == 17 || id == 18
 def vigilance (id : Nat) : Bool := id == 15 || id == 16
@@ -117,14 +126,14 @@ def deathtouch (id : Nat) : Bool := id == 28 || id == 29 || id == 33
 def lifelink (id : Nat) : Bool := id == 30 || id == 31
 def dealsDamage (s : State) (p : Permanent) : Bool :=
   if s.firstDamageStep then decide (p.id ∈ s.earlyParticipants)
-  else !decide (p.id ∈ s.earlyParticipants) || doubleStrike p.card
+  else !decide (p.id ∈ s.earlyParticipants) || (doubleStrike p.card || p.temporaryGrants.double_strike)
 
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
 def seatValid (white : mtg_engine.cards.Deck) (s : Seat) (stacked : List Nat := []) : Prop :=
   (allCards s ++ stacked).Perm (deck white) ∧ s.life ≤ 40000 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
-  ∀ p ∈ s.board, p.card < 34 ∧ p.damage ≤ 240 ∧ (land p.card ∨ p.damage < toughness p.card)
+  ∀ p ∈ s.board, p.card < 46 ∧ p.damage ≤ 240 ∧ (land p.card ∨ (p.damage : Int) < effectiveToughness p)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/
@@ -151,13 +160,13 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
       else if s.phase = .block then other s.active else s.active)) ∧
   s.priorityActive = s.active ∧
   ((s.phase ≠ .main1 ∧ s.phase ≠ .main2 ∧ s.priorityPoint = none) → s.stack = []) ∧
-  (∀ spell ∈ s.stack, spell.1 < 37 ∧ ¬land spell.1) ∧
+  (∀ spell ∈ s.stack, spell.1 < 46 ∧ ¬land spell.1) ∧
   (s.phase = .cleanup → 7 < (s.seats s.active).hand.length) ∧
   ((s.phase = .main1 ∨ s.phase = .main2 ∨ s.phase = .cleanup) → s.combat = []) ∧
   (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
   (∀ c ∈ s.combat,
     (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
-      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assignedPlayer + c.assigned.sum ≤ power a.card) ∧
+      a.tapped = !(vigilance a.card || a.temporaryGrants.vigilance) ∧ (a.sick = false ∨ (haste a.card || a.temporaryGrants.haste) = true) ∧ c.assignedPlayer + c.assigned.sum ≤ combatPower a) ∧
     c.assigned.length = c.blockers.length ∧
     (c.blockers ≠ [] → c.blocked = true) ∧
     (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,
@@ -165,13 +174,13 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
     (s.phase = .attack → c.blockers = [] ∧ c.blocked = false ∧ c.assignedPlayer = 0) ∧
     (s.phase = .block → c.assignedPlayer + c.assigned.sum = 0)) ∧
   (s.phase = .damage → s.priorityPoint = none → ∃ c ∈ s.combat, c.blockers ≠ [] ∧
-    ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ dealsDamage s a = true ∧ c.assignedPlayer + c.assigned.sum < power a.card) ∧
+    ∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ dealsDamage s a = true ∧ c.assignedPlayer + c.assigned.sum < combatPower a) ∧
   (match s.outcome with
     | none => ∀ p, 0 < (s.seats p).life
     | some (some winner, .life) =>
         (s.seats (other winner)).life = 0 ∧ 0 < (s.seats winner).life
     | some (none, .life) => ∀ p, (s.seats p).life = 0
-    | some (some winner, .emptyLibrary) => other winner = s.active ∧ s.phase = .main1 ∧
+    | some (some winner, .emptyLibrary) =>
         (s.seats (other winner)).library = [] ∧ ∀ p, 0 < (s.seats p).life
     | some (some winner, .concession) => winner = other s.actor ∧ ∀ p, 0 < (s.seats p).life
     | some (none, _) => False)
@@ -184,7 +193,8 @@ def phase : mtg_engine.Phase → Phase
 def loss : mtg_engine.Loss → Loss
   | .Life => .life | .EmptyLibrary => .emptyLibrary | .Concession => .concession
 def permanent (p : mtg_engine.Permanent) : Permanent :=
-  ⟨p.id.val, p.card.val, p.tapped, p.sick, p.damage.val⟩
+  ⟨p.id.val, p.card.val, p.tapped, p.sick, p.damage.val,
+    p.temporary.power.val, p.temporary.toughness.val, p.temporary.grants⟩
 def seat (s : mtg_engine.Seat) : Seat :=
   ⟨s.life.val, s.hand.val.map (·.val), s.library.val.map (·.val),
     s.graveyard.val.map (·.val), s.board.val.map permanent⟩

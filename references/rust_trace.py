@@ -5,7 +5,7 @@ Game rules are executed only by the compiled reference_trace example.
 """
 import re
 
-TOKEN = re.compile(r'\s*([A-Za-z_][A-Za-z_0-9]*|[0-9]+|[][{}():,])')
+TOKEN = re.compile(r'\s*([A-Za-z_][A-Za-z_0-9]*|-?[0-9]+|[][{}():,])')
 
 
 def parse_debug(text):
@@ -34,7 +34,7 @@ def parse_debug(text):
 
     def value():
         token = take()
-        if token.isdigit():
+        if re.fullmatch(r"-?[0-9]+", token):
             return int(token)
         if token in ('true', 'false', 'None'):
             return {'true': True, 'false': False, 'None': None}[token]
@@ -83,7 +83,8 @@ def parse_debug(text):
 
 def read_trace(text):
     lines = text.splitlines()
-    if not lines or lines.pop(0) != 'mtg-bench-debug-trace-v1':
+    version = lines.pop(0) if lines else None
+    if version not in ('mtg-bench-debug-trace-v1', 'mtg-bench-debug-trace-v2'):
         raise ValueError('Unsupported Rust trace version')
     if not lines or lines.pop() != 'complete':
         raise ValueError('Rust trace is truncated, not a complete game')
@@ -91,11 +92,21 @@ def read_trace(text):
     for i, line in enumerate(lines):
         parts = line.split('\t')
         if i % 2 == 0:
-            if len(parts) != 2 or parts[0] != 'state':
+            if len(parts) != (3 if version.endswith('v2') else 2) or parts[0] != 'state':
                 raise ValueError(f'Expected state at record {i}')
             state = parse_debug(parts[1])
             if state.get('type') != 'Game':
                 raise ValueError('Expected production Game state')
+            if version.endswith('v2'):
+                effective = parse_debug(parts[2])
+                if (not isinstance(effective, list) or
+                        any(not isinstance(p, dict) or set(p) != {'type', 'id', 'power', 'toughness', 'flying'}
+                            or p['type'] != 'Effective' or type(p['id']) is not int
+                            or type(p['power']) is not int or type(p['toughness']) is not int
+                            or type(p['flying']) is not bool for p in effective) or
+                        len({p['id'] for p in effective}) != len(effective)):
+                    raise ValueError('Malformed effective-characteristic observation')
+                state['effective'] = effective
             states.append(state)
         else:
             if len(parts) != 3 or parts[0] != 'action' or parts[1] not in ('One', 'Two'):

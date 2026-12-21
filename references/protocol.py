@@ -25,7 +25,7 @@ def validate(scenario):
     lands = {row['gameplay']['name'] for row in source
              if row['gameplay']['type_line'].startswith('Basic Land — ')}
     allowed = [Counter({names[c['oracle_id']]: c['count'] for c in recipe})
-               for name, recipe in reviewed['decks'].items() if version == 2 or name != 'stack_internal']
+               for name, recipe in reviewed['decks'].items() if version == 2 or not name.endswith('_internal')]
     types = {row['gameplay']['name']: row['gameplay']['type_line'] for row in source}
     operations = {names[row['oracle_id']]: row['operation'] for row in reviewed['cards']}
     kinds = KINDS if version == 1 else (KINDS - {'Cast'}) | {'ActivateMana', 'CastPaid', 'CastTargeted'}
@@ -52,13 +52,17 @@ def validate(scenario):
                 raise ValueError('Expected six bounded mana payment amounts')
             chosen = action.get('targets', [])
             operation = operations[cards[action['card']]]
-            arity = len(operation.removeprefix('damage:').split(',')) if operation.startswith('damage:') else 0
+            creature_only = operation.startswith(('destroy:', 'modify:'))
+            arity = (len(operation.removeprefix('damage:').split(','))
+                     if operation.startswith('damage:') else 1 if creature_only else 0)
             if (action['kind'] == 'CastTargeted') != (arity != 0) or len(chosen) != arity:
                 raise ValueError('Target arity does not match the reviewed spell')
             for target in chosen:
                 if not isinstance(target, dict) or len(target) != 1:
                     raise ValueError('Malformed target')
                 if 'player' in target:
+                    if creature_only:
+                        raise ValueError('This spell requires a creature target')
                     if type(target['player']) is not int or target['player'] not in (0, 1):
                         raise ValueError('Unknown player target')
                 elif 'card' not in target or target['card'] not in cards or not types[cards[target['card']]].startswith('Creature — '):

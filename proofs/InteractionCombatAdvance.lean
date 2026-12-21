@@ -33,10 +33,15 @@ inductive Transition (g : Game) : Game → Prop where
 
 @[step] theorem advance (g : Game) (h : AdvancedResolve.Domain g)
     (allocations : ∀ c ∈ g.combat.val,
-      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5) :
+      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 23) :
     Game.advance_damage g ⦃ r => Transition g r ⦄ := by
   unfold Game.advance_damage
-  step with AdvancedPending.checked g h.combat_bound (h.boards _) (h.unique _) (h.cards _)
+  step with AdvancedPending.checked g (by have := h.combat_bound; omega) (h.boards _) (h.unique _) (h.cards _)
+    (by
+      intro p hp
+      have hb := AdvancedAccumulate.power_bound p.card (h.cards _ p hp)
+      have ht := h.powerBudget _ p hp
+      exact ⟨by omega, ht.1, by omega⟩)
     (fun c hc => ⟨by have he := h.entries c hc; omega, allocations c hc⟩) as ⟨pending, hp⟩
   cases pending with
   | some i =>
@@ -57,7 +62,7 @@ inductive Transition (g : Game) : Game → Prop where
         have basic := effect_basic_domain he h.toDomain
         have combat := effect_combat he
         have retain := AdvancedSurvivors.retain resolved
-          (by simpa [nextStep, combat] using h.combat_bound)
+          (by have bound := h.combat_bound; simp only [nextStep, combat]; omega)
           basic.boards basic.unique
           (by intro c hc; change c ∈ resolved.combat.val at hc; rw [combat] at hc; exact (h.entries c hc).1)
         have same : nextStep resolved = resolved := by simp [nextStep, ← hf]
@@ -71,7 +76,7 @@ inductive Transition (g : Game) : Game → Prop where
         have basic := effect_basic_domain he h.toDomain
         have combat := effect_combat he
         have retain := AdvancedSurvivors.retain (nextStep resolved)
-          (by simpa [nextStep, combat] using h.combat_bound)
+          (by have bound := h.combat_bound; simp only [nextStep, combat]; omega)
           basic.boards basic.unique
           (by intro c hc; change c ∈ resolved.combat.val at hc; rw [combat] at hc; exact (h.entries c hc).1)
         simp only [nextStep, ho] at retain

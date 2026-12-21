@@ -36,7 +36,7 @@ theorem enter_attack (g : Game) (d : DeploymentAPI.Domain g) (hp : g.phase = .Ma
   obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g d)
   have member : Action.Pass ∈ actions.val := by
     rw [order]
-    exact (domain_membership g d _).mpr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+    exact (domain_membership g d _).mpr ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))),rfl⟩
   apply InteractionPass.advances g actions (EnterEffect g) d.outcome actual member d.holder passed
     (by simp [alloc.vec.Vec.length,empty])
   intro pool zero
@@ -58,7 +58,7 @@ theorem enter_attack_valid {decks g} (h : Inv decks g)
   have base : TwoDeck.Valid decks (TwoDeck.abstract {g with mana := Array.repeat 2#usize pool}) := h.valid
   have valid := CombatState.enter_attack_valid base (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
     (by simp [TwoDeck.abstract,ho])
-  refine ⟨ok,?_,h.budget,?_⟩
+  refine ⟨ok,?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
   · simpa [TwoDeck.abstract,CombatState.enterAttack,TwoDeck.phase,TwoDeck.priorityPoint,priority] using valid
   · simpa [TwoDeck.LifeClock, TwoDeck.abstract, TwoDeck.lifeCeiling,
       TwoDeck.combatAllowance, TwoDeck.phase, TwoDeck.priorityPoint, hp,point] using h.clock

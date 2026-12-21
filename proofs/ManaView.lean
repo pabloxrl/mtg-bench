@@ -7,15 +7,16 @@ open ManaObservation InteractionDecisionProjection
 /-- Legacy payment projection uses the active player's hand. This is separate
 from the deciding player's explicit pool-payment and instant timing semantics. -/
 theorem hand_color {decks g} (h : DeploymentInvariant.Inv decks g)
+    (mono : DeploymentInvariant.Monochrome (decks (TwoDeck.player g.active)))
     (c : cards.Card) (hc : c ∈ (TurnCleanup.seatAt g g.active).hand.val) :
     ManaChoices.Monocolor (ManaGame.boardAt g g.active) (Mana.facts c).color := by
   have color : (Mana.facts c).color = TwoDeck.deckColor (decks (TwoDeck.player g.active)) := by
-    apply DeploymentInvariant.deck_color
+    apply DeploymentInvariant.deck_color _ mono
     apply (h.valid.1 (TwoDeck.player g.active)).1.mem_iff.mp
     simp only [TwoDeck.abstract,TwoDeck.allCards,TwoDeck.seat,List.mem_append]
     exact Or.inl (Or.inl (Or.inl (Or.inl (List.mem_map.mpr ⟨c,hc,rfl⟩))))
   rw [color]
-  exact DeploymentInvariant.monocolor h
+  exact DeploymentInvariant.monocolor h mono
 
 def menu_view (g : Game) : Result (List Decision) := do
   let actions ← Game.legal_actions g

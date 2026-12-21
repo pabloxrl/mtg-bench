@@ -13,7 +13,7 @@ theorem total_take_le (xs : List U16) (n : Nat) : total (xs.take n) ≤ total xs
   omega
 
 @[step] theorem assigned_sum (c : Combat)
-    (hl : c.assigned.length ≤ 40) (hs : c.assigned_player.val + total c.assigned.val ≤ 5) :
+    (hl : c.assigned.length ≤ 40) (hs : c.assigned_player.val + total c.assigned.val ≤ 23) :
     Game.pending_damage_loop0_loop0 c.assigned c.assigned_player 0#usize
       ⦃ r => r.val = c.assigned_player.val + total c.assigned.val ⦄ := by
   unfold Game.pending_damage_loop0_loop0

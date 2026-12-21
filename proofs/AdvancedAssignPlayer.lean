@@ -47,7 +47,7 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
     exact he.trans hatt.symm
   rw [hfc]
   have hic : g.combat.val[i.val]? = some c := by simp [List.getElem?_eq_getElem hi,← hfound,hfc]
-  have hfBound : c.assigned_player.val ≤ 5 := by
+  have hfBound : c.assigned_player.val ≤ 23 := by
     have hb := (hs.assignments c hc).2
     omega
   step as ⟨v,hv⟩

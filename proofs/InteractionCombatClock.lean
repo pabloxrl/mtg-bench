@@ -31,11 +31,10 @@ theorem preserves (g r : Game) (domain : AdvancedResolve.Domain g)
     (snapshot : g.first_damage_step = true → g.early_participants.val ≠ [])
     (blocks : AdvancedBudget.blockersCount g g.combat.length ≤ 40)
     (allocations : ∀ c ∈ g.combat.val,
-      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5)
+      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 23)
     (transition : Transition g r) : Valid r := by
   have growth {out : Game} (effect : AdvancedResolve.Effect g out) :=
-    effect_gain_bound effect domain.toDomain domain.combat_bound blocks
-      (fun c hc => ⟨(domain.entries c hc).2.1, allocations c hc⟩)
+    effect_gain_bound effect domain
   cases transition with
   | pending i pending => exact from_legacy g life
   | terminal out pending effect over =>
@@ -63,7 +62,7 @@ theorem preserves (g r : Game) (domain : AdvancedResolve.Domain g)
     (snapshot : g.first_damage_step = true → g.early_participants.val ≠ [])
     (blocks : AdvancedBudget.blockersCount g g.combat.length ≤ 40)
     (allocations : ∀ c ∈ g.combat.val,
-      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5) :
+      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 23) :
     Game.advance_damage g ⦃ r => Transition g r ∧ Valid r ⦄ := by
   apply WP.spec_mono (InteractionCombatAdvance.advance g domain allocations)
   intro r hr

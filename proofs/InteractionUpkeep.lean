@@ -82,7 +82,8 @@ theorem preserves {decks g r} (h : TurnPreserve.Inv decks g)
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .upkeep := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
   rcases effect with ⟨library,rfl⟩ | ⟨lib,hand,c,library,cards,rfl⟩
-  · refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  · refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+      SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
     · rw [abstract_failed]
       apply InteractionUpkeepState.failed_valid hv hp hl
       simpa [TwoDeck.abstract,TwoDeck.seat,base,activeSeat] using congrArg (List.map UScalar.val) library
@@ -93,15 +94,25 @@ theorem preserves {decks g r} (h : TurnPreserve.Inv decks g)
   · have library' : lib.val.map UScalar.val ++ [c.val] =
         ((TwoDeck.abstract (base g pool)).seats (TwoDeck.abstract (base g pool)).active).library := by
       simpa [TwoDeck.abstract,TwoDeck.seat,base,activeSeat] using congrArg (List.map UScalar.val) library
-    refine ⟨⟨?_,?_,?_⟩,?_⟩
+    refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
     · rw [abstract_drawn g pool lib hand c cards]
       exact InteractionUpkeepState.drawn_valid hv hp (by simp [TwoDeck.abstract,base,empty]) hl _ _ library'
     · rw [abstract_drawn g pool lib hand c cards]
       exact InteractionUpkeepState.drawn_budget h.budget _ _
     · rw [abstract_drawn g pool lib hand c cards]
       exact InteractionUpkeepState.drawn_clock h.clock hp hw _ _
+    · apply SpellTurnResources.boards g _ h.resources
+      · intro i
+        fin_cases i <;> cases a : g.active <;>
+          simp [drawn,base,activeSeat,actorIndex,TwoDeck.atPlayer,TwoDeck.player,a,Array.set_val_eq]
+      · cases a : g.active <;>
+          simp [SpellResource.graveCredit,drawn,base,activeSeat,actorIndex,TwoDeck.atPlayer,TwoDeck.player,a,Array.set_val_eq]
     · rw [abstract_drawn g pool lib hand c cards]
       exact InteractionUpkeepState.drawn_draws h.draws hl hw _ _ library'
+    · apply SpellBoardTypes.cards g _ h.permanents
+      intro i
+      fin_cases i <;> cases a : g.active <;>
+        simp [drawn,base,activeSeat,actorIndex,TwoDeck.atPlayer,TwoDeck.player,a,Array.set_val_eq]
 
 @[step] theorem accepted {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase = .Main1) (point : g.priority_point = some .Upkeep)
@@ -145,7 +156,8 @@ def entered (g : Game) (pool : interaction.ManaPool) : Game :=
       (TwoDeck.abstract (base g pool)).turn = 1) ∨ (TwoDeck.abstract (base g pool)).priorityPoint = some .draw := by
     rcases point with ⟨point,turn⟩ | point <;>
       simp [TwoDeck.abstract,base,TwoDeck.priorityPoint, *]
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+      SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionUpkeepState.entered_valid h.valid hp hl
   · rw [abstract]

@@ -24,7 +24,7 @@ theorem face_succ (g : Game) (n : Nat) (hn : n < g.combat.val.length) :
   simp only [List.getElem?_eq_getElem hn, Option.toList_some, List.map_append, List.map_cons, List.map_nil, List.sum_append, List.sum_cons, List.sum_nil, Nat.add_zero]
 
 theorem hits_bound {g} (h : Domain g) (n k : Nat) (hn : n ≤ g.combat.val.length) :
-    hits g n k ≤ 400*n := by
+    hits g n k ≤ 1840*n := by
   induction n with
   | zero => simp [hits]
   | succ n ih =>
@@ -34,17 +34,20 @@ theorem hits_bound {g} (h : Domain g) (n k : Nat) (hn : n ≤ g.combat.val.lengt
     have hi := ih (by omega)
     rw [hits_succ g n k (by omega)]
     change g.combat.val[n].blockers.val.length ≤ 40 at hl
-    change contribution g g.combat.val[n] g.combat.val[n].blockers.length k ≤ 10*g.combat.val[n].blockers.val.length at hb
+    change contribution g g.combat.val[n] g.combat.val[n].blockers.length k ≤ 46*g.combat.val[n].blockers.val.length at hb
     omega
 
 theorem attacker_power {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val) :
-    powerAt g g.active c.attacker ≤ 5 := by
+    powerAt g g.active c.attacker ≤ 23 := by
   obtain ⟨p,hp,hid,hcard,_⟩ := h.attackers c hc
   rw [← hid, power_lookup h _ p hp]
-  exact (CombatPending.power_facts p.card hcard).2
+  have base := (CombatPending.power_facts p.card hcard).2
+  have temp := h.temporary_at g.active p hp
+  simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+  omega
 
 theorem face_bound {g} (h : Domain g) (n : Nat) (hn : n ≤ g.combat.val.length) :
-    face g n ≤ 5*n := by
+    face g n ≤ 23*n := by
   induction n with
   | zero => simp [face]
   | succ n ih =>
@@ -56,10 +59,10 @@ theorem face_bound {g} (h : Domain g) (n : Nat) (hn : n ≤ g.combat.val.length)
 open AdvancedLedger AdvancedEvents AdvancedAccumulate in
 /-- All combatants contribute to one simultaneous damage ledger before any
     state-based removal. -/
-@[step] theorem accumulate (g : Game) (h : AdvancedAccumulate.Domain g) (hc : g.combat.length ≤ 40)
+@[step] theorem accumulate (g : Game) (h : AdvancedAccumulate.Domain g) (hc : g.combat.length ≤ 24)
     (hentries : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧
-      c.assigned.length = c.blockers.length ∧ c.assigned_player.val ≤ 5 ∧
-      ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 5)
+      c.assigned.length = c.blockers.length ∧ c.assigned_player.val ≤ 23 ∧
+      ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (hinit : Bounded (abstract initial) 0) :
     Game.resolve_damage_step_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
@@ -67,7 +70,7 @@ open AdvancedLedger AdvancedEvents AdvancedAccumulate in
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize) 0#usize ⦃ r =>
       abstract r = record (abstract initial) (allEvents g g.combat.length) ∧
-      Bounded (abstract r) (405*g.combat.length) ⦄ :=
+      Bounded (abstract r) (1863*g.combat.length) ⦄ :=
   AdvancedAccumulate.accumulate g h hc hentries initial hinit
 
 end CombatAccumulate

@@ -1,4 +1,5 @@
 import InteractionDamageResult
+import SpellDamagePreservation
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionDamageInvariant
@@ -25,7 +26,7 @@ theorem preserves {decks g rest spell first second after pruned}
   have entries := InteractionDamageCombat.entries h.toInv effect post
   have valid := h.valid
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,supported,_,noCombat,_⟩ := valid
-  refine ⟨⟨?_,?_,?_⟩,?_⟩
+  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
   · rw [abstract]
     apply InteractionDamageState.valid h.valid ?_ ?_ _ _ _ ?_ ?_ ?_ ?_ entries.2.1 entries.2.2 ?_
     · have value := phase
@@ -57,6 +58,10 @@ theorem preserves {decks g rest spell first second after pruned}
     cases p
     · exact InteractionResolutionFrames.life effect post .One
     · exact InteractionResolutionFrames.life effect post .Two
+  · have res := SpellDamagePreservation.post
+      (SpellDamagePreservation.effects (SpellResourceAllocation.seats_eq g (InteractionStack.popped g rest) h.resources rfl) effect) post
+    unfold completed InteractionDamageResolution.finish
+    split_ifs <;> exact SpellResourceAllocation.seats_eq _ _ res rfl
   · rw [abstract]
     apply InteractionDamageState.draws h.draws (by simp [TwoDeck.abstract,live])
     intro p
@@ -73,6 +78,10 @@ theorem preserves {decks g rest spell first second after pruned}
     cases p
     · exact congrArg (fun lib => lib.val.map UScalar.val) (raw .One)
     · exact congrArg (fun lib => lib.val.map UScalar.val) (raw .Two)
+  · have perm := SpellDamagePreservation.permanents
+      (SpellBoardTypes.seats_eq g (InteractionStack.popped g rest) h.permanents rfl) effect post
+    unfold completed InteractionDamageResolution.finish
+    split_ifs <;> exact SpellBoardTypes.seats_eq _ _ perm rfl
 
 /-- Actual damage resolution derives every arithmetic/domain premise from the
     common invariant and preserves it after all instructions, SBAs and pruning. -/

@@ -1,4 +1,6 @@
 import ManaSpellTransport
+import ManaProgramTransport
+import SpellPostBridge
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaSpellResolution
@@ -45,22 +47,78 @@ theorem finish {g h} (e : Same g h) :
   rw [← zero,← one]
   split_ifs <;> first | exact e | exact {e with outcome := rfl}
 
+theorem program_finish {g h} (same : Same g h) (controller : Player) (failed : Bool) :
+    Same (SpellProgram.finish g controller failed) (SpellProgram.finish h controller failed) := by
+  have life : ∀ p, (TwoDeck.atPlayer g.seats (TwoDeck.player p)).life =
+      (TwoDeck.atPlayer h.seats (TwoDeck.player p)).life := same.life
+  unfold SpellProgram.finish SpellProgram.loses
+  simp only [life]
+  split <;> first | exact same | exact {same with outcome := rfl}
+
+theorem after_cards {g r spell program failed}
+    (ready : ManaProgramTransport.Ready g) (supported : spell.card.val < 46)
+    (ability : (Mana.facts spell.card).ability = .Spell program)
+    (effect : SpellProgram.Executed g r spell program
+      (SpellTargets.slotLegal g program spell.targets .First)
+      (SpellTargets.slotLegal g program spell.targets .Second) failed) :
+    ∀ i : Fin 2, ∀ p ∈ r.seats.val[i.val].board.val, p.card.val < 46 := by
+  have facts := SpellProgramFacts.executed g r spell program _ _ failed supported ability effect
+  intro i p hp
+  obtain ⟨old,member,origin⟩ := facts.origins i p hp
+  have bound : old.card.val < 46 := by
+    fin_cases i
+    · exact ready.cards old (List.mem_append_left _ member)
+    · exact ready.cards old (List.mem_append_right _ member)
+  rw [← origin.1.2.1]
+  exact bound
+
 theorem resolution {g h a b spell} (e : Same g h)
+    (ready : ManaProgramTransport.Ready g) (ready' : ManaProgramTransport.Ready h)
+    (supported : spell.card.val < 46)
     (ha : InteractionPassEffect.Resolution g spell a)
     (hb : InteractionPassEffect.Resolution h spell b) : Same a b := by
-  rcases ha with ⟨nonDamage,creatureA⟩ | ⟨first,second,after,pruned,ability,damageA,postA,rfl⟩
-  · rcases hb with ⟨_,creatureB⟩ | ⟨first,second,after,pruned,ability,_⟩
+  rcases ha with ⟨nonDamage,nonProgram,creatureA⟩ |
+    ⟨first,second,after,pruned,ability,damageA,postA,rfl⟩ |
+    ⟨program,after,failed,pruned,ability,executedA,postA,rfl⟩
+  · rcases hb with ⟨_,_,creatureB⟩ | ⟨first,second,after,pruned,ability,_⟩ | ⟨program,after,failed,pruned,ability,_⟩
     · exact creature e creatureA creatureB
     · exact False.elim (nonDamage first second ability)
-  · rcases hb with ⟨nonDamage,_⟩ | ⟨first',second',after',pruned',ability',damageB,postB,rfl⟩
+    · exact False.elim (nonProgram program ability)
+  · rcases hb with ⟨nonDamage,_,_⟩ | ⟨first',second',after',pruned',ability',damageB,postB,rfl⟩ |
+      ⟨program,after',failed',pruned',ability',_⟩
     · exact False.elim (nonDamage first second ability)
     · have eqAmounts := ability.symm.trans ability'
       cases eqAmounts
       exact finish (post (effects e damageA damageB) postA postB)
+    · cases ability.symm.trans ability'
+  · rcases hb with ⟨_,nonProgram,_⟩ | ⟨first',second',after',pruned',ability',_⟩ |
+      ⟨program',after',failed',pruned',ability',executedB,postB,rfl⟩
+    · exact False.elim (nonProgram program ability)
+    · cases ability.symm.trans ability'
+    · have eqProgram := ability.symm.trans ability'
+      cases eqProgram
+      have paired := ManaProgramTransport.executed e ready ready' supported ability executedA executedB
+      have stable := post paired.1
+        (SpellPostBridge.post postA (after_cards ready supported ability executedA))
+        (SpellPostBridge.post postB (after_cards ready' supported ability executedB))
+      rw [paired.2]
+      exact program_finish stable spell.controller failed'
+
+theorem ready {decks g} (domain : DeploymentInvariant.Inv decks g) (rest : alloc.vec.Vec StackSpell) :
+    ManaProgramTransport.Ready (InteractionStack.popped g rest) := by
+  have snapshot := CombatSnapshot.domain domain
+  constructor
+  · intro p hp
+    rcases List.mem_append.mp hp with one | two
+    · exact snapshot.cards .One p one
+    · exact snapshot.cards .Two p two
+  · simpa [InteractionIdentity.ids,InteractionStack.popped,TwoDeck.abstract,TwoDeck.boardIds,
+      TwoDeck.seat,TwoDeck.permanent,TwoDeck.atPlayer,List.map_map,Function.comp_def] using domain.valid.2.1
 
 /-- Two corresponding states pop the same LIFO object, resolve the same announced
 choices and return decision ownership to the active player. -/
-theorem resolved {g h a b} (e : Same g h)
+theorem resolved {decks decks' g h a b} (e : Same g h)
+    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
     (ha : InteractionPassEffect.Resolved g a) (hb : InteractionPassEffect.Resolved h b) : Same a b := by
   obtain ⟨rest,spell,result,stack,resolves,rfl⟩ := ha
   obtain ⟨rest',spell',result',stack',resolves',rfl⟩ := hb
@@ -74,7 +132,9 @@ theorem resolved {g h a b} (e : Same g h)
   subst rest'
   have popped : Same (InteractionStack.popped g rest) (InteractionStack.popped h rest) :=
     {e with stack := rfl, priority := by simp only [InteractionStack.popped,e.priority]}
-  have er := resolution popped resolves resolves'
+  have supported := InteractionInventory.stack_supported _ g (InteractionInventoryBridge.conserved domain) spell
+    (by rw [← stack]; simp)
+  have er := resolution popped (ready domain rest) (ready domain' rest) supported resolves resolves'
   exact {er with actor := er.active}
 
 end ManaSpellResolution

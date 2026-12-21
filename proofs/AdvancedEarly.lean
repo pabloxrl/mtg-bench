@@ -27,7 +27,7 @@ theorem after_early_general {decks g initial first second}
     (hf : initial.first_damage_step = true) (he : Effect initial first)
     (hout : first.outcome = none) (hr : Pruned first second) : Second decks g second := by
   obtain ⟨hsecond,hlife⟩ := second_domain hd.toResolve hd.life_clock hd.turn_min hd.turn_max hd.phase hf
-    (hd.snapshot hf) hd.capacity hd.lands_outside hd.blockers_count hd.allocations he hr.1 hr.2
+    (hd.snapshot hf) hd.capacity hd.effective_toughness hd.lands_outside he hr.1 hr.2
   have ht : second.turn = initial.turn := by
     rw [hr.1]
     exact (effect_frames he).1
@@ -37,7 +37,7 @@ theorem after_early_general {decks g initial first second}
     have hb := hbound p
     rw [hr.1] at hb
     exact hb
-  have hfirstData := AdvancedCombatData.effect hdata hd.toResolve he hfirstBound hd.lands_outside
+  have hfirstData := AdvancedCombatData.effect hdata hd.toResolve he hfirstBound hd.effective_toughness hd.lands_outside
   have hsecondData := AdvancedCombatData.pruned hfirstData hr
   have hentries : second.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries second g.combat.val := by
     calc

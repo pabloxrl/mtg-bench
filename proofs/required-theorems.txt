@@ -240,3 +240,30 @@ InteractionMana.add_refines
 InteractionMana.pay_total
 InteractionMana.pay_refines
 InteractionMana.pay_accepts_iff
+
+# Typed spell expansion: preserve checked modular and initialized boundaries.
+Catalog.selected_card
+Mana.catalog_land_refines
+InteractionManaMenu.game_catalog_refines
+InteractionTargetPool.game_catalog_refines
+InteractionActivation.activates_catalog
+SpellGameMenu.actions_order
+SpellGameMenu.priority_order
+SpellMainMenu.legal_order
+SpellLegalMenu.from_inventory
+SpellTemporaryBudget.land
+SpellTemporaryBudget.creature
+SpellTemporaryBudget.cleanup
+SpellInstruction.execute
+SpellPost.resolve
+SpellTemporaryBudget.initialized
+SpellTemporaryBudget.program
+
+# Physical-card aggregate bounds for temporary spells.
+SpellResource.initialized
+SpellResourceHistory.bounded
+SpellResourceHistory.board_effective_power
+SpellResourceResolution.program
+SpellResourceAllocation.land
+SpellResourceAllocation.creature
+SpellResourceAllocation.cleanup

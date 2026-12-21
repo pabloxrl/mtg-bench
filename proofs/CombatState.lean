@@ -7,14 +7,14 @@ open TwoDeck DeploymentState
 @[simp] theorem other_other (p : Player) : other (other p) = p := by cases p <;> rfl
 
 def attackTap (board : List Permanent) (ids : List Nat) : List Permanent :=
-  board.mapIdx (fun i p => if i ∈ ids then {p with tapped := !vigilance p.card} else p)
+  board.mapIdx (fun i p => if i ∈ ids then {p with tapped := !(vigilance p.card || p.temporaryGrants.vigilance)} else p)
 
 @[simp] theorem attackTap_length (board : List Permanent) (ids : List Nat) :
     (attackTap board ids).length = board.length := by simp [attackTap]
 
 theorem attackTap_get (board : List Permanent) (ids : List Nat) (i : Nat) (hi : i < board.length) :
     (attackTap board ids)[i]'(by simpa using hi) =
-      if i ∈ ids then {board[i] with tapped := !vigilance board[i].card} else board[i] := by
+      if i ∈ ids then {board[i] with tapped := !(vigilance board[i].card || board[i].temporaryGrants.vigilance)} else board[i] := by
   simp [attackTap]
 
 @[simp] theorem attackTap_cards (board : List Permanent) (ids : List Nat) :
@@ -41,7 +41,7 @@ def attack (s : State) (i : Nat) (a : Permanent) : State :=
   {s with seats := fun p => if p = s.active then tapSeat (s.seats p) i else s.seats p
           combat := s.combat ++ [⟨a.id, [], false, [], 0⟩]}
 
-def Eligible (a : Permanent) : Prop := ¬land a.card ∧ a.tapped = false ∧ (a.sick = false ∨ haste a.card = true)
+def Eligible (a : Permanent) : Prop := ¬land a.card ∧ a.tapped = false ∧ (a.sick = false ∨ (haste a.card || a.temporaryGrants.haste) = true)
 
 theorem tapSeat_valid {white s stacked} (h : seatValid white s stacked) (i : Nat) :
     seatValid white (tapSeat s i) stacked := by
@@ -57,18 +57,18 @@ theorem tapSeat_valid {white s stacked} (h : seatValid white s stacked) (i : Nat
     split at he <;> subst p <;> exact ho
 
 theorem tapped_stays (board : List Permanent) (i : Nat) (a : Permanent)
-    (ha : a ∈ board) (ht : a.tapped = !vigilance a.card) : a ∈ attackTap board [i] := by
+    (ha : a ∈ board) (ht : a.tapped = !(vigilance a.card || a.temporaryGrants.vigilance)) : a ∈ attackTap board [i] := by
   obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp ha
   have hlen : j < (attackTap board [i]).length := by simpa using hj
   have hm := List.getElem_mem hlen
   rw [attackTap_get board [i] j hj] at hm
   split at hm
-  · have heq : {a with tapped := !vigilance a.card} = a := by cases a; simp_all
+  · have heq : {a with tapped := !(vigilance a.card || a.temporaryGrants.vigilance)} = a := by cases a; simp_all
     simpa only [he, heq] using hm
   · simpa [he] using hm
 
 theorem tapped_selected (board : List Permanent) (i : Nat) (hi : i < board.length) :
-    {board[i] with tapped := !vigilance board[i].card} ∈ attackTap board [i] := by
+    {board[i] with tapped := !(vigilance board[i].card || board[i].temporaryGrants.vigilance)} ∈ attackTap board [i] := by
   have hm := List.getElem_mem (l := attackTap board [i]) (n := i) (by simpa using hi)
   simpa [attackTap_get board [i] i hi] using hm
 
@@ -85,7 +85,7 @@ theorem id_unique {decks s} (h : Valid decks s) (p : Player) (a b : Permanent)
 
 abbrev Entry (s : State) (c : Combat) : Prop :=
     (∃ a ∈ (s.seats s.active).board, a.id = c.attacker ∧ ¬land a.card ∧
-      a.tapped = !vigilance a.card ∧ (a.sick = false ∨ haste a.card = true) ∧ c.assignedPlayer + c.assigned.sum ≤ power a.card) ∧
+      a.tapped = !(vigilance a.card || a.temporaryGrants.vigilance) ∧ (a.sick = false ∨ (haste a.card || a.temporaryGrants.haste) = true) ∧ c.assignedPlayer + c.assigned.sum ≤ combatPower a) ∧
     c.assigned.length = c.blockers.length ∧
     (c.blockers ≠ [] → c.blocked = true) ∧
     (∀ id ∈ c.blockers, ∃ b ∈ (s.seats (other s.active)).board,
@@ -122,7 +122,7 @@ theorem attack_valid {decks s} (h : Valid decks s)
       refine ⟨⟨b, ?_, hid, hland, ht, hsick, hsum⟩, hlen, hblocked, ?_, hattack, hblock⟩
       · simpa [attack, tapSeat] using tapped_stays (s.seats s.active).board i b hb ht
       · simpa [attack] using hblocks
-    · refine ⟨⟨{a with tapped := !vigilance a.card}, ?_, rfl, he.1, rfl, he.2.2, by simp⟩, by simp,
+    · refine ⟨⟨{a with tapped := !(vigilance a.card || a.temporaryGrants.vigilance)}, ?_, rfl, he.1, rfl, he.2.2, by simp⟩, by simp,
         by simp, by simp, by simp, ?_⟩
       · simpa [attack, tapSeat, ha] using tapped_selected (s.seats s.active).board i hi
       · simp [attack, hp]
@@ -201,7 +201,7 @@ theorem finish_blocks_valid {decks s} (h : Valid decks s)
 theorem finish_blocks_budget (s : State) (h : Budget s) : Budget (finishBlocks s) := h
 
 theorem tap_single (board : List Permanent) (i : Nat) (a : Permanent)
-    (ha : board[i]? = some a) : attackTap board [i] = board.set i {a with tapped := !vigilance a.card} := by
+    (ha : board[i]? = some a) : attackTap board [i] = board.set i {a with tapped := !(vigilance a.card || a.temporaryGrants.vigilance)} := by
   obtain ⟨hi, he⟩ := List.getElem?_eq_some_iff.mp ha
   apply List.ext_getElem
   · simp

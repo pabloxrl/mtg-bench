@@ -64,7 +64,30 @@ theorem creature_timing (card : cards.Card) (supported : card.val < 37)
     refine ⟨⟨card.val,permanent⟩,?_⟩; scalar_tac
   obtain ⟨n,equal⟩ := finite
   rw [equal] at eligible
-  fin_cases n <;> simpa [InteractionCastTiming.eligible,Mana.facts,cards.CATALOG] using eligible
+  fin_cases n <;> simpa [InteractionCastTiming.eligible,Mana.facts,Mana.catalog,cards.CATALOG] using eligible
+
+/-- Untargeted paid choices include the selected draw sorceries. Instant
+    programs require targets and cannot enter this action constructor. -/
+theorem paid_timing {hand pool timing targets count i payment}
+    (supported : ∀ c ∈ hand, c.val < 46)
+    (choice : InteractionHandCastMenu.HandAction hand pool timing targets count (.CastPaid i payment)) : timing = true := by
+  obtain ⟨index,hcount,hi,eligible,offer,payable,member⟩ := choice
+  have memberCard : hand[index.val]! ∈ hand := by
+    rw [List.getElem!_eq_getElem?_getD,List.getElem?_eq_getElem hi]
+    exact List.getElem_mem hi
+  have hc := supported hand[index.val]! memberCard
+  have finite : ∃ c : Fin 46, hand[index.val]! = Usize.ofNat c.val (by scalar_tac) := by
+    refine ⟨⟨hand[index.val]!.val,hc⟩,?_⟩; scalar_tac
+  obtain ⟨c,equal⟩ := finite
+  rw [equal] at eligible member
+  fin_cases c <;> simp [InteractionCastTiming.eligible,Mana.facts,Mana.catalog,cards.CATALOG] at eligible
+  all_goals try exact eligible
+  all_goals
+    simp [InteractionCardCastMenu.cardChoices,Mana.facts,Mana.catalog,cards.CATALOG,
+      InteractionSpellCastMenu.casts,InteractionTargetMenu.choices,InteractionTargetMenu.seconds,
+      SpellCastMenu.two] at member
+  all_goals try (split at member)
+  all_goals simp_all [InteractionTargetMenu.choices,InteractionTargetMenu.seconds]
 
 @[step] theorem paid {decks g} (h : InterfaceSafety.Domain decks g) (p : Player)
     (i : Usize) (payment : interaction.ManaPool) :
@@ -77,16 +100,12 @@ theorem creature_timing (card : cards.Card) (supported : card.val < 37)
   have same := InterfaceMenu.unique menu specified
   have offered := InteractionCastInvariant.menu h.state.toInv live priority
   rw [actual_eq,WP.spec_ok] at offered
-  have choice := InteractionCastSelection.member_spell g (.CastPaid i payment) trivial ((offered _).mp (same ▸ member))
-  obtain ⟨index,eligible,payable,ability⟩ := InteractionCastSelection.paid _ _ _ _ _ i payment choice
-  have supported : ((InteractionActivation.seat g).hand.val[i.val]!).val < 37 := by
+  have choice := InteractionCastSelection.member_spell g (.CastPaid i payment) trivial (offered _ (same ▸ member))
+  have supported : ∀ c ∈ (InteractionActivation.seat g).hand.val, c.val < 46 := by
+    intro c member
     apply DeploymentState.hand_supported (h.state.valid.1 (TwoDeck.player g.actor))
-    refine List.mem_map.mpr ⟨_,?_,rfl⟩
-    rw [DeploymentAPI.seat_at]
-    change (InteractionActivation.seat g).hand.val[i.val]! ∈ (DeploymentAPI.seat g).hand.val
-    rw [List.getElem!_eq_getElem?_getD,List.getElem?_eq_getElem index]
-    simpa only [Option.getD_some,DeploymentAPI.activation_seat] using List.getElem_mem index
-  have timing := sorcery h.state.toInv (creature_timing _ supported ability _ eligible)
+    exact List.mem_map.mpr ⟨c,by simpa only [TwoDeck.abstract,TwoDeck.seat,InteractionInventory.actor_seat] using member,rfl⟩
+  have timing := sorcery h.state.toInv (paid_timing supported choice)
   exact ⟨timing,actor.trans timing.1⟩
 
 @[step] theorem land {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (i : Usize) :
@@ -102,7 +121,7 @@ theorem creature_timing (card : cards.Card) (supported : card.val < 37)
   have bound : (InteractionActivation.seat g).hand.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using
       (h.state.valid.1 (TwoDeck.player g.actor)).2.2.1
-  have choice := InteractionMainMenu.land_member g i bound ((offered _).mp (same ▸ member))
+  have choice := InteractionMainMenu.land_member g i bound (offered _ (same ▸ member))
   have timing := sorcery h.state.toInv choice.1
   exact ⟨timing,actor.trans timing.1⟩
 
@@ -119,7 +138,7 @@ theorem creature_timing (card : cards.Card) (supported : card.val < 37)
   have same := InterfaceMenu.unique menu specified
   have offered := InteractionCastInvariant.menu h.state.toInv live priority
   rw [actual_eq,WP.spec_ok] at offered
-  have choice := InteractionCastSelection.member_spell g (.CastTargeted i payment targets) trivial ((offered _).mp (same ▸ member))
+  have choice := InteractionCastSelection.member_spell g (.CastTargeted i payment targets) trivial (offered _ (same ▸ member))
   have eligible := (InteractionCastSelection.targeted _ _ _ _ _ i payment targets choice).2.1
   refine ⟨priority,actor.trans (InteractionWaitInvariant.holder h.state.toInv
     (InteractionControl.priority_phase h.control.window priority) priority).symm,?_⟩

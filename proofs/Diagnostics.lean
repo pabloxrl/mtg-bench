@@ -25,8 +25,10 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
 @[step] theorem loop_checked (board : alloc.vec.Vec Permanent) (initial : alloc.vec.Vec U8)
     (hb : board.length ≤ 40) (hsize : initial.length + board.length ≤ 80)
     (hn : (initial.val ++ board.val.map Permanent.id).Nodup)
-    (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 34 ∧
-      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val)) :
+    (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 46 ∧
+      (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+       ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
+      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val)) :
     Seat.check_invariants_loop board initial 0#usize ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = initial.val ++ board.val.map Permanent.id ⦄ := by
   unfold Seat.check_invariants_loop
@@ -54,21 +56,24 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
       rw [CombatMenus.contains_ids]
       simp only [alloc.vec.Vec.deref,Slice.from_val,hfresh,decide_false,bind_ok,Bool.false_eq_true,↓reduceIte]
       step as ⟨next,hnext⟩
-      rw [land_refines p.card hgood.2.1]
+      rw [Mana.catalog_land_refines p.card hgood.2.1]
       simp only [bind_ok]
-      by_cases hl : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19
+      by_cases hl : TwoDeck.land p.card.val
+      all_goals simp only [TwoDeck.land] at hl
       · simp only [hl,decide_true,↓reduceIte]
         step as ⟨j,hj⟩
         refine ⟨by scalar_tac,?_,by scalar_tac⟩
         simp only [hnext,hids,hj,List.take_succ_eq_append_getElem hidx,
           List.map_append,List.map_singleton,List.append_assoc,hp]
-      · have hd : p.damage.val < (facts p.card).toughness.val := by tauto
+      · have hd : (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val := hgood.2.2.2.resolve_left (by simpa only [TwoDeck.land] using hl)
         rw [if_neg (by simpa using hl)]
-        rw [facts_refines p.card hgood.2.1]
-        simp only [bind_ok]
+        have base := SpellRegistry.base_toughness p.card hgood.2.1
+        step with SpellCharacteristics.lethal_toughness_refines p (facts p.card)
+          (Mana.catalog_facts_refines p.card hgood.2.1) (by omega)
+          (by have := hgood.2.2.1; omega) as ⟨threshold,hthreshold⟩
         rw [Foundation.engine_lethal_refines]
         simp only [bind_ok,MtgSpec.lethal]
-        have hdead : ¬ (facts p.card).toughness.val ≤ p.damage.val := by omega
+        have hdead : ¬ threshold.val ≤ p.damage.val := by omega
         simp only [hdead,decide_false,Bool.false_eq_true,↓reduceIte]
         step as ⟨j,hj⟩
         refine ⟨by scalar_tac,?_,by scalar_tac⟩
@@ -83,8 +88,10 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
     (hc : s.hand.length + s.library.length + s.board.length + s.graveyard.length + stacked.val = 40)
     (hsize : ids.length + s.board.length ≤ 80)
     (hn : (ids.val ++ s.board.val.map Permanent.id).Nodup)
-    (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 34 ∧
-      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val)) :
+    (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 46 ∧
+      (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+       ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
+      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val)) :
     Seat.check_invariants s ids stacked ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = ids.val ++ s.board.val.map Permanent.id ⦄ := by
   have hh : s.hand.length ≤ 40 := by omega
@@ -105,8 +112,10 @@ theorem seat_properties {decks g} (h : DeploymentInvariant.Inv decks g) (player 
     let s := seatAt g player
     (s.hand.length + s.library.length + s.board.length + s.graveyard.length + InteractionStackCount.count g.stack.val player = 40) ∧
     s.life.val ≤ 20 + 400*g.turn.val ∧
-    ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 34 ∧
-      (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.damage.val < (facts p.card).toughness.val) := by
+    ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 46 ∧
+      (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+       ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
+      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val) := by
   have hs := h.valid.1 (TwoDeck.player player)
   have hc := InteractionInventory.seat_total _ g (InteractionInventoryBridge.conserved h) player
   have hl := (AdvancedClock.abstract_clock g).mp h.clock |>.1 player
@@ -118,9 +127,10 @@ theorem seat_properties {decks g} (h : DeploymentInvariant.Inv decks g) (player 
   refine ⟨by simpa [seatAt,InteractionCleanup.seatAt,InteractionStackCount.count,Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using hc,Nat.le_trans hl hceil,?_⟩
   intro p hp
   have hv := hs.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
-  refine ⟨CombatSnapshot.board_id_bound h player p hp,hv.1,?_⟩
+  refine ⟨CombatSnapshot.board_id_bound h player p hp,hv.1,
+    (CombatSnapshot.domain h).effective_toughness player p hp,?_⟩
   rw [AdvancedTrample.toughness_facts p.card hv.1]
-  simpa only [TwoDeck.permanent,TwoDeck.land,or_assoc] using hv.2.2
+  simpa only [TwoDeck.permanent,TwoDeck.effectiveToughness] using hv.2.2
 
 open TurnCleanup in
 theorem ids_unique {decks g} (h : DeploymentInvariant.Inv decks g) :
@@ -174,9 +184,11 @@ theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
   have ht83 : ¬ g.turn > 83#u16 := by scalar_tac
   simp only [h1,core.result.Result.Insts.CoreOpsTry.branch,bind_ok,hn80,ht83,↓reduceIte]
   step as ⟨scaled,hscaled⟩
+  step as ⟨ordinary,hordinary⟩
   step as ⟨ceiling,hceiling⟩
   have hl0 : ¬ (TurnCleanup.seatAt g .One).life > ceiling := by have := p0.2.1; scalar_tac
   simp only [hl0,↓reduceIte]
+  step as ⟨ordinary1,hordinary1⟩
   step as ⟨ceiling1,hceiling1⟩
   have hl1 : ¬ (TurnCleanup.seatAt g .Two).life > ceiling1 := by have := p1.2.1; scalar_tac
   simp [hl1]

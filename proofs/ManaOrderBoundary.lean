@@ -55,6 +55,7 @@ theorem discarded {g h : Game} (e : State g h) (hand grave : alloc.vec.Vec cards
     have hlib := e.library p
     have hgrave := e.graveyard p
     have hb := e.boards p
+    have colors := e.colors p
     have ha := e.actor
     cases hgactor : g.actor <;> cases hhactor : h.actor <;> cases p <;>
       simp_all [TurnAPI.discarded,TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,

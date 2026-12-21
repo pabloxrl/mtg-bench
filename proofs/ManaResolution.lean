@@ -6,7 +6,7 @@ open ManaObservation ManaView ManaCleanup
 
 /-- The same land projection on the independent natural-valued state vocabulary. -/
 def abstractPermanent (p : TwoDeck.Permanent) : TwoDeck.Permanent :=
-  if p.card == 0 || p.card == 7 || p.card == 19 then {p with tapped := false} else p
+  if p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37 then {p with tapped := false} else p
 
 theorem abstract_project (p : Permanent) :
     abstractPermanent (TwoDeck.permanent p) = TwoDeck.permanent (permanent p) := by
@@ -31,8 +31,10 @@ theorem map_injective {a b : List Permanent}
 
 theorem marked {a b m n damage} (e : Seats a b)
     (ha : CombatResolution.Marked a m damage) (hb : CombatResolution.Marked b n damage) : Seats m n := by
-  refine ⟨ha.life.trans (e.life.trans hb.life.symm),ha.hand.trans (e.hand.trans hb.hand.symm),
-    ha.library.trans (e.library.trans hb.library.symm),ha.graveyard.trans (e.graveyard.trans hb.graveyard.symm),?_,?_⟩
+  refine {
+    life := ha.life.trans (e.life.trans hb.life.symm),hand := ha.hand.trans (e.hand.trans hb.hand.symm),
+    library := ha.library.trans (e.library.trans hb.library.symm),graveyard := ha.graveyard.trans (e.graveyard.trans hb.graveyard.symm),
+    board := ⟨?_,?_⟩,colors := ?_}
   · apply map_injective
     have hma := congrArg (List.map abstractPermanent) ha.board
     have hmb := congrArg (List.map abstractPermanent) hb.board
@@ -43,15 +45,34 @@ theorem marked {a b m n damage} (e : Seats a b)
   · have hm := (ManaGame.marked ha).2
     have hn := (ManaGame.marked hb).2
     rw [hm,hn,e.board.2]
+  · have sources {s t : Seat} (effect : CombatResolution.Marked s t damage) :
+        ManaColorResources.Equivalent t.board.val s.board.val := by
+      apply ManaColorObservation.shape
+      have shape := congrArg (List.map (fun p : TwoDeck.Permanent => (p.card,p.tapped))) effect.board
+      simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at shape
+      have injective : Function.Injective (fun p : cards.Card × Bool => (p.1.val,p.2)) := by
+        intro x y he
+        rcases x with ⟨x,xt⟩; rcases y with ⟨y,yt⟩
+        have card : x = y := UScalar.eq_of_val_eq (congrArg Prod.fst he)
+        have tapped := congrArg Prod.snd he
+        simp_all
+      apply (List.map_inj_right injective).mp
+      simpa only [List.map_map,Function.comp_def] using shape
+    have left := sources ha
+    have right := sources hb
+    exact ⟨left.1.trans (e.colors.1.trans right.1.symm),
+      fun color => (left.2 color).trans ((e.colors.2 color).trans (right.2 color).symm)⟩
 
 theorem killed {a b m n dt} (e : Seats a b)
     (ha : CombatResolution.Killed a m dt) (hb : CombatResolution.Killed b n dt) : Seats m n := by
   refine ⟨ha.life.trans (e.life.trans hb.life.symm),ha.hand.trans (e.hand.trans hb.hand.symm),
-    ha.library.trans (e.library.trans hb.library.symm),?_,?_⟩
+    ha.library.trans (e.library.trans hb.library.symm),?_,?_,?_⟩
   · apply alloc.vec.Vec.ext
     rw [ha.graveyard,hb.graveyard,e.graveyard,(survivors_equal e.board dt).2]
   · rw [ha.board,hb.board]
     exact (survivors_equal e.board dt).1
+  · rw [ha.board,hb.board]
+    exact ManaColorObservation.survivors e.colors dt
 
 theorem power {g h} (e : Same g h) (p : Player) (target : U8) :
     CombatSnapshot.powerAt g p target = CombatSnapshot.powerAt h p target :=
@@ -78,7 +99,8 @@ theorem attributes {g h} (e : Same g h) {a b : Permanent}
   have hi := congrArg Permanent.id he
   have hc := congrArg Permanent.card he
   simp only [ManaObservation.id,card] at hi hc
-  exact ⟨hi,hc,by simp only [AdvancedParticipation.eligible,hi,hc,e.first_step,e.early]⟩
+  have temp : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
+  exact ⟨hi,hc,by simp only [AdvancedParticipation.eligible,hi,hc,temp,e.first_step,e.early]⟩
 
 theorem blocker_events {g h} (e : Same g h) (c : Combat) {a b : Permanent}
     (he : permanent a = permanent b) :
@@ -90,7 +112,9 @@ theorem blocker_events {g h} (e : Same g h) (c : Combat) {a b : Permanent}
   apply lookup_observation e (Foundation.other g.active) _ []
   intro x y hxy
   have hxy' := attributes e hxy
-  simp only [hat.1,hat.2.1,hat.2.2,hxy'.1,hxy'.2.1,hxy'.2.2]
+  have source : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
+  have blocker : x.temporary = y.temporary := by simpa only [temporary] using congrArg Permanent.temporary hxy
+  simp only [hat.1,hat.2.1,hat.2.2,hxy'.1,hxy'.2.1,hxy'.2.2,source,blocker]
 
 theorem combat_events {g h} (e : Same g h) (c : Combat) :
     AdvancedAccumulate.combatEvents g c = AdvancedAccumulate.combatEvents h c := by
@@ -103,7 +127,8 @@ theorem combat_events {g h} (e : Same g h) (c : Combat) :
     intro n
     unfold AdvancedAccumulate.events
     rw [blocker_events e c he]
-  simp only [hat.2.2,hb,AdvancedAccumulate.playerAmount,hat.2.1,trample_equal e]
+  have source : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
+  simp only [hat.2.2,hb,AdvancedAccumulate.playerAmount,hat.2.1,trample_equal e,source]
 
 theorem ledger {g h} (e : Same g h) (n : Nat) :
     AdvancedAccumulate.allEvents g n = AdvancedAccumulate.allEvents h n := by
@@ -122,6 +147,7 @@ theorem hurt {g h} (e : Same g h) (activeLife life : U16) (p : Player) :
   have hlib := e.library p
   have hg := e.graveyard p
   have hb := e.boards p
+  have colors := e.colors p
   have hact := e.active
   constructor <;> cases ha : g.active <;> cases ha' : h.active <;> cases p <;>
     simp_all [CombatResolution.hurtSeats,AdvancedResolve.hurtSeats,AdvancedResolve.credited,AdvancedResolve.idx,AdvancedResolve.seatAt,CombatSnapshot.seatAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,
@@ -210,5 +236,7 @@ theorem resolution {g h a b} (e : Same g h)
       | exact e1.graveyard
       | exact e0.board
       | exact e1.board
+      | exact e0.colors
+      | exact e1.colors
 
 end ManaResolution

@@ -9,13 +9,14 @@ theorem seated {g h} (e : Same g h) {sa sb : Array Seat 2#usize}
     (seats : ∀ p, Seats (TwoDeck.atPlayer sa (TwoDeck.player p))
       (TwoDeck.atPlayer sb (TwoDeck.player p))) :
     Same {g with seats := sa} {h with seats := sb} := by
-  refine {e with life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_}
+  refine {e with life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals intro p
   · exact (seats p).life
   · exact (seats p).hand
   · exact (seats p).library
   · exact (seats p).graveyard
   · exact (seats p).board
+  · exact (seats p).colors
 
 theorem replaced {g h} (e : Same g h) (p : Player) {s t : Seat} (st : Seats s t) :
     Same {g with seats := g.seats.set (OpeningTransition.actorIndex p) s}
@@ -50,10 +51,13 @@ theorem creature {g h a b spell} (e : Same g h)
     · simp only [board,List.map_append]
       exact congrArg (fun xs => xs ++ _) old.board.1
     · simp only [ManaGame.ready_append,old.board.2]
+  have eqcolors : ManaColorResources.Equivalent ba.val bb.val := by
+    rw [hba,hbb,← e.nextId]
+    exact ManaColorObservation.append old.colors _
   have es := replaced e spell.controller
     (show Seats {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board := ba}
       {TwoDeck.atPlayer h.seats (TwoDeck.player spell.controller) with board := bb} from
-      {old with board := eqboard})
+      {old with board := eqboard,colors := eqcolors})
   exact {es with nextId := hn}
 
 theorem legal {g h} (e : Same g h) (target : Target) :
@@ -90,7 +94,7 @@ theorem damaged_seat {a b m n id amount} (e : Seats a b)
     (hb : InteractionCreatureTargets.SeatEffect b n id amount) : Seats m n := by
   refine ⟨ha.1.trans (e.life.trans hb.1.symm),ha.2.1.trans (e.hand.trans hb.2.1.symm),
     ha.2.2.1.trans (e.library.trans hb.2.2.1.symm),
-    ha.2.2.2.1.trans (e.graveyard.trans hb.2.2.2.1.symm),?_,?_⟩
+    ha.2.2.2.1.trans (e.graveyard.trans hb.2.2.2.1.symm),⟨?_,?_⟩,?_⟩
   · apply ManaResolution.map_injective
     have hma := congrArg (List.map ManaResolution.abstractPermanent) ha.2.2.2.2
     have hmb := congrArg (List.map ManaResolution.abstractPermanent) hb.2.2.2.2
@@ -102,10 +106,27 @@ theorem damaged_seat {a b m n id amount} (e : Seats a b)
         ManaGame.ready r.board.val = ManaGame.ready s.board.val := by
       apply ManaGame.ready_flags
       have flags := congrArg (List.map fun p : TwoDeck.Permanent =>
-        (p.card == 0 || p.card == 7 || p.card == 19) && !p.tapped) effect.2.2.2.2
+        (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped) effect.2.2.2.2
       simp only [List.map_map,Function.comp_def,InteractionCreatureDamage.marked,TwoDeck.permanent] at flags
       exact flags
     rw [ready a m ha,ready b n hb,e.board.2]
+  · have sources {s t : Seat} (effect : InteractionCreatureTargets.SeatEffect s t id amount) :
+        ManaColorResources.Equivalent t.board.val s.board.val := by
+      apply ManaColorObservation.shape
+      have shape := congrArg (List.map (fun p : TwoDeck.Permanent => (p.card,p.tapped))) effect.2.2.2.2
+      simp only [List.map_map,Function.comp_def,TwoDeck.permanent,InteractionCreatureDamage.marked] at shape
+      have injective : Function.Injective (fun p : cards.Card × Bool => (p.1.val,p.2)) := by
+        intro x y he
+        rcases x with ⟨x,xt⟩; rcases y with ⟨y,yt⟩
+        have card : x = y := UScalar.eq_of_val_eq (congrArg Prod.fst he)
+        have tapped := congrArg Prod.snd he
+        simp_all
+      apply (List.map_inj_right injective).mp
+      simpa only [List.map_map,Function.comp_def] using shape
+    have left := sources ha
+    have right := sources hb
+    exact ⟨left.1.trans (e.colors.1.trans right.1.symm),
+      fun color => (left.2 color).trans ((e.colors.2 color).trans (right.2 color).symm)⟩
 
 theorem damage {g h a b target amount} (e : Same g h)
     (ha : InteractionCreatureTargets.Effect g target amount a)

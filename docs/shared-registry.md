@@ -155,3 +155,16 @@ These remain mechanic fixtures, not the five final milestone decks. All six
 predecessor recipes retain their order. The research bridge fixture adds exact
 gameplay projections and printing identities from the retained source records;
 it does not invent legality observations for these twelve additions.
+
+## Typed spell fixtures (GH-35)
+
+The approved overlay now has 46 definitions and eleven forty-card constructors.
+The two internal recipes exercise priority/stack damage and the shared spell
+programs. Island adds blue mana; the spell fixture has multiple basic-land colors.
+The original nine public recipes retain their order. See [the spell map](proof-spells.md)
+for real-card parameter reuse, target restrictions and supported effect ordering.
+The older milestone restrictions above describe those stages rather than the
+newly selected temporary changes. The research bridge labels both internal
+recipes' exclusive definitions `supported_internal_fixture`; CLI parsing still
+rejects their names. Exact source records, per-card gameplay hashes, the registry
+fingerprint and replay identity bind the expanded definitions.

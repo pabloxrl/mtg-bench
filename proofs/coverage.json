@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "ten fixed forty-card constructors including internal StackFixture; all 100 ordered compositions; 37 approved definitions; supported combat keywords, explicit priority, LIFO stack, targeted damage and six-color mana payment",
+  "scope": "eleven fixed forty-card constructors including internal StackFixture and SpellFixture; all 121 ordered compositions; 46 approved definitions; supported combat keywords, explicit priority, LIFO stack, typed damage/draw/destruction/temporary-effect programs and six-color mana payment",
   "trust": [
     "Lean kernel",
     "pinned Charon/Aeneas translation",
@@ -27,6 +27,10 @@
     {
       "rust": "Registry::load; load_reviewed; scripts/compile-registry",
       "reason": "Tested/compile-time validated ingestion outside transitions; exact generated immutable registry is genuinely extracted and checked. Arbitrary parsed registries cannot construct Card handles or games. Not a universal parser correctness proof."
+    },
+    {
+      "rust": "registry::parse_spell; spells::Program::{damage,draw,destroy,modify} and program text-validation helpers",
+      "reason": "Tested reviewed-registry ingestion and constant construction, outside typed game roots. Runtime target checks, instruction execution and effective characteristics remain genuinely extracted; compiled data and deck identities are checked by the proof boundary."
     }
   ],
   "symbols": [
@@ -46,13 +50,8 @@
         "mtg_engine.mtg_kernel.lose_life"
       ],
       "status": "extracted",
-      "specs": [
-        "MtgSpec.loseLife"
-      ],
-      "theorems": [
-        "Foundation.engine_life_refines",
-        "TurnOutcomes.signed_life"
-      ],
+      "specs": [],
+      "theorems": [],
       "assumptions": []
     },
     {
@@ -113,6 +112,16 @@
       "rust": "mtg_engine::cards::Card",
       "generated": [
         "mtg_engine.cards.Card"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::SPELL_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.SPELL_FIXTURE_DECK"
       ],
       "status": "extracted",
       "specs": [],
@@ -273,9 +282,129 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::spells::Duration",
+      "generated": [
+        "mtg_engine.spells.Duration"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::keywords::Keywords",
       "generated": [
         "mtg_engine.keywords.Keywords"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::Modification",
+      "generated": [
+        "mtg_engine.spells.Modification"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::TargetSlot",
+      "generated": [
+        "mtg_engine.spells.TargetSlot"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::PlayerBinding",
+      "generated": [
+        "mtg_engine.spells.PlayerBinding"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::SourceBinding",
+      "generated": [
+        "mtg_engine.spells.SourceBinding"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::Quantity",
+      "generated": [
+        "mtg_engine.spells.Quantity"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::Instruction",
+      "generated": [
+        "mtg_engine.spells.Instruction"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::Condition",
+      "generated": [
+        "mtg_engine.spells.Condition"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::CreatureFilter",
+      "generated": [
+        "mtg_engine.spells.CreatureFilter"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::TargetFilter",
+      "generated": [
+        "mtg_engine.spells.TargetFilter"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::TargetChoices",
+      "generated": [
+        "mtg_engine.spells.TargetChoices"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::Program",
+      "generated": [
+        "mtg_engine.spells.Program"
       ],
       "status": "extracted",
       "specs": [],
@@ -328,6 +457,106 @@
       "rust": "mtg_engine::cards::Facts",
       "generated": [
         "mtg_engine.cards.Facts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::NONE",
+      "generated": [
+        "mtg_engine.keywords.Keywords.NONE"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_45",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_45"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_44",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_44"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_43",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_43"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_42",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_42"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_41",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_41"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_40",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_40"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_39",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_39"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_38",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_38"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_37",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_37"
       ],
       "status": "extracted",
       "specs": [],
@@ -728,16 +957,6 @@
         "Foundation.catalog_refines",
         "Foundation.catalog_identity_refines"
       ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::keywords::{mtg_engine::keywords::Keywords}::NONE",
-      "generated": [
-        "mtg_engine.keywords.Keywords.NONE"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
       "assumptions": []
     },
     {
@@ -1256,6 +1475,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::spells::Temporary",
+      "generated": [
+        "mtg_engine.spells.Temporary"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::Permanent",
       "generated": [
         "mtg_engine.Permanent"
@@ -1266,9 +1495,79 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::spells::{impl core::clone::Clone for mtg_engine::spells::Temporary}::clone",
+      "generated": [
+        "mtg_engine.spells.Temporary.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Permanent}::clone",
       "generated": [
         "mtg_engine.Permanent.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Permanent}::power",
+      "generated": [
+        "mtg_engine.Permanent.power"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Permanent}::toughness",
+      "generated": [
+        "mtg_engine.Permanent.toughness"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Permanent}::combat_power",
+      "generated": [
+        "mtg_engine.Permanent.combat_power"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Permanent}::lethal_toughness",
+      "generated": [
+        "mtg_engine.Permanent.lethal_toughness"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::union",
+      "generated": [
+        "mtg_engine.spells.union"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Permanent}::keywords",
+      "generated": [
+        "mtg_engine.Permanent.keywords"
       ],
       "status": "extracted",
       "specs": [],
@@ -1616,6 +1915,25 @@
         "mtg_engine.Seat.remove_lethal"
       ],
       "status": "extracted",
+      "specs": [
+        "SpellStateBased.dead",
+        "SpellStateBased.survivors",
+        "SpellStateBased.deaths"
+      ],
+      "theorems": [
+        "SpellStateBased.remove_loop",
+        "SpellStateBased.remove_checked"
+      ],
+      "assumptions": [
+        "Additional full-catalog removal theorem uses definition IDs below 46, each board/graveyard at most 40, object IDs below 80 and signed effective-toughness bounds. Reachable-state derivation remains outstanding for SpellFixture."
+      ]
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Temporary}::NONE",
+      "generated": [
+        "mtg_engine.spells.Temporary.NONE"
+      ],
+      "status": "extracted",
       "specs": [],
       "theorems": [],
       "assumptions": []
@@ -1832,14 +2150,26 @@
     {
       "rust": "mtg_engine::add_card_casts",
       "generated": [
-        "mtg_engine.add_card_casts_loop.body",
-        "mtg_engine.add_card_casts_loop",
+        "mtg_engine.add_card_casts_loop0.body",
+        "mtg_engine.add_card_casts_loop0",
+        "mtg_engine.add_card_casts_loop1.body",
+        "mtg_engine.add_card_casts_loop1",
         "mtg_engine.add_card_casts"
       ],
       "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
+      "specs": [
+        "SpellCastMenu.two"
+      ],
+      "theorems": [
+        "SpellCastMenu.append_casts",
+        "SpellCastMenu.append_single",
+        "SpellPayments.payments_total",
+        "InteractionCardCastMenu.card_casts_refines",
+        "InteractionCastOrder.card_order"
+      ],
+      "assumptions": [
+        "Actual per-card and hand enumeration covers all 46 extracted definitions, preserving payment/target order. Checked catalog restrictions bound typed program generic cost at three and exclude double-target typed programs; legacy damage retains its existing two-target proof. Full expanded game menu composition remains outstanding."
+      ]
     },
     {
       "rust": "mtg_engine::add_hand_casts",
@@ -1852,6 +2182,109 @@
       "specs": [],
       "theorems": [],
       "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetFilter}::accepts_player",
+      "generated": [
+        "mtg_engine.spells.TargetFilter.accepts_player"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetFilter}::accepts_creature",
+      "generated": [
+        "mtg_engine.spells.TargetFilter.accepts_creature"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::permanent",
+      "generated": [
+        "mtg_engine.Game.permanent_loop.body",
+        "mtg_engine.Game.permanent_loop",
+        "mtg_engine.Game.permanent"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::filtered_target",
+      "generated": [
+        "mtg_engine.spells.Game.filtered_target"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.legal",
+        "SpellTargets.Ready"
+      ],
+      "theorems": [
+        "SpellTargets.filtered_refines"
+      ],
+      "assumptions": [
+        "Each board at most 40, registered definitions below 46, object identity unique within each seat."
+      ]
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::program_targets_legal",
+      "generated": [
+        "mtg_engine.spells.Game.program_targets_legal"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.choicesLegal"
+      ],
+      "theorems": [
+        "SpellTargets.choices_refines"
+      ],
+      "assumptions": [
+        "SpellTargets.Ready on the casting state."
+      ]
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::program_action_legal",
+      "generated": [
+        "mtg_engine.Game.program_action_legal"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellActionFilter.Safe",
+        "SpellActionFilter.legal"
+      ],
+      "theorems": [
+        "SpellActionFilter.action",
+        "SpellActionFilter.legacy_action"
+      ],
+      "assumptions": [
+        "Targeted cast indices are within the actor hand; selected definitions below 46; typed target lookup domain. Legacy-only theorem uses definitions below 37."
+      ]
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::filter_spell_actions",
+      "generated": [
+        "mtg_engine.Game.filter_spell_actions_loop.body",
+        "mtg_engine.Game.filter_spell_actions_loop",
+        "mtg_engine.Game.filter_spell_actions"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellActionFilter.legal"
+      ],
+      "theorems": [
+        "SpellActionFilter.filter",
+        "SpellActionFilter.filters",
+        "SpellActionFilter.legacy_filter"
+      ],
+      "assumptions": [
+        "Action vector length below Usize maximum. Full typed theorem discharges per-action checks from hand-index safety and target lookup domain; generated legacy hand actions establish index safety. Expanded complete menu composition remains outstanding."
+      ]
     },
     {
       "rust": "mtg_engine::append_creature_targets",
@@ -1910,18 +2343,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{mtg_engine::Game}::permanent",
-      "generated": [
-        "mtg_engine.Game.permanent_loop.body",
-        "mtg_engine.Game.permanent_loop",
-        "mtg_engine.Game.permanent"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{mtg_engine::Game}::flying_block_legal",
       "generated": [
         "mtg_engine.Game.flying_block_legal"
@@ -1948,8 +2369,10 @@
     {
       "rust": "mtg_engine::{mtg_engine::Game}::can_assign_player",
       "generated": [
-        "mtg_engine.Game.can_assign_player_loop.body",
-        "mtg_engine.Game.can_assign_player_loop",
+        "mtg_engine.Game.can_assign_player_loop0.body",
+        "mtg_engine.Game.can_assign_player_loop0",
+        "mtg_engine.Game.can_assign_player_loop1.body",
+        "mtg_engine.Game.can_assign_player_loop1",
         "mtg_engine.Game.can_assign_player"
       ],
       "status": "extracted",
@@ -2123,6 +2546,160 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::destroy_target",
+      "generated": [
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0.body",
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0",
+        "mtg_engine.spells.Game.destroy_target_loop0.body",
+        "mtg_engine.spells.Game.destroy_target_loop0",
+        "mtg_engine.spells.Game.destroy_target"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellDestroy.removed",
+        "SpellDestroy.retained"
+      ],
+      "theorems": [
+        "SpellDestroy.matching_step",
+        "SpellDestroy.other_step",
+        "SpellDestroy.finished",
+        "SpellDestroy.scan",
+        "SpellDestroy.seat_step",
+        "SpellDestroy.destroy"
+      ],
+      "assumptions": [
+        "Both-seat destruction operation proved; whole-program and reachable-game composition remain unproved.",
+        "Each initial board and graveyard length at most 40."
+      ]
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Temporary}::apply",
+      "generated": [
+        "mtg_engine.spells.Temporary.apply"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::PlayerBinding}::resolve",
+      "generated": [
+        "mtg_engine.spells.PlayerBinding.resolve"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetSlot}::select",
+      "generated": [
+        "mtg_engine.spells.TargetSlot.select"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Quantity}::value",
+      "generated": [
+        "mtg_engine.spells.Quantity.value"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::execute_instruction",
+      "generated": [
+        "mtg_engine.spells.Game.execute_instruction_loop0.body",
+        "mtg_engine.spells.Game.execute_instruction_loop0",
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body",
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0",
+        "mtg_engine.spells.Game.execute_instruction_loop1.body",
+        "mtg_engine.spells.Game.execute_instruction_loop1",
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellDraw.DrawState",
+        "SpellDraw.inventory",
+        "SpellDestroy.Destroyed",
+        "SpellModify.Applied",
+        "SpellModify.Modified",
+        "SpellModify.changePrefix",
+        "SpellModify.BoardResult",
+        "SpellModify.ModifiedGame",
+        "SpellDamage.Effect",
+        "SpellInstruction.Effect",
+        "SpellInstruction.Ready",
+        "SpellConservation.Conserved"
+      ],
+      "theorems": [
+        "SpellDraw.draw_step",
+        "SpellDraw.empty_step",
+        "SpellDraw.finished",
+        "SpellDraw.draw_loop",
+        "SpellDraw.instruction",
+        "SpellDestroy.instruction",
+        "SpellDestroy.illegal_instruction",
+        "SpellDestroy.absent_instruction",
+        "SpellModify.matching_step",
+        "SpellModify.other_step",
+        "SpellModify.finished",
+        "SpellModify.scan",
+        "SpellModify.seat_step",
+        "SpellModify.both_seats",
+        "SpellModify.instruction",
+        "SpellModify.illegal_instruction",
+        "SpellDamage.damage",
+        "SpellDamage.catalog_instruction",
+        "SpellDamage.illegal_instruction",
+        "SpellDamage.absent_instruction",
+        "SpellModify.absent_instruction",
+        "SpellInstruction.execute"
+      ],
+      "assumptions": [
+        "Complete typed instruction dispatch under explicit resource preconditions; whole-game initialization and preservation of these conditions remain outstanding.",
+        "Draw: initial library length at most 40; hand plus library length at most 80. Destruction: each initial board/graveyard at most 40; selected legal creature target, or illegal/absent no-op cases.",
+        "Modification: both initial boards at most 40, signed power/toughness sums within i16 bounds for matching IDs; untouched suffix establishes bounds at each mutation. Reachable composition must initialize/preserve those premises.",
+        "Damage: full-catalog target lookup domain, at most 40 permanents per seat, unique object IDs within each seat, and damage addition within u16. All-catalog target interpretation includes Island."
+      ]
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Program}::filter",
+      "generated": [
+        "mtg_engine.spells.Program.filter"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.filterFor"
+      ],
+      "theorems": [
+        "SpellTargets.filter_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::slot_legal",
+      "generated": [
+        "mtg_engine.spells.Game.slot_legal"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.slotLegal"
+      ],
+      "theorems": [
+        "SpellTargets.slot_refines"
+      ],
+      "assumptions": [
+        "SpellTargets.Ready on the resolution state."
+      ]
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::surviving_combat",
       "generated": [
         "mtg_engine.Game.surviving_combat_loop0_loop0.body",
@@ -2137,14 +2714,50 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::resolve_program",
+      "generated": [
+        "mtg_engine.spells.Game.resolve_program"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellProgram.Sequenced",
+        "SpellProgram.Executed",
+        "SpellProgram.finish",
+        "SpellPost.Composition",
+        "SpellPost.Post",
+        "SpellDomain.Boundary",
+        "SpellTemporaryBudget.Budget"
+      ],
+      "theorems": [
+        "SpellProgram.sequence_two",
+        "SpellProgram.resolves",
+        "SpellPost.cleanup",
+        "SpellPost.resolve",
+        "SpellAllocation.preserves",
+        "InteractionIdentity.program",
+        "SpellTemporaryBudget.initialized",
+        "SpellTemporaryBudget.program"
+      ],
+      "assumptions": [
+        "Genuine extracted resolver composition checks target selection, actual instruction execution, graveyard movement, both lethal scans, combat pruning and outcomes.",
+        "SpellPost.Composition supplies initial target/instruction bounds and semantic preservation of the next-instruction and postprocessing domains. These conditions are explicit and NOT yet initialized/preserved by expanded whole-game refinement.",
+        "For the selected single-instruction catalog, SpellDomain.popped_composition derives semantic preservation conditions from conserved inventories, allocation/freshness, combat bounds and a 320 temporary-stat bound. SpellTemporaryBudget is initialized and preserved by typed-program resolution; preservation through every other action/combat path remains outstanding."
+      ]
+    },
+    {
       "rust": "mtg_engine::{mtg_engine::Game}::resolve_spell",
       "generated": [
         "mtg_engine.Game.resolve_spell"
       ],
       "status": "extracted",
       "specs": [],
-      "theorems": [],
-      "assumptions": []
+      "theorems": [
+        "SpellProgram.dispatch",
+        "SpellResolutionInventory.preserves"
+      ],
+      "assumptions": [
+        "Typed-program branch has full-catalog dispatch and conservation under SpellPost.Composition; this semantic boundary still requires initialized and preserved whole-game conditions."
+      ]
     },
     {
       "rust": "mtg_engine::{mtg_engine::Game}::open_priority",
@@ -2912,8 +3525,8 @@
         "mtg_engine.add_paid_casts_loop.body",
         "mtg_engine.add_paid_casts_loop",
         "mtg_engine.add_paid_casts",
-        "mtg_engine.add_card_casts_loop.body",
-        "mtg_engine.add_card_casts_loop",
+        "mtg_engine.add_card_casts_loop1.body",
+        "mtg_engine.add_card_casts_loop1",
         "mtg_engine.add_card_casts",
         "mtg_engine.add_hand_casts_loop.body",
         "mtg_engine.add_hand_casts_loop",
@@ -3184,8 +3797,10 @@
         "mtg_engine.Game.attacker_trample_loop1.body",
         "mtg_engine.Game.attacker_trample_loop1",
         "mtg_engine.Game.attacker_trample",
-        "mtg_engine.Game.can_assign_player_loop.body",
-        "mtg_engine.Game.can_assign_player_loop",
+        "mtg_engine.Game.can_assign_player_loop0.body",
+        "mtg_engine.Game.can_assign_player_loop0",
+        "mtg_engine.Game.can_assign_player_loop1.body",
+        "mtg_engine.Game.can_assign_player_loop1",
         "mtg_engine.Game.can_assign_player",
         "mtg_engine.Game.deals_damage",
         "mtg_engine.Game.resolve_damage_step",
@@ -3669,6 +4284,173 @@
       "assumptions": [],
       "status": "proved-refinement",
       "remaining": ""
+    },
+    {
+      "rule": "Spell draw instruction",
+      "rust": [
+        "mtg_engine::spells::{mtg_engine::Game}::execute_instruction"
+      ],
+      "generated": [
+        "mtg_engine.spells.Game.execute_instruction_loop0.body",
+        "mtg_engine.spells.Game.execute_instruction_loop0",
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [
+        "SpellDraw.DrawState",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
+    },
+    {
+      "rule": "Spell destruction scan branches",
+      "rust": [
+        "mtg_engine::spells::{mtg_engine::Game}::destroy_target"
+      ],
+      "generated": [
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0.body",
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0",
+        "mtg_engine.spells.Game.destroy_target_loop0.body",
+        "mtg_engine.spells.Game.destroy_target_loop0",
+        "mtg_engine.spells.Game.destroy_target"
+      ],
+      "specs": [
+        "SpellDestroy.Destroyed",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
+    },
+    {
+      "rule": "Temporary modification scan branches",
+      "rust": [
+        "mtg_engine::spells::{mtg_engine::Game}::execute_instruction"
+      ],
+      "generated": [
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body",
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0",
+        "mtg_engine.spells.Game.execute_instruction_loop1.body",
+        "mtg_engine.spells.Game.execute_instruction_loop1"
+      ],
+      "specs": [
+        "SpellModify.ModifiedGame",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
+    },
+    {
+      "rule": "Typed spell target choices and resolution filters",
+      "rust": [
+        "mtg_engine::spells::{mtg_engine::Game}::filtered_target",
+        "mtg_engine::spells::{mtg_engine::Game}::program_targets_legal",
+        "mtg_engine::spells::{mtg_engine::spells::Program}::filter",
+        "mtg_engine::spells::{mtg_engine::Game}::slot_legal"
+      ],
+      "generated": [
+        "mtg_engine.spells.Game.filtered_target",
+        "mtg_engine.spells.Game.program_targets_legal",
+        "mtg_engine.spells.Program.filter",
+        "mtg_engine.spells.Game.slot_legal"
+      ],
+      "specs": [
+        "SpellTargets.slotLegal",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
+    },
+    {
+      "rule": "Typed spell program composition",
+      "rust": [
+        "mtg_engine::spells::{mtg_engine::Game}::resolve_program"
+      ],
+      "generated": [
+        "mtg_engine.spells.Game.resolve_program"
+      ],
+      "specs": [
+        "SpellProgram.Executed",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
+    },
+    {
+      "rule": "Typed spell action filtering",
+      "rust": [
+        "mtg_engine::{mtg_engine::Game}::program_action_legal",
+        "mtg_engine::{mtg_engine::Game}::filter_spell_actions"
+      ],
+      "generated": [
+        "mtg_engine.Game.program_action_legal",
+        "mtg_engine.Game.filter_spell_actions_loop.body",
+        "mtg_engine.Game.filter_spell_actions_loop",
+        "mtg_engine.Game.filter_spell_actions"
+      ],
+      "specs": [
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
+    },
+    {
+      "rule": "Typed spell payment menu loop",
+      "rust": [
+        "mtg_engine::add_card_casts"
+      ],
+      "generated": [
+        "mtg_engine.add_card_casts_loop0.body",
+        "mtg_engine.add_card_casts_loop0"
+      ],
+      "specs": [
+        "InterfaceMenu.Menu",
+        "InterfaceSafety.Domain",
+        "Composition.History"
+      ],
+      "theorems": [
+        "Ruleset.checked",
+        "Composition.initialized_api",
+        "Composition.initialized_history"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement"
     }
   ],
   "proofs": [
@@ -5895,7 +6677,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact comparison for all ten supported deck constructors."
+      "scope": "Exact comparison for all eleven fixed forty-card constructors."
     },
     {
       "theorem": "Catalog.card_clone",
@@ -5923,7 +6705,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact thirty-seven-entry extracted numeric catalog constant."
+      "scope": "Exact 46-entry extracted numeric catalog, including successful program-data construction."
     },
     {
       "theorem": "Catalog.card",
@@ -5937,7 +6719,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every supported index in Fin 37 has exact numeric facts, name, color and land classification."
+      "scope": "Legacy indices in Fin 37 retain exact numeric facts, names, colors and land classification; selected_card additionally covers all 46 definitions."
     },
     {
       "theorem": "Catalog.deck",
@@ -5950,7 +6732,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All ten supported deck constructors return the exact ordered forty-card recipe, sixteen lands and twenty-four nonlands."
+      "scope": "All eleven constructors return exact ordered forty-card recipes: the spell fixture has 24 lands/16 nonlands; earlier recipes retain 16/24."
     },
     {
       "theorem": "Diagnostics.loop_checked",
@@ -6296,7 +7078,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Every pair of actual legal basic-source activations from an initialized reachable state yields states with corresponding arbitrary future typed histories. Future non-mana calls, payments and targets remain exact; source IDs have explicit actual counterparts. Wasted mana is not equated with available mana."
+      "scope": "Every pair of actual legal same-color basic-source activations from an initialized reachable state yields states with corresponding arbitrary future typed histories. Future non-mana calls, payments and targets remain exact; source IDs have explicit actual counterparts. The monochrome corollary preserves the original all-source guarantee."
     },
     {
       "theorem": "DecisionTrace.initialized",
@@ -6520,14 +7302,15 @@
         "mtg_engine.cards.STRIKE_FIXTURE_DECK",
         "mtg_engine.cards.VENOM_FIXTURE_DECK",
         "mtg_engine.cards.RAPTOR_FIXTURE_DECK",
-        "mtg_engine.cards.STACK_FIXTURE_DECK"
+        "mtg_engine.cards.STACK_FIXTURE_DECK",
+        "mtg_engine.cards.SPELL_FIXTURE_DECK"
       ],
       "specs": [
         "Foundation.deckList"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All ten actual data arrays equal independently specified ordered forty-card recipes."
+      "scope": "All eleven actual arrays equal independently specified ordered forty-card recipes."
     },
     {
       "theorem": "Keywords.characteristics_refines",
@@ -6659,7 +7442,16 @@
         "mtg_engine.cards.DEFINITION_33",
         "mtg_engine.cards.DEFINITION_34",
         "mtg_engine.cards.DEFINITION_35",
-        "mtg_engine.cards.DEFINITION_36"
+        "mtg_engine.cards.DEFINITION_36",
+        "mtg_engine.cards.DEFINITION_37",
+        "mtg_engine.cards.DEFINITION_38",
+        "mtg_engine.cards.DEFINITION_39",
+        "mtg_engine.cards.DEFINITION_40",
+        "mtg_engine.cards.DEFINITION_41",
+        "mtg_engine.cards.DEFINITION_42",
+        "mtg_engine.cards.DEFINITION_43",
+        "mtg_engine.cards.DEFINITION_44",
+        "mtg_engine.cards.DEFINITION_45"
       ],
       "specs": [],
       "assumptions": [],
@@ -6675,7 +7467,7 @@
       "specs": [],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "The extracted safe-query guard equals the actual table extent, 37."
+      "scope": "The extracted safe-query guard equals the actual table extent, 46, and catalog construction succeeds."
     },
     {
       "theorem": "AdvancedKeywords.early_refines",
@@ -7534,7 +8326,7 @@
     {
       "theorem": "InteractionSpellCastMenu.append_targeted_casts",
       "rust_declarations": [
-        "mtg_engine.add_card_casts_loop"
+        "mtg_engine.add_card_casts_loop1"
       ],
       "specs": [],
       "assumptions": [
@@ -9401,6 +10193,924 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "Exact equality of the duplicate extracted action-menu body to its canonical body, including failures; canonical menu semantics are established by initialized API refinement."
+    },
+    {
+      "theorem": "InteractionCardCastMenu.card_casts_refines",
+      "rust_declarations": [
+        "mtg_engine.add_card_casts"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "InteractionIdentity.program",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellActionFilter.action",
+      "rust_declarations": [
+        "mtg_engine.Game.program_action_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellActionFilter.filter",
+      "rust_declarations": [
+        "mtg_engine.Game.filter_spell_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellActionFilter.filters",
+      "rust_declarations": [
+        "mtg_engine.Game.filter_spell_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellActionFilter.legacy_action",
+      "rust_declarations": [
+        "mtg_engine.Game.program_action_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellActionFilter.legacy_filter",
+      "rust_declarations": [
+        "mtg_engine.Game.filter_spell_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellAllocation.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellCastMenu.append_casts",
+      "rust_declarations": [
+        "mtg_engine.add_card_casts_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellCastMenu.append_single",
+      "rust_declarations": [
+        "mtg_engine.add_card_casts_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDamage.absent_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDamage.catalog_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDamage.damage",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDamage.illegal_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.absent_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.destroy",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.destroy_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.finished",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.illegal_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.matching_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.other_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.scan",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.destroy_target_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDestroy.seat_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.destroy_target_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDraw.draw_loop",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDraw.draw_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDraw.empty_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDraw.finished",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellDraw.instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellInstruction.execute",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.absent_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.both_seats",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop1"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.finished",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.illegal_instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.instruction",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.matching_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.other_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.scan",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop1_loop0"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellModify.seat_step",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction_loop1.body"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellPayments.payments_total",
+      "rust_declarations": [
+        "mtg_engine.interaction.payments"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellPost.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal",
+        "mtg_engine.Game.surviving_combat"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellPost.resolve",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.resolve_program"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellProgram.dispatch",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.resolve_program",
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellProgram.resolves",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.resolve_program"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellProgram.sequence_two",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.execute_instruction"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellResolutionInventory.preserves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellStateBased.remove_checked",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellStateBased.remove_loop",
+      "rust_declarations": [
+        "mtg_engine.Seat.remove_lethal_loop"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellTargets.choices_refines",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.program_targets_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellTargets.filter_refines",
+      "rust_declarations": [
+        "mtg_engine.spells.Program.filter"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellTargets.filtered_refines",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.filtered_target"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellTargets.slot_refines",
+      "rust_declarations": [
+        "mtg_engine.spells.Game.slot_legal"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellTemporaryBudget.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "SpellTemporaryBudget.program",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit premises in the checked theorem; no claim that arbitrary reachable states satisfy these conditions."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked modular refinement of the named extracted operation under the theorem\u2019s stated target, structural, resource, or catalog premises. Expanded whole-game closure is separately required."
+    },
+    {
+      "theorem": "Catalog.selected_card",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.facts",
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "Mana.catalog_land_refines",
+      "rust_declarations": [
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "InteractionManaMenu.game_catalog_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.mana_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "InteractionTargetPool.game_catalog_refines",
+      "rust_declarations": [
+        "mtg_engine.Game.damage_targets"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "InteractionActivation.activates_catalog",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellGameMenu.actions_order",
+      "rust_declarations": [
+        "mtg_engine.Game.add_spell_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellGameMenu.priority_order",
+      "rust_declarations": [
+        "mtg_engine.Game.priority_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellMainMenu.legal_order",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellLegalMenu.from_inventory",
+      "rust_declarations": [
+        "mtg_engine.Game.legal_actions"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellTemporaryBudget.land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellTemporaryBudget.creature",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellTemporaryBudget.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [],
+      "assumptions": [
+        "Explicit catalog, inventory, identity, timing or resource premises in the checked theorem; whole-game preservation remains separately required."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked expanded-catalog runtime refinement with exact ordered behavior and the stated boundary conditions."
+    },
+    {
+      "theorem": "SpellResource.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "SpellResource.Budget"
+      ],
+      "assumptions": [
+        "Exactly the explicit premises of the checked theorem; full game transition closure remains pending."
+      ],
+      "status": "proved-refinement",
+      "scope": "Initial empty boards establish aggregate temporary-stat credits. No complete-game refinement claim."
+    },
+    {
+      "theorem": "SpellResourceResolution.program",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "SpellResource.Budget"
+      ],
+      "assumptions": [
+        "Exactly the explicit premises of the checked theorem; full game transition closure remains pending."
+      ],
+      "status": "proved-refinement",
+      "scope": "Selected typed-program resolution preserves aggregate physical-card stat credits. No complete-game refinement claim."
+    },
+    {
+      "theorem": "SpellResourceAllocation.land",
+      "rust_declarations": [
+        "mtg_engine.Game.apply"
+      ],
+      "specs": [
+        "SpellResource.Budget"
+      ],
+      "assumptions": [
+        "Exactly the explicit premises of the checked theorem; full game transition closure remains pending."
+      ],
+      "status": "proved-refinement",
+      "scope": "Accepted land play initializes zero temporary stats and preserves aggregate credits. No complete-game refinement claim."
+    },
+    {
+      "theorem": "SpellResourceAllocation.creature",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "SpellResource.Budget"
+      ],
+      "assumptions": [
+        "Exactly the explicit premises of the checked theorem; full game transition closure remains pending."
+      ],
+      "status": "proved-refinement",
+      "scope": "Non-damage, non-program allocation preserves aggregate credits. No complete-game refinement claim."
+    },
+    {
+      "theorem": "SpellResourceAllocation.cleanup",
+      "rust_declarations": [
+        "mtg_engine.Game.cleanup"
+      ],
+      "specs": [
+        "SpellResource.Budget"
+      ],
+      "assumptions": [
+        "Exactly the explicit premises of the checked theorem; full game transition closure remains pending."
+      ],
+      "status": "proved-refinement",
+      "scope": "Cleanup expiration resets all temporary stats and preserves aggregate credits. No complete-game refinement claim."
+    },
+    {
+      "theorem": "SpellProgramInvariant.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "TurnPreserve.Inv"
+      ],
+      "assumptions": [
+        "Initialized and preserved turn invariant; live priority outside opening/cleanup; actual last stack object with selected catalog Spell program."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual selected draw, destruction and temporary-effect resolution preserves inventory, allocation, immutable battlefield definitions, resource credit, life clock and draw budget, including controller deck-out. Full interface/history composition and exact-candidate verification remain separate gates."
+    },
+    {
+      "theorem": "SpellProgramFrame.resolves",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "SpellProgram.finish"
+      ],
+      "assumptions": [
+        "Initialized and preserved structural/resource invariant, actual last stack object and selected catalog program."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual selected program resolution preserves turn/control fields through typed instruction execution, postprocessing and possible deck-out."
+    },
+    {
+      "theorem": "SpellProgramFrame.raw",
+      "rust_declarations": [
+        "mtg_engine.Game.resolve_spell"
+      ],
+      "specs": [
+        "SpellProgram.Executed",
+        "SpellPost.Post"
+      ],
+      "assumptions": [
+        "Initialized and preserved structural/resource invariant, actual last stack object and selected catalog program."
+      ],
+      "status": "proved-refinement",
+      "scope": "Actual selected program resolution supplies ordered typed instruction effects, frozen target legality, postprocessing and finish outcome for independent history consumers."
+    },
+    {
+      "theorem": "SpellResourceHistory.bounded",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "SpellResource.Budget",
+        "SpellTemporaryBounds.Bounded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "After actual initialization and any finite typed replay, conserved physical spell inventory bounds temporary additions and aggregate effective power. All resource premises are initialized and preserved by the real composition domain."
+    },
+    {
+      "theorem": "SpellResourceHistory.board_effective_power",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "SpellResource.Budget",
+        "SpellTemporaryBounds.Bounded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "After actual initialization and any finite typed replay, conserved physical spell inventory bounds temporary additions and aggregate effective power. All resource premises are initialized and preserved by the real composition domain."
     }
   ],
   "upstream_identifiers": [
@@ -9496,7 +11206,9 @@
     "Ruleset.checked",
     "AdvancedAllocationLegality.initialized",
     "InteractionResourceQuiet.initialized",
-    "AdvancedAllocationLegality.initialized_safe"
+    "AdvancedAllocationLegality.initialized_safe",
+    "SpellResourceHistory.bounded",
+    "SpellResourceHistory.board_effective_power"
   ],
   "supporting_lemmas": [
     {
@@ -9530,6 +11242,718 @@
     {
       "theorem": "DeploymentInvariant.priority_cast_preserves",
       "scope": "Composes the actual explicit cast effect with stack conservation and global invariants in main and combat priority windows. Does not itself derive menu acceptance or whole-game reachability."
+    },
+    {
+      "theorem": "SpellCastMenu.single_casts_length",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellConservation.executed",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellConservation.instruction",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellDestroy.inventory_preserved",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellDestroy.no_target",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellDestroy.partition",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellDestroy.retained_excludes",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellDomain.composition",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellDomain.popped_composition",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellMenuSafety.hand",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellModify.applied_commute",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellModify.board_inventory",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellModify.inventory_preserved",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellModify.result_cards",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellObjects.resolution",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellProgram.all_illegal",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellProgram.effects_refines",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellProgram.sequence_refines",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellRegistry.program_shape",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellResolutionInventory.resolution",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellStateBased.partition",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellTargets.departed",
+      "scope": "Checked supporting lemma for the typed-spell semantics, resource bounds, or composition conditions. Not standalone refinement of an extracted operation."
+    },
+    {
+      "theorem": "SpellResource.modified_power",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResource.modified_toughness",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResource.inventory_credit",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResource.board_base_power",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResource.bounded",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResource.board_effective_power",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResourcePost.post",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResourcePost.post_credit",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResourceInstruction.instruction",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResourceInstruction.registry_charge",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellResourceResolution.complete",
+      "scope": "Checked aggregate temporary-stat credit lemma for the selected 46-definition, eleven-deck registry. Conditional on the stated inventory, identity or resource invariant; not a whole-game closure claim."
+    },
+    {
+      "theorem": "SpellBoardTypes.at_player",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.cards",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.seats_eq",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.keys",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.opening",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.initialized",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.executed",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.post",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.finish",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.allocated",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardTypes.cleanup",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardCombat.resolution",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellBoardCombat.advance",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.selected",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.Origin.refl",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.unchanged",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.modified_board",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.draw",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.destroy",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.modify",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.instruction",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFacts.executed",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellPostFacts.post",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellPostFacts.library_player",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellPostFacts.stable",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramState.data",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramState.Data.origin_player",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramState.Data.life_player",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramState.inventory",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramState.seats",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramStructural.active",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramStructural.alive",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramStructural.abstract_closed",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramStructural.ids",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramStructural.entries",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramStructural.valid",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFinish.frame",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellProgramFinish.valid",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellDamagePreservation.effects",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellDamagePreservation.post",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellDamagePreservation.permanents",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellManaPreservation.mapped",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellManaPreservation.resources",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellManaPreservation.permanents",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellTurnResources.boards",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellResultState.outcome_valid",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "SpellResultState.draws",
+      "scope": "Checked supporting condition for actual typed-spell and whole-game composition; audited separately from extracted-operation refinement."
+    },
+    {
+      "theorem": "ManaColorResources.scan_prefix",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.count_scanned",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.total_scanned",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.payable",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.count_cons",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.count_append",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.witness",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.count_mono",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.monochrome",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.selected_count",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.selected_equal",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.available_iff",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.menu_count",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.menus_equal",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "SpellLandPreservation.legal_creature",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.retained",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.destroy",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.modified_board",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.modify",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.draw",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.selected_legal",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.instruction",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.executed",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.survivors",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "SpellLandPreservation.post",
+      "scope": "Checked selected-program and state-based preservation of ordered land card identities and tapped states; destruction uses actual frozen target legality and global object identity uniqueness."
+    },
+    {
+      "theorem": "ManaColorResources.filter_set",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.tapped_count",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.tapped_total",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorResources.activation",
+      "scope": "Checked per-color source-count helper for mixed-color payment and activation-menu comparison; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorLand.counts",
+      "scope": "Checked mixed-color source comparison helper; retains per-color resource counts and selects an actual available source of the same color. Not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorChoices.corresponding",
+      "scope": "Checked mixed-color source comparison helper; retains per-color resource counts and selects an actual available source of the same color. Not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.append",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.cleared_count",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.cleared",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.readied",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.survivors_count",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.survivors",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaColorObservation.shape",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaView.allowed_project",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaView.target_legal_equal",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaView.target_choices_equal",
+      "scope": "Checked mixed-color source comparison helper and effective-characteristic target projection; not a standalone full-game simulation claim."
+    },
+    {
+      "theorem": "ManaSourceTransport.monochrome",
+      "scope": "Checked mixed-color comparison support; original monochrome source choices satisfy the explicit same-color relation after initialized histories."
+    },
+    {
+      "theorem": "ManaDeployment.initialized_monochrome",
+      "scope": "Checked mixed-color comparison support; original monochrome source choices satisfy the explicit same-color relation after initialized histories."
+    },
+    {
+      "theorem": "ManaView.lethal_project",
+      "scope": "Checked mixed-color comparison support; original monochrome source choices satisfy the explicit same-color relation after initialized histories."
+    },
+    {
+      "theorem": "ManaView.all_lethal_project",
+      "scope": "Checked mixed-color comparison support; original monochrome source choices satisfy the explicit same-color relation after initialized histories."
+    },
+    {
+      "theorem": "ManaView.filter_mana",
+      "scope": "Checked mixed-color comparison support; original monochrome source choices satisfy the explicit same-color relation after initialized histories."
+    },
+    {
+      "theorem": "ManaView.filter_same",
+      "scope": "Checked mixed-color comparison support; original monochrome source choices satisfy the explicit same-color relation after initialized histories."
+    },
+    {
+      "theorem": "ManaColorOrder.of_equivalent",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.selected_le",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.menus_le",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.corresponding",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.activation",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.spent_one",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.append",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.cleared",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "ManaColorOrder.survivors",
+      "scope": "Checked per-color comparison and dominance helper, including real offered same-color sources and color-specific consumption; whole-game integration is a separate proof obligation."
+    },
+    {
+      "theorem": "SpellPostBridge.dead",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "SpellPostBridge.survivors",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "SpellPostBridge.deaths",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "SpellPostBridge.removed",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "SpellPostBridge.post",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaDrawTransport.seats",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaModificationTransport.projected",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaModificationTransport.board",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaModificationTransport.colors",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaDestructionTransport.retained_project",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaDestructionTransport.removed_project",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaDestructionTransport.seats",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaDestructionTransport.game",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaProgramTransport.slot_equal",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaProgramTransport.draw",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaProgramTransport.modify",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaProgramTransport.instruction",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "ManaProgramTransport.executed",
+      "scope": "Checked selected-program transport across same-color source choices, exact ordered draws/deck-out, creature-only destruction, temporary characteristics and effective state-based removal. Global composition premises remain separately initialized and preserved."
+    },
+    {
+      "theorem": "SpellDraw.ordered_unique",
+      "scope": "Checked ordered draw or nonland resource-preservation support for actual spell/creature transition comparison."
+    },
+    {
+      "theorem": "ManaColorObservation.retapped",
+      "scope": "Checked ordered draw or nonland resource-preservation support for actual spell/creature transition comparison."
+    },
+    {
+      "theorem": "ManaDecisions.attacking_nonland",
+      "scope": "Checked ordered draw or nonland resource-preservation support for actual spell/creature transition comparison."
+    },
+    {
+      "theorem": "ManaSourceChoices.offered",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaSourceChoices.matching",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaSourceChoices.corresponding",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrder.allowed_project",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrder.target_legal_equal",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrder.target_choices_equal",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderDrawTransport.seats",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderModificationTransport.projected",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderModificationTransport.board",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderModificationTransport.colors",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderDestructionTransport.retained_project",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderDestructionTransport.removed_project",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderDestructionTransport.seats",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderDestructionTransport.game",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderProgramTransport.slot_equal",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderProgramTransport.draw",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderProgramTransport.modify",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderProgramTransport.instruction",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaOrderProgramTransport.executed",
+      "scope": "Selected spell/creature programs preserve exact projected state and per-color resource relations; actual offered sources, legal targets and ordered draws use the initialized composition conditions."
+    },
+    {
+      "theorem": "ManaBisim.payment_futures_monochrome",
+      "scope": "Preserves the original universal all-source future guarantee for the original monochrome deck compositions after initialized arbitrary histories."
+    },
+    {
+      "theorem": "ManaOrderSourceChoices.corresponding",
+      "scope": "Checked same-color, actually offered source correspondence for the per-color resource order."
     }
   ]
 }

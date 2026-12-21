@@ -36,7 +36,7 @@ theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
       have members := InteractionCastInvariant.menu h live priority
       rw [menu,WP.spec_ok] at members
       intro a member
-      exact priority_indices hh ((members a).mp (same ▸ member))
+      exact priority_indices hh (members a (same ▸ member))
     have point : g.priority_point = none := by
       cases eq : g.priority_point with
       | none => rfl

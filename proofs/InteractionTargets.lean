@@ -6,7 +6,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionTargets
 
 def creature (p : Permanent) : Bool :=
-  !decide (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19)
+  !decide (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)
 
 def legal (g : Game) : Target → Bool
   | .Player _ => true
@@ -30,7 +30,7 @@ theorem illegal_target_unchanged (g : Game) (target : Target) (amount : U16)
 
 @[step] theorem legal_refines (g : Game) (target : Target)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
     (hu : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q) :
     Game.target_legal g target ⦃ r => r = legal g target ⦄ := by
@@ -45,7 +45,7 @@ theorem illegal_target_unchanged (g : Game) (target : Target) (amount : U16)
     | some p =>
       simp only [h0]
       have hp := List.mem_of_find?_eq_some h0
-      rw [Mana.land_refines p.card (hc 0 p hp)]
+      rw [Mana.catalog_land_refines p.card (hc 0 p hp)]
       have h0' : g.seats.val[0].board.val.find? (fun p => p.id == id) = some p := h0
       simp [legal, h0', creature]
     | none =>
@@ -61,7 +61,7 @@ theorem illegal_target_unchanged (g : Game) (target : Target) (amount : U16)
       | some p =>
         simp only [h1]
         have hp := List.mem_of_find?_eq_some h1
-        rw [Mana.land_refines p.card (hc 1 p hp)]
+        rw [Mana.catalog_land_refines p.card (hc 1 p hp)]
         have h0' : g.seats.val[0].board.val.find? (fun p => p.id == id) = none := h0
         have h1' : g.seats.val[1].board.val.find? (fun p => p.id == id) = some p := h1
         simp [legal, h0', h1', creature]

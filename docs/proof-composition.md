@@ -1,5 +1,22 @@
 # Composed rules refinement and release audit
 
+GH-35 extends the model with selected typed spell programs, including ordered
+draw/deck-out, target revalidation, effective characteristics, cleanup expiration
+and preservation of resource and battlefield conditions. Source-choice transport
+keeps per-color budgets and pairs actual offered same-color sources; original
+monochrome guarantees have explicit corollaries. `SpellResourceHistory` derives
+individual temporary bounds and aggregate effective power after actual
+initialization and arbitrary typed replay. Allocation retains its aggregate
+progress bound while using effective characteristics.
+
+The 19 required coverage rows include every original obligation and seven
+explicit spell obligations. Release evidence is tied to the exact committed
+candidate by the full local verification and independent review helpers. Their
+recorded commands, candidate SHA and limitations belong in the PR and issue
+workpad; component checks alone are not a release claim.
+
+The following GH-34 migration notes are historical checkpoints:
+
 GH-34 migration status: the whole-engine composition claims below describe the
 previously integrated GH-9/GH-33 model. They are not a current full-refinement
 claim for the explicit-stack source. The migrated combat completion components
@@ -39,7 +56,7 @@ whole-engine refinement or release claim.
 The original GH-9 milestone covered green and white teaching decks and their four
 ordered pairings. The GH-33 extension covers nine fixed forty-card constructors
 and all 81 ordered pairings; its [evidence and scope](proof-combat-advanced.md)
-separate checked refinement from exact-candidate delivery gates. All twelve required rows retain
+separate checked refinement from exact-candidate delivery gates. All original required rows retain
 initialized composition obligations for every finite typed caller/action history. Release acceptance still requires the
 full verification helper and fresh independent review on the exact committed
 candidate. A passing structural registry check alone is not release evidence.

@@ -1,4 +1,5 @@
 import InteractionDamageInvariant
+import SpellProgramInvariant
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionResolutionInvariant
@@ -22,8 +23,13 @@ namespace InteractionResolutionInvariant
     · have creature : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second := by
         intro first second ability
         exact damage ⟨first,second,ability⟩
-      apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack.symm creature)
-      exact fun _ hr => hr.1
+      by_cases program : ∃ p, (Mana.facts spell.card).ability = .Spell p
+      · obtain ⟨p,ability⟩ := program
+        exact SpellProgramInvariant.resolves h phase priority live rest spell stack.symm p ability
+      · have noProgram : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p := by
+          intro p ability; exact program ⟨p,ability⟩
+        apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack.symm creature noProgram)
+        exact fun _ hr => hr.1
   apply WP.spec_mono (InteractionPass.resolves g actions
     (fun r => TurnPreserve.Inv decks {r with actor := r.active}) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)

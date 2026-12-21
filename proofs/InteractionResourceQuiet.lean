@@ -47,7 +47,7 @@ theorem resolved_phase {g r} (h : InteractionPassEffect.Resolved g r) : r.phase 
   have same := congrArg Game.phase frame
   change r.phase = result.phase at same
   apply same.trans
-  rcases resolution with ⟨ability,creature⟩ | ⟨first,second,after,pruned,ability,damage,removed,finished⟩
+  rcases resolution with ⟨ability,noProgram,creature⟩ | ⟨first,second,after,pruned,ability,damage,removed,finished⟩ | ⟨program,after,failed,pruned,ability,effect,removed,finished⟩
   · obtain ⟨board,next,number,cards,frame⟩ := creature
     have projected := congrArg Game.phase frame
     exact projected
@@ -60,6 +60,12 @@ theorem resolved_phase {g r} (h : InteractionPassEffect.Resolved g r) : r.phase 
       unfold InteractionDamageResolution.finish
       split_ifs <;> rfl
     exact finish.trans (post.trans effects)
+  · have effects := (SpellConservation.executed (InteractionStack.popped g rest) after spell program _ _ failed effect).1
+    have post := (SpellPostFacts.post after pruned spell removed).frame
+    rw [finished]
+    unfold SpellProgram.finish
+    dsimp only
+    split <;> rw [post,effects] <;> rfl
 
 theorem boundary_empty {g r} (h : InteractionPassEffect.Boundary g r) : Empty r := by
   by_cases end_step : g.priority_point = some .EndStep

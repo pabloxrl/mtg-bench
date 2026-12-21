@@ -15,7 +15,8 @@ theorem closed_preserves {decks g} (h : TurnPreserve.Inv decks g)
     (live : g.outcome = none) (pool : interaction.ManaPool) : TurnPreserve.Inv decks (closed g pool) := by
   let source := {g with mana := Array.repeat 2#usize pool}
   have abstract : TwoDeck.abstract (closed g pool) = InteractionEndStepState.closed (TwoDeck.abstract source) := rfl
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+    SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     apply InteractionEndStepState.valid h.valid
     · simp [TwoDeck.abstract,TwoDeck.phase,phase]

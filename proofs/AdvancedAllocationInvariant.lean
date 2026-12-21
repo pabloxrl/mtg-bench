@@ -23,11 +23,15 @@ theorem abstract_allocate (g : Game) (i : Usize) (c : Combat) (xs : alloc.vec.Ve
   have hcm := List.mem_of_getElem? hc
   have hd := AdvancedGameDomain.domain h hp point
   obtain ⟨p,hpm,hid,hcard,_⟩ := CombatPending.attacker h c hcm
-  have hpower : CombatPending.attackPower g c.attacker = TwoDeck.power p.card.val := by
+  have hpower : CombatPending.attackPower g c.attacker = TwoDeck.combatPower (TwoDeck.permanent p) := by
     rw [← hid,CombatPending.power_lookup h p hpm]
-  have hmax : face.val + total xs.val ≤ 5 :=
-    hsum.trans (by rw [hpower]; exact (CombatPending.power_facts p.card hcard).2)
-  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax
+  have hmax : face.val + total xs.val ≤ 23 := by
+    have base := (CombatPending.power_facts p.card hcard).2
+    have temporary := DeploymentInvariant.temporary_at h g.active p hpm
+    rw [hpower] at hsum
+    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at hsum temporary
+    omega
+  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax hsum
   have hab := abstract_allocate g i c xs face
   have hcp : (TwoDeck.abstract g).combat[i.val]? = some (TwoDeck.combat c) := by
     simp [TwoDeck.abstract,List.getElem?_map,hc]
@@ -38,7 +42,7 @@ theorem abstract_allocate (g : Game) (i : Usize) (c : Combat) (xs : alloc.vec.Ve
     change c.assigned.val.length = c.blockers.val.length at hb
     omega
   have hpure : ∀ a ∈ ((TwoDeck.abstract g).seats (TwoDeck.abstract g).active).board,
-      a.id = (TwoDeck.combat c).attacker → face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.power a.card := by
+      a.id = (TwoDeck.combat c).attacker → face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.combatPower a := by
     intro a ha hai
     obtain ⟨raw,hraw,rfl⟩ := List.mem_map.mp ha
     have hrawid : raw.id = c.attacker := by
@@ -46,7 +50,7 @@ theorem abstract_allocate (g : Game) (i : Usize) (c : Combat) (xs : alloc.vec.Ve
       scalar_tac
     have he := CombatPending.power_lookup h raw hraw
     rw [hrawid] at he
-    change face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.power raw.card.val
+    change face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.combatPower (TwoDeck.permanent raw)
     rw [← he]
     exact hsum
   have he := AdvancedAllocationState.entries h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])

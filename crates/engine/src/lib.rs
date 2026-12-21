@@ -4,6 +4,7 @@ pub mod cards;
 pub mod interaction;
 pub mod keywords;
 pub mod registry;
+pub mod spells;
 pub use cards::{Card, Color, Deck};
 mod errors;
 pub use errors::{ActionError, InvariantError};
@@ -60,6 +61,34 @@ pub struct Permanent {
     pub tapped: bool,
     pub sick: bool,
     pub damage: u16,
+    pub temporary: spells::Temporary,
+}
+impl Permanent {
+    pub fn power(&self) -> i16 {
+        self.card.facts().power as i16 + self.temporary.power
+    }
+    pub fn toughness(&self) -> i16 {
+        self.card.facts().toughness as i16 + self.temporary.toughness
+    }
+    pub fn combat_power(&self) -> u16 {
+        let power = self.power();
+        if power > 0 {
+            power as u16
+        } else {
+            0
+        }
+    }
+    pub fn lethal_toughness(&self) -> u16 {
+        let toughness = self.toughness();
+        if toughness > 0 {
+            toughness as u16
+        } else {
+            0
+        }
+    }
+    pub fn keywords(&self) -> keywords::Keywords {
+        spells::union(self.card.keywords(), self.temporary.grants)
+    }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Seat {
@@ -310,7 +339,7 @@ impl Seat {
         while i < self.board.len() {
             let p = self.board[i].clone();
             if !p.card.is_land()
-                && (lethal(p.card.facts().toughness, p.damage) || deathtouch[p.id as usize])
+                && (lethal(p.lethal_toughness(), p.damage) || deathtouch[p.id as usize])
             {
                 self.graveyard.push(p.card);
             } else {
@@ -324,6 +353,7 @@ impl Seat {
         let mut i = 0;
         while i < self.board.len() {
             self.board[i].damage = 0;
+            self.board[i].temporary = spells::Temporary::NONE;
             i += 1;
         }
     }
@@ -348,7 +378,7 @@ impl Seat {
                 return Err(InvariantError::PermanentIds);
             }
             ids.push(p.id);
-            if !p.card.is_land() && lethal(p.card.facts().toughness, p.damage) {
+            if !p.card.is_land() && lethal(p.lethal_toughness(), p.damage) {
                 return Err(InvariantError::LethalSurvivor);
             }
             i += 1;
@@ -533,7 +563,7 @@ impl Game {
         }
     }
     fn deals_damage(&self, p: &Permanent) -> bool {
-        p.card.keywords().deals_in_step(
+        p.keywords().deals_in_step(
             self.first_damage_step,
             self.early_participants.contains(&p.id),
         )
@@ -549,10 +579,7 @@ impl Game {
                 j += 1;
             }
             if let Some(p) = self.permanent(self.active, c.attacker) {
-                if self.deals_damage(&p)
-                    && !c.blockers.is_empty()
-                    && assigned < p.card.facts().power
-                {
+                if self.deals_damage(&p) && !c.blockers.is_empty() && assigned < p.combat_power() {
                     return Some(i);
                 }
             }
@@ -586,7 +613,7 @@ impl Game {
         let Some(a) = self.permanent(self.active, c.attacker) else {
             return false;
         };
-        if !self.attacker_trample(a.card) {
+        if !(a.keywords().trample || self.attacker_trample(a.card)) {
             return false;
         }
         let mut j = 0;
@@ -595,8 +622,8 @@ impl Game {
             match self.permanent(self.active.other(), c.blockers[j]) {
                 Some(b) => {
                     legal = legal
-                        && a.card.keywords().lethal_assignment(
-                            b.card.facts().toughness,
+                        && a.keywords().lethal_assignment(
+                            b.lethal_toughness(),
                             b.damage,
                             c.assigned[j],
                         );
@@ -607,9 +634,9 @@ impl Game {
         }
         legal
     }
-    fn flying_block_legal(&self, blocker: Card, attacker: u8) -> bool {
+    fn flying_block_legal(&self, blocker: &Permanent, attacker: u8) -> bool {
         match self.permanent(self.active, attacker) {
-            Some(p) => blocker.keywords().can_block_flying(p.card.keywords()),
+            Some(p) => blocker.keywords().can_block_flying(p.keywords()),
             None => false,
         }
     }
@@ -695,6 +722,34 @@ impl Game {
             &targets,
             actions,
         );
+        *actions = self.filter_spell_actions(actions);
+    }
+    fn filter_spell_actions(&self, actions: &[Action]) -> Vec<Action> {
+        let mut filtered = Vec::new();
+        let mut n = 0;
+        while n < actions.len() {
+            let action = actions[n].clone();
+            let legal = self.program_action_legal(action.clone());
+            if legal {
+                filtered.push(action);
+            }
+            n += 1;
+        }
+        filtered
+    }
+    fn program_action_legal(&self, action: Action) -> bool {
+        match action {
+            Action::CastTargeted { hand, targets, .. } => {
+                let card = self.seats[self.actor.index()].hand[hand];
+                match card.facts().ability {
+                    registry::Ability::Spell(program) => {
+                        self.program_targets_legal(program, targets)
+                    }
+                    _ => true,
+                }
+            }
+            _ => true,
+        }
     }
     /// Legality is rechecked for every target. No state-based actions run
     /// between the two instructions of a single spell (CR 608.2b, 704.4).
@@ -725,12 +780,44 @@ impl Game {
     fn resolve_spell(&mut self, spell: StackSpell) {
         let controller = spell.controller.index();
         match spell.card.facts().ability {
+            registry::Ability::Spell(program) => self.resolve_program(&spell, program),
             registry::Ability::Damage { first, second } => {
+                // Earlier registry records retain their compact damage encoding,
+                // but execute the same typed instruction as other spell programs.
                 match spell.targets {
-                    Targets::One(a) => self.damage_target(a, first),
-                    Targets::Two(a, b) => {
-                        self.damage_target(a, first);
-                        self.damage_target(b, second);
+                    Targets::One(_) => {
+                        self.execute_instruction(
+                            &spell,
+                            spells::Instruction::Damage {
+                                source: spells::SourceBinding::ThisSpell,
+                                target: spells::TargetSlot::First,
+                                amount: spells::Quantity::Fixed(first),
+                            },
+                            true,
+                            false,
+                        );
+                    }
+                    Targets::Two(_, _) => {
+                        self.execute_instruction(
+                            &spell,
+                            spells::Instruction::Damage {
+                                source: spells::SourceBinding::ThisSpell,
+                                target: spells::TargetSlot::First,
+                                amount: spells::Quantity::Fixed(first),
+                            },
+                            true,
+                            true,
+                        );
+                        self.execute_instruction(
+                            &spell,
+                            spells::Instruction::Damage {
+                                source: spells::SourceBinding::ThisSpell,
+                                target: spells::TargetSlot::Second,
+                                amount: spells::Quantity::Fixed(second),
+                            },
+                            true,
+                            true,
+                        );
                     }
                     Targets::None => {}
                 }
@@ -761,6 +848,7 @@ impl Game {
                     tapped: false,
                     sick: true,
                     damage: 0,
+                    temporary: spells::Temporary::NONE,
                 });
                 self.next_id += 1;
             }
@@ -812,7 +900,7 @@ impl Game {
                     let p = &seat.board[i];
                     if !p.card.is_land()
                         && !p.tapped
-                        && p.card.keywords().control_eligible(p.sick)
+                        && p.keywords().control_eligible(p.sick)
                         && !self.attacker_used(p.id)
                     {
                         actions.push(Action::Attack(p.id));
@@ -829,7 +917,7 @@ impl Game {
                         let mut c_index = 0;
                         while c_index < self.combat.len() {
                             let attacker = self.combat[c_index].attacker;
-                            let allowed = self.flying_block_legal(p.card, attacker);
+                            let allowed = self.flying_block_legal(&p, attacker);
                             add_block_action(&mut actions, p.id, attacker, allowed);
                             c_index += 1;
                         }
@@ -935,6 +1023,7 @@ impl Game {
                     tapped: false,
                     sick: true,
                     damage: 0,
+                    temporary: spells::Temporary::NONE,
                 });
                 self.next_id += 1;
                 self.priority.acted(player);
@@ -996,8 +1085,7 @@ impl Game {
                 while self.seats[i].board[n].id != id {
                     n += 1;
                 }
-                self.seats[i].board[n].tapped =
-                    self.seats[i].board[n].card.keywords().taps_to_attack();
+                self.seats[i].board[n].tapped = self.seats[i].board[n].keywords().taps_to_attack();
                 self.combat.push(Combat {
                     attacker: id,
                     blockers: vec![],
@@ -1096,14 +1184,14 @@ impl Game {
         while i < self.combat.len() {
             let c = self.combat[i].clone();
             if let Some(p) = self.permanent(self.active, c.attacker) {
-                if p.card.keywords().early_damage() {
+                if p.keywords().early_damage() {
                     self.early_participants.push(p.id);
                 }
             }
             let mut j = 0;
             while j < c.blockers.len() {
                 if let Some(p) = self.permanent(self.active.other(), c.blockers[j]) {
-                    if p.card.keywords().early_damage() {
+                    if p.keywords().early_damage() {
                         self.early_participants.push(p.id);
                     }
                 }
@@ -1148,11 +1236,13 @@ impl Game {
         while c_index < self.combat.len() {
             let c = self.combat[c_index].clone();
             if let Some(a) = self.permanent(self.active, c.attacker) {
-                let ak = a.card.keywords();
+                let ak = a.keywords();
                 let a_deals = self.deals_damage(&a);
                 if a_deals {
-                    let player_damage =
-                        c.player_damage(a.card.facts().power, self.attacker_trample(a.card));
+                    let player_damage = c.player_damage(
+                        a.combat_power(),
+                        a.keywords().trample || self.attacker_trample(a.card),
+                    );
                     ledger.player(active, ak, player_damage);
                 }
                 let mut j = 0;
@@ -1163,8 +1253,8 @@ impl Game {
                             ledger.creature(active, b.id, ak, amount);
                         }
                         if self.deals_damage(&b) {
-                            let amount = b.card.facts().power;
-                            ledger.creature(defender, a.id, b.card.keywords(), amount);
+                            let amount = b.combat_power();
+                            ledger.creature(defender, a.id, b.keywords(), amount);
                         }
                     }
                     j += 1;
@@ -1327,7 +1417,9 @@ impl Game {
         }
         // Each side has at most 40 creatures of power <=5, with at most two
         // damage steps per turn. The finite library bounds the game to 83 turns.
-        if self.seats[0].life > 20 + self.turn * 400 || self.seats[1].life > 20 + self.turn * 400 {
+        if self.seats[0].life > 20 + self.turn * 400 + 1280
+            || self.seats[1].life > 20 + self.turn * 400 + 1280
+        {
             return Err(InvariantError::LifeBound);
         }
         Ok(())
@@ -1386,6 +1478,24 @@ fn add_card_casts(
     targets: &[Target],
 ) {
     match card.facts().ability {
+        registry::Ability::Spell(program) => {
+            if matches!(program.targets, spells::TargetChoices::None) {
+                add_paid_casts(actions, pool, card.facts().cost, hand);
+            } else {
+                let payments = interaction::payments(pool, card.facts().cost);
+                let mut p = 0;
+                while p < payments.len() {
+                    add_target_choices(
+                        actions,
+                        hand,
+                        payments[p],
+                        matches!(program.targets, spells::TargetChoices::TwoDistinct(_, _)),
+                        targets,
+                    );
+                    p += 1;
+                }
+            }
+        }
         registry::Ability::Damage { first: _, second } => {
             let payments = interaction::payments(pool, card.facts().cost);
             let mut p = 0;
@@ -1444,6 +1554,7 @@ fn mana_kind(card: Card) -> usize {
     match card.facts().color {
         Color::White => 0,
         Color::Red => 3,
+        Color::Blue => 1,
         Color::Green => 4,
     }
 }
@@ -1529,8 +1640,8 @@ pub fn bot(observation: &Observation) -> Option<Action> {
                     .iter()
                     .find(|p| p.id == *attacker)
                     .unwrap();
-                if !source.card.keywords().lethal_assignment(
-                    p.card.facts().toughness,
+                if !source.keywords().lethal_assignment(
+                    p.lethal_toughness(),
                     p.damage,
                     c.assigned[n],
                 ) {

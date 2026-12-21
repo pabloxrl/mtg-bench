@@ -45,7 +45,7 @@ theorem upkeep {g h a b} (e : State g h)
     rw [old.library,empty'] at impossible
     simp at impossible
   · have eqCards := cards.trans ((congrArg alloc.vec.Vec.val old.library).trans cards'.symm)
-    have lastState : c = c' := by simpa using List.append_inj_right' eqCards (by simp)
+    have lastSame : c = c' := by simpa using List.append_inj_right' eqCards (by simp)
     subst c'
     have libSame : lib = lib' := by
       apply alloc.vec.Vec.ext
@@ -166,7 +166,8 @@ namespace ManaOrderBoundary
 open ManaOrder
 /-- Actual Pass transport covers first-pass ownership, a single stack resolution,
 and every empty-stack boundary including draw, cleanup and combat windows. -/
-theorem pass {g h a b} (e : State g h)
+theorem pass {decks decks' g h a b} (e : State g h)
+    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
     (ha : Composition.Effect g .Pass a) (hb : Composition.Effect h .Pass b) : State a b := by
   change InteractionPassEffect.Effect g a at ha
   change InteractionPassEffect.Effect h b at hb
@@ -180,5 +181,5 @@ theorem pass {g h a b} (e : State g h)
       priority := by simp only [e.priority,e.actor]}
   · by_cases empty : g.stack.val = [] <;> simp only [empty,↓reduceIte] at ha hb
     · exact ManaOrderPriorityTransport.boundary e ha hb
-    · exact ManaOrderSpellResolution.resolved e ha hb
+    · exact ManaOrderSpellResolution.resolved e domain domain' ha hb
 end ManaOrderBoundary

@@ -1,10 +1,10 @@
-import OpeningAPI
+import Mana
 
 open Aeneas Aeneas.Std mtg_engine
 
 namespace TurnSeats
 
-def cleared (p : Permanent) : Permanent := {p with damage := 0#u16}
+def cleared (p : Permanent) : Permanent := {p with damage := 0#u16, temporary := spells.Temporary.NONE}
 def ready (p : Permanent) : Permanent := {p with tapped := false, sick := false}
 def mapPrefix (f : Permanent → Permanent) (ps : List Permanent) (n : Nat) :=
   ps.mapIdx (fun i p => if i < n then f p else p)
@@ -60,11 +60,15 @@ theorem mapPrefix_end (f : Permanent → Permanent) (ps : List Permanent) :
       step as ⟨p, back, hp, hback⟩
       have hpold : p = s.board.val[i.val] := by
         simpa [hboard, mapPrefix_get cleared s.board.val i.val i.val hiorig] using hp
+      rw [hback]
+      step as ⟨p1, back1, hp1, hback1⟩
+      have hp1eq : p1 = {p with damage := 0#u16} := by
+        simpa [alloc.vec.Vec.set_val_eq, hidx] using hp1
       step as ⟨next, hnext⟩
       refine ⟨by scalar_tac, hlife, hhand, hlib, hgrave, ?_, by scalar_tac⟩
-      simp only [hback, alloc.vec.Vec.set_val_eq, hboard, hnext]
+      simp only [hback1, alloc.vec.Vec.set_val_eq, List.set_set, hboard, hnext]
       rw [mapPrefix_succ cleared s.board.val i.val hiorig]
-      simp [cleared, hpold]
+      simp [cleared, hp1eq, hpold]
     · simp only [hlt, ↓reduceIte, WP.spec_ok]
       have he : i.val = s.board.val.length := by scalar_tac
       exact ⟨hlife, hhand, hlib, hgrave, by simpa [he, mapPrefix_end] using hboard⟩
@@ -122,5 +126,17 @@ theorem mapPrefix_end (f : Permanent → Permanent) (ps : List Permanent) :
   unfold Seat.untap
   step with untap_loop s hb
   simp_all
+
+/-- Cleanup expires the complete temporary layer state and preserves object identity. -/
+theorem cleared_characteristics (p : Permanent) :
+    (cleared p).id = p.id ∧ (cleared p).card = p.card ∧
+    (cleared p).damage = 0#u16 ∧
+    (cleared p).temporary.power = 0#i16 ∧
+    (cleared p).temporary.toughness = 0#i16 ∧
+    (cleared p).temporary.grants = keywords.Keywords.NONE := by
+  simp [cleared, spells.Temporary.NONE]
+
+#print axioms clear
+#print axioms cleared_characteristics
 
 end TurnSeats

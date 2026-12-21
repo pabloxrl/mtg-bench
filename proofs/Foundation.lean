@@ -43,6 +43,8 @@ def deckList (d : cards.Deck) : List cards.Card :=
   | .StackFixture => List.replicate 16 19#usize ++
       ([20#usize,21#usize,25#usize,34#usize,35#usize,36#usize].flatMap (List.replicate 4))
 
+  | .SpellFixture => [0#usize,0#usize,0#usize,0#usize,0#usize,0#usize,7#usize,7#usize,7#usize,7#usize,7#usize,7#usize,37#usize,37#usize,37#usize,37#usize,37#usize,37#usize,19#usize,19#usize,19#usize,19#usize,19#usize,19#usize,1#usize,1#usize,8#usize,8#usize,34#usize,34#usize,35#usize,35#usize,38#usize,39#usize,40#usize,41#usize,42#usize,43#usize,44#usize,45#usize]
+
 /-- Finite closed catalog, independently specified as natural-number facts. -/
 def numericFacts : List (Nat × Nat × Nat × Nat) :=
   [(0,0,0,0), (1,1,2,2), (1,1,2,2), (2,1,3,3), (2,1,3,3), (2,2,4,4), (5,1,5,6),
@@ -75,6 +77,17 @@ theorem catalog_identity_refines (id : Fin 34) :
       f.color = (if (id.val = 19 || id.val = 20 || id.val = 21 || id.val = 25 || id.val = 27 || id.val = 34 || id.val = 35 || id.val = 36) then .Red else if (id.val < 7 || id.val = 14 || id.val = 17 || id.val = 18 || id.val = 26 || id.val = 28 || id.val = 29 || id.val = 32 || id.val = 33) then .Green else .White) := by
   fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, cardNames]
 
+/-- Exact numeric parameters for the newly selected land and spell definitions. -/
+def spellNumericFacts : List (Nat × Nat × Nat × Nat) :=
+  [(0,0,0,0), (2,1,0,0), (2,2,0,0), (1,1,0,0), (3,1,0,0),
+   (0,1,0,0), (1,1,0,0), (0,1,0,0), (1,1,0,0)]
+
+theorem spell_catalog_refines (id : Fin 9) :
+    ∃ f, cards.Card.facts (Usize.ofNat (37 + id.val) (by scalar_tac)) = .ok f ∧
+      (f.generic.val, f.colored.val, f.power.val, f.toughness.val) =
+        spellNumericFacts[id.val]! := by
+  fin_cases id <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize, spellNumericFacts]
+
 /-- The primitives reached through the actual engine extraction retain the
     existing standalone-kernel correspondence, without external kernel stubs. -/
 theorem engine_lethal_refines (toughness marked : U16) :
@@ -94,7 +107,7 @@ set_option maxRecDepth 4096 in
 theorem deck_refines (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val = deckList d := by
   cases d <;> rcases System.Platform.numBits_eq with hbits | hbits <;>
-    simp [cards.Deck.cards, cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, cards.STRIKE_FIXTURE_DECK, cards.VENOM_FIXTURE_DECK, cards.RAPTOR_FIXTURE_DECK, cards.STACK_FIXTURE_DECK, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
+    simp [cards.Deck.cards, cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, cards.STRIKE_FIXTURE_DECK, cards.VENOM_FIXTURE_DECK, cards.RAPTOR_FIXTURE_DECK, cards.STACK_FIXTURE_DECK, cards.SPELL_FIXTURE_DECK, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
       cards.Deck.read_discriminant, alloc.vec.FromVecArray.from, deckList,
       add_eval, UScalar.tryMk, UScalar.tryMkOpt, UScalar.check_bounds,
       Result.ofOption, hbits]
@@ -115,8 +128,10 @@ theorem land_refines (id : Fin 34) :
 
 theorem deck_size_and_lands (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val.length = 40 ∧
-      (v.val.filter (fun c => c.val = 0 || c.val = 7 || c.val = 19)).length = 16 ∧
-      (v.val.filter (fun c => !(c.val = 0 || c.val = 7 || c.val = 19))).length = 24 := by
+      (v.val.filter (fun c => c.val = 0 || c.val = 7 || c.val = 19 || c.val = 37)).length =
+        (if d = .SpellFixture then 24 else 16) ∧
+      (v.val.filter (fun c => !(c.val = 0 || c.val = 7 || c.val = 19 || c.val = 37))).length =
+        (if d = .SpellFixture then 16 else 24) := by
   obtain ⟨v, hv, hl⟩ := deck_refines d
   refine ⟨v, hv, ?_⟩
   rw [hl]
@@ -130,6 +145,7 @@ theorem deck_composition (d : cards.Deck) :
   rw [hl]
   cases d <;> simp [deckList, TwoDeck.deck, List.range_succ]
 
+#print axioms spell_catalog_refines
 #print axioms catalog_identity_refines
 #print axioms engine_lethal_refines
 #print axioms engine_life_refines

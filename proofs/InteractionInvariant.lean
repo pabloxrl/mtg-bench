@@ -91,7 +91,7 @@ theorem waiting (g : Game) (h : Protocol g) :
       (Mana.facts ((InteractionActivation.seat g).hand.val[hand.val]'hi)).cost payment = .ok (some next)) :
     Game.apply g g.actor (.CastTargeted hand payment targets) ⦃ r => r.1 = .Ok () ∧ Protocol r.2 ⦄ := by
   have checked := InteractionCasting.targeted_cast g hand payment next targets actions
-    ho (h.owner point) hmenu hm hh hi hc hs hpay
+    ho (h.owner point) hmenu hm hh hi (by omega) hs hpay
   apply WP.spec_mono checked
   intro r hr
   obtain ⟨hok, remaining, stack, hremaining, hstack, he⟩ := hr
@@ -112,7 +112,7 @@ theorem waiting (g : Game) (h : Protocol g) :
       (Mana.facts ((InteractionActivation.seat g).hand.val[hand.val]'hi)).cost payment = .ok (some next)) :
     Game.apply g g.actor (.CastPaid hand payment) ⦃ r => r.1 = .Ok () ∧ Protocol r.2 ⦄ := by
   have checked := InteractionCasting.creature_cast g hand payment next actions
-    ho (h.owner point) hmenu hm hh hi hc hs hpay
+    ho (h.owner point) hmenu hm hh hi (by omega) hs hpay
   apply WP.spec_mono checked
   intro r hr
   obtain ⟨hok, remaining, stack, hremaining, hstack, he⟩ := hr

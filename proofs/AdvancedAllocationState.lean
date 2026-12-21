@@ -9,7 +9,7 @@ def allocate (s : State) (i : Nat) (c : Combat) (xs : List Nat) (face : Nat) : S
 theorem entries {decks s} (h : Valid decks s) (hp : s.phase = .damage)
     (i : Nat) (c : Combat) (hc : s.combat[i]? = some c) (xs : List Nat) (face : Nat)
     (hlen : xs.length = c.blockers.length)
-    (hpower : ∀ a ∈ (s.seats s.active).board, a.id = c.attacker → face + xs.sum ≤ power a.card) :
+    (hpower : ∀ a ∈ (s.seats s.active).board, a.id = c.attacker → face + xs.sum ≤ combatPower a) :
     ∀ d ∈ (allocate s i c xs face).combat, Entry (allocate s i c xs face) d := by
   have hcm := List.mem_of_getElem? hc
   have he := CombatState.entries h c hcm

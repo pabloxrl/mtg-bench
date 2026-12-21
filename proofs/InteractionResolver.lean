@@ -9,7 +9,7 @@ def CreatureResult (g : Game) (spell : StackSpell) (r : Game) : Prop :=
   ∃ (board : alloc.vec.Vec Permanent) (next : U8),
     next.val = g.next_id.val + 1 ∧
     board.val = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.val ++
-      [⟨g.next_id, spell.card, false, true, 0#u16⟩] ∧
+      [⟨g.next_id, spell.card, false, true, 0#u16, spells.Temporary.NONE⟩] ∧
     r = {g with seats := g.seats.set (actorIndex spell.controller) {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board := board}, next_id := next}
 
 def DamageResult (g r : Game) : Prop :=
@@ -23,6 +23,17 @@ def ResultSpec (g : Game) (spell : StackSpell) (r : Game) : Prop :=
   match (Mana.facts spell.card).ability with
   | .Damage _ _ => DamageResult g r
   | _ => CreatureResult g spell r
+
+/-- The legacy catalog prefix contains no executable program instructions. -/
+theorem legacy_not_program (c : cards.Card) (hc : c.val < 37) (program : spells.Program) :
+    (Mana.facts c).ability ≠ .Spell program := by
+  have all : ∀ i : Fin 37, ∀ f : cards.Facts,
+      cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
+      f.ability ≠ .Spell program := by
+    intro i f hf
+    fin_cases i <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize] at hf <;>
+      subst f <;> simp
+  exact all ⟨c.val,hc⟩ (Mana.facts c) (Mana.catalog_facts_refines c (by omega))
 
 /-- One runtime resolver contract covers both creature and damage stack
     objects. All premises concern the input state, never an assumed successful
@@ -45,7 +56,7 @@ def ResultSpec (g : Game) (spell : StackSpell) (r : Game) : Prop :=
   · have hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second := by
       intro first second he
       exact damage ⟨first, second, he⟩
-    have he := InteractionResolution.creature_resolves g spell hc hv hb hi
+    have he := InteractionResolution.creature_resolves g spell (by omega) hv (legacy_not_program spell.card hc) hb hi
     have spec : ∀ r, CreatureResult g spell r → ResultSpec g spell r := by
       intro r hr
       unfold ResultSpec

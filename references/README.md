@@ -44,9 +44,12 @@ media. No GUI, artwork fetch, screenshot or image model is used.
 XMage uses `TwoPlayerDuel`, its normal turn loop, `PlayerImpl.playLand/cast`, mana
 activation and combat declarations. Its `StubPlayer` supplies scripted choices;
 serializable player copies preserve native rollback behavior. Synthetic default
-`UserData` enables rollback; it contains no local user/account data. Automatic
-spending from its monocolored mana pool does not select payment lands: our
-`playMana` callback activates precisely the prescribed IDs. Critical engine logs
+`UserData` enables rollback; it contains no local user/account data. Explicit
+priority scenarios disable automatic payment. The `playMana` callback unlocks
+one native mana-pool unit at a time, following the prescribed six-color payment
+and satisfying colored costs before generic costs. Native payment consumes each
+unit; the adapter checks the resulting pool delta. Legacy scenarios activate
+precisely the prescribed land IDs. Critical engine logs
 are failures, including XMage's technical/random-winner error recovery.
 
 Forge uses `GameAction.startGame`, the native phase loop, `PlaySpellAbility`,
@@ -350,3 +353,22 @@ mutation was detected only in Forge, and the final unmodified passive rerun
 matched both engines again. This validates reproducibility and detection, not
 absence of the documented terminal differences. Exact-candidate integration
 still requires full verification and independent review.
+
+### Temporary spell fixture
+
+The 40-card `spells_internal` mirror uses the actual runtime's observed effective
+power, toughness and flying in trace version 2. Both adapters read these values
+from their native permanents; they do not calculate expected spell effects.
+Seed 1 exercises both draw quantities, both destruction filters, all three
+stat changes, flying grants and cleanup expiration across 940 actions. Both
+engines agree at all 885 sampled pre-terminal checkpoints and on the winner.
+At checkpoint 940, each retains one combat entry and `AfterDamage`, whereas
+Rust clears combat and reports `Main2`. The receipt preserves this discrepancy;
+it does not claim a matching terminal state.
+
+Adding characteristic observations also exposes 126 additional fields in 13
+existing terminal discrepancies (counting both engines). In every added field,
+the positional board comparison is comparing different physical card IDs after
+the already recorded terminal removal difference. Every previous receipt field,
+checkpoint, action digest and outcome is unchanged. These additional differences
+remain in the receipts; the comparator does not suppress them.

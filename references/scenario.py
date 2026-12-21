@@ -24,6 +24,8 @@ def compile_trace(name, states, actions):
     zones = []
     permanent_ids = {}
     stack = []
+    operations = {_source_names[row['oracle_id']]: row['operation']
+                  for row in json.loads(REVIEW.read_text())['cards']}
     explicit_priority = "priority" in states[0]
     for player, seat in enumerate(states[0]['seats']):
         # Rust has indistinguishable copies in private piles. Assign once at the
@@ -39,6 +41,8 @@ def compile_trace(name, states, actions):
                 'initial_player': 0, 'life': [s['life'] for s in states[0]['seats']],
                 'libraries': [z['hand'] + z['library'] for z in zones],
                 'actions': [], 'checkpoints': []}
+    if 'effective' in states[0]:
+        scenario['observe_effective'] = True
 
     def targets(raw):
         if raw is None:
@@ -49,17 +53,29 @@ def compile_trace(name, states, actions):
 
     def snapshot(state):
         boards = []
+        if scenario.get('observe_effective') and 'effective' not in state:
+            raise ValueError('Missing effective-characteristic observation')
+        effective = {p['id']: {k: p[k] for k in ('power', 'toughness', 'flying')}
+                     for p in state.get('effective', [])}
         for p, seat in enumerate(state['seats']):
             board = []
             for permanent in seat['board']:
                 cid = permanent_ids[permanent['id']]
                 board.append({'id': cid, 'card': cards[cid], 'tapped': permanent['tapped'],
                               'summoning_sick': permanent['sick'], 'damage': permanent['damage']})
+                if (scenario.get('observe_effective') and
+                        cards[cid] not in ('Forest', 'Plains', 'Mountain', 'Island') and
+                        permanent['id'] not in effective):
+                    raise ValueError('Missing creature characteristics')
+                if permanent['id'] in effective:
+                    board[-1]['effective'] = effective.pop(permanent['id'])
             boards.append(board)
             for zone in ('hand', 'library', 'graveyard'):
                 observed = seat[zone] if zone != 'library' else list(reversed(seat[zone]))
                 if [cards[c] for c in zones[p][zone]] != [NAMES[number(c)] for c in observed]:
                     raise ValueError(f'Identity ledger disagrees with Rust {p}/{zone}')
+        if effective:
+            raise ValueError('Effective observation refers to a missing object')
         outcome = state['outcome']
         result = {'turn': state['turn'], 'phase': state['phase'],
                 'active': ['One', 'Two'].index(state['active']),
@@ -92,6 +108,7 @@ def compile_trace(name, states, actions):
     scenario['checkpoints'].append(snapshot(states[0]))
     for i, record in enumerate(actions):
         before, after = states[i:i+2]
+        deferred_spell = None
         player = ['One', 'Two'].index(record['actor'])
         raw = record['action']
         rejected = isinstance(raw, dict) and raw['type'] == 'Rejected'
@@ -164,7 +181,13 @@ def compile_trace(name, states, actions):
                 permanent_ids[new[0]['id']] = resolved['card']
                 zones[owner]['board'].append(resolved['card'])
             else:
-                zones[owner]['graveyard'].append(resolved['card'])
+                # Destruction moves its target during resolution; damage deaths
+                # happen in the following state-based action check. Preserve
+                # these distinct graveyard orders and the original copy IDs.
+                if operations[cards[resolved['card']]].startswith('destroy:'):
+                    deferred_spell = (owner, resolved['card'])
+                else:
+                    zones[owner]['graveyard'].append(resolved['card'])
         # A mulligan round may redraw either or both players. Record actual complete
         # permutations, not a purported cross-language RNG seed.
         shuffles = {}
@@ -185,6 +208,8 @@ def compile_trace(name, states, actions):
                         cid = permanent_ids[permanent['id']]
                         zones[p]['board'].remove(cid)
                         zones[p]['graveyard'].append(cid)
+                if deferred_spell is not None and deferred_spell[0] == p:
+                    zones[p]['graveyard'].append(deferred_spell[1])
                 drawn = len(new['hand']) - len(zones[p]['hand'])
                 if drawn < 0:
                     raise ValueError('Unaccounted hand removal')

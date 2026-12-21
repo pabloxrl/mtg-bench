@@ -7,9 +7,9 @@ namespace InteractionCasting
 open OpeningTransition OpeningActions InteractionActivation
 
 /-- The expanded internal fixture reads the same immutable extracted catalog. -/
-theorem catalog_facts (c : cards.Card) (hc : c.val < 37) :
+theorem catalog_facts (c : cards.Card) (hc : c.val < 46) :
     cards.Card.facts c = .ok (Mana.facts c) := by
-  simp [cards.Card.facts, Array.index_usize, Mana.facts, hc, cards.CATALOG]
+  exact Mana.catalog_facts_refines c hc
 
 /-- A legal targeted cast commits payment and chosen targets atomically to the
     stack. It does not resolve, advance the turn or transfer priority. -/
@@ -19,7 +19,7 @@ theorem targeted_cast (g : Game) (hand : Usize) (payment next : interaction.Mana
     (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.CastTargeted hand payment targets ∈ actions.val)
     (hh : (seat g).hand.length ≤ 40) (hi : hand.val < (seat g).hand.length)
-    (hc : ((seat g).hand.val[hand.val]'hi).val < 37)
+    (hc : ((seat g).hand.val[hand.val]'hi).val < 46)
     (hs : g.stack.length ≤ 80)
     (hpay : interaction.ManaPool.pay (pool g)
       (Mana.facts ((seat g).hand.val[hand.val]'hi)).cost payment = .ok (some next)) :
@@ -76,7 +76,7 @@ theorem creature_cast (g : Game) (hand : Usize) (payment next : interaction.Mana
     (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.CastPaid hand payment ∈ actions.val)
     (hh : (seat g).hand.length ≤ 40) (hi : hand.val < (seat g).hand.length)
-    (hc : ((seat g).hand.val[hand.val]'hi).val < 37)
+    (hc : ((seat g).hand.val[hand.val]'hi).val < 46)
     (hs : g.stack.length ≤ 80)
     (hpay : interaction.ManaPool.pay (pool g)
       (Mana.facts ((seat g).hand.val[hand.val]'hi)).cost payment = .ok (some next)) :

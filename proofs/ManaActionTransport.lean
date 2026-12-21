@@ -17,7 +17,7 @@ theorem effects {decks decks' g h a ga hb} (e : Same g h)
     simpa only [Deployment.tapped_nil] using ManaTransport.seat_boards e
   | CastPaid i payment => exact ManaCastTransport.cast e ha hb'
   | CastTargeted i payment targets => exact ManaCastTransport.cast e ha hb'
-  | Pass => exact ManaBoundary.pass e ha hb'
+  | Pass => exact ManaBoundary.pass e hg.state.toInv hh.state.toInv ha hb'
   | Attack attacker =>
     obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed hg.state.toInv
       (a := .Attack attacker) trivial hm ham

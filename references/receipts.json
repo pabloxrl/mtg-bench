@@ -615,6 +615,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[1].board[7].effective.toughness",
+                "expected": 1,
+                "actual": 2
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c19",
                 "actual": "p1c18"
@@ -633,6 +638,16 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Siege Mastodon",
                 "actual": "Savannah Lions"
+              },
+              {
+                "field": "$.players[1].board[8].effective.power",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "$.players[1].board[8].effective.toughness",
+                "expected": 5,
+                "actual": 1
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -698,6 +713,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[1].board[7].effective.toughness",
+                "expected": 1,
+                "actual": 2
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c19",
                 "actual": "p1c18"
@@ -716,6 +736,16 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Siege Mastodon",
                 "actual": "Savannah Lions"
+              },
+              {
+                "field": "$.players[1].board[8].effective.power",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "$.players[1].board[8].effective.toughness",
+                "expected": 5,
+                "actual": 1
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -1135,6 +1165,11 @@
                 "actual": "Abbey Griffin"
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c07",
                 "actual": "p0c06"
@@ -1160,6 +1195,11 @@
                 "actual": "Plains"
               },
               {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -1168,6 +1208,21 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Serra Angel",
                 "actual": "Silvercoat Lion"
+              },
+              {
+                "field": "$.players[0].board[6].effective.flying",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[6].effective.power",
+                "expected": 4,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[6].effective.toughness",
+                "expected": 4,
+                "actual": 2
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -1188,6 +1243,11 @@
                 "field": "$.players[0].board[7].card",
                 "expected": "Plains",
                 "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[0].board[7].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[7].id",
@@ -1263,6 +1323,11 @@
                 "actual": "Abbey Griffin"
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c07",
                 "actual": "p0c06"
@@ -1288,6 +1353,11 @@
                 "actual": "Plains"
               },
               {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -1296,6 +1366,21 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Serra Angel",
                 "actual": "Silvercoat Lion"
+              },
+              {
+                "field": "$.players[0].board[6].effective.flying",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "field": "$.players[0].board[6].effective.power",
+                "expected": 4,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[6].effective.toughness",
+                "expected": 4,
+                "actual": 2
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -1316,6 +1401,11 @@
                 "field": "$.players[0].board[7].card",
                 "expected": "Plains",
                 "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[0].board[7].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[7].id",
@@ -1405,6 +1495,11 @@
                 "actual": 3
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c13",
                 "actual": "p0c10"
@@ -1466,6 +1561,11 @@
                 "field": "$.players[0].board[2].damage",
                 "expected": 0,
                 "actual": 3
+              },
+              {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[2].id",
@@ -1554,6 +1654,16 @@
                 "actual": 8
               },
               {
+                "field": "$.players[1].board[4].effective.power",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].effective.toughness",
+                "expected": 4,
+                "actual": 3
+              },
+              {
                 "field": "$.players[1].board[4].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -1562,6 +1672,11 @@
                 "field": "$.players[1].board[5].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -1577,6 +1692,11 @@
                 "field": "$.players[1].board[7].card",
                 "expected": "Rumbling Baloth",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[7].id",
@@ -1597,6 +1717,11 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[8].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -1667,6 +1792,16 @@
                 "actual": 8
               },
               {
+                "field": "$.players[1].board[4].effective.power",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].effective.toughness",
+                "expected": 4,
+                "actual": 3
+              },
+              {
                 "field": "$.players[1].board[4].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -1675,6 +1810,11 @@
                 "field": "$.players[1].board[5].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -1690,6 +1830,11 @@
                 "field": "$.players[1].board[7].card",
                 "expected": "Rumbling Baloth",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[7].id",
@@ -1710,6 +1855,11 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[8].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -2142,6 +2292,16 @@
                 "actual": 8
               },
               {
+                "field": "$.players[1].board[4].effective.power",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].effective.toughness",
+                "expected": 4,
+                "actual": 3
+              },
+              {
                 "field": "$.players[1].board[4].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -2150,6 +2310,11 @@
                 "field": "$.players[1].board[5].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -2165,6 +2330,11 @@
                 "field": "$.players[1].board[7].card",
                 "expected": "Rumbling Baloth",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[7].id",
@@ -2185,6 +2355,11 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[8].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -2255,6 +2430,16 @@
                 "actual": 8
               },
               {
+                "field": "$.players[1].board[4].effective.power",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[4].effective.toughness",
+                "expected": 4,
+                "actual": 3
+              },
+              {
                 "field": "$.players[1].board[4].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -2263,6 +2448,11 @@
                 "field": "$.players[1].board[5].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -2278,6 +2468,11 @@
                 "field": "$.players[1].board[7].card",
                 "expected": "Rumbling Baloth",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[7].id",
@@ -2298,6 +2493,11 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[1].board[8].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -2478,6 +2678,11 @@
                 "actual": 1
               },
               {
+                "field": "$.players[0].board[1].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[1].id",
                 "expected": "p0c07",
                 "actual": "p0c06"
@@ -2543,6 +2748,11 @@
                 "actual": 5
               },
               {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[1].board[5].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -2563,6 +2773,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c14",
                 "actual": "p1c12"
@@ -2576,6 +2791,16 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Sedge Scorpion",
                 "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[1].board[8].effective.power",
+                "expected": 1,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[8].effective.toughness",
+                "expected": 1,
+                "actual": 5
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -2641,6 +2866,11 @@
                 "actual": 1
               },
               {
+                "field": "$.players[0].board[1].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[1].id",
                 "expected": "p0c07",
                 "actual": "p0c06"
@@ -2706,6 +2936,11 @@
                 "actual": 5
               },
               {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[1].board[5].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -2726,6 +2961,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c14",
                 "actual": "p1c12"
@@ -2739,6 +2979,16 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Sedge Scorpion",
                 "actual": "Greater Basilisk"
+              },
+              {
+                "field": "$.players[1].board[8].effective.power",
+                "expected": 1,
+                "actual": 3
+              },
+              {
+                "field": "$.players[1].board[8].effective.toughness",
+                "expected": 1,
+                "actual": 5
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -2826,6 +3076,11 @@
                 "actual": 2
               },
               {
+                "field": "$.players[0].board[0].effective.power",
+                "expected": 2,
+                "actual": 1
+              },
+              {
                 "field": "$.players[0].board[0].id",
                 "expected": "p0c01",
                 "actual": "p0c00"
@@ -2836,6 +3091,11 @@
                 "actual": "Youthful Knight"
               },
               {
+                "field": "$.players[0].board[1].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[1].id",
                 "expected": "p0c02",
                 "actual": "p0c01"
@@ -2844,6 +3104,11 @@
                 "field": "$.players[0].board[2].card",
                 "expected": "Serra Angel",
                 "actual": "Plains"
+              },
+              {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[2].id",
@@ -2864,6 +3129,11 @@
                 "field": "$.players[0].board[3].card",
                 "expected": "Plains",
                 "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[0].board[3].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[3].id",
@@ -2896,6 +3166,11 @@
                 "actual": "Plains"
               },
               {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[6].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -2914,6 +3189,11 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Plains",
                 "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[0].board[8].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -2949,6 +3229,11 @@
                 "field": "$.players[1].board[3].damage",
                 "expected": 0,
                 "actual": 1
+              },
+              {
+                "field": "$.players[1].board[3].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[3].id",
@@ -3019,6 +3304,11 @@
                 "actual": 2
               },
               {
+                "field": "$.players[0].board[0].effective.power",
+                "expected": 2,
+                "actual": 1
+              },
+              {
                 "field": "$.players[0].board[0].id",
                 "expected": "p0c01",
                 "actual": "p0c00"
@@ -3029,6 +3319,11 @@
                 "actual": "Youthful Knight"
               },
               {
+                "field": "$.players[0].board[1].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[1].id",
                 "expected": "p0c02",
                 "actual": "p0c01"
@@ -3037,6 +3332,11 @@
                 "field": "$.players[0].board[2].card",
                 "expected": "Serra Angel",
                 "actual": "Plains"
+              },
+              {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[2].id",
@@ -3057,6 +3357,11 @@
                 "field": "$.players[0].board[3].card",
                 "expected": "Plains",
                 "actual": "Serra Angel"
+              },
+              {
+                "field": "$.players[0].board[3].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[3].id",
@@ -3089,6 +3394,11 @@
                 "actual": "Plains"
               },
               {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[6].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -3107,6 +3417,11 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Plains",
                 "actual": "Trained Caracal"
+              },
+              {
+                "field": "$.players[0].board[8].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -3142,6 +3457,11 @@
                 "field": "$.players[1].board[3].damage",
                 "expected": 0,
                 "actual": 1
+              },
+              {
+                "field": "$.players[1].board[3].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[3].id",
@@ -3391,6 +3711,11 @@
                 "actual": 6
               },
               {
+                "field": "$.players[0].board[0].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[0].id",
                 "expected": "p0c02",
                 "actual": "p0c00"
@@ -3416,6 +3741,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[0].board[4].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[4].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -3424,6 +3754,11 @@
                 "field": "$.players[0].board[5].card",
                 "expected": "Forest",
                 "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[5].id",
@@ -3441,6 +3776,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[0].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[7].id",
                 "expected": "p0c14",
                 "actual": "p0c13"
@@ -3449,6 +3789,16 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Giant Spider",
                 "actual": "Brawn"
+              },
+              {
+                "field": "$.players[0].board[8].effective.power",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[8].effective.toughness",
+                "expected": 4,
+                "actual": 3
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -3511,6 +3861,21 @@
                 "actual": 4
               },
               {
+                "field": "$.players[1].board[7].effective.flying",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[7].effective.power",
+                "expected": 2,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[7].effective.toughness",
+                "expected": 1,
+                "actual": 4
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c15",
                 "actual": "p1c13"
@@ -3569,6 +3934,11 @@
                 "actual": 6
               },
               {
+                "field": "$.players[0].board[0].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[0].id",
                 "expected": "p0c02",
                 "actual": "p0c00"
@@ -3594,6 +3964,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[0].board[4].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[4].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -3602,6 +3977,11 @@
                 "field": "$.players[0].board[5].card",
                 "expected": "Forest",
                 "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[5].id",
@@ -3619,6 +3999,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[0].board[7].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[7].id",
                 "expected": "p0c14",
                 "actual": "p0c13"
@@ -3627,6 +4012,16 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Giant Spider",
                 "actual": "Brawn"
+              },
+              {
+                "field": "$.players[0].board[8].effective.power",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[8].effective.toughness",
+                "expected": 4,
+                "actual": 3
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -3686,6 +4081,21 @@
               {
                 "field": "$.players[1].board[7].damage",
                 "expected": 0,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[7].effective.flying",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[1].board[7].effective.power",
+                "expected": 2,
+                "actual": 4
+              },
+              {
+                "field": "$.players[1].board[7].effective.toughness",
+                "expected": 1,
                 "actual": 4
               },
               {
@@ -3947,6 +4357,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c07",
                 "actual": "p0c06"
@@ -3967,6 +4382,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -3975,6 +4395,11 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Forest",
                 "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -3990,6 +4415,11 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Brawn",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[8].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -4050,6 +4480,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c07",
                 "actual": "p0c06"
@@ -4070,6 +4505,11 @@
                 "actual": "Forest"
               },
               {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -4078,6 +4518,11 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Forest",
                 "actual": "Stampeding Rhino"
+              },
+              {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -4093,6 +4538,11 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Brawn",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[8].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -4459,6 +4909,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c07",
                 "actual": "p0c05"
@@ -4479,6 +4934,11 @@
                 "actual": "Mountain"
               },
               {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -4487,6 +4947,11 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Mountain",
                 "actual": "Ridgetop Raptor"
+              },
+              {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -4552,6 +5017,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[0].board[2].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[2].id",
                 "expected": "p0c07",
                 "actual": "p0c05"
@@ -4572,6 +5042,11 @@
                 "actual": "Mountain"
               },
               {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c10",
                 "actual": "p0c09"
@@ -4580,6 +5055,11 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Mountain",
                 "actual": "Ridgetop Raptor"
+              },
+              {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -4742,6 +5222,16 @@
                 "actual": 5
               },
               {
+                "field": "$.players[0].board[5].effective.power",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[5].effective.toughness",
+                "expected": 4,
+                "actual": 3
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c11",
                 "actual": "p0c10"
@@ -4750,6 +5240,11 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -4765,6 +5260,11 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Nessian Courser",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[8].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -4825,6 +5325,16 @@
                 "actual": 5
               },
               {
+                "field": "$.players[0].board[5].effective.power",
+                "expected": 4,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[5].effective.toughness",
+                "expected": 4,
+                "actual": 3
+              },
+              {
                 "field": "$.players[0].board[5].id",
                 "expected": "p0c11",
                 "actual": "p0c10"
@@ -4833,6 +5343,11 @@
                 "field": "$.players[0].board[6].card",
                 "expected": "Forest",
                 "actual": "Rumbling Baloth"
+              },
+              {
+                "field": "$.players[0].board[6].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[0].board[6].id",
@@ -4848,6 +5363,11 @@
                 "field": "$.players[0].board[8].card",
                 "expected": "Nessian Courser",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[8].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[8].id",
@@ -5470,6 +5990,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[1].board[4].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[1].board[4].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -5483,6 +6008,11 @@
                 "field": "$.players[1].board[5].card",
                 "expected": "Fencing Ace",
                 "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -5510,6 +6040,11 @@
                 "actual": "Trained Caracal"
               },
               {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c14",
                 "actual": "p1c13"
@@ -5523,6 +6058,11 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Tundra Wolves",
                 "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[8].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -5583,6 +6123,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[1].board[4].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[1].board[4].id",
                 "expected": "p1c11",
                 "actual": "p1c10"
@@ -5596,6 +6141,11 @@
                 "field": "$.players[1].board[5].card",
                 "expected": "Fencing Ace",
                 "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -5623,6 +6173,11 @@
                 "actual": "Trained Caracal"
               },
               {
+                "field": "$.players[1].board[7].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[1].board[7].id",
                 "expected": "p1c14",
                 "actual": "p1c13"
@@ -5636,6 +6191,11 @@
                 "field": "$.players[1].board[8].card",
                 "expected": "Tundra Wolves",
                 "actual": "Plains"
+              },
+              {
+                "field": "$.players[1].board[8].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[1].board[8].id",
@@ -5716,6 +6276,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[0].board[4].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[4].id",
                 "expected": "p0c10",
                 "actual": "p0c08"
@@ -5724,6 +6289,11 @@
                 "field": "$.players[0].board[5].card",
                 "expected": "Giant Spider",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[5].id",
@@ -5736,6 +6306,16 @@
                 "actual": "Giant Spider"
               },
               {
+                "field": "$.players[0].board[6].effective.power",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[6].effective.toughness",
+                "expected": 3,
+                "actual": 4
+              },
+              {
                 "field": "$.players[0].board[6].id",
                 "expected": "p0c14",
                 "actual": "p0c13"
@@ -5744,6 +6324,16 @@
                 "field": "$.players[0].board[7].card",
                 "expected": "Giant Spider",
                 "actual": "Brawn"
+              },
+              {
+                "field": "$.players[0].board[7].effective.power",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[7].effective.toughness",
+                "expected": 4,
+                "actual": 3
               },
               {
                 "field": "$.players[0].board[7].id",
@@ -5784,6 +6374,11 @@
                 "field": "$.players[1].board[5].damage",
                 "expected": 0,
                 "actual": 4
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -5844,6 +6439,11 @@
                 "actual": 4
               },
               {
+                "field": "$.players[0].board[4].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
                 "field": "$.players[0].board[4].id",
                 "expected": "p0c10",
                 "actual": "p0c08"
@@ -5852,6 +6452,11 @@
                 "field": "$.players[0].board[5].card",
                 "expected": "Giant Spider",
                 "actual": "Forest"
+              },
+              {
+                "field": "$.players[0].board[5].effective",
+                "expected_present": true,
+                "actual_present": false
               },
               {
                 "field": "$.players[0].board[5].id",
@@ -5864,6 +6469,16 @@
                 "actual": "Giant Spider"
               },
               {
+                "field": "$.players[0].board[6].effective.power",
+                "expected": 3,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[6].effective.toughness",
+                "expected": 3,
+                "actual": 4
+              },
+              {
                 "field": "$.players[0].board[6].id",
                 "expected": "p0c14",
                 "actual": "p0c13"
@@ -5872,6 +6487,16 @@
                 "field": "$.players[0].board[7].card",
                 "expected": "Giant Spider",
                 "actual": "Brawn"
+              },
+              {
+                "field": "$.players[0].board[7].effective.power",
+                "expected": 2,
+                "actual": 3
+              },
+              {
+                "field": "$.players[0].board[7].effective.toughness",
+                "expected": 4,
+                "actual": 3
               },
               {
                 "field": "$.players[0].board[7].id",
@@ -5912,6 +6537,11 @@
                 "field": "$.players[1].board[5].damage",
                 "expected": 0,
                 "actual": 4
+              },
+              {
+                "field": "$.players[1].board[5].effective",
+                "expected_present": false,
+                "actual_present": true
               },
               {
                 "field": "$.players[1].board[5].id",
@@ -6073,6 +6703,80 @@
                 "field": "$.players[1].graveyard.length",
                 "expected": 10,
                 "actual": 9
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "spells_internal-spells_internal-seed-1-spell-effects",
+      "kind": "complete-game",
+      "actions": 940,
+      "coverage": [
+        "destroy-flying",
+        "destroy-tapped",
+        "draw-2",
+        "draw-3",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "simultaneous-creature-deaths",
+        "spell-announcement",
+        "summoning-eligibility",
+        "targets-at-announcement",
+        "temporary-effect-expiration",
+        "temporary-flying",
+        "temporary-power-toughness-2",
+        "temporary-power-toughness-3",
+        "temporary-power-toughness-4",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 885,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 940,
+            "action_prefix_sha256": "50836a8ac2a71231064ed9b542e09d49e9970f1cc9264f23d4d175f0fb6ec940",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 885,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 940,
+            "action_prefix_sha256": "50836a8ac2a71231064ed9b542e09d49e9970f1cc9264f23d4d175f0fb6ec940",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
               }
             ]
           }

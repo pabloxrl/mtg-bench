@@ -10,7 +10,7 @@ inductive Prefix : Game → List U8 → Game → Prop where
       Prefix middle ids last → Prefix g (id::ids) last
 
 theorem eligible_set {ps : List Permanent} {n : Nat} {p q : Permanent}
-    (hq : q ∈ ps.set n {p with tapped := !Keywords.vigilance p.card.val}) (hne : q.id ≠ p.id) : q ∈ ps := by
+    (hq : q ∈ ps.set n {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance}) (hne : q.id ≠ p.id) : q ∈ ps := by
   obtain ⟨j,hj,he⟩ := List.getElem_of_mem hq
   have hb : j < ps.length := by simpa using hj
   rw [List.getElem_set] at he

@@ -26,7 +26,7 @@ theorem closed {decks g actions a} (domain : DeploymentInvariant.Inv decks g)
     have same := InterfaceMenu.unique menu specified
     have choices := InteractionCastInvariant.menu domain live priority
     rw [legal,WP.spec_ok] at choices
-    have offered := (choices a).mp (same ▸ member)
+    have offered := choices a (same ▸ member)
     rcases offered with land | cast | mana | pass | concede
     · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
       exact kind

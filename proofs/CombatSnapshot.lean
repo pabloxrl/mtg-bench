@@ -1,6 +1,7 @@
 import CombatEntry
 import CombatPending
 import CombatMark
+import AdvancedAccumulate
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -9,12 +10,13 @@ open CombatInvariant CombatAllocation CombatPending
 
 def seatAt (g : Game) (p : Player) := TwoDeck.atPlayer g.seats (TwoDeck.player p)
 def powerAt (g : Game) (p : Player) (id : U8) : Nat :=
-  ((((seatAt g p).board.val).find? (fun q => q.id == id)).map (fun q => TwoDeck.power q.card.val)).getD 0
+  ((((seatAt g p).board.val).find? (fun q => q.id == id)).map (fun q => TwoDeck.combatPower (TwoDeck.permanent q))).getD 0
 
 structure Domain (g : Game) extends CombatPending.Domain g : Prop where
   boards : ∀ p, (seatAt g p).board.length ≤ 40
   graves : ∀ p, (seatAt g p).graveyard.length ≤ 40
-  cards : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.card.val < 34
+  cards : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.card.val < 46
+  temporary : SpellTemporaryBounds.Bounded 18 g
   ids : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.id.val < 80
   marked_bound : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.damage.val ≤ 240
   unique_boards : ∀ p, ∀ a ∈ (seatAt g p).board.val, ∀ b ∈ (seatAt g p).board.val, a.id = b.id → a = b
@@ -35,7 +37,7 @@ theorem board_id_bound {decks g} (h : Inv decks g) (player : Player)
   omega
 
 theorem domain {decks g} (h : Inv decks g) : Domain g := by
-  refine ⟨CombatPending.domain h, ?_, ?_, ?_, board_id_bound h, ?_, ?_, ?_⟩
+  refine ⟨CombatPending.domain h, ?_, ?_, ?_, DeploymentInvariant.temporary_bound h, board_id_bound h, ?_, ?_, ?_⟩
   · intro p
     simpa [TwoDeck.abstract, TwoDeck.seat, seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.2.2.1
   · intro p
@@ -66,11 +68,34 @@ theorem domain {decks g} (h : Inv decks g) : Domain g := by
 
 theorem Domain.phase_actor {g} (h : Domain g) (phase : Phase) (actor : Player) :
     Domain {g with phase, actor} :=
-  ⟨h.toDomain.phase_actor phase actor, h.boards, h.graves, h.cards, h.ids,
+  ⟨h.toDomain.phase_actor phase actor, h.boards, h.graves, h.cards, h.temporary, h.ids,
     h.marked_bound, h.unique_boards, h.references⟩
 
+theorem Domain.temporary_at {g} (h : Domain g) (player : Player)
+    (p : Permanent) (hp : p ∈ (seatAt g player).board.val) : SpellTemporaryBounds.Stats 18 p := by
+  cases player
+  · exact h.temporary 0 p hp
+  · exact h.temporary 1 p hp
+
+theorem Domain.basic {g} (h : Domain g) : AdvancedAccumulate.Domain g := by
+  refine ⟨h.boards,h.unique_boards,h.cards,?_,h.ids⟩
+  intro player p hp
+  have temp := h.temporary_at player p hp
+  have base := (CombatPending.power_facts p.card (h.cards player p hp))
+  simp only [SpellTemporaryBounds.Stats] at temp
+  omega
+
+theorem Domain.effective_toughness {g} (h : Domain g) (player : Player)
+    (p : Permanent) (hp : p ∈ (seatAt g player).board.val) :
+    0 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+    ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25 := by
+  have temp := h.temporary_at player p hp
+  have base := SpellRegistry.base_toughness p.card (h.cards player p hp)
+  simp only [SpellTemporaryBounds.Stats] at temp
+  omega
+
 theorem power_lookup {g} (h : Domain g) (player : Player) (p : Permanent)
-    (hp : p ∈ (seatAt g player).board.val) : powerAt g player p.id = TwoDeck.power p.card.val := by
+    (hp : p ∈ (seatAt g player).board.val) : powerAt g player p.id = TwoDeck.combatPower (TwoDeck.permanent p) := by
   unfold powerAt
   cases hf : (seatAt g player).board.val.find? (fun q => q.id == p.id) with
   | none =>
@@ -83,13 +108,19 @@ theorem power_lookup {g} (h : Domain g) (player : Player) (p : Permanent)
     simp [he]
 
 theorem blocker_power {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
-    (id : U8) (hi : id ∈ c.blockers.val) : powerAt g (Foundation.other g.active) id ≤ 5 := by
+    (id : U8) (hi : id ∈ c.blockers.val) : powerAt g (Foundation.other g.active) id ≤ 23 := by
   obtain ⟨p,hp,hid⟩ := (h.references c hc).2.2.2 id hi
   rw [← hid, power_lookup h _ p hp]
-  exact (CombatPending.power_facts p.card (h.cards _ p hp)).2
+  have base := (CombatPending.power_facts p.card (h.cards _ p hp)).2
+  have temp : SpellTemporaryBounds.Stats 18 p := by
+    cases player : Foundation.other g.active
+    · exact h.temporary 0 p (by simpa [player,seatAt,TwoDeck.player,TwoDeck.atPlayer] using hp)
+    · exact h.temporary 1 p (by simpa [player,seatAt,TwoDeck.player,TwoDeck.atPlayer] using hp)
+  simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+  omega
 
 theorem assigned_point {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
-    (n : Nat) (hn : n < c.assigned.val.length) : c.assigned.val[n].val ≤ 5 := by
+    (n : Nat) (hn : n < c.assigned.val.length) : c.assigned.val[n].val ≤ 23 := by
   have hb := (h.assignments c hc).2
   have hm : c.assigned.val[n].val ∈ c.assigned.val.map UScalar.val := List.mem_map.mpr ⟨_,List.getElem_mem hn,rfl⟩
   have he : c.assigned.val[n].val ≤ total c.assigned.val := by

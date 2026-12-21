@@ -8,9 +8,9 @@ theorem permanent_injective : Function.Injective TwoDeck.permanent := by
   intro a b he
   cases a; cases b
   simp only [TwoDeck.permanent, TwoDeck.Permanent.mk.injEq] at he
-  rcases he with ⟨h1,h2,h3,h4,h5⟩
+  rcases he with ⟨h1,h2,h3,h4,h5,h6,h7,h8⟩
   congr <;> try assumption
-  all_goals scalar_tac
+  all_goals first | scalar_tac | (cases_type spells.Temporary; simp_all; congr <;> scalar_tac)
 
 def amount (damage : Array U16 80#usize) (id : Nat) : Nat := (damage.val[id]!).val
 

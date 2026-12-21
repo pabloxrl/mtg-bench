@@ -53,8 +53,9 @@ theorem killed_capacity {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r 
   omega
 
 theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r dt)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 34)
-    (hland : ∀ p ∈ s.board.val, (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) → p.damage.val ≤ 240) :
+    (ht : ∀ p ∈ s.board.val,
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 241)
+    (hland : ∀ p ∈ s.board.val, (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) → p.damage.val ≤ 240) :
     ∀ p ∈ r.board.val, p.damage.val ≤ 240 := by
   intro p hp
   have hm := killed_origin h p hp
@@ -66,21 +67,15 @@ theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed 
   rcases hnot with hl | ⟨hd,_⟩
   · apply hland p hm
     simpa only [Bool.or_eq_true, beq_iff_eq, or_assoc] using hl
-  · have hb : (Mana.facts p.card).toughness.val ≤ 6 := by
-      have all : ∀ i : Fin 34, (cards.CATALOG.val[i.val]!).toughness.val ≤ 6 := by
-        intro i; fin_cases i <;> decide +kernel
-      exact all ⟨p.card.val, hc p hm⟩
+  · have hb := ht p hm
     omega
 
-theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedAccumulate.Domain g)
-    (hc : g.combat.length ≤ 40) (hb : AdvancedBudget.blockersCount g g.combat.length ≤ 40)
-    (ha : ∀ c ∈ g.combat.val, c.assigned.length = c.blockers.length ∧
-      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5) :
+theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedResolve.Domain g) :
     ∀ p, (seatAt r p).life.val ≤ (seatAt g p).life.val + 200 := by
   obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := heffect
   have hgain : ∀ p, (ledger.gain.val[index p]!).val ≤ 200 := by
     intro p
-    have hb := AdvancedBudget.gain_bound g h hc hb ha p
+    have hb := AdvancedBudget.gain_bound g h.attackers h.blockers h.powers h.assignedPower p
     rw [← hledger] at hb
     have hi : index p < ledger.gain.val.length := by cases p <;> simp [index]
     simpa [abstract, List.getElem?_eq_getElem hi] using hb
@@ -95,7 +90,7 @@ theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedAccum
 def SeatSafe (s : Seat) : Prop :=
   s.board.length ≤ 40 ∧
   (∀ a ∈ s.board.val, ∀ b ∈ s.board.val, a.id = b.id → a = b) ∧
-  (∀ p ∈ s.board.val, p.card.val < 34) ∧
+  (∀ p ∈ s.board.val, p.card.val < 46) ∧
   (∀ p ∈ s.board.val, p.id.val < 80)
 
 theorem marked_safe {s r : Seat} {damage : Array U16 80#usize}
@@ -110,6 +105,23 @@ theorem killed_safe {s r : Seat} {dt : Array Bool 80#usize}
     exact Nat.le_trans (AdvancedDeaths.survivors_length dt s.board.val) hs.1
   · intro p hp; exact hs.2.2.1 p (killed_origin h p hp)
   · intro p hp; exact hs.2.2.2 p (killed_origin h p hp)
+
+theorem marked_power {s r : Seat} {damage : Array U16 80#usize}
+    (h : Marked s r damage)
+    (hs : ∀ p ∈ s.board.val,
+      -32768 ≤ ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ∧
+      ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ≤ 23) :
+    ∀ p ∈ r.board.val,
+      -32768 ≤ ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ∧
+      ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ≤ 23 := by
+  intro p hp
+  obtain ⟨q,hq,he⟩ := marked_origin h p hp
+  have hec := congrArg TwoDeck.Permanent.card he
+  have het := congrArg TwoDeck.Permanent.temporaryPower he
+  change p.card.val = q.card.val at hec
+  change p.temporary.power.val = q.temporary.power.val at het
+  have hcard : p.card = q.card := UScalar.eq_of_val_eq hec
+  simpa [hcard, het] using hs q hq
 
 theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAccumulate.Domain g) :
     AdvancedAccumulate.Domain r := by
@@ -126,7 +138,17 @@ theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAcc
   have hrboard : ∀ p, board r p = (match p with | .One => o0 | .Two => o1).board := by
     intro p
     cases p <;> simp [hr, board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, List.getElem_set]
-  refine ⟨?_,?_,?_,?_⟩
+  have hp0 := marked_power hm0 (by
+    have hb := (hurt_properties g al dl .One).1
+    simp only [TwoDeck.player] at hb
+    rw [hb]
+    exact h.powerBudget .One)
+  have hp1 := marked_power hm1 (by
+    have hb := (hurt_properties g al dl .Two).1
+    simp only [TwoDeck.player] at hb
+    rw [hb]
+    exact h.powerBudget .Two)
+  refine ⟨?_,?_,?_,?_,?_⟩
   · intro p; rw [hrboard]; cases p
     · exact hs0.1
     · exact hs1.1
@@ -136,23 +158,62 @@ theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAcc
   · intro p; rw [hrboard]; cases p
     · exact hs0.2.2.1
     · exact hs1.2.2.1
+  · intro player p hp
+    rw [hrboard] at hp
+    cases player with
+    | One => exact hp0 p (killed_origin ho0 p hp)
+    | Two => exact hp1 p (killed_origin ho1 p hp)
   · intro p; rw [hrboard]; cases p
     · exact hs0.2.2.2
     · exact hs1.2.2.2
 
+set_option maxHeartbeats 800000 in
+/-- Combat marking and removal preserve immutable identity and temporary toughness. -/
+theorem effect_toughness {g r : Game} (heffect : Effect g r)
+    (P : cards.Card → Int → Prop)
+    (h : ∀ player, ∀ p ∈ (board g player).val, P p.card p.temporary.toughness.val) :
+    ∀ player, ∀ p ∈ (board r player).val, P p.card p.temporary.toughness.val := by
+  obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := heffect
+  have transfer {s m o : Seat} (hm : Marked s m ledger.damage) (ho : Killed m o ledger.deathtouch)
+      (hs : ∀ p ∈ s.board.val, P p.card p.temporary.toughness.val) :
+      ∀ p ∈ o.board.val, P p.card p.temporary.toughness.val := by
+    intro p hp
+    obtain ⟨q,hq,he⟩ := marked_origin hm p (killed_origin ho p hp)
+    have hec := congrArg TwoDeck.Permanent.card he
+    have het := congrArg TwoDeck.Permanent.temporaryToughness he
+    change p.card.val = q.card.val at hec
+    change p.temporary.toughness.val = q.temporary.toughness.val at het
+    have hcard : p.card = q.card := UScalar.eq_of_val_eq hec
+    simpa [hcard, het] using hs q hq
+  have hs : ∀ player, ∀ p ∈ (TwoDeck.atPlayer (hurtSeats g al dl) (TwoDeck.player player)).board.val,
+      P p.card p.temporary.toughness.val := by
+    intro player
+    rw [(hurt_properties g al dl player).1]
+    exact h player
+  have hrboard : ∀ player, board r player = (match player with | .One => o0 | .Two => o1).board := by
+    intro player
+    cases player <;> simp [hr, board, TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, List.getElem_set]
+  have hp0 := transfer hm0 ho0 (hs .One)
+  have hp1 := transfer hm1 ho1 (hs .Two)
+  intro player
+  rw [hrboard]
+  cases player with
+  | One => exact hp0
+  | Two => exact hp1
+
 theorem retained_bounds (g r : Game)
     (hr : r = {g with combat := r.combat})
     (he : r.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries g g.combat.val)
-    (hc : g.combat.length ≤ 40) (hb : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
-    r.combat.length ≤ 40 ∧
+    {bound : Nat} (hc : g.combat.length ≤ bound) (hb : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    r.combat.length ≤ bound ∧
     (∀ c ∈ r.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length = c.blockers.length ∧
       c.assigned_player.val = 0 ∧ CombatAllocation.total c.assigned.val = 0) := by
   constructor
   · have hl := congrArg List.length he
     simp only [List.length_map, AdvancedSurvivors.entries] at hl
     have hbnd := List.length_filter_le (fun c => live g g.active c.attacker) g.combat.val
-    change r.combat.val.length ≤ 40
-    change g.combat.val.length ≤ 40 at hc
+    change r.combat.val.length ≤ bound
+    change g.combat.val.length ≤ bound at hc
     omega
   · intro c hcm
     have hm : TwoDeck.combat c ∈ AdvancedSurvivors.entries g g.combat.val := by

@@ -38,6 +38,7 @@ fn put(g: &mut Game, p: Player, n: &str) -> u8 {
         tapped: false,
         sick: false,
         damage: 0,
+        temporary: spells::Temporary::NONE,
     });
     id
 }
@@ -387,6 +388,7 @@ fn maximum_battlefield_and_multi_block_capacity() {
                 tapped: false,
                 sick: false,
                 damage: 0,
+                temporary: spells::Temporary::NONE,
             });
         }
     }

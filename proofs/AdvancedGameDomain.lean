@@ -1,6 +1,7 @@
 import CombatSnapshot
 import AdvancedAdvance
 import AdvancedBegin
+import SpellCombatResource
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedGameDomain
@@ -8,11 +9,67 @@ open CombatInvariant AdvancedResolve
 
 theorem basic {decks g} (h : Inv decks g) : AdvancedAccumulate.Domain g := by
   have d := CombatSnapshot.domain h
-  exact ⟨d.boards,d.unique_boards,d.cards,d.ids⟩
+  exact d.basic
+
+theorem attackers_distinct {decks g} (h : Inv decks g) :
+    (g.combat.val.map Combat.attacker).Nodup := by
+  have valid := h.valid
+  rcases valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_⟩
+  apply List.Nodup.of_map (fun id : U8 => id.val)
+  simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using hn
+
+theorem blockers_distinct {decks g} (h : Inv decks g) :
+    (AdvancedBudget.blockerIds g g.combat.length).Nodup := by
+  have valid := h.valid
+  rcases valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_⟩
+  apply List.Nodup.of_map (fun id : U8 => id.val)
+  simpa [AdvancedBudget.blockerIds,TwoDeck.abstract,TwoDeck.combat,List.map_map,
+    List.map_flatMap,List.flatMap_map,Function.comp_def] using hn
+
+/-- Distinct attacking objects are bounded by the physical nonland inventory. -/
+theorem combat_inventory_bound {decks g} (h : Inv decks g) : g.combat.length ≤ 24 := by
+  classical
+  let ps := (seatAt g g.active).board.val
+  have count := SpellResource.board_nonlands _ g (SpellInventoryBridge.conserved h.valid) g.active
+  have hn := (attackers_distinct h).map (fun a b same => by scalar_tac :
+    Function.Injective (fun id : U8 => id.val))
+  have sub : (g.combat.val.map (fun c => c.attacker.val)) ⊆
+      (ps.filter (fun p => decide (¬TwoDeck.land p.card.val))).map (fun p => p.id.val) := by
+    intro id member
+    obtain ⟨c,hc,rfl⟩ := List.mem_map.mp member
+    obtain ⟨a,ha,hid,nonland,_⟩ := (CombatState.entries h.valid (TwoDeck.combat c)
+      (List.mem_map.mpr ⟨c,hc,rfl⟩)).1
+    obtain ⟨p,hp,rfl⟩ := List.mem_map.mp ha
+    exact List.mem_map.mpr ⟨p,List.mem_filter.mpr ⟨hp,by simpa [TwoDeck.permanent] using nonland⟩,hid⟩
+  have bound := hn.length_le_of_subset (by simpa only [List.map_map,Function.comp_def] using sub)
+  have length_eq : ∀ xs : List Permanent,
+      (xs.filter (fun p => decide (¬TwoDeck.land p.card.val))).length =
+        (xs.map (fun p => SpellResource.nonland p.card)).sum := by
+    intro xs
+    induction xs with
+    | nil => simp
+    | cons p ps ih =>
+      have credit : SpellResource.nonland p.card = if TwoDeck.land p.card.val then 0 else 1 := by
+        unfold SpellResource.nonland TwoDeck.land
+        split_ifs <;> rfl
+      simp only [decide_not] at ih
+      by_cases land : TwoDeck.land p.card.val <;>
+        simp [List.filter_cons,land,ih,credit,Nat.add_comm]
+  simp only [List.length_map] at bound
+  rw [length_eq] at bound
+  change (ps.map (fun p => SpellResource.nonland p.card)).sum ≤ 24 at count
+  change g.combat.val.length ≤ 24
+  omega
 
 theorem resolution {decks g} (h : Inv decks g) : AdvancedResolve.Domain g := by
   have d := CombatSnapshot.domain h
-  refine ⟨basic h, d.graves, ?_, d.marked_bound, d.combat_bound, ?_⟩
+  refine ⟨basic h, ?_, d.graves, ?_, d.marked_bound, combat_inventory_bound h, ?_,
+    attackers_distinct h, blockers_distinct h,
+    SpellCombatResource.power_sum _ g (SpellInventoryBridge.conserved h.valid) h.resources, ?_⟩
+  · intro player p hp
+    have bounds := d.effective_toughness player p hp
+    have base := SpellRegistry.base_toughness p.card (d.cards player p hp)
+    omega
   · intro p
     exact (h.valid.1 (TwoDeck.player p)).2.1
   · intro c hc
@@ -20,6 +77,15 @@ theorem resolution {decks g} (h : Inv decks g) : AdvancedResolve.Domain g := by
     have ha := (d.assignments c hc).2
     refine ⟨hb.2.1,hb.1,by omega,?_⟩
     exact CombatSnapshot.assigned_point d c hc
+  · intro c hc
+    refine ⟨(d.references c hc).1,?_⟩
+    obtain ⟨p,hp,hid,_,assigned⟩ := d.attackers c hc
+    have potential : AdvancedBudget.potential g g.active c.attacker =
+        TwoDeck.combatPower (TwoDeck.permanent p) := by
+      change CombatPending.attackPower g c.attacker = _
+      rw [← hid,CombatPending.power_lookup_domain d.toDomain p hp]
+    rw [potential]
+    exact assigned
 
 theorem capacity {decks g} (h : Inv decks g) (p : Player) :
     (seatAt g p).graveyard.length + (seatAt g p).board.length ≤ 40 := by
@@ -97,9 +163,12 @@ theorem lands_outside {decks g} (h : Inv decks g)
 
 theorem domain {decks g} (h : Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) : AdvancedAdvance.Domain g := by
   have hc := (AdvancedClock.abstract_clock g).mp h.clock
-  refine ⟨resolution h, AdvancedClock.window_decision g point hc.1, ?_, ?_, hp, hc.2, capacity h, ?_, blockers_count h, ?_⟩
+  refine ⟨resolution h, AdvancedClock.window_decision g point hc.1, ?_, ?_, hp, hc.2, capacity h, ?_, ?_, blockers_count h, ?_⟩
   · exact h.valid.2.2.2.2.1
   · exact h.valid.2.2.2.2.2.1
+  · intro player p hp
+    have bounds := (CombatSnapshot.domain h).effective_toughness player p hp
+    omega
   · exact lands_outside h
   · intro c hm
     exact (CombatPending.assignment_bound h c hm).2
@@ -117,9 +186,11 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block) (po
   have hd := resolution h
   have hc := (AdvancedClock.abstract_clock g).mp h.clock
   rw [hr]
-  refine ⟨⟨⟨hd.boards,hd.unique,hd.cards,hd.ids⟩,hd.graves,hd.life,hd.marked_bound,
-    hd.combat_bound,hd.entries⟩,?_,h.valid.2.2.2.2.1,h.valid.2.2.2.2.2.1,rfl,?_,
-    capacity (g := g) h,lands_outside (g := g) h,blockers_count (g := g) h,?_⟩
+  refine ⟨⟨⟨hd.boards,hd.unique,hd.cards,hd.powerBudget,hd.ids⟩,hd.toughnessBudget,
+    hd.graves,hd.life,hd.marked_bound,hd.combat_bound,hd.entries,
+    hd.attackers,hd.blockers,hd.powers,hd.assignedPower⟩,?_,
+    h.valid.2.2.2.2.1,h.valid.2.2.2.2.2.1,rfl,?_,
+    capacity (g := g) h,?_,lands_outside (g := g) h,blockers_count (g := g) h,?_⟩
   · intro p
     have hl := AdvancedClock.window_decision g point hc.1 p
     simp only [AdvancedClock.ceiling,AdvancedClock.allowance,hp] at hl
@@ -127,6 +198,9 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block) (po
     simp only [AdvancedClock.ceiling,prepare,AdvancedClock.allowance]
     cases he : r.early_participants.val <;> simpa [he] using hl
   · cases he : r.early_participants.val <;> simp [he]
+  · intro player p hp
+    have bounds := (CombatSnapshot.domain h).effective_toughness player p hp
+    omega
   · intro c hm
     exact (CombatPending.assignment_bound h c hm).2
 
@@ -139,7 +213,7 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block) (po
       AdvancedAdvance.Domain r ⦄ := by
   have hb := basic h
   have hd := resolution h
-  apply WP.spec_mono (AdvancedBegin.begin_damage (prepare g) hd.combat_bound
+  apply WP.spec_mono (AdvancedBegin.begin_damage (prepare g) (by have bound := hd.combat_bound; change g.combat.length ≤ 40; omega)
     hb.boards hb.unique hb.cards (fun c hc => (hd.entries c hc).1))
   intro r hr
   exact ⟨hr.1,hr.2,started_domain h hp point hr.2⟩

@@ -37,7 +37,7 @@ theorem resume {decks g} (h : DeploymentInvariant.Inv decks g)
     rfl rfl (by simp [waited,alloc.vec.Vec.length,empty])
   intro pool zero
   have base : DeploymentInvariant.Inv decks {g with mana := Array.repeat 2#usize pool} :=
-    ⟨h.valid,h.budget,h.clock⟩
+    ⟨h.valid,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
   have actual := advance base phase point actor holder passed normal empty live
   have checked : Game.advance_damage (closed {g with mana := Array.repeat 2#usize pool})
       ⦃ r => DeploymentInvariant.Inv decks r ∧

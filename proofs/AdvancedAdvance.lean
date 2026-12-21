@@ -13,9 +13,11 @@ structure Domain (g : Game) : Prop extends toResolve : AdvancedResolve.Domain g 
   phase : g.phase = .Damage
   snapshot : g.first_damage_step = true → g.early_participants.val ≠ []
   capacity : ∀ p, (seatAt g p).graveyard.length + (seatAt g p).board.length ≤ 40
+  effective_toughness : ∀ player, ∀ p ∈ (board g player).val,
+    ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 241
   lands_outside : ∀ player, ∀ p ∈ (board g player).val, AdvancedStepDomain.Land p → AdvancedNoncombat.Outside g p.id
   blockers_count : AdvancedBudget.blockersCount g g.combat.length ≤ 40
-  allocations : ∀ c ∈ g.combat.val, c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5
+  allocations : ∀ c ∈ g.combat.val, c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 23
 
 def Pruned (first second : Game) : Prop :=
   second = {nextStep first with combat := second.combat} ∧

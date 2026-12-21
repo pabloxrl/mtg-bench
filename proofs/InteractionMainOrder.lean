@@ -18,7 +18,8 @@ noncomputable def menu (g : Game) : List Action :=
     (ha : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hac : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val, p.card.val < 34)
     (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 37)
-    (hi : initial.length ≤ 40) :
+    (hi : initial.length ≤ 40)
+    (hsafe : ∀ a ∈ initial.val, SpellActionFilter.Safe g a) :
     (do
       let casts ← Game.add_spell_actions g initial
       let mana ← Game.mana_actions g
@@ -28,7 +29,7 @@ noncomputable def menu (g : Game) : List Action :=
       r.length ≤ 17423442 ∧ r.val = initial.val ++ InteractionGameOrder.casts g ++
         InteractionManaMenu.menu (pool g) (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.Pass, .Concede] ⦄ := by
-  step with InteractionGameOrder.spell_actions_order g initial hb hc hh hhand (by scalar_tac)
+  step with InteractionGameOrder.spell_actions_order g initial hb hc hh hhand (by scalar_tac) hsafe
     as ⟨casts, hcasts, hmcasts⟩
   step with InteractionManaMenu.game_refines g ha hac as ⟨mana, hmana⟩
   have hmb : mana.length ≤ 40 := by
@@ -89,11 +90,12 @@ noncomputable def menu (g : Game) : List Action :=
         change lands.val.length ≤ 40
         rw [hlands]
         exact (InteractionLandMenu.menu_bound _ _ _).trans hh
-      apply WP.spec_mono (finish_order g lands hb hc ha hac hh hhand landbound)
+      apply WP.spec_mono (finish_order g lands hb hc ha hac hh hhand landbound
+        (fun a ha => land_safe g _ _ _ a (by simpa only [hlands] using ha)))
       intro r hr
       simpa [menu, allowed, hlands] using hr
     · simp only [allowed, ↓reduceIte]
-      apply WP.spec_mono (finish_order g (alloc.vec.Vec.new Action) hb hc ha hac hh hhand (by simp))
+      apply WP.spec_mono (finish_order g (alloc.vec.Vec.new Action) hb hc ha hac hh hhand (by simp) (by simp [alloc.vec.Vec.new]))
       intro r hr
       simpa [menu, allowed, alloc.vec.Vec.new] using hr
 

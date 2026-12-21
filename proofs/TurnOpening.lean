@@ -7,7 +7,7 @@ open Opening OpeningRound OpeningInvariant OpeningTransition
 theorem from_opening {decks g} (h : OpeningInvariant.Inv decks g) :
     TurnPreserve.Inv (fun p => deckWhite (decks (finPlayer p))) g :=
   ⟨DeploymentInvariant.from_opening h,
-    TurnPreserve.opening_budget (DeploymentInvariant.from_opening h) h.turn⟩
+    TurnPreserve.opening_budget (DeploymentInvariant.from_opening h) h.turn,SpellBoardTypes.opening _ g h⟩
 
 theorem declaration {decks g} (h : OpeningInvariant.Inv decks g) (hp : g.phase = .Mulligan) (m : Bool)
     (hl : m = true → (get g.mulligans (actorFin g.actor)).val < 7) :

@@ -12,7 +12,7 @@ open Mana Deployment
 IDs are retained in the game state but contribute no mana capacity. -/
 def ready (board : List Permanent) : Nat := (board.filter available).length
 
-def land (p : Permanent) : Bool := p.card.val == 0 || p.card.val == 7 || p.card.val == 19
+def land (p : Permanent) : Bool := p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37
 
 def lands (board : List Permanent) : Nat := (board.filter land).length
 
@@ -98,12 +98,12 @@ theorem marked {a b damage} (h : CombatResolution.Marked a b damage) :
     lands b.board.val = lands a.board.val ∧ ready b.board.val = ready a.board.val := by
   constructor
   · apply lands_flags
-    have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent => p.card == 0 || p.card == 7 || p.card == 19)) h.board
+    have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent => p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37)) h.board
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
   · apply ready_flags
     have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent =>
-      (p.card == 0 || p.card == 7 || p.card == 19) && !p.tapped)) h.board
+      (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped)) h.board
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
 
@@ -113,7 +113,7 @@ theorem lands_survivors (board : List Permanent) (dt : Array Bool 80#usize) : la
   apply List.filter_congr
   intro p hp
   simp only [land,AdvancedDeaths.dead]
-  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 <;> simp [hl]
+  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [hl]
 
 theorem ready_survivors (board : List Permanent) (dt : Array Bool 80#usize) : ready (AdvancedDeaths.survivors dt board) = ready board := by
   simp only [ready,AdvancedDeaths.survivors,List.filter_filter]
@@ -121,7 +121,7 @@ theorem ready_survivors (board : List Permanent) (dt : Array Bool 80#usize) : re
   apply List.filter_congr
   intro p hp
   simp only [available,AdvancedDeaths.dead]
-  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 <;> simp [hl]
+  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [hl]
 
 /-- State-based creature deaths cannot remove or tap a basic land. -/
 theorem killed {a b dt} (h : CombatResolution.Killed a b dt) :
@@ -206,7 +206,8 @@ def boardAt (g : Game) (p : Player) := (TurnCleanup.seatAt g p).board.val
 theorem land_deployed {g i after} (h : DeploymentAPI.Effect g i true [] after)
     (hl : (DeploymentAPI.seat g).hand.val[i.val]!.val = 0 ∨
       (DeploymentAPI.seat g).hand.val[i.val]!.val = 7 ∨
-      (DeploymentAPI.seat g).hand.val[i.val]!.val = 19) (p : Player) :
+      (DeploymentAPI.seat g).hand.val[i.val]!.val = 19 ∨
+      (DeploymentAPI.seat g).hand.val[i.val]!.val = 37) (p : Player) :
     lands (boardAt after p) = lands (boardAt g p) + (if p = g.actor then 1 else 0) ∧
     ready (boardAt after p) = ready (boardAt g p) + (if p = g.actor then 1 else 0) := by
   unfold boardAt
@@ -218,8 +219,8 @@ theorem land_deployed {g i after} (h : DeploymentAPI.Effect g i true [] after)
       unfold TurnCleanup.seatAt InteractionCleanup.seatAt; rw [DeploymentAPI.seat_at]
     rw [hb]
     have hland : land (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) = true := by
-      change ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 7 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 19) = true
-      rcases hl with hl | hl | hl <;> simp only [hl] <;> decide
+      change ((DeploymentAPI.seat g).hand.val[i.val]!.val == 0 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 7 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 19 || (DeploymentAPI.seat g).hand.val[i.val]!.val == 37) = true
+      rcases hl with hl | hl | hl | hl <;> simp only [hl] <;> decide
     have havail : available (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) = true := by
       change (_ && !false) = true
       change (land (DeploymentAPI.entry g (DeploymentAPI.seat g).hand.val[i.val]!) && !false) = true
@@ -308,13 +309,13 @@ theorem land_step {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player
   have selected : (DeploymentAPI.seat g).hand.val[i.val]! = card := by
     apply List.getElem!_of_getElem?
     simpa [DeploymentAPI.seat_at] using lookup
-  have supported : card.val < 37 := domain.hand_cards card (List.mem_of_getElem? lookup)
-  have is_land : card.val = 0 ∨ card.val = 7 ∨ card.val = 19 := by
-    have finite : ∃ n : Fin 37, card = Usize.ofNat n.val (by scalar_tac) := by
+  have supported : card.val < 46 := domain.hand_cards card (List.mem_of_getElem? lookup)
+  have is_land : card.val = 0 ∨ card.val = 7 ∨ card.val = 19 ∨ card.val = 37 := by
+    have finite : ∃ n : Fin 46, card = Usize.ofNat n.val (by scalar_tac) := by
       exact ⟨⟨card.val,supported⟩,by scalar_tac⟩
     obtain ⟨n,equal⟩ := finite
     rw [equal] at land ⊢
-    fin_cases n <;> simp_all [InteractionLandMenu.land,Mana.facts,cards.CATALOG]
+    fin_cases n <;> simp_all [InteractionLandMenu.land,Mana.facts,Mana.catalog,cards.CATALOG]
   have effect : DeploymentAPI.Effect g i true [] r.2 := step.1.2.2 accepted
   have counts := land_deployed effect (by simpa only [selected] using is_land) p
   have mana : InteractionResources.pool r.2 p = InteractionResources.pool g p := by
@@ -339,9 +340,9 @@ theorem attacked {decks g id after} (h : CombatInvariant.Inv decks g)
   obtain ⟨n,q,board,combat,hn,hnq,hqid,hboard,hcombat,rfl⟩ := he
   have hqa : q = a := CombatInvariant.board_id_unique h g.actor q a
     (by simpa using List.mem_of_getElem? hnq) (by simpa using ham) (hqid.trans haid.symm)
-  have hf : available {q with tapped := !Keywords.vigilance q.card.val} = available q := by
+  have hf : available {q with tapped := !(SpellCharacteristics.grants (Keywords.characteristics q.card.val) q.temporary.grants).vigilance} = available q := by
     subst q
-    have hl : (a.card.val == 0 || a.card.val == 7 || a.card.val == 19) = false := by
+    have hl : (a.card.val == 0 || a.card.val == 7 || a.card.val == 19 || a.card.val == 37) = false := by
       simpa only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, not_or, and_assoc] using hal
     simp only [available,hl,Bool.false_and]
   have hb : lands board.val = lands (DeploymentAPI.seat g).board.val ∧

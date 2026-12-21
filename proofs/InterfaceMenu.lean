@@ -7,9 +7,9 @@ namespace InterfaceMenu
 
 /-- The phase rules, independently specified by the opening, deployment,
     combat and cleanup models. List order is part of the interface contract. -/
-def Menu (g : Game) (actions : List Action) : Prop :=
+noncomputable def Menu (g : Game) (actions : List Action) : Prop :=
   if g.outcome.isSome then actions = [] else
-  if g.priority_point.isSome then actions = InteractionGameOrder.priority g else
+  if g.priority_point.isSome then actions = SpellGameMenu.priority g else
   match g.phase with
   | .Mulligan => actions = if (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7
       then [.Keep, .Mulligan, .Concede] else [.Keep, .Concede]
@@ -32,17 +32,22 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
     have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
       intro p
       simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
-    have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 34 := by
+    have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 46 := by
       intro player p hp
       exact ((h.valid.1 player).2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
     cases point : g.priority_point with
     | some window =>
       simp only [Game.legal_actions,ho,point,core.option.Option.is_some,
         Option.isSome_none,Option.isSome_some,Bool.false_eq_true,↓reduceIte]
-      apply WP.spec_mono (InteractionGameOrder.priority_actions_order g
+      apply WP.spec_mono (SpellGameMenu.priority_order g
         (by intro i; fin_cases i; exact boards .one; exact boards .two)
         (by intro i; fin_cases i; exact cards .one; exact cards .two)
-        (boards (TwoDeck.player g.actor)) (cards (TwoDeck.player g.actor))
+        (by intro i p hp q hq same
+            fin_cases i
+            · exact CombatInvariant.board_id_unique h .One p q hp hq same
+            · exact CombatInvariant.board_id_unique h .Two p q hp hq same)
+        (by simpa only [InteractionInventory.actor_seat] using boards (TwoDeck.player g.actor))
+        (by simpa only [InteractionInventory.actor_seat] using cards (TwoDeck.player g.actor))
         (by cases ha : g.actor <;> simpa [InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,ha] using hh)
         (by intro c hc; exact DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
               (List.mem_map.mpr ⟨c,by cases ha : g.actor <;> simpa [InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,ha] using hc,rfl⟩)))

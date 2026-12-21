@@ -80,7 +80,7 @@ def AfterPools (g r : Game) : Prop :=
   apply InteractionPass.advances (waiting g) actions (AfterPools g) live menu member rfl rfl empty
   intro pool zero
   have base : CombatInvariant.Inv decks {g with mana := Array.repeat 2#usize pool} :=
-    ⟨h.valid, h.budget, h.clock⟩
+    ⟨h.valid, h.budget, h.clock, SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
   apply WP.spec_mono (after_blockers base phase point protocol)
   intro r hr
   obtain ⟨initial, snapshot, frame, transition, clock⟩ := hr

@@ -19,7 +19,7 @@ theorem cast_frame {g r i payment targets} (effect : CastEffect g i payment targ
     Game.apply g g.actor action ⦃ r => Frame g r.2 ⦄ := by
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
-  rcases (menu action).mp member with land | cast | mana | pass | concede
+  rcases menu action member with land | cast | mana | pass | concede
   · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
     obtain ⟨point,main⟩ := sorcery_phase land.1
     have domain := DeploymentInvariant.domain h.toInv main point live

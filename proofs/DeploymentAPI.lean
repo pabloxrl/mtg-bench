@@ -22,31 +22,33 @@ structure Domain (g : Game) : Prop where
   outcome : g.outcome = none
   holder : g.priority.holder = g.actor
   hand_bound : (seat g).hand.length ≤ 40
-  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 37
+  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 46
   board_bound : (seat g).board.length ≤ 40
-  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 34
+  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 46
   boards : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40
-  cards : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34
+  cards : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46
   stack_bound : g.stack.length ≤ 80
+  unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
+    ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q
 
 @[step] theorem domain_menu (g : Game) (h : Domain g) :
     Game.legal_actions g ⦃ r => r.val = menu g ⦄ := by
-  apply main_menu g h.outcome h.phase h.point h.boards h.cards
+  apply main_menu g h.outcome h.phase h.point h.boards h.cards h.unique
   · simpa using h.board_bound
   · simpa using h.board_cards
   · simpa using h.hand_bound
   · simpa using h.hand_cards
 
 theorem domain_membership (g : Game) (h : Domain g) :
-    ∀ a, a ∈ menu g ↔ InteractionMainMenu.Member g a := by
-  apply DeploymentMenus.membership g h.outcome h.phase h.point h.boards h.cards
+    ∀ a, a ∈ menu g ↔ InteractionMainMenu.Member g a ∧ SpellActionFilter.legal g a = true := by
+  apply DeploymentMenus.membership g h.outcome h.phase h.point h.boards h.cards h.unique
   · simpa using h.board_bound
   · simpa using h.board_cards
   · simpa using h.hand_bound
   · simpa using h.hand_cards
 
 def entry (g : Game) (c : cards.Card) : Permanent :=
-  { id := g.next_id, card := c, tapped := false, sick := true, damage := 0#u16 }
+  { id := g.next_id, card := c, tapped := false, sick := true, damage := 0#u16, temporary := spells.Temporary.NONE }
 
 /-- Immediate deployment is reserved for land plays; casting uses CastEffect. -/
 def Effect (g : Game) (i : Usize) (land : Bool) (ids : List Nat) (g' : Game) : Prop :=
@@ -95,11 +97,11 @@ theorem cast_creature (g : Game) (h : Domain g) (i : Usize) (payment : interacti
   have cost : (InteractionActivation.seat g).hand.val[i.val]! = (InteractionActivation.seat g).hand.val[i.val]'hi := by
     simp only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g h)
-  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 37 := by
+  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 46 := by
     apply h.hand_cards
     simpa using List.getElem_mem hi
   apply WP.spec_mono (InteractionCasting.creature_cast g i payment next actions h.outcome h.holder actual
-    (by simpa [order] using hm) (by simpa using h.hand_bound) hi card h.stack_bound (by simpa only [cost] using paid))
+    (by simpa [order] using hm) (by simpa using h.hand_bound) hi (by omega) h.stack_bound (by simpa only [cost] using paid))
   rintro ⟨result,r⟩ ⟨ok,hand,stack,hh,hs,frame⟩
   refine ⟨ok,hand,stack,next,?_,?_,?_,?_⟩
   · simpa using paid
@@ -112,16 +114,16 @@ theorem cast_targeted (g : Game) (h : Domain g) (i : Usize) (payment : interacti
     (hm : Action.CastTargeted i payment targets ∈ menu g) :
     Game.apply g g.actor (.CastTargeted i payment targets) ⦃ r => r.1 = .Ok () ∧ CastEffect g i payment targets r.2 ⦄ := by
   have selected := (targeted_mem g i payment targets (domain_membership g h)).mp hm
-  obtain ⟨hi,eligible,payable,first,second,ability,announced⟩ := InteractionCastSelection.targeted _ _ _ _ _ i payment targets selected
+  obtain ⟨hi,eligible,payable,two,announced⟩ := InteractionCastSelection.targeted _ _ _ _ _ i payment targets selected.1
   obtain ⟨next,paid⟩ := InteractionCastSelection.payment _ payment _ payable
   have cost : (InteractionActivation.seat g).hand.val[i.val]! = (InteractionActivation.seat g).hand.val[i.val]'hi := by
     simp only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g h)
-  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 37 := by
+  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 46 := by
     apply h.hand_cards
     simpa using List.getElem_mem hi
   apply WP.spec_mono (InteractionCasting.targeted_cast g i payment next targets actions h.outcome h.holder actual
-    (by simpa [order] using hm) (by simpa using h.hand_bound) hi card h.stack_bound (by simpa only [cost] using paid))
+    (by simpa [order] using hm) (by simpa using h.hand_bound) hi (by omega) h.stack_bound (by simpa only [cost] using paid))
   rintro ⟨result,r⟩ ⟨ok,hand,stack,hh,hs,frame⟩
   refine ⟨ok,hand,stack,next,?_,?_,?_,?_⟩
   · simpa using paid
@@ -170,7 +172,7 @@ theorem invalid_index (g : Game) (h : Domain g) (i : Usize)
   · apply illegal_unchanged g h
     intro member
     have selected := (targeted_mem g i payment targets (domain_membership g h)).mp member
-    have bound := (InteractionCastSelection.targeted _ _ _ _ _ i payment targets selected).1
+    have bound := (InteractionCastSelection.targeted _ _ _ _ _ i payment targets selected.1).1
     simp only [activation_seat] at bound
     change (seat g).hand.val.length ≤ i.val at hi
     omega

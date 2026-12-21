@@ -10,7 +10,7 @@ theorem pending_witness {g i} (h : CombatPending.Domain g) (hn : CombatPending.N
     ∃ c ∈ (TwoDeck.abstract g).combat, c.blockers ≠ [] ∧
       ∃ a ∈ ((TwoDeck.abstract g).seats (TwoDeck.abstract g).active).board,
         a.id = c.attacker ∧ TwoDeck.dealsDamage (TwoDeck.abstract g) a = true ∧
-          c.assignedPlayer + c.assigned.sum < TwoDeck.power a.card :=
+          c.assignedPlayer + c.assigned.sum < TwoDeck.combatPower a :=
   AdvancedPendingWitness.witness ((CombatPending.next_equiv h (some i)).mp hn)
 
 theorem ready_game_valid {decks g i} (h : Inv decks g)
@@ -20,7 +20,7 @@ theorem ready_game_valid {decks g i} (h : Inv decks g)
   have hd := (domain h).phase_actor .Damage g.active
   have hw := pending_witness hd.toDomain hn
   have he : TwoDeck.abstract (AdvancedGameDomain.prepare g) = CombatState.ready (TwoDeck.abstract g) := rfl
-  refine ⟨?_,h.budget,?_⟩
+  refine ⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
   · rw [he]
     apply CombatState.ready_valid h.valid (Or.inl (by simp [TwoDeck.abstract,TwoDeck.phase,hp]))
       (by simp [TwoDeck.abstract,point]) (by simpa [TwoDeck.abstract] using ho)

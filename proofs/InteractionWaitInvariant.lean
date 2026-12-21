@@ -48,6 +48,7 @@ theorem preserves_state {decks g} (h : DeploymentInvariant.Inv decks g)
     · simp [TwoDeck.abstract,live]
   · simpa only [abstract_waiting,waiting,DeploymentState.Budget,DeploymentState.used] using h.budget
   · simpa only [abstract_waiting,waiting,TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance] using h.clock
+  · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
 
 /-- The first pass also preserves the pending draw budget. -/
 theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
@@ -56,7 +57,7 @@ theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
     TurnPreserve.Inv decks {g with
       actor := InteractionPriority.other g.actor,
       priority := {g.priority with holder := InteractionPriority.other g.actor, passed := true}} := by
-  refine ⟨preserves_state h.toInv phase priority live,?_⟩
+  refine ⟨preserves_state h.toInv phase priority live,?_,SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   simpa only [abstract_waiting,waiting,TurnState.DrawBudget] using h.draws
 
 set_option maxHeartbeats 1000000 in
@@ -84,7 +85,7 @@ theorem pass_member (g : Game) (live : g.outcome = none)
   | some window =>
     simp only [point,Option.isSome_some,↓reduceIte] at menu
     rw [menu]
-    simp [InteractionGameOrder.priority]
+    simp [SpellGameMenu.priority]
   | none =>
     have hp : g.phase = .Main1 ∨ g.phase = .Main2 := by
       simpa [InteractionInvariant.HasPriority,point] using priority
@@ -92,7 +93,7 @@ theorem pass_member (g : Game) (live : g.outcome = none)
     all_goals
       simp only [point,Option.isSome_none,Bool.false_eq_true,↓reduceIte,hp] at menu
       rw [menu]
-      simp [DeploymentMenus.menu,InteractionMainOrder.menu]
+      simp [DeploymentMenus.menu,SpellMainMenu.menu]
 
 @[step] theorem passes {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)

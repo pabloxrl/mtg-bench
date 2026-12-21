@@ -10,7 +10,7 @@ theorem witness {g : Game} {i : Usize} (hn : Next g (some i)) :
     ∃ c ∈ (TwoDeck.abstract g).combat, c.blockers ≠ [] ∧
       ∃ a ∈ ((TwoDeck.abstract g).seats (TwoDeck.abstract g).active).board,
         a.id = c.attacker ∧ TwoDeck.dealsDamage (TwoDeck.abstract g) a = true ∧
-          c.assignedPlayer + c.assigned.sum < TwoDeck.power a.card := by
+          c.assignedPlayer + c.assigned.sum < TwoDeck.combatPower a := by
   obtain ⟨hi,c,hc,hpend,_⟩ := hn
   unfold pending at hpend
   cases hf : (board g g.active).val.find? (fun p => p.id == c.attacker) with

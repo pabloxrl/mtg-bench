@@ -11,15 +11,22 @@ theorem priority_concede {decks g} (h : Inv decks g) (ho : g.outcome = none)
   have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
     intro p
     simpa [TwoDeck.abstract,TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
-  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 34 := by
+  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 46 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
-  apply WP.spec_mono (InteractionPriorityMenu.legal g ho priority
+  apply WP.spec_mono (SpellLegalMenu.legal g ho priority
     (fun i => by fin_cases i; exact boards .one; exact boards .two)
     (fun i => by fin_cases i; exact cards .one; exact cards .two)
-    (boards _) (cards _) ?_ ?_)
+    (by intro i p hp q hq same
+        fin_cases i
+        · exact CombatInvariant.board_id_unique h .One p q hp hq same
+        · exact CombatInvariant.board_id_unique h .Two p q hp hq same)
+    (by simpa only [InteractionInventory.actor_seat] using boards (TwoDeck.player g.actor))
+    (by simpa only [InteractionInventory.actor_seat] using cards (TwoDeck.player g.actor)) ?_ ?_)
   · intro r hr
-    exact (hr.2 _).mpr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
+    rw [hr.2]
+    simp [SpellLegalMenu.menu,SpellGameMenu.priority,SpellMainMenu.menu]
+    split <;> simp
   · simpa [TwoDeck.abstract,TwoDeck.seat,DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
   · intro c member
@@ -78,7 +85,7 @@ theorem concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
 
 theorem concession_valid {decks g} (h : Inv decks g) (ho : g.outcome = none) :
     Inv decks {g with outcome := some {winner := Foundation.other g.actor, reason := .Concession}} := by
-  refine ⟨?_,h.budget,h.clock⟩
+  refine ⟨?_,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
   have hv := h.valid
   unfold TwoDeck.Valid at hv ⊢
   rcases hv with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21,h22,h23,h24⟩

@@ -100,3 +100,18 @@ class PriorityTraceTests(unittest.TestCase):
                          {'type': 'Outcome', 'winner': None, 'reason': 'Life'})
         with self.assertRaises(ValueError):
             parse_debug('Some(One, Two)')
+
+    def test_spell_fixture_complete_trace_retains_draw_and_targeted_casts(self):
+        run = subprocess.run(['cargo', 'run', '--quiet', '--locked', '-p', 'mtg-engine',
+                              '--example', 'reference_trace', '--', '3', 'spells_internal', 'spells_internal', 'spell-effects'],
+                             cwd=ROOT, text=True, capture_output=True, check=True)
+        states, actions = read_trace(run.stdout)
+        scenario = compile_trace('spells-mirror', states, actions)
+        validate(scenario)
+        self.assertEqual(len(scenario['actions']), len(actions))
+        self.assertEqual(len(scenario['checkpoints']), len(states))
+        self.assertIsNotNone(scenario['checkpoints'][-1]['outcome'])
+        cast_names = {scenario['cards'][a['card']] for a in scenario['actions']
+                      if a['kind'] in ('CastPaid', 'CastTargeted')}
+        self.assertTrue(cast_names & {'Divination', 'Concentrate'})
+        self.assertTrue(cast_names & {'Giant Growth', 'Titanic Growth', 'Jump', 'Mighty Leap'})

@@ -111,7 +111,11 @@ public final class ForgeAdapter {
                 Map<String,Object> permanent = new LinkedHashMap<>();
                 permanent.put("id",stable(c)); permanent.put("card",c.getName());
                 permanent.put("tapped",c.isTapped()); permanent.put("summoning_sick",c.isFirstTurnControlled());
-                permanent.put("damage",c.getDamage()); board.add(permanent);
+                permanent.put("damage",c.getDamage());
+                if (scenario.has("observe_effective") && scenario.get("observe_effective").getAsBoolean() && c.isCreature()) permanent.put("effective",Map.of(
+                    "power",c.getNetPower(),"toughness",c.getNetToughness(),
+                    "flying",c.hasKeyword(forge.game.keyword.Keyword.FLYING)));
+                board.add(permanent);
             }
             seat.put("board",board); seats.add(seat);
         }

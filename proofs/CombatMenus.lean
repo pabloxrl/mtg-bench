@@ -10,7 +10,7 @@ open Mana
 
 /-- The attack declaration menu is precisely the eligible board subsequence. -/
 def eligible (cs : List Combat) (p : Permanent) : Bool :=
-  !(p.card.val == 0 || p.card.val == 7 || p.card.val == 19) && !p.tapped && (!p.sick || Keywords.haste p.card.val) &&
+  !(p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) && !p.tapped && (!p.sick || (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).haste) &&
     !decide (p.id ∈ cs.map Combat.attacker)
 
 def attacks (cs : List Combat) (board : List Permanent) : List Action :=
@@ -27,7 +27,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
 
 @[step] theorem attack_loop (g : Game) (seat : Seat) (hcombat : g.combat.length ≤ 40)
     (hb : seat.board.length ≤ 40)
-    (hc : ∀ p ∈ seat.board.val, p.card.val < 34) :
+    (hc : ∀ p ∈ seat.board.val, p.card.val < 46) :
     Game.decision_actions_loop4 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = attacks g.combat.val seat.board.val ⦄ := by
@@ -47,16 +47,16 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
     · have hidx : i.val < seat.board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
-      have hcard : p.card.val < 34 := hc p (by rw [hp]; exact List.getElem_mem _)
-      rw [land_refines p.card hcard]
+      have hcard : p.card.val < 46 := hc p (by rw [hp]; exact List.getElem_mem _)
+      rw [catalog_land_refines p.card hcard]
       simp only [bind_ok]
       split_ifs with hland htapped
-      all_goals try (rw [Keywords.characteristics_refines p.card hcard, bind_ok, Keywords.control_refines]; simp only [Keywords.characteristics, bind_ok]; split_ifs)
+      all_goals try (rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card hcard), bind_ok, Keywords.control_refines]; simp only [Keywords.characteristics, bind_ok]; split_ifs)
       all_goals try (step with AttackEligibility.used as ⟨used, hu⟩; simp only [hu]; split_ifs)
       all_goals step
       all_goals try step
       all_goals
-        simp_all [attacks_take_succ, eligible]
+        simp_all [attacks_take_succ, eligible, Keywords.characteristics]
       all_goals scalar_tac
     · simp only [hlt, ↓reduceIte, WP.spec_ok]
       have hend : i.val = seat.board.length := by scalar_tac
@@ -67,7 +67,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
     (hp : g.phase = .Attack) (point : g.priority_point = none) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-      p.card.val < 34) :
+      p.card.val < 46) :
     Game.legal_actions g ⦃ r =>
       r.val = attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishAttacks, .Concede] ⦄ := by
@@ -90,8 +90,8 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
 
 theorem attack_mem (cs : List Combat) (board : List Permanent) (id : U8) :
     Action.Attack id ∈ attacks cs board ↔
-      ∃ p ∈ board, p.id = id ∧ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) ∧
-        p.tapped = false ∧ (p.sick = false ∨ Keywords.haste p.card.val = true) ∧
+      ∃ p ∈ board, p.id = id ∧ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧
+        p.tapped = false ∧ (p.sick = false ∨ (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).haste = true) ∧
         p.id ∉ cs.map Combat.attacker := by
   simp only [attacks, List.mem_map, List.mem_filter, Action.Attack.injEq]
   simp [eligible, and_assoc, and_left_comm, and_comm]
@@ -159,32 +159,32 @@ theorem attack_mem (cs : List Combat) (board : List Permanent) (id : U8) :
       simp [hn]
   · simp
 
-def targets (ab : List Permanent) (card : cards.Card) (cs : List Combat) : List Combat :=
-  cs.filter (fun c => FlyingLegality.allowed ab card c.attacker)
+def targets (ab : List Permanent) (blocker : Permanent) (cs : List Combat) : List Combat :=
+  cs.filter (fun c => FlyingLegality.allowed ab blocker c.attacker)
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 200000 in
 @[step] theorem block_targets (g : Game) (d : FlyingLegality.Domain g)
-    (a : alloc.vec.Vec Action) (id : U8) (card : cards.Card) (hcard : card.val < 34)
+    (a : alloc.vec.Vec Action) (blocker : Permanent) (hcard : blocker.card.val < 46)
     (hc : g.combat.length ≤ 40) (ha : a.length ≤ 1600) :
     Game.decision_actions_loop5_loop0 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
-      a id card 0#usize
+      a blocker.id blocker.card blocker.tapped blocker.sick blocker.damage blocker.temporary 0#usize
       ⦃ r => r.val = a.val ++ (targets
-        (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val card g.combat.val).map
-          (fun c => .Block id c.attacker) ⦄ := by
+        (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val blocker g.combat.val).map
+          (fun c => .Block blocker.id c.attacker) ⦄ := by
   let ab := (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val
   unfold Game.decision_actions_loop5_loop0
   apply loop.spec_decr_nat
     (fun x => g.combat.length - x.2.val)
     (fun x => x.2.val ≤ g.combat.length ∧
-      x.1.val = a.val ++ (targets ab card (g.combat.val.take x.2.val)).map (fun c => .Block id c.attacker))
+      x.1.val = a.val ++ (targets ab blocker (g.combat.val.take x.2.val)).map (fun c => .Block blocker.id c.attacker))
   · rintro ⟨actions, i⟩ ⟨hi, he⟩
     dsimp only at hi he
     have hl : actions.length ≤ a.length + i.val := by
       change actions.val.length ≤ a.val.length + i.val
       rw [he, List.length_append, List.length_map]
-      have := List.length_filter_le (fun c => FlyingLegality.allowed ab card c.attacker) (g.combat.val.take i.val)
+      have := List.length_filter_le (fun c => FlyingLegality.allowed ab blocker c.attacker) (g.combat.val.take i.val)
       have := List.length_take_le i.val g.combat.val
       unfold targets
       omega
@@ -195,7 +195,7 @@ set_option maxHeartbeats 200000 in
       step as ⟨c, hlookup⟩
       have hm : c ∈ g.combat.val := by rw [hlookup]; exact List.getElem_mem _
       have domain : FlyingLegality.Domain {g with phase := .Block} := ⟨d.bound, d.cards, d.unique, d.attackers⟩
-      step with FlyingLegality.refines {g with phase := .Block} domain card hcard c hm as ⟨allowed, hal⟩
+      step with FlyingLegality.refines {g with phase := .Block} domain blocker hcard c hm as ⟨allowed, hal⟩
       simp only [hal]
       unfold add_block_action
       split_ifs with hallowed
@@ -218,10 +218,10 @@ set_option maxHeartbeats 200000 in
 
 /-- Sickness is deliberately absent from blocker eligibility. -/
 def blockChoices (ab : List Permanent) (cs : List Combat) (p : Permanent) : List Action :=
-  if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 then []
+  if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 then []
   else if p.tapped then []
   else if ∃ c ∈ cs, p.id ∈ c.blockers.val then []
-  else (targets ab p.card cs).map (fun c => .Block p.id c.attacker)
+  else (targets ab p cs).map (fun c => .Block p.id c.attacker)
 
 def blocks (ab : List Permanent) (cs : List Combat) (board : List Permanent) : List Action :=
   board.flatMap (blockChoices ab cs)
@@ -250,7 +250,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
 
 @[step] theorem block_loop (g : Game) (d : FlyingLegality.Domain g) (seat : Seat)
     (hb : seat.board.length ≤ 40) (hc : g.combat.length ≤ 40)
-    (hcards : ∀ p ∈ seat.board.val, p.card.val < 34) :
+    (hcards : ∀ p ∈ seat.board.val, p.card.val < 46) :
     Game.decision_actions_loop5 g.seats g.active g.actor g.turn g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize
@@ -276,12 +276,12 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
       simp only [clone_permanent, bind_ok]
-      have hcard : p.card.val < 34 := hcards p (by rw [hp]; exact List.getElem_mem _)
-      rw [land_refines p.card hcard]
+      have hcard : p.card.val < 46 := hcards p (by rw [hp]; exact List.getElem_mem _)
+      rw [catalog_land_refines p.card hcard]
       simp only [bind_ok]
       split_ifs with hland htapped
       all_goals try (step with blocker_used as ⟨used, hu⟩; simp only [hu]; split_ifs)
-      all_goals try (step with block_targets g d actions p.id p.card hcard hc hl)
+      all_goals try (step with block_targets g d actions p hcard hc hl)
       all_goals step
       all_goals simp_all [blocks_take_succ, blockChoices]
       all_goals scalar_tac
@@ -294,7 +294,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
     (hp : g.phase = .Block) (point : g.priority_point = none) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-      p.card.val < 34) :
+      p.card.val < 46) :
     Game.legal_actions g ⦃ r =>
       r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishBlocks, .Concede] ⦄ := by
@@ -319,8 +319,8 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
 
 theorem block_mem (ab : List Permanent) (cs : List Combat) (board : List Permanent) (blocker attacker : U8) :
     Action.Block blocker attacker ∈ blocks ab cs board ↔
-      (∃ p ∈ board, p.id = blocker ∧ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) ∧
-        p.tapped = false ∧ FlyingLegality.allowed ab p.card attacker = true) ∧ (∀ c ∈ cs, blocker ∉ c.blockers.val) ∧
+      (∃ p ∈ board, p.id = blocker ∧ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧
+        p.tapped = false ∧ FlyingLegality.allowed ab p attacker = true) ∧ (∀ c ∈ cs, blocker ∉ c.blockers.val) ∧
       ∃ c ∈ cs, c.attacker = attacker := by
   simp only [blocks, List.mem_flatMap]
   constructor

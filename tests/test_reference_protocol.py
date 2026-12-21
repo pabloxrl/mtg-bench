@@ -44,3 +44,44 @@ class ProtocolTests(unittest.TestCase):
         self.scenario['life'] = [19, 20]
         with self.assertRaises(ValueError):
             validate(self.scenario)
+
+    def spell_fixture(self):
+        import json
+        from references.scenario import REVIEW, SOURCE
+        reviewed = json.loads(REVIEW.read_text())
+        names = {r['oracle_id']: r['gameplay']['name']
+                 for r in json.loads(SOURCE.read_text())['cards']}
+        recipe = reviewed['decks']['spells_internal']
+        pile = [names[r['oracle_id']] for r in recipe for _ in range(r['count'])]
+        for player in range(2):
+            for cid, name in zip(self.scenario['libraries'][player], pile):
+                self.scenario['cards'][cid] = name
+        self.scenario['version'] = 2
+        return {name: cid for cid, name in self.scenario['cards'].items() if cid.startswith('p0')}
+
+    def test_spell_fixture_requires_priority_protocol(self):
+        self.spell_fixture()
+        validate(self.scenario)
+        self.scenario['version'] = 1
+        with self.assertRaisesRegex(ValueError, 'Unsupported deck'):
+            validate(self.scenario)
+
+    def test_temporary_and_destroy_spells_require_creature_targets(self):
+        ids = self.spell_fixture()
+        for name in ('Plummet', 'Vengeance', 'Giant Growth', 'Titanic Growth', 'Jump', 'Mighty Leap'):
+            self.scenario['actions'] = [dict(kind='CastTargeted', player=0,
+                card=ids[name], payment=[0]*6, targets=[dict(card=ids['Grizzly Bears'])])]
+            validate(self.scenario)
+            self.scenario['actions'][0]['targets'] = [dict(player=1)]
+            with self.assertRaisesRegex(ValueError, 'creature target'):
+                validate(self.scenario)
+
+    def test_draw_spells_have_no_announced_target(self):
+        ids = self.spell_fixture()
+        for name in ('Divination', 'Concentrate'):
+            self.scenario['actions'] = [dict(kind='CastPaid', player=0,
+                card=ids[name], payment=[0]*6, targets=[])]
+            validate(self.scenario)
+            self.scenario['actions'][0]['targets'] = [dict(player=0)]
+            with self.assertRaisesRegex(ValueError, 'Target arity'):
+                validate(self.scenario)

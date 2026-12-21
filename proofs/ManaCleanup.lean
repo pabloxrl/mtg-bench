@@ -10,21 +10,26 @@ structure Seats (s t : Seat) : Prop where
   library : s.library = t.library
   graveyard : s.graveyard = t.graveyard
   board : Equivalent s.board.val t.board.val
+  colors : ManaColorResources.Equivalent s.board.val t.board.val
 
 theorem seats {g h} (e : Same g h) (p : Player) : Seats (TurnCleanup.seatAt g p) (TurnCleanup.seatAt h p) :=
-  ⟨e.life p,e.hand p,e.library p,e.graveyard p,e.boards p⟩
+  ⟨e.life p,e.hand p,e.library p,e.graveyard p,e.boards p,e.colors p⟩
 
 theorem cleared {s t a b} (e : Seats s t) (ha : TurnCleanup.Cleared s a) (hb : TurnCleanup.Cleared t b) : Seats a b := by
   refine ⟨ha.life.trans (e.life.trans hb.life.symm),ha.hand.trans (e.hand.trans hb.hand.symm),
-    ha.library.trans (e.library.trans hb.library.symm),ha.graveyard.trans (e.graveyard.trans hb.graveyard.symm),?_⟩
-  rw [ha.board,hb.board]
-  exact cleared_equal e.board
+    ha.library.trans (e.library.trans hb.library.symm),ha.graveyard.trans (e.graveyard.trans hb.graveyard.symm),?_,?_⟩
+  · rw [ha.board,hb.board]
+    exact cleared_equal e.board
+  · rw [ha.board,hb.board]
+    exact ManaColorObservation.cleared e.colors
 
 theorem readied {s t a b} (e : Seats s t) (ha : TurnCleanup.Readied s a) (hb : TurnCleanup.Readied t b) : Seats a b := by
   refine ⟨ha.life.trans (e.life.trans hb.life.symm),ha.hand.trans (e.hand.trans hb.hand.symm),
-    ha.library.trans (e.library.trans hb.library.symm),ha.graveyard.trans (e.graveyard.trans hb.graveyard.symm),?_⟩
-  rw [ha.board,hb.board]
-  exact untapped_equal e.board
+    ha.library.trans (e.library.trans hb.library.symm),ha.graveyard.trans (e.graveyard.trans hb.graveyard.symm),?_,?_⟩
+  · rw [ha.board,hb.board]
+    exact untapped_equal e.board
+  · rw [ha.board,hb.board]
+    exact ManaColorObservation.readied e.board.1
 
 theorem updated {g h : Game} (e : Same g h) {s0 s1 t0 t1 n m : Seat}
     (h0 : Seats s0 t0) (h1 : Seats s1 t1) (hn : Seats n m) (p : Player) :
@@ -76,6 +81,7 @@ theorem outputs {g h} (e : Same g h) {s0 s1 t0 t1 n m turn turn' outcome outcome
   · intro p; exact (hs p).library
   · intro p; exact (hs p).graveyard
   · intro p; exact (hs p).board
+  · intro p; exact (hs p).colors
   · exact e.first_step
   · exact e.early
   · rfl

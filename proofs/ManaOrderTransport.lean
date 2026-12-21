@@ -5,7 +5,7 @@ namespace ManaOrderTransport
 open ManaObservation ManaOrder
 
 theorem refl (g : Game) : State g g := by
-  constructor <;> first | rfl | intro p; rfl | intro p; exact ⟨rfl,Nat.le_refl _⟩
+  constructor <;> first | rfl | intro p; rfl | intro p; exact ⟨rfl,Nat.le_refl _⟩ | intro p; exact ⟨Nat.le_refl _,fun _ => Nat.le_refl _⟩
 
 /-- Deployment transports equivalent source states when their selected payment
 boards are equivalent. All non-board fields and ordered zones are exact. -/
@@ -35,6 +35,16 @@ theorem deployment {g h i land a b ga hb} (e : State g h)
       exact congrArg (· ++ [permanent (DeploymentAPI.entry h (DeploymentAPI.seat h).hand.val[i.val]!)]) he.1
     · rw [hba,hbb,ManaGame.ready_append,ManaGame.ready_append,hentry]
       exact Nat.add_le_add_right he.2 _
+  have colors_before : ManaColorOrder.Covers (DeploymentAPI.seat g).board.val
+      (DeploymentAPI.seat h).board.val := by
+    have colors := e.colors g.actor
+    have actor := e.actor
+    cases ga : g.actor <;> cases hb : h.actor <;>
+      simp_all [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+        DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player]
+  have colors_after : ManaColorOrder.Covers ba.val bb.val := by
+    rw [hba,hbb,hentry]
+    exact ManaColorOrder.append colors_before _
   constructor
   · exact e.actor
   · exact e.active
@@ -62,6 +72,7 @@ theorem deployment {g h i land a b ga hb} (e : State g h)
     have hlib := e.library p
     have hgrave := e.graveyard p
     have hb := e.boards p
+    have colors := e.colors p
     have ha := e.actor
     cases hgactor : g.actor <;> cases hhactor : h.actor <;> cases p <;>
       simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,

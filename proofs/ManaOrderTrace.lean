@@ -1,4 +1,6 @@
+import ManaBisim
 import ManaOrderPriorityTransport
+import ManaOrderSourceChoices
 import DecisionTrace
 
 open Aeneas Aeneas.Std mtg_engine
@@ -58,7 +60,7 @@ theorem effects {decks decks' g h a ga hb} (e : State g h)
     simpa only [Deployment.tapped_nil] using ManaOrderTransport.seat_boards e
   | CastPaid i payment => exact ManaOrderCastTransport.cast e ha hb'
   | CastTargeted i payment targets => exact ManaOrderCastTransport.cast e ha hb'
-  | Pass => exact ManaOrderBoundary.pass e ha hb'
+  | Pass => exact ManaOrderBoundary.pass e hg.state.toInv hh.state.toInv ha hb'
   | Attack attacker =>
     obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed hg.state.toInv
       (a := .Attack attacker) trivial hm ham
@@ -100,31 +102,38 @@ theorem step {decks decks' g h} (e : State g h)
   intro ok
   obtain ⟨live,actor,actions,menu,member⟩ := hs.1.1.mp ok
   obtain ⟨right,actual,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh.state.toInv)
-  have inclusion := menu_transport e hg.state.toInv menu specified
-  have offered := inclusion (List.mem_map.mpr ⟨a,member,rfl⟩)
-  obtain ⟨other,offered,labels⟩ := List.mem_map.mp offered
-  obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p other)
-  have success := ht.1.1.mpr ⟨by simpa only [e.outcome] using live,
-    actor.trans e.actor,right.val,specified,offered⟩
-  refine ⟨other,rb.2,labels.symm,?_,?_,ht.2⟩
-  · rw [hrb]; cases rb; simp_all
-  · by_cases nonmana : ManaTransport.NonMana a
-    · have eqAction := ManaTransport.action_equal nonmana labels.symm
-      subst other
-      by_cases opening : Opening a
+  by_cases nonmana : ManaTransport.NonMana a
+  · have inclusion := menu_transport e hg.state.toInv menu specified
+    have offered := inclusion (List.mem_map.mpr ⟨a,member,rfl⟩)
+    obtain ⟨other,offered,labels⟩ := List.mem_map.mp offered
+    have eqAction := ManaTransport.action_equal nonmana labels.symm
+    subst other
+    obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p a)
+    have success := ht.1.1.mpr ⟨by simpa only [e.outcome] using live,
+      actor.trans e.actor,right.val,specified,offered⟩
+    refine ⟨a,rb.2,rfl,?_,?_,ht.2⟩
+    · rw [hrb]; cases rb; simp_all
+    · by_cases opening : Opening a
       · have games := opening_eq e hg (opening_phase hg.state.toInv menu member opening) live
         subst h
         have same := Result.ok_injective (hra.symm.trans hrb)
         rw [same]
         exact ManaOrderTransport.refl _
       · exact effects e hg hh actions menu member opening nonmana (hs.1.2.2 ok) (ht.1.2.2 success)
-    · have mana : ∃ id, a = .ActivateMana id := by
-        simpa only [ManaTransport.NonMana,not_forall,not_not] using nonmana
-      obtain ⟨id,rfl⟩ := mana
-      have shape : ∃ source, other = .ActivateMana source := by
-        cases other <;> simp_all [InteractionDecisionProjection.decision]
-      obtain ⟨source,rfl⟩ := shape
-      exact ManaOrderSourceTransport.activation hg.state.toInv e (hs.1.2.2 ok) (ht.1.2.2 success)
+  · have mana : ∃ id, a = .ActivateMana id := by
+      simpa only [ManaTransport.NonMana,not_forall,not_not] using nonmana
+    obtain ⟨id,rfl⟩ := mana
+    have priority := InteractionTiming.choice_priority (a := .ActivateMana id) trivial menu member
+    have priority' : InteractionInvariant.HasPriority h := by
+      simpa only [InteractionInvariant.HasPriority,e.priority_point,e.phase] using priority
+    obtain ⟨source,offered,matching⟩ := ManaOrderSourceChoices.corresponding e hg.state.toInv hh.state.toInv
+      (by simpa only [e.outcome] using live) priority' specified (hs.1.2.2 ok)
+    obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p (.ActivateMana source))
+    have success := ht.1.1.mpr ⟨by simpa only [e.outcome] using live,
+      actor.trans e.actor,right.val,specified,offered⟩
+    refine ⟨.ActivateMana source,rb.2,rfl,?_,?_,ht.2⟩
+    · rw [hrb]; cases rb; simp_all
+    · exact ManaOrderSourceTransport.activation hg.state.toInv e matching (hs.1.2.2 ok) (ht.1.2.2 success)
 
 /-- Every successful continuation in the smaller-ready-budget state has a
 concrete corresponding typed log in the larger-budget state. Payments, targets,

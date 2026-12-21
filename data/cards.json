@@ -331,5 +331,86 @@
     "oracle_text": "Arc Trail deals 2 damage to any target and 1 damage to any other target.",
     "type_line": "Sorcery",
     "scryfall_uri": "https://scryfall.com/card/pca/39/arc-trail?utm_source=api"
+  },
+  {
+    "name": "Island",
+    "mana_cost": "",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "({T}: Add {U}.)",
+    "type_line": "Basic Land \u2014 Island",
+    "scryfall_uri": "https://scryfall.com/card/mdd/294/island?utm_source=api"
+  },
+  {
+    "name": "Divination",
+    "mana_cost": "{2}{U}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Draw two cards.",
+    "type_line": "Sorcery",
+    "scryfall_uri": "https://scryfall.com/card/m19/51/divination?utm_source=api"
+  },
+  {
+    "name": "Concentrate",
+    "mana_cost": "{2}{U}{U}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Draw three cards.",
+    "type_line": "Sorcery",
+    "scryfall_uri": "https://scryfall.com/card/j25/301/concentrate?utm_source=api"
+  },
+  {
+    "name": "Plummet",
+    "mana_cost": "{1}{G}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Destroy target creature with flying.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/mid/193/plummet?utm_source=api"
+  },
+  {
+    "name": "Vengeance",
+    "mana_cost": "{3}{W}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Destroy target tapped creature.",
+    "type_line": "Sorcery",
+    "scryfall_uri": "https://scryfall.com/card/9ed/S2/vengeance?utm_source=api"
+  },
+  {
+    "name": "Giant Growth",
+    "mana_cost": "{G}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Target creature gets +3/+3 until end of turn.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/msh/167/giant-growth?utm_source=api"
+  },
+  {
+    "name": "Titanic Growth",
+    "mana_cost": "{1}{G}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Target creature gets +4/+4 until end of turn.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/woe/191/titanic-growth?utm_source=api"
+  },
+  {
+    "name": "Jump",
+    "mana_cost": "{U}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Target creature gains flying until end of turn.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/m10/59/jump?utm_source=api"
+  },
+  {
+    "name": "Mighty Leap",
+    "mana_cost": "{1}{W}",
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Target creature gets +2/+2 and gains flying until end of turn.",
+    "type_line": "Instant",
+    "scryfall_uri": "https://scryfall.com/card/clu/66/mighty-leap?utm_source=api"
   }
 ]

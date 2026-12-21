@@ -45,6 +45,7 @@ fn constructors_reject_missing_or_changed_definitions() {
         VENOM_FIXTURE_DECK,
         RAPTOR_FIXTURE_DECK,
         STACK_FIXTURE_DECK,
+        crate::cards::SPELL_FIXTURE_DECK,
     ];
     assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
     let last_required = decks.iter().flatten().map(|card| card.0).max().unwrap();

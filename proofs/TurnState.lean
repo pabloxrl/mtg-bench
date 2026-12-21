@@ -47,12 +47,16 @@ theorem next_valid {decks s} (h : Valid decks s)
     split_ifs <;> simp_all [other] <;> omega
   all_goals simp_all [next]
 
-/-- Clearing damage and untapping alter flags only; drawing moves the last
+/-- Cleanup expires temporary changes and clears damage; drawing moves the last
     library card into the hand and preserves the exact multiset. -/
-def clear (p : Permanent) : Permanent := {p with damage := 0}
+def clear (p : Permanent) : Permanent :=
+  {p with
+    damage := 0, temporaryPower := 0, temporaryToughness := 0,
+    temporaryGrants := ⟨false, false, false, false, false, false, false, false, false⟩}
 def ready (p : Permanent) : Permanent := {p with tapped := false, sick := false}
 
-theorem clear_seat {white s} (h : seatValid white s) :
+theorem clear_seat {white s} (h : seatValid white s)
+    (allowed : ∀ p ∈ s.board, land p.card ∨ 0 < toughness p.card) :
     seatValid white {s with board := s.board.map clear} := by
   have hc : (s.board.map clear).map Permanent.card = s.board.map Permanent.card := by simp [List.map_map,clear]
   refine ⟨?_,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2.1,by simpa using h.2.2.2.2.2.1,?_⟩
@@ -60,8 +64,10 @@ theorem clear_seat {white s} (h : seatValid white s) :
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
     have hv := h.2.2.2.2.2.2 q hq
-    have ht := positive_toughness ⟨q.card,hv.1⟩
-    exact ⟨hv.1,by simp [clear],ht⟩
+    refine ⟨hv.1,by simp [clear],?_⟩
+    rcases allowed q hq with hl | ht
+    · exact Or.inl hl
+    · exact Or.inr (by simp only [clear,effectiveToughness]; omega)
 
 theorem ready_seat {white s} (h : seatValid white s) :
     seatValid white {s with board := s.board.map ready} := by

@@ -7,6 +7,7 @@ import Composition
 open Aeneas Aeneas.Std mtg_engine
 
 namespace ManaTrace
+noncomputable section
 
 /-- Observable resource events. Land identities, taps and floating mana are
 hidden by this projection; this is not equality of public Game observations. -/
@@ -120,10 +121,10 @@ theorem language (l r : Nat) (es : List Event) :
 
 /-- Connect the resource cost to the actual extracted payment decision for a
 monocolored supported board, without assuming that payment succeeds. -/
-theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 37)
+theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 46)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
-      p.card.val < 34)
+      p.card.val < 46)
     (hm : ManaChoices.Monocolor
       (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (Mana.facts c).color) :
     Game.legacy_payment g c ⦃ result => result.isSome = true ↔
@@ -159,32 +160,31 @@ def ready (g : Game) : Nat :=
 def cost (c : cards.Card) : Nat :=
   (Mana.facts c).colored.val + (Mana.facts c).generic.val
 
-/-- The returned extracted payment decision is equivalent to existence of an
-explicit activation/spending trace. The specification allows arbitrary extra
-activations; it does not demand that clients choose canonical land identities. -/
+/-- The legacy selector requires both enough matching colored sources and an
+explicit total-resource activation/spending trace. The color condition remains
+observable in this contract; total mana alone does not imply mixed-color payment. -/
 def Payment (g : Game) (c : cards.Card) (result : Option (alloc.vec.Vec Usize)) : Prop :=
-  result.isSome = true ↔ ∃ t, Expanded ⟨ready g,ready g,0⟩ [.spend (cost c)] t
+  result.isSome = true ↔
+    (Mana.facts c).colored.val ≤
+      (Mana.scanned (Mana.matchingAt
+        (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (Mana.facts c).color)
+        (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length).length ∧
+    ∃ t, Expanded ⟨ready g,ready g,0⟩ [.spend (cost c)] t
 
-/-- The legacy source-selection adapter examines the active player's board;
-    it is not the live deciding player's explicit pool-payment transition. -/
+/-- Actual extraction checks colored and total resources for every supported
+    deck, including the mixed-color spell fixture. -/
 theorem payment_trace {decks g} (h : DeploymentInvariant.Inv decks g)
     (c : cards.Card) (hc : c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).hand.val) :
     Game.legacy_payment g c ⦃ r => Payment g c r ⦄ := by
   have seat := h.valid.1 (TwoDeck.player g.active)
-  have card : c.val < 37 := DeploymentState.hand_supported seat (List.mem_map.mpr ⟨c,hc,rfl⟩)
-  have hcolor : (Mana.facts c).color = TwoDeck.deckColor (decks (TwoDeck.player g.active)) := by
-    apply DeploymentInvariant.deck_color
-    apply seat.1.mem_iff.mp
-    simp only [TwoDeck.abstract,TwoDeck.allCards,TwoDeck.seat,List.mem_append,List.mem_map]
-    aesop
-  apply WP.spec_mono (payment_budget g c card
+  have card : c.val < 46 := DeploymentState.hand_supported seat (List.mem_map.mpr ⟨c,hc,rfl⟩)
+  apply WP.spec_mono (Mana.payment_checked g c card
     (by simpa [TwoDeck.abstract,TwoDeck.seat] using seat.2.2.2.2.2.1)
-    (by intro p member; exact (seat.2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,member,rfl⟩)).1)
-    (by rw [hcolor]; exact DeploymentInvariant.monocolor h))
+    (by intro p member; exact (seat.2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,member,rfl⟩)).1))
   intro result hr
   unfold Payment
   rw [language,single_spend]
-  exact hr
+  exact hr.1
 
 /-- No monocolor, card-bound or successful-payment premise is supplied per move:
 all come from the extracted constructor and preserved history invariant. -/
@@ -197,4 +197,5 @@ theorem initialized_payment (seed : U64) (decks : Array cards.Deck 2#usize)
   rintro g ⟨initial,hi,history,h⟩ c hc
   exact payment_trace h.state.toInv c hc
 
+end
 end ManaTrace

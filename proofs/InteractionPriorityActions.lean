@@ -15,7 +15,9 @@ theorem cast_kind {hand pool timing targets count action}
   all_goals
     simp [InteractionSpellCastMenu.casts,InteractionTargetMenu.choices,
       InteractionTargetMenu.seconds] at member
-  all_goals split at member <;> simp_all
+  all_goals try (split at member)
+  all_goals try (split_ifs at member)
+  all_goals simp_all [InteractionTargetMenu.choices,InteractionTargetMenu.seconds]
 
 theorem sorcery_phase {g} (h : InteractionGameCastMenu.sorcery g = true) :
     g.priority_point = none ∧ (g.phase = .Main1 ∨ g.phase = .Main2) := by
@@ -34,7 +36,7 @@ theorem sorcery_phase {g} (h : InteractionGameCastMenu.sorcery g = true) :
     Game.apply g g.actor action ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ⦄ := by
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
-  rcases (menu action).mp member with land | cast | mana | pass | concede
+  rcases menu action member with land | cast | mana | pass | concede
   · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
     obtain ⟨point,main⟩ := sorcery_phase land.1
     have domain := DeploymentInvariant.domain h.toInv main point live

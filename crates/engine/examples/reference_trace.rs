@@ -1,6 +1,26 @@
 //! Privileged full-state trace producer for differential tests, never a policy interface.
 use mtg_engine::{bot, Action, Deck, Game, Phase, Target, Targets};
 
+fn emit_state(game: &Game) {
+    let observation = game.observe(game.actor());
+    let effective: Vec<String> = observation
+        .boards
+        .iter()
+        .flatten()
+        .filter(|p| !p.card.is_land())
+        .map(|p| {
+            format!(
+                "Effective {{ id: {}, power: {}, toughness: {}, flying: {} }}",
+                p.id,
+                p.power(),
+                p.toughness(),
+                p.keywords().flying
+            )
+        })
+        .collect();
+    println!("state\t{game:?}\t[{}]", effective.join(", "));
+}
+
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !(3..=4).contains(&args.len()) {
@@ -14,6 +34,8 @@ fn run() -> Result<(), String> {
     let deck = |name: &str| {
         if name == "stack_internal" {
             Ok(Deck::StackFixture)
+        } else if name == "spells_internal" {
+            Ok(Deck::SpellFixture)
         } else {
             Deck::parse(name)
         }
@@ -29,6 +51,7 @@ fn run() -> Result<(), String> {
         "probes",
         "combat-probes",
         "stack-targets",
+        "spell-effects",
     ]
     .contains(&strategy)
     {
@@ -37,8 +60,8 @@ fn run() -> Result<(), String> {
     let mut game = Game::new(seed, decks);
     let mut probed = [false; 2];
     let mut combat_probed = [false; 2];
-    println!("mtg-bench-debug-trace-v1");
-    println!("state\t{game:?}");
+    println!("mtg-bench-debug-trace-v2");
+    emit_state(&game);
     for _ in 0..10000 {
         if game.outcome().is_some() {
             println!("complete");
@@ -63,7 +86,7 @@ fn run() -> Result<(), String> {
                         return Err("rejection probe was accepted or changed state".into());
                     }
                     println!("action\t{actor:?}\tRejected({rejected:?})");
-                    println!("state\t{game:?}");
+                    emit_state(&game);
                     probed[slot] = true;
                 }
             }
@@ -111,7 +134,7 @@ fn run() -> Result<(), String> {
                     return Err("combat rejection probe was accepted or changed state".into());
                 }
                 println!("action\t{actor:?}\tRejected({rejected:?})");
-                println!("state\t{game:?}");
+                emit_state(&game);
                 combat_probed[slot] = true;
             }
         }
@@ -205,10 +228,30 @@ fn run() -> Result<(), String> {
         } else {
             action
         };
+        // Audit all available creature-targeted instructions rather than relying
+        // on the teaching bot's player-damage preference.
+        let action = if strategy == "spell-effects" {
+            observation
+                .actions
+                .iter()
+                .find(|candidate| {
+                    matches!(
+                        candidate,
+                        Action::CastTargeted {
+                            targets: Targets::One(Target::Creature(_)),
+                            ..
+                        }
+                    )
+                })
+                .cloned()
+                .unwrap_or(action)
+        } else {
+            action
+        };
         println!("action\t{actor:?}\t{action:?}");
         game.apply(actor, action).map_err(|e| format!("{e:?}"))?;
         game.check_invariants().map_err(|e| format!("{e:?}"))?;
-        println!("state\t{game:?}");
+        emit_state(&game);
     }
     Err("trace truncated at 10000 actions; not a complete game".into())
 }

@@ -116,10 +116,28 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
       InteractionManaMenu.menu (InteractionActivation.pool h)
       (TwoDeck.atPlayer h.seats (TwoDeck.player h.actor)).board.val := by
     simp only [InteractionActivation.pool,e.mana,e.actor,hb]
+  have found : ∀ id, SpellTargets.found g id = SpellTargets.found h id := by
+    intro id
+    have b0 := hb .one
+    have b1 := hb .two
+    change g.seats[0].board = h.seats[0].board at b0
+    change g.seats[1].board = h.seats[1].board at b1
+    simp only [SpellTargets.found,b0,b1]
+  have targetLegal : ∀ filter target, SpellTargets.legal g filter target = SpellTargets.legal h filter target := by
+    intro filter target
+    cases target <;> simp only [SpellTargets.legal,found]
+  have targetChoices : ∀ choices targets, SpellTargets.choicesLegal g choices targets = SpellTargets.choicesLegal h choices targets := by
+    intro choices targets
+    cases choices <;> cases targets <;> simp only [SpellTargets.choicesLegal,targetLegal]
+  have filter : SpellActionFilter.legal g = SpellActionFilter.legal h := by
+    funext action
+    cases action <;> simp only [SpellActionFilter.legal,actorHand,targetChoices]
   have main : DeploymentMenus.menu g = DeploymentMenus.menu h := by
-    simp only [DeploymentMenus.menu,InteractionMainOrder.menu,timing,actorHand,e.land,casts,mana]
-  have priority : InteractionGameOrder.priority g = InteractionGameOrder.priority h := by
-    simp only [InteractionGameOrder.priority,mana,casts]
+    simp only [DeploymentMenus.menu,SpellMainMenu.menu,timing,actorHand,e.land,casts,mana,filter]
+  have priority : SpellGameMenu.priority g = SpellGameMenu.priority h := by
+    have mana' := mana
+    simp only [InteractionInventory.actor_seat] at mana'
+    simp only [SpellGameMenu.priority,mana',casts,filter]
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
     simp only [CombatPending.Pending,CombatPending.attackPower,CombatPending.board,AdvancedParticipation.eligible,e.first_step,e.early,e.active,hb]

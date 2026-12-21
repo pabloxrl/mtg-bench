@@ -81,14 +81,16 @@ public final class XMageAdapter {
         "basiclands.Mountain", "r.RagingGoblin", "g.GoblinChariot",
         "y.YouthfulKnight", "t.TundraWolves", "f.FencingAce", "r.RidgetopRaptor",
         "s.StampedingRhino", "c.ChargingMonstrosaur", "s.SedgeScorpion", "m.MossViper",
-        "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk", "s.Shock", "l.LightningStrike", "a.ArcTrail"};
+        "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk", "s.Shock", "l.LightningStrike", "a.ArcTrail", "basiclands.Island", "d.Divination", "c.Concentrate",
+        "p.Plummet", "v.Vengeance", "g.GiantGrowth", "t.TitanicGrowth", "j.Jump", "m.MightyLeap"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
         "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider",
         "Mountain", "Raging Goblin", "Goblin Chariot",
         "Youthful Knight", "Tundra Wolves", "Fencing Ace", "Ridgetop Raptor",
         "Stampeding Rhino", "Charging Monstrosaur", "Sedge Scorpion", "Moss Viper",
-        "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk", "Shock", "Lightning Strike", "Arc Trail"};
+        "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk", "Shock", "Lightning Strike", "Arc Trail", "Island", "Divination", "Concentrate", "Plummet", "Vengeance",
+        "Giant Growth", "Titanic Growth", "Jump", "Mighty Leap"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");
@@ -128,6 +130,9 @@ public final class XMageAdapter {
                 card.put("tapped", permanent.isTapped());
                 card.put("summoning_sick", !permanent.wasControlledFromStartOfControllerTurn());
                 card.put("damage", permanent.getDamage());
+                if (scenario.has("observe_effective") && scenario.get("observe_effective").getAsBoolean() && permanent.isCreature(game)) card.put("effective",Map.of(
+                    "power",permanent.getPower().getValue(),"toughness",permanent.getToughness().getValue(),
+                    "flying",permanent.getAbilities().containsKey(mage.abilities.keyword.FlyingAbility.getInstance().getId())));
                 board.add(card);
             }
             seat.put("board", board);
@@ -169,7 +174,12 @@ public final class XMageAdapter {
         ControlledPlayer(int seat) {
             super("p" + seat, RangeOfInfluence.ONE); this.seat = seat;
             setUserData(mage.players.net.UserData.getDefaultUserDataView());
-            // Automatic spending from the monocolored pool; playMana below still relays exact land IDs.
+            // Explicit scenarios relay native mana-pool clicks one unit at a time.
+            // Legacy scenarios still activate the prescribed land identities.
+            if (explicitPriority()) {
+                getUserData().setManaPoolAutomatic(false);
+                getManaPool().setAutoPayment(false);
+            }
         }
         // XMage snapshots players. Deep-copy the actual serializable engine state;
         // harness schedule/identity maps are static and not game-rule state.
@@ -221,6 +231,7 @@ public final class XMageAdapter {
             return super.chooseTarget(outcome,target,source,game);
         }
         int targetIndex;
+        List<Integer> explicitPoolBefore;
         boolean explicitChoice(Game game) {
             if (++callbacks>100000) throw new IllegalStateException("Priority callback limit");
             // Native engines omit the declaration callback when no attacker is eligible.
@@ -253,6 +264,9 @@ public final class XMageAdapter {
                     if (abilities.size()!=1) throw new UnsupportedOperationException("Ambiguous mana ability");
                     accepted=activateAbility(abilities.get(0),game); break;
                 case "CastPaid": case "CastTargeted":
+                    explicitPoolBefore=pool;
+                    getManaPool().setAutoPayment(false);
+                    getManaPool().lockManaType();
                     accepted=cast(card.getSpellAbility(),game,false,null);
                     if (accepted) {
                         List<Integer> remaining=manaPool(game.getPlayer(getId()));
@@ -322,7 +336,24 @@ public final class XMageAdapter {
             return false;
         }
         @Override public boolean playMana(Ability ability, ManaCost unpaid, String prompt, Game game) {
-            if (explicitPriority()) return false; // Only the already activated pool may pay.
+            if (explicitPriority()) {
+                if (explicitPoolBefore==null) return false;
+                JsonArray prescribed=next().getAsJsonArray("payment");
+                List<Integer> remaining=manaPool(this);
+                ManaType[] types={ManaType.WHITE,ManaType.BLUE,ManaType.BLACK,
+                    ManaType.RED,ManaType.GREEN,ManaType.COLORLESS};
+                // Satisfy native colored costs first; then relay the prescribed
+                // generic allocation. XMage pays and locks each clicked unit.
+                for (int pass=0;pass<2;pass++) for (int color=0;color<types.length;color++) {
+                    int spent=explicitPoolBefore.get(color)-remaining.get(color);
+                    if (remaining.get(color)>0 && spent<prescribed.get(color).getAsInt()
+                            && (pass==1 || unpaid.getMana().get(types[color])>0)) {
+                        getManaPool().unlockManaType(types[color]);
+                        return true;
+                    }
+                }
+                return false; // No unannounced activation or payment is allowed.
+            }
             for (JsonElement id : next().getAsJsonArray("payment")) {
                 Permanent land = game.getPermanent(ids.get(id.getAsString()));
                 if (!land.isTapped()) {

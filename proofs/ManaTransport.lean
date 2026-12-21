@@ -1,11 +1,12 @@
 import ManaCastTransport
+import ManaColorObservation
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaTransport
 open ManaObservation ManaView
 
 theorem refl (g : Game) : Same g g := by
-  constructor <;> first | rfl | intro p; rfl | intro p; exact ⟨rfl,rfl⟩
+  constructor <;> first | rfl | intro p; rfl | intro p; exact ⟨rfl,rfl⟩ | intro p; exact ⟨rfl,fun _ => rfl⟩
 
 /-- Deployment transports equivalent source states when their selected payment
 boards are equivalent. All non-board fields and ordered zones are exact. -/
@@ -34,6 +35,16 @@ theorem deployment {g h i land a b ga hb} (e : Same g h)
       simp only [board,List.map_append,hentry]
       exact congrArg (· ++ [permanent (DeploymentAPI.entry h (DeploymentAPI.seat h).hand.val[i.val]!)]) he.1
     · rw [hba,hbb,ManaGame.ready_append,ManaGame.ready_append,he.2,hentry]
+  have colors_before : ManaColorResources.Equivalent (DeploymentAPI.seat g).board.val
+      (DeploymentAPI.seat h).board.val := by
+    have colors := e.colors g.actor
+    have actor := e.actor
+    cases ga : g.actor <;> cases hb : h.actor <;>
+      simp_all [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+        DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player]
+  have colors_after : ManaColorResources.Equivalent ba.val bb.val := by
+    rw [hba,hbb,hentry]
+    exact ManaColorObservation.append colors_before _
   constructor
   · exact e.actor
   · exact e.active
@@ -61,6 +72,7 @@ theorem deployment {g h i land a b ga hb} (e : Same g h)
     have hlib := e.library p
     have hgrave := e.graveyard p
     have hb := e.boards p
+    have colors := e.colors p
     have ha := e.actor
     cases hgactor : g.actor <;> cases hhactor : h.actor <;> cases p <;>
       simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,TwoDeck.player,TwoDeck.atPlayer,

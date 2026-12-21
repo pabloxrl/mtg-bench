@@ -1,4 +1,4 @@
-import ManaViewState
+import ManaViewTargets
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaView
@@ -31,18 +31,19 @@ theorem casts_same {g h} (e : Same g h) : InteractionGameOrder.casts g = Interac
 
 /-- The actual actor's basic sources have their deck's single color even when
 that actor is responding during the other player's turn. -/
-theorem actor_monocolor {decks g} (h : DeploymentInvariant.Inv decks g) :
+theorem actor_monocolor {decks g} (h : DeploymentInvariant.Inv decks g)
+    (mono : DeploymentInvariant.Monochrome (decks (TwoDeck.player g.actor))) :
     ManaChoices.Monocolor (ManaGame.boardAt g g.actor) (TwoDeck.deckColor (decks (TwoDeck.player g.actor))) := by
-  apply DeploymentInvariant.seat_monocolor
+  apply DeploymentInvariant.seat_monocolor _ mono
   exact h.valid.1 (TwoDeck.player g.actor)
 
 def colorKind : cards.Color → Usize
-  | .White => 0#usize | .Red => 3#usize | .Green => 4#usize
+  | .White => 0#usize | .Blue => 1#usize | .Red => 3#usize | .Green => 4#usize
 
 theorem mono_kind {ps color} (h : ManaChoices.Monocolor ps color) :
     ∀ p ∈ ps, Mana.available p = true → InteractionManaMenu.kind p.card = colorKind color := by
   intro p member available
-  have land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 := by
+  have land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by
     simpa [Mana.available,Bool.and_eq_true,or_assoc] using (Bool.and_eq_true_iff.mp available).1
   unfold InteractionManaMenu.kind
   rw [h p member land]
@@ -54,28 +55,43 @@ legal choice rather than equating different raw menus. -/
 theorem mana_labels_same {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks g) :
     decisions (InteractionManaMenu.menu (InteractionActivation.pool g) (ManaGame.boardAt g g.actor)) =
       decisions (InteractionManaMenu.menu (InteractionActivation.pool h) (ManaGame.boardAt h h.actor)) := by
-  have mono := actor_monocolor hg
-  have other := monocolor_transport (e.boards g.actor) _ mono
-  rw [← e.actor]
-  rw [mana_labels,mana_labels,mana_count _ _ _ (mono_kind mono),mana_count _ _ _ (mono_kind other),
-    pool_same e,(e.boards g.actor).2]
+  rw [mana_labels,mana_labels,← e.actor,pool_same e]
+  rw [ManaColorResources.menus_equal (e.colors g.actor)]
+
+theorem filter_same {g h} (e : Same g h) : SpellActionFilter.legal g = SpellActionFilter.legal h := by
+  have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
+  funext action
+  cases action <;> simp only [SpellActionFilter.legal,hand,target_choices_equal e]
 
 theorem main_menu {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks g) :
     decisions (DeploymentMenus.menu g) = decisions (DeploymentMenus.menu h) := by
   have mana := mana_labels_same e hg
   have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
-  unfold DeploymentMenus.menu InteractionMainOrder.menu
+  unfold DeploymentMenus.menu SpellMainMenu.menu
   simp only [decisions,List.map_append]
-  rw [timing_same e,hand,e.land,casts_same e]
-  exact congrArg (fun xs => _ ++ _ ++ xs ++ _) mana
+  rw [timing_same e,hand,e.land,casts_same e,filter_same e]
+  exact congrArg (fun xs => _ ++ xs ++ _) mana
+
+theorem filter_mana (g : Game) (pool : interaction.ManaPool) (ps : List Permanent) :
+    (InteractionManaMenu.menu pool ps).filter (SpellActionFilter.legal g) = InteractionManaMenu.menu pool ps := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    unfold InteractionManaMenu.menu at ih ⊢
+    simp only [List.flatMap_cons,List.filter_append]
+    by_cases offered : InteractionManaMenu.available pool p <;>
+      simp [offered,List.filter_cons,List.filter_nil,SpellActionFilter.legal,ih]
 
 theorem priority_menu {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks g) :
-    decisions (InteractionGameOrder.priority g) = decisions (InteractionGameOrder.priority h) := by
+    decisions (SpellGameMenu.priority g) = decisions (SpellGameMenu.priority h) := by
   have mana := mana_labels_same e hg
-  unfold InteractionGameOrder.priority
+  unfold SpellGameMenu.priority
   simp only [decisions,List.map_append]
-  rw [casts_same e]
-  exact congrArg (fun xs => xs ++ _ ++ _) mana
+  rw [casts_same e,filter_same e]
+  simp only [List.filter_append,filter_mana,List.map_append]
+  have mana' := mana
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,InteractionInventory.actor_seat] at mana'
+  exact congrArg (fun xs => xs ++ _ ++ _) mana'
 
 theorem closed_menu_transport {g h} (e : Same g h)
     (point : g.priority_point = none) (not_priority : ¬InteractionInvariant.HasPriority g)
@@ -154,8 +170,8 @@ theorem menu_transport {decks g h left right} (e : Same g h)
     cases point : g.priority_point with
     | some window =>
       have other_point : h.priority_point = some window := e.priority_point.symm.trans point
-      have left_eq : left = InteractionGameOrder.priority g := by simpa [InterfaceMenu.Menu,outcome,point] using lm
-      have right_eq : right = InteractionGameOrder.priority h := by simpa [InterfaceMenu.Menu,other,other_point] using rm
+      have left_eq : left = SpellGameMenu.priority g := by simpa [InterfaceMenu.Menu,outcome,point] using lm
+      have right_eq : right = SpellGameMenu.priority h := by simpa [InterfaceMenu.Menu,other,other_point] using rm
       rw [left_eq,right_eq]
       exact priority_menu e hg
     | none =>

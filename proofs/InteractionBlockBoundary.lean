@@ -22,7 +22,8 @@ theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase = .Block) (point : g.priority_point = some .AfterBlockers)
     (live : g.outcome = none) (empty : g.stack.val = []) (pool : interaction.ManaPool) :
     TurnPreserve.Inv decks (canonical g pool) := by
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+    SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract_canonical]
     exact InteractionBlockBoundaryState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,phase])
       (by simp [TwoDeck.abstract,empty]) (by simp [TwoDeck.abstract,live])
@@ -49,11 +50,14 @@ theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
       ⦃ r => TurnPreserve.Inv decks r ⦄ := by
     apply WP.spec_mono (AdvancedFinish.after_blockers base.toInv rfl rfl rfl)
     rintro r ⟨initial,snapshot,frame,transition,clock⟩
-    refine ⟨AdvancedFinishInvariant.transition_valid base.toInv rfl rfl rfl live frame transition clock,?_⟩
-    apply TurnFrames.frame_budget h.draws live _ (by simp [point])
-    have result_frame := TurnFrames.advance_frame transition
-    rw [frame] at result_frame
-    exact result_frame
+    refine ⟨AdvancedFinishInvariant.transition_valid base.toInv rfl rfl rfl live frame transition clock,?_,?_⟩
+    · apply TurnFrames.frame_budget h.draws live _ (by simp [point])
+      have result_frame := TurnFrames.advance_frame transition
+      rw [frame] at result_frame
+      exact result_frame
+    · apply SpellBoardCombat.advance (g := initial) _ transition
+      rw [frame]
+      exact SpellBoardTypes.seats_eq _ _ h.permanents rfl
   simpa [canonical,InteractionCombatAdvance.opened,InteractionEndCombat.active h.toInv,phase,point] using checked
 
 end InteractionBlockBoundary

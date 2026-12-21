@@ -10,7 +10,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
     (hg : s.graveyard.length < 40) (grave : alloc.vec.Vec cards.Card)
     (he : grave.val = s.graveyard.val ++ [card]) :
     SeatDomain {s with graveyard := grave} := by
-  refine ⟨h.board, ?_, h.cards, h.ids, h.unique⟩
+  refine ⟨h.board, ?_, h.cards, h.ids, h.toughness, h.unique⟩
   change grave.val.length ≤ 40
   rw [he, List.length_append, List.length_singleton]
   change s.graveyard.val.length < 40 at hg
@@ -54,7 +54,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
   have domains : ∀ i : Fin 2, SeatDomain after.seats[i.val] := by
     intro i
     have d := ready i
-    exact ⟨d.bound, by have := graves i; omega, d.cards, d.ids, d.unique⟩
+    exact ⟨d.bound, by have := graves i; omega, d.cards, d.ids, d.toughness, d.unique⟩
   have big : 40 ≤ Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have capacity : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.length < Usize.max :=

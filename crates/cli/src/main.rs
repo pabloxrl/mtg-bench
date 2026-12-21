@@ -111,8 +111,8 @@ fn show(o: &Observation) {
                 "  #{} {} {}/{} · {}{} · {} damage",
                 p.id,
                 f.name,
-                f.power,
-                f.toughness,
+                p.power(),
+                p.toughness(),
                 if p.tapped { "tapped" } else { "untapped" },
                 if p.sick { ", summoning sick" } else { "" },
                 p.damage
@@ -142,6 +142,7 @@ fn show(o: &Observation) {
                     mtg_engine::Color::Green => "G",
                     mtg_engine::Color::White => "W",
                     mtg_engine::Color::Red => "R",
+                    mtg_engine::Color::Blue => "U",
                 };
                 format!(
                     "{} [cost {}{}, {}/{}]",
@@ -212,6 +213,7 @@ fn deck_name(deck: Deck) -> &'static str {
         Deck::VenomFixture => "venom",
         Deck::RaptorFixture => "raptor",
         Deck::StackFixture => "stack_internal",
+        Deck::SpellFixture => "spells_internal",
     }
 }
 fn list_decks() {

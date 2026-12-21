@@ -87,6 +87,25 @@ all targets illegal has no effects; a spell with some legal targets applies its
 corresponding effects only to those targets. State-based removals happen before
 priority returns, including removal of dead combat participants.
 
+The internal 40-card spell fixture adds Island, Divination, Concentrate, Plummet,
+Vengeance, Giant Growth, Titanic Growth, Jump and Mighty Leap. Divination and
+Concentrate share the controller-bound draw instruction with quantities two and
+three. Plummet and Vengeance share destruction with flying and tapped creature
+filters. Giant Growth, Titanic Growth and Mighty Leap share additive temporary
+stat changes; Jump and Mighty Leap grant flying. Shock, Lightning Strike and
+Arc Trail execute the same typed damage dispatcher with their individual target
+slots and quantities. A damage instruction marks a creature; destruction moves
+it to its owner's graveyard regardless of damage or toughness.
+
+The selected continuous-effect subset consists of ability grants in layer 6 and
+additive power/toughness changes in layer 7c. Grants combine by union and additions
+by sum, leaving immutable definitions unchanged. They expire during cleanup as
+marked damage is cleared. Setting or switching characteristics, removing abilities,
+copy effects, replacements and dependencies are outside this registry boundary.
+Drawing attempts each prescribed card in sequence; any failed draw remains a
+loss even after other draws succeeded. These runtime cases have focused and live
+reference regressions; expanded whole-game proof integration remains in progress.
+
 Declaration and damage-allocation actions are incremental API decisions owned
 by one player; they do not grant intermediate priority. Actual response windows
 separate attackers, blockers, first-strike damage and normal damage. Empty combat
@@ -94,8 +113,9 @@ skips blockers and damage. Legal-action masks and private observations are shown
 only to the deciding player. Bots and scripted CLI play make explicit legal
 choices for mana sources, payments, targets and passes.
 
-The formal source-choice comparison transports actual source IDs between
-otherwise equivalent states. It compares projected activation labels and full
+The source-choice comparison transports actual same-color source IDs between
+states with equal per-color ready budgets. The original monochrome guarantee
+is retained as an explicit corollary. It compares projected activation labels and full
 non-mana choices; it does not assert identical raw source-ID menus. Voluntary
 waste reduces future resource availability, so its successful continuations are
 compared by inclusion. Every instrumented trace retains all actual actions.

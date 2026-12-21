@@ -1,5 +1,6 @@
 import ManaActionTransport
 import ManaDeployment
+import ManaSourceChoices
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaBisim
@@ -30,16 +31,16 @@ theorem step {decks decks' g h} (e : Same g h)
       cases unit
       obtain ⟨live,actor,actions,menu,member⟩ := hs.1.1.mp outcome
       obtain ⟨right,actual,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh.state.toInv)
-      obtain ⟨other,offered,labels⟩ := InteractionDecisionProjection.offered
-        (menu_transport e hg.state.toInv menu specified) member
-      have shape : ∃ source, other = .ActivateMana source := by
-        cases other <;> simp_all [decision]
-      obtain ⟨source,rfl⟩ := shape
+      have priority := InteractionTiming.choice_priority (a := .ActivateMana id) trivial menu member
+      have priority' : InteractionInvariant.HasPriority h := by
+        simpa only [InteractionInvariant.HasPriority,e.priority_point,e.phase] using priority
+      obtain ⟨source,offered,matching⟩ := ManaSourceChoices.corresponding e hg.state.toInv hh.state.toInv
+        (by simpa only [e.outcome] using live) priority' specified (hs.1.2.2 outcome)
       obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p (.ActivateMana source))
       have success := ht.1.1.mpr ⟨by simpa only [e.outcome] using live,
         actor.trans e.actor,right.val,specified,offered⟩
       exact ⟨.ActivateMana source,rb,rfl,hrb,
-        ManaSourceTransport.activation hg.state.toInv e (hs.1.2.2 outcome) (ht.1.2.2 success),
+        ManaSourceTransport.activation hg.state.toInv e matching (hs.1.2.2 outcome) (ht.1.2.2 success),
         hs.2,ht.2,by simp only [outcome,success]⟩
     | Err error =>
       obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p (.ActivateMana 255#u8))
@@ -126,13 +127,38 @@ theorem payment_futures (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ g =>
       ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
         ∀ left right, Action.ActivateMana left ∈ actions.val → Action.ActivateMana right ∈ actions.val →
+          ManaSourceTransport.SourceMatch g left g right →
+          (do let a ← Game.apply g g.actor (.ActivateMana left)
+              let b ← Game.apply g g.actor (.ActivateMana right)
+              .ok (a,b)) ⦃ r => r.1.1 = .Ok () ∧ r.2.1 = .Ok () ∧
+                ∀ futureLog, FutureEquivalent r.1.2 r.2.2 futureLog ⦄ ⦄ := by
+  apply WP.spec_mono (Composition.initialized_history seed decks past)
+  rintro g ⟨initial,hi,history,h⟩ actions menu left right lm rm matching
+  apply WP.spec_mono (ManaDeployment.source_choices h actions menu left right lm rm matching)
+  rintro r ⟨leftOk,rightOk,same,leftDomain,rightDomain,menus,observations⟩
+  exact ⟨leftOk,rightOk,fun log => future same leftDomain rightDomain log⟩
+
+
+/-- The original all-source future guarantee remains valid for every original
+    monochrome deck composition and every prior runtime history. -/
+theorem payment_futures_monochrome (seed : U64) (decks : Array cards.Deck 2#usize)
+    (mono : ∀ p : Fin 2, DeploymentInvariant.Monochrome (OpeningRound.get decks p))
+    (past : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ g =>
+      ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
+        ∀ left right, Action.ActivateMana left ∈ actions.val → Action.ActivateMana right ∈ actions.val →
           (do let a ← Game.apply g g.actor (.ActivateMana left)
               let b ← Game.apply g g.actor (.ActivateMana right)
               .ok (a,b)) ⦃ r => r.1.1 = .Ok () ∧ r.2.1 = .Ok () ∧
                 ∀ futureLog, FutureEquivalent r.1.2 r.2.2 futureLog ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks past)
   rintro g ⟨initial,hi,history,h⟩ actions menu left right lm rm
-  apply WP.spec_mono (ManaDeployment.source_choices h actions menu left right lm rm)
+  have matching : ManaSourceTransport.SourceMatch g left g right := by
+    apply ManaSourceTransport.monochrome h.state.toInv
+    cases actor : g.actor
+    · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 0
+    · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 1
+  apply WP.spec_mono (ManaDeployment.source_choices h actions menu left right lm rm matching)
   rintro r ⟨leftOk,rightOk,same,leftDomain,rightDomain,menus,observations⟩
   exact ⟨leftOk,rightOk,fun log => future same leftDomain rightDomain log⟩
 

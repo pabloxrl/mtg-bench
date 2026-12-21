@@ -4,7 +4,7 @@ namespace DeploymentResolveState
 open TwoDeck DeploymentState
 
 def seat (s : Seat) (id card : Nat) : Seat :=
-  {s with board := s.board ++ [⟨id,card,false,true,0⟩]}
+  {s with board := s.board ++ [{id,card,tapped := false,sick := true,damage := 0,temporaryPower := 0,temporaryToughness := 0,temporaryGrants := ⟨false,false,false,false,false,false,false,false,false⟩}]}
 
 theorem seat_valid {deck s rest card} (h : seatValid deck s (rest ++ [card]))
     (id : Nat) (supported : card < 34) : seatValid deck (seat s id card) rest := by
@@ -23,7 +23,12 @@ theorem seat_valid {deck s rest card} (h : seatValid deck s (rest ++ [card]))
     simp only [seat,List.mem_append,List.mem_singleton] at member
     rcases member with member | rfl
     · exact h.2.2.2.2.2.2 p member
-    · exact ⟨supported,by simp,positive_toughness ⟨card,supported⟩⟩
+    · refine ⟨by change card < 46; omega,by simp,?_⟩
+      rcases positive_toughness ⟨card,supported⟩ with land | tough
+      · exact Or.inl land
+      · right
+        change (0 : Int) < (toughness card : Int) + 0
+        exact_mod_cast tough
 
 def resolve (s : State) (rest : List (Nat × Player)) (controller : Player) (card : Nat) : State :=
   {s with

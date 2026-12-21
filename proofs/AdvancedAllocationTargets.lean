@@ -145,12 +145,34 @@ theorem sum_map_bound {α : Type} (xs : List α) (f : α → Nat) (bound : Nat)
     simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.mul_add,Nat.mul_one]
     omega
 
-theorem assigned_bound {g} (h : CombatPending.Domain g) : assigned g ≤ 200 := by
-  have hb := sum_map_bound g.combat.val (fun c => c.assigned_player.val + total c.assigned.val) 5
+theorem assigned_bound {g} (h : CombatPending.Domain g) : assigned g ≤ 920 := by
+  have hb := sum_map_bound g.combat.val (fun c => c.assigned_player.val + total c.assigned.val) 23
     (fun c hc => (h.assignments c hc).2)
   have hl := h.combat_bound
   unfold assigned
   change g.combat.val.length ≤ 40 at hl
   omega
+
+/-- The full invariant gives the tighter whole-board bound even when a single
+    creature is pumped. Distinct attackers cannot spend one object's power twice. -/
+theorem assigned_reachable {decks g} (h : CombatInvariant.Inv decks g) : assigned g ≤ 200 := by
+  have domain := AdvancedGameDomain.resolution h
+  have sum_le (xs : List Combat)
+      (bound : ∀ c ∈ xs, c.assigned_player.val + total c.assigned.val ≤ AdvancedBudget.potential g g.active c.attacker) :
+      (xs.map (fun c => c.assigned_player.val + total c.assigned.val)).sum ≤
+        (xs.map (fun c => AdvancedBudget.potential g g.active c.attacker)).sum := by
+    induction xs with
+    | nil => simp
+    | cons c cs ih =>
+      have head := bound c (by simp)
+      have tail := ih (fun q hq => bound q (by simp [hq]))
+      simp only [List.map_cons,List.sum_cons]
+      omega
+  have first := sum_le g.combat.val (fun c hc => (domain.assignedPower c hc).2)
+  have second := SpellCombatLookupBudget.sum_bound (AdvancedSurvivors.board g g.active).val
+    (g.combat.val.map Combat.attacker) AdvancedBudget.effectivePower domain.attackers
+  have third := domain.powers g.active
+  simp only [List.map_map,Function.comp_def] at second
+  exact first.trans (second.trans third)
 
 end AdvancedAllocationTargets

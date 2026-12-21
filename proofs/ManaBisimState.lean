@@ -24,6 +24,7 @@ theorem symm {g h} (e : Same g h) : Same h g := by
   · intro p; exact (e.library p).symm
   · intro p; exact (e.graveyard p).symm
   · intro p; exact ⟨(e.boards p).1.symm,(e.boards p).2.symm⟩
+  · intro p; exact ⟨(e.colors p).1.symm,fun color => ((e.colors p).2 color).symm⟩
   · exact e.first_step.symm
   · exact e.early.symm
   · exact e.priority_point.symm

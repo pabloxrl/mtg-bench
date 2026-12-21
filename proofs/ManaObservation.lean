@@ -21,6 +21,14 @@ def board (ps : List Permanent) : List Permanent := ps.map permanent
 @[simp] theorem id (p : Permanent) : (permanent p).id = p.id := by
   unfold permanent; split <;> rfl
 
+@[simp] theorem temporary (p : Permanent) : (permanent p).temporary = p.temporary := by
+  unfold permanent; split <;> rfl
+
+@[simp] theorem combat_power (p : Permanent) :
+    TwoDeck.combatPower (TwoDeck.permanent (permanent p)) =
+      TwoDeck.combatPower (TwoDeck.permanent p) := by
+  simp [TwoDeck.combatPower,TwoDeck.permanent]
+
 /-- Tapping only eligible basic lands preserves every erased board field. -/
 theorem tapped_board (ps : List Permanent) (ids : List Nat)
     (hs : ∀ i ∈ ids, i < ps.length ∧ availableAt ps i = true) :
@@ -53,14 +61,14 @@ theorem choices {ps : List Permanent} {a b : List Nat}
 
 @[simp] theorem attack_eligible (cs : List Combat) (p : Permanent) : CombatMenus.eligible cs (permanent p) = CombatMenus.eligible cs p := by
   by_cases hl : land p = true
-  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 := by simpa [land, or_assoc] using hl
-    rcases hc with hc | hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc]
+  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by simpa [land, or_assoc] using hl
+    rcases hc with hc | hc | hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc]
   · simp [permanent,hl]
 
 @[simp] theorem block_choices (ab : List Permanent) (cs : List Combat) (p : Permanent) :
     CombatMenus.blockChoices ab cs (permanent p) = CombatMenus.blockChoices ab cs p := by
   by_cases hl : land p = true
-  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 := by simpa [land, or_assoc] using hl
+  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by simpa [land, or_assoc] using hl
     simp [permanent,hl,CombatMenus.blockChoices,hc]
   · simp [permanent,hl]
 
@@ -81,7 +89,7 @@ theorem combat_menus (ps : List Permanent) (ab : List Permanent) (cs : List Comb
     funext p
     exact block_choices ab cs p
 
-@[simp] theorem allowed_board (ps : List Permanent) (card : cards.Card) (id : U8) :
+@[simp] theorem allowed_board (ps : List Permanent) (card : Permanent) (id : U8) :
     FlyingLegality.allowed (board ps) card id = FlyingLegality.allowed ps card id := by
   simp only [FlyingLegality.allowed, board, List.any_map]
   congr 1
@@ -113,7 +121,7 @@ theorem menus {a b} (h : Equivalent a b) (ab : List Permanent) (cs : List Combat
   unfold permanent; split <;> rfl
 
 @[simp] theorem dead (dt : Array Bool 80#usize) (p : Permanent) : AdvancedDeaths.dead dt (permanent p) = AdvancedDeaths.dead dt p := by
-  simp only [AdvancedDeaths.dead,card,damage,id]
+  simp only [AdvancedDeaths.dead,card,damage,id,temporary]
 
 @[simp] theorem land_flag (p : Permanent) : land (permanent p) = land p := by
   simp only [land,card]
@@ -126,14 +134,14 @@ theorem same_lands {a b} (h : Equivalent a b) : lands a = lands b := by
   rw [← land_count a,← land_count b,h.1]
 
 def power (ps : List Permanent) (target : U8) : Nat :=
-  ((ps.find? (fun p => p.id == target)).map (fun p => TwoDeck.power p.card.val)).getD 0
+  ((ps.find? (fun p => p.id == target)).map (fun p => TwoDeck.combatPower (TwoDeck.permanent p))).getD 0
 
 theorem power_board (ps : List Permanent) (target : U8) : power (board ps) target = power ps target := by
   induction ps with
   | nil => rfl
   | cons p ps ih =>
     simp only [board,List.map_cons,power,List.find?_cons,id] at *
-    split <;> simp_all only [Option.map_some,Option.getD_some,card]
+    split <;> simp_all only [Option.map_some,Option.getD_some,combat_power]
 
 theorem power_equal {a b} (h : Equivalent a b) (target : U8) : power a target = power b target := by
   rw [← power_board a,← power_board b,h.1]
@@ -245,11 +253,11 @@ theorem payment {decks g} (h : DeploymentInvariant.Inv decks g)
     (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
     Game.legacy_payment g c ⦃ result => Payment g c result ⦄ := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  have card : c.val < 37 := DeploymentState.hand_supported sv
+  have card : c.val < 46 := DeploymentState.hand_supported sv
     (List.mem_map.mpr ⟨c, by simpa using hc, rfl⟩)
   have boards : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40 := by
     simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
-  have cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34 := by
+  have cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 46 := by
     intro p member
     exact ((h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.2 _
       (List.mem_map.mpr ⟨p,member,rfl⟩)).1

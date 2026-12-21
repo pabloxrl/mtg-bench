@@ -28,7 +28,7 @@ theorem priority_preserved {decks g initial resolved pruned} (h : CombatInvarian
     have hb := bounded p
     rw [frame] at hb
     exact hb
-  have afterData := AdvancedCombatData.effect hdata hd.toResolve effect bound hd.lands_outside
+  have afterData := AdvancedCombatData.effect hdata hd.toResolve effect bound hd.effective_toughness hd.lands_outside
   have data := AdvancedCombatData.pruned afterData ⟨frame,retained⟩
   have entries : pruned.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries pruned g.combat.val := by
     calc
@@ -41,7 +41,7 @@ theorem priority_preserved {decks g initial resolved pruned} (h : CombatInvarian
     have hf := AdvancedEffectFacts.alive effect halive live
     rw [frame]
     exact hf
-  refine ⟨?_,data.budget,clock⟩
+  refine ⟨?_,data.budget,clock,SpellResourceAllocation.seats_eq _ _ data.resources rfl⟩
   exact AdvancedPendingInvariant.priority_assembled h hp point data
     (by rw [frame]; exact live) window groups.1 groups.2.1 groups.2.2 alive
 
@@ -67,7 +67,7 @@ theorem preserved {decks g initial after} (h : CombatInvariant.Inv decks g)
       rw [AdvancedEffectFacts.frame effect,hdata.frame]
       exact point
     rw [eq] at hl ⊢
-    exact AdvancedPostGame.resolution h hp point holder ho hdata hd.toResolve hd.lands_outside hnone effect
+    exact AdvancedPostGame.resolution h hp point holder ho hdata hd.toResolve hd.effective_toughness hd.lands_outside hnone effect
       (window_decision _ closed hl)
   | normal resolved pruned hn effect live normal frame retained =>
     exact priority_preserved h hp point hd hdata hbasis halive effect live frame retained .AfterDamage hl clock

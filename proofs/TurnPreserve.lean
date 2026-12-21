@@ -1,6 +1,8 @@
 import TurnCleanup
 import TurnState
 import DeploymentInvariant
+import SpellBoardTypes
+import SpellTurnResources
 
 open Aeneas Aeneas.Std mtg_engine
 namespace TurnPreserve
@@ -11,7 +13,8 @@ open TurnCleanup
   cases h with
   | mk hl hh hlib hg hb =>
     simp only [TwoDeck.seat,hl,hh,hlib,hg,hb,List.map_map]
-    rfl
+    simp [Function.comp_def,TwoDeck.permanent,TurnSeats.cleared,TurnState.clear,
+      spells.Temporary.NONE,keywords.Keywords.NONE]
 
 @[simp] theorem abstract_ready (s r : Seat) (h : Readied s r) :
     TwoDeck.seat r = {TwoDeck.seat s with board := (TwoDeck.seat s).board.map TurnState.ready} := by
@@ -20,10 +23,14 @@ open TurnCleanup
     simp only [TwoDeck.seat,hl,hh,hlib,hg,hb,List.map_map]
     rfl
 
-theorem Cleared.valid {s r white} (h : Cleared s r) (hv : TwoDeck.seatValid white (TwoDeck.seat s)) :
+theorem Cleared.valid {s r white} (h : Cleared s r) (hv : TwoDeck.seatValid white (TwoDeck.seat s))
+    (allowed : ∀ p ∈ s.board.val, SpellBoardTypes.Allowed p.card.val) :
     TwoDeck.seatValid white (TwoDeck.seat r) := by
   rw [abstract_clear s r h]
-  exact TurnState.clear_seat hv
+  apply TurnState.clear_seat hv
+  intro p hp
+  obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
+  exact allowed q hq
 
 theorem Readied.valid {s r white} (h : Readied s r) (hv : TwoDeck.seatValid white (TwoDeck.seat s)) :
     TwoDeck.seatValid white (TwoDeck.seat r) := by
@@ -50,13 +57,14 @@ theorem opening_budget {decks g} (h : DeploymentInvariant.Inv decks g) (ht : g.t
 
 structure Inv (decks : TwoDeck.Player → cards.Deck) (g : Game) : Prop extends DeploymentInvariant.Inv decks g where
   draws : TurnState.DrawBudget (TwoDeck.abstract g)
+  permanents : SpellBoardTypes.Valid g
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Inv (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) g ⦄ := by
   apply WP.spec_mono (OpeningInvariant.initialized seed decks)
   intro g h
   have hd := DeploymentInvariant.from_opening h
-  exact ⟨hd,opening_budget hd h.turn⟩
+  exact ⟨hd,opening_budget hd h.turn,SpellBoardTypes.opening _ g h⟩
 
 theorem drawn_valid {white s} (h : TwoDeck.seatValid white (TwoDeck.seat s))
     (library hand : alloc.vec.Vec cards.Card) (c : cards.Card)
@@ -67,15 +75,15 @@ theorem drawn_valid {white s} (h : TwoDeck.seatValid white (TwoDeck.seat s))
     simpa [TwoDeck.seat,List.map_append] using congrArg (List.map UScalar.val) hl)
   simpa [TwoDeck.seat,hh,List.map_append] using hd
 
-theorem advanced_valid {decks g r} (h : DeploymentInvariant.Inv decks g)
+theorem advanced_valid {decks g r} (h : DeploymentInvariant.Inv decks g) (allowed : SpellBoardTypes.Valid g)
     (hp : g.phase = .Main2 ∨ g.phase = .Cleanup) (ho : g.outcome = none)
     (empty : g.stack.val = [])
     (ht : g.turn.val < 83) (hsmall : ¬7 < (seatAt g g.active).hand.length)
     (he : Effect g r) : TwoDeck.Valid decks (TwoDeck.abstract r) := by
   simp only [Effect,InteractionCleanup.Effect,hsmall,↓reduceIte] at he
   obtain ⟨s0,s1,ready,turn,h0,h1,hr,hturn,frame⟩ := he
-  have hv0 := Cleared.valid h0 (by simpa [TwoDeck.abstract,empty] using h.valid.1 .one)
-  have hv1 := Cleared.valid h1 (by simpa [TwoDeck.abstract,empty] using h.valid.1 .two)
+  have hv0 := Cleared.valid h0 (by simpa [TwoDeck.abstract,empty] using h.valid.1 .one) (allowed 0)
+  have hv1 := Cleared.valid h1 (by simpa [TwoDeck.abstract,empty] using h.valid.1 .two) (allowed 1)
   have hp' : (TwoDeck.abstract g).phase = .main2 ∨ (TwoDeck.abstract g).phase = .cleanup := by
     rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]
   have ho' : (TwoDeck.abstract g).outcome = none := by simp [TwoDeck.abstract,ho]

@@ -19,6 +19,7 @@ pub enum Layout {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ability {
     Vanilla,
+    Spell(crate::spells::Program),
     /// Damage to one target, or to two distinct targets when second is nonzero.
     Damage {
         first: u16,
@@ -104,6 +105,8 @@ const fn color(s: &str) -> Result<Color, RegistryError> {
         Ok(Color::White)
     } else if same(s, "R") {
         Ok(Color::Red)
+    } else if same(s, "U") {
+        Ok(Color::Blue)
     } else {
         Err(RegistryError::UnsupportedComposition)
     }
@@ -358,6 +361,7 @@ impl<const N: usize> Registry<N> {
                 Color::Green => 4,
                 Color::White => 0,
                 Color::Red => 3,
+                Color::Blue => 1,
             };
             j = 0;
             while j < 5 {
@@ -373,7 +377,8 @@ impl<const N: usize> Registry<N> {
                     }
                     if !(same(fields[11], "mana:G") && ci == 4
                         || same(fields[11], "mana:W") && ci == 0
-                        || same(fields[11], "mana:R") && ci == 3)
+                        || same(fields[11], "mana:R") && ci == 3
+                        || same(fields[11], "mana:U") && ci == 1)
                     {
                         return Err(RegistryError::Operation);
                     }
@@ -402,7 +407,10 @@ impl<const N: usize> Registry<N> {
                             second: 1,
                         }
                     } else {
-                        return Err(RegistryError::Operation);
+                        match parse_spell(fields[11]) {
+                            Some(program) => Ability::Spell(program),
+                            None => return Err(RegistryError::Operation),
+                        }
                     };
                     (None, 0, 0, ability)
                 }
@@ -510,6 +518,11 @@ pub(crate) const fn compiled_matches<const N: usize>(
         }
         match (a.ability, b.ability) {
             (Ability::Vanilla, Ability::Vanilla) => {}
+            (Ability::Spell(a), Ability::Spell(b)) => {
+                if !a.same(b) {
+                    return false;
+                }
+            }
             (
                 Ability::Damage {
                     first: a,
@@ -561,7 +574,7 @@ pub(crate) const fn compiled_matches<const N: usize>(
 /// Validate every generated constructor against the portable reviewed recipes.
 pub(crate) const fn valid_decks(
     text: &str,
-    decks: &[[crate::cards::Card; 40]; 10],
+    decks: &[[crate::cards::Card; 40]; 11],
     definitions: usize,
 ) -> bool {
     if text.len() > 4096 {
@@ -578,10 +591,11 @@ pub(crate) const fn valid_decks(
         "venom",
         "raptor",
         "stack_internal",
+        "spells_internal",
     ];
     let mut rest = text;
     let mut d = 0;
-    while d < 10 {
+    while d < names.len() {
         let (line, tail, newline) = split(rest, b'\n');
         if !newline {
             return false;
@@ -679,5 +693,40 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
         Ok(Ability::GraveyardTrample(keywords))
     } else {
         Ok(Ability::Keywords(keywords))
+    }
+}
+
+/// Canonical bounded programs selected by the executable overlay. Oracle text
+/// is validated by the compiler, never interpreted by a game transition.
+const fn parse_spell(s: &str) -> Option<crate::spells::Program> {
+    use crate::keywords::Keywords;
+    use crate::spells::{CreatureFilter, Program};
+    let flying = Keywords {
+        flying: true,
+        ..Keywords::NONE
+    };
+    let program = if same(s, "draw:2") {
+        Program::draw(2)
+    } else if same(s, "draw:3") {
+        Program::draw(3)
+    } else if same(s, "destroy:flying") {
+        Program::destroy(CreatureFilter::Flying)
+    } else if same(s, "destroy:tapped") {
+        Program::destroy(CreatureFilter::Tapped)
+    } else if same(s, "modify:3,3") {
+        Program::modify(3, 3, Keywords::NONE)
+    } else if same(s, "modify:4,4") {
+        Program::modify(4, 4, Keywords::NONE)
+    } else if same(s, "modify:0,0:flying") {
+        Program::modify(0, 0, flying)
+    } else if same(s, "modify:2,2:flying") {
+        Program::modify(2, 2, flying)
+    } else {
+        return None;
+    };
+    if program.valid() {
+        Some(program)
+    } else {
+        None
     }
 }

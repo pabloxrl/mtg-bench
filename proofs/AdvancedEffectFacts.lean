@@ -45,20 +45,25 @@ theorem outcome {g r : Game} (h : Effect g r) :
       idx,hurtSeats,credited,hg,Foundation.other,ho0.life,ho1.life,hm0.life,hm1.life,hd]
 
 theorem killed_nonlethal {s r : Seat} {dt : Array Bool 80#usize}
-    (h : Killed s r dt) (hc : ∀ p ∈ s.board.val, p.card.val < 34) :
-    ∀ p ∈ r.board.val, TwoDeck.land p.card.val ∨ p.damage.val < TwoDeck.toughness p.card.val := by
+    (h : Killed s r dt) (hc : ∀ p ∈ s.board.val, p.card.val < 46) :
+    ∀ p ∈ r.board.val, TwoDeck.land p.card.val ∨ (p.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent p) := by
   intro p hp
   rw [h.board] at hp
   have hm := (AdvancedDeaths.survivor_origin dt s.board.val p).mp hp
   have ht := (toughness_facts p.card (hc p hm.1)).1
   have hd := hm.2
-  simp [AdvancedDeaths.dead,ht] at hd
-  unfold TwoDeck.land
-  tauto
+  simp only [AdvancedDeaths.dead,ht,Bool.and_eq_false_iff,Bool.not_eq_false',
+    Bool.or_eq_false_iff,decide_eq_false_iff_not,not_le] at hd
+  rcases hd with land | survived
+  · left; simpa [TwoDeck.land,or_assoc] using land
+  · right
+    change (p.damage.val : Int) < (TwoDeck.toughness p.card.val : Int) + p.temporary.toughness.val
+    have less := survived.1
+    omega
 
 theorem nonlethal {g r : Game} (he : Effect g r) (h : AdvancedAccumulate.Domain g) :
     ∀ player, ∀ p ∈ (seatAt r player).board.val,
-      TwoDeck.land p.card.val ∨ p.damage.val < TwoDeck.toughness p.card.val := by
+      TwoDeck.land p.card.val ∨ (p.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent p) := by
   obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := he
   have hb0 := (hurt_properties g al dl .One).1
   have hb1 := (hurt_properties g al dl .Two).1
@@ -74,11 +79,13 @@ theorem nonlethal {g r : Game} (he : Effect g r) (h : AdvancedAccumulate.Domain 
 theorem seats_valid {decks : TwoDeck.Player → mtg_engine.cards.Deck} {g r : Game} (he : Effect g r) (h : AdvancedResolve.Domain g)
     (hs : ∀ p, TwoDeck.seatValid (decks (TwoDeck.player p)) (TwoDeck.seat (seatAt g p)))
     (hl : ∀ p, (seatAt r p).life.val ≤ 40000)
+    (htough : ∀ player, ∀ p ∈ (AdvancedSurvivors.board g player).val,
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 241)
     (ho : ∀ player, ∀ p ∈ (AdvancedSurvivors.board g player).val,
       AdvancedStepDomain.Land p → AdvancedNoncombat.Outside g p.id) :
     ∀ player, TwoDeck.seatValid (decks (TwoDeck.player player)) (TwoDeck.seat (seatAt r player)) := by
   have hb := AdvancedPreservation.effect_basic_domain he h.toDomain
-  have hm := AdvancedStepDomain.effect_marked_bound he h ho
+  have hm := AdvancedStepDomain.effect_marked_bound he h htough ho
   have hn := nonlethal he h.toDomain
   intro player
   have hc := (cards he player).trans (by simpa only [List.append_nil] using (hs player).1)
@@ -95,7 +102,10 @@ theorem seats_valid {decks : TwoDeck.Player → mtg_engine.cards.Deck} {g r : Ga
     exact ⟨hb.cards player q hq,hm player q hq,hn player q hq⟩
 
 def SameAttributes (before after : Permanent) : Prop :=
-  before.id = after.id ∧ before.card = after.card ∧ before.tapped = after.tapped ∧ before.sick = after.sick
+  before.id = after.id ∧ before.card = after.card ∧ before.tapped = after.tapped ∧ before.sick = after.sick ∧
+  before.temporary.power.val = after.temporary.power.val ∧
+  before.temporary.toughness.val = after.temporary.toughness.val ∧
+  before.temporary.grants = after.temporary.grants
 
 theorem seat_origin {initial mid after damage dt} (hm : Marked initial mid damage)
     (hk : Killed mid after dt) (q : Permanent) (hq : q ∈ after.board.val) :
@@ -105,8 +115,11 @@ theorem seat_origin {initial mid after damage dt} (hm : Marked initial mid damag
   have hc := congrArg TwoDeck.Permanent.card he
   have ht := congrArg TwoDeck.Permanent.tapped he
   have hs := congrArg TwoDeck.Permanent.sick he
-  simp only [TwoDeck.permanent,CombatMark.marked] at hi hc ht hs
-  exact ⟨p,hp,by unfold SameAttributes; refine ⟨?_,?_,ht.symm,hs.symm⟩ <;> scalar_tac⟩
+  have hpw := congrArg TwoDeck.Permanent.temporaryPower he
+  have hth := congrArg TwoDeck.Permanent.temporaryToughness he
+  have hgr := congrArg TwoDeck.Permanent.temporaryGrants he
+  simp only [TwoDeck.permanent,CombatMark.marked] at hi hc ht hs hpw hth hgr
+  exact ⟨p,hp,by unfold SameAttributes; refine ⟨?_,?_,ht.symm,hs.symm,hpw.symm,hth.symm,hgr.symm⟩ <;> scalar_tac⟩
 
 theorem origin {g r : Game} (he : Effect g r) :
     ∀ player, ∀ q ∈ (seatAt r player).board.val,
@@ -140,10 +153,13 @@ theorem budget {g r : Game} (he : Effect g r)
   rw [hnext]
   omega
 
-theorem SameAttributes.refl (p : Permanent) : SameAttributes p p := ⟨rfl,rfl,rfl,rfl⟩
+theorem SameAttributes.refl (p : Permanent) : SameAttributes p p := ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 theorem SameAttributes.trans {p q r : Permanent} (h : SameAttributes p q) (j : SameAttributes q r) :
-    SameAttributes p r := ⟨h.1.trans j.1,h.2.1.trans j.2.1,h.2.2.1.trans j.2.2.1,h.2.2.2.trans j.2.2.2⟩
+    SameAttributes p r := by
+  rcases h with ⟨hi,hc,ht,hs,hp,hh,hg⟩
+  rcases j with ⟨ji,jc,jt,js,jp,jh,jg⟩
+  exact ⟨hi.trans ji,hc.trans jc,ht.trans jt,hs.trans js,hp.trans jp,hh.trans jh,hg.trans jg⟩
 
 theorem alive {g r : Game} (he : Effect g r) (hg : ∀ p, 0 < (seatAt g p).life.val)
     (hr : r.outcome = none) : ∀ p, 0 < (seatAt r p).life.val := by

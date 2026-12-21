@@ -47,9 +47,13 @@ def Menu (g : Game) (actions : List Action) : Prop :=
   · simp
 
 @[step] theorem menu (g : Game) (h : AdvancedAccumulate.Domain g)
+    (htough : ∀ player, ∀ p ∈ (board g player).val,
+      (Mana.facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767)
     (hcs : g.combat.length ≤ 40)
     (he : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length = c.blockers.length ∧
-      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 5)
+      c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 23)
     (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
   unfold Game.legal_actions
@@ -61,6 +65,11 @@ def Menu (g : Game) (actions : List Action) : Prop :=
   step
   simp only [hp]
   step with AdvancedPending.checked g hcs (h.boards _) (h.unique _) (h.cards _)
+    (by
+      intro p hp
+      have hb := AdvancedAccumulate.power_bound p.card (h.cards _ p hp)
+      have ht := h.powerBudget _ p hp
+      exact ⟨by omega, ht.1, by omega⟩)
     (fun c hc => ⟨by have hh := he c hc; omega, (he c hc).2.2⟩) as ⟨pending,hn⟩
   cases pending with
   | none =>
@@ -78,7 +87,7 @@ def Menu (g : Game) (actions : List Action) : Prop :=
       exact hfound.trans (Option.some.inj hc)
     rw [hfoundeq]
     step with AdvancedTrample.can_assign_player g c (he c hcm).1 (he c hcm).2.1
-      h.boards h.unique h.cards as ⟨permitted,hpermitted⟩
+      h.boards h.unique h.cards htough as ⟨permitted,hpermitted⟩
     rw [hpermitted]
     by_cases ht : AdvancedTrample.permitted g c = true
     · simp only [ht, ↓reduceIte]

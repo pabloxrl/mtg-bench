@@ -29,7 +29,7 @@ theorem cast {g h i payment targets ga hb} (e : State g h)
     declarations := e.declarations,mulligans := e.mulligans,bottom := e.bottom,outcome := e.outcome,
     first_step := e.first_step,early := e.early,priority_point := e.priority_point,
     priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := stack_equal,
-    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_}
+    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player
     have life := e.life player
@@ -37,6 +37,7 @@ theorem cast {g h i payment targets ga hb} (e : State g h)
     have library := e.library player
     have grave := e.graveyard player
     have board := e.boards player
+    have colors := e.colors player
     cases actor : g.actor <;> cases player <;>
       simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,DeploymentAPI.seat,
         OpeningRound.get,OpeningTransition.actorFin,TwoDeck.atPlayer,TwoDeck.player,

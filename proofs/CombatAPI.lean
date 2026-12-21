@@ -14,7 +14,7 @@ structure AttackDomain (g : Game) : Prop where
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 34
+    p.card.val < 46
 
 def attackMenu (g : Game) :=
   attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
@@ -59,7 +59,7 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
     Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧
       ∃ (n : Usize) (p : Permanent) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat),
         n.val < (seat g).board.val.length ∧ (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
-        board.val = (seat g).board.val.set n.val {p with tapped := !Keywords.vigilance p.card.val} ∧
+        board.val = (seat g).board.val.set n.val {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} ∧
         combat.val = g.combat.val ++ [newCombat id] ∧
         r.2 = {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ⦄ := by
   have hex : ∃ p ∈ (seat g).board.val, p.id = id := by
@@ -86,22 +86,22 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
   have hreadMem : readPermanent ∈ readSeat.board.val := by
     rw [hreadPermanent]
     exact List.getElem_mem _
-  have hcard : readPermanent.card.val < 34 := h.board_cards readPermanent (by
+  have hcard : readPermanent.card.val < 46 := h.board_cards readPermanent (by
     cases ha : g.actor <;>
       simpa [hreadSeat, ha, actorIndex, TwoDeck.player, TwoDeck.atPlayer] using hreadMem)
-  rw [Keywords.characteristics_refines readPermanent.card hcard]
+  rw [SpellCharacteristics.permanent_keywords_refines readPermanent _ (Keywords.catalog_characteristics_refines readPermanent.card hcard)]
   simp only [bind_ok, Keywords.tapping_refines, Keywords.characteristics]
   step as ⟨s1, back, hs1, hback⟩
   have hidx : n.val < s1.board.val.length := by simpa [hs1] using hn
   step as ⟨p, back1, hp, hback1⟩
   have hsame : readPermanent = p := by simp only [hreadPermanent, hp, hreadSeat, hs1]
   step
-  refine ⟨n, p, back1 {p with tapped := !Keywords.vigilance p.card.val}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
+  refine ⟨n, p, back1 {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
   · simpa [seat, OpeningRound.get, actorFin] using hn
   · simp [seat, OpeningRound.get, actorFin, hp, hs1, hn]
   · simpa [← hs1, List.getElem?_eq_getElem hidx, hp] using hnid
-  · simp [hback1, hp, hs1, seat, OpeningRound.get, actorFin]
-  · simp [hback, hs1, seat, OpeningRound.get, actorFin, hsame]
+  · simp [hback1, hp, hs1, seat, OpeningRound.get, actorFin, Keywords.characteristics]
+  · simp [hback, hs1, seat, OpeningRound.get, actorFin, hsame, Keywords.characteristics]
 
 structure BlockDomain (g : Game) : Prop where
   flying : FlyingLegality.Domain g
@@ -110,7 +110,7 @@ structure BlockDomain (g : Game) : Prop where
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 34
+    p.card.val < 46
   combat_bound : g.combat.length ≤ 40
   blockers_bound : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length ≤ 40
 

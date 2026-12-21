@@ -32,9 +32,9 @@ theorem casts_step (hand : Usize) (two : Bool) (targets : List Target)
     (targets : Slice Target) (second : U16) (payments : alloc.vec.Vec interaction.ManaPool)
     (ht : targets.length ≤ 82)
     (hcap : actions.length + payments.length * 6806 < Usize.max) :
-    add_card_casts_loop actions hand targets second payments 0#usize ⦃ r =>
+    add_card_casts_loop1 actions hand targets second payments 0#usize ⦃ r =>
       r.val = actions.val ++ casts hand (second != 0#u16) targets.val payments.val ⦄ := by
-  unfold add_card_casts_loop
+  unfold add_card_casts_loop1
   apply loop.spec_decr_nat
     (fun x => payments.length - x.2.val)
     (fun x => x.2.val ≤ payments.length ∧
@@ -47,7 +47,7 @@ theorem casts_step (hand : Usize) (two : Bool) (targets : List Target)
       have hb := casts_bound hand (second != 0#u16) targets.val (payments.val.take i.val) ht
       have hl := List.length_take_le i.val payments.val
       omega
-    unfold add_card_casts_loop.body
+    unfold add_card_casts_loop1.body
     by_cases hlt : i < alloc.vec.Vec.len payments
     · have hidx : i.val < payments.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]

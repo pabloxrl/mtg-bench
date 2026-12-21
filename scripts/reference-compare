@@ -24,8 +24,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--mutate', choices=['xmage', 'forge'], help='deliberately mutate the first observed life total')
-    parser.add_argument('--strategy', choices=['bot', 'passive', 'mulligan', 'mulligan-twice', 'spread', 'probes', 'combat-probes', 'stack-targets'], default='bot')
-    parser.add_argument('--pairing', choices=[a+'-'+b for a in ('green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal') for b in ('green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal')])
+    parser.add_argument('--strategy', choices=['bot', 'passive', 'mulligan', 'mulligan-twice', 'spread', 'probes', 'combat-probes', 'stack-targets', 'spell-effects'], default='bot')
+    parser.add_argument('--pairing', choices=[a+'-'+b for a in ('green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal','spells_internal') for b in ('green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal','spells_internal')])
     args = parser.parse_args()
     cache = ROOT / '.tools/references'
     pins = json.loads((ROOT / 'references/pins.json').read_text())

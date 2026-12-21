@@ -14,18 +14,53 @@ noncomputable def choices (pool : interaction.ManaPool) (card : cards.Card)
 /-- Actual per-card menus preserve payment order and each payment's target order. -/
 @[step] theorem card_order (actions : alloc.vec.Vec Action)
     (pool : interaction.ManaPool) (card : cards.Card) (hand : Usize) (targets : Slice Target)
-    (hc : card.val < 37) (ht : targets.length ≤ 82)
+    (hc : card.val < 46) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     add_card_casts actions pool card hand targets ⦃ r =>
       r.length ≤ actions.length + 435584 ∧ r.val = actions.val ++ choices pool card hand targets.val ⦄ := by
-  have hg := catalog_generic_bound card hc
+  have hg := catalog_generic_bound card (by omega)
   unfold add_card_casts
-  rw [InteractionCasting.catalog_facts card hc]
+  rw [InteractionCasting.catalog_facts card (by omega)]
   simp only [bind_ok]
   cases hab : (Mana.facts card).ability with
+  | Spell program =>
+    have bound := catalog_program_bound card hc program hab
+    cases htarg : program.targets with
+    | None =>
+      simp only [htarg,bind_ok]
+      change add_paid_casts actions pool (Mana.facts card).cost hand ⦃ r => _ ⦄
+      unfold add_paid_casts
+      step with WP.spec_and (payments_exact pool (Mana.facts card).cost hg)
+        (InteractionPaymentOrder.payments_exact_order pool (Mana.facts card).cost hg)
+        as ⟨payments, hbound, _, order⟩
+      step with append_casts actions hand payments (by scalar_tac) as ⟨result, hresult⟩
+      refine ⟨?_, ?_⟩
+      · change result.val.length ≤ actions.val.length + 435584
+        rw [hresult,List.length_append,List.length_map]
+        change payments.val.length ≤ 117649 at hbound
+        omega
+      · simpa only [choices,hab,cardChoices,htarg,order] using hresult
+    | One filter =>
+      simp only [htarg,bind_ok]
+      change (do
+        let payments ← interaction.payments pool (Mana.facts card).cost
+        add_card_casts_loop0 actions hand targets (.One filter) payments 0#usize) ⦃ r => _ ⦄
+      step with WP.spec_and (InteractionPaymentOrder.payments_exact_order pool (Mana.facts card).cost hg)
+        (SpellPayments.payments_total pool (Mana.facts card).cost bound.1)
+        as ⟨payments, order, hsmall, _⟩
+      step with SpellCastMenu.append_single actions hand targets (.One filter) payments rfl ht
+        (by scalar_tac) as ⟨result,hresult⟩
+      refine ⟨?_,?_⟩
+      · change result.val.length ≤ actions.val.length + 435584
+        rw [hresult,List.length_append,SpellCastMenu.single_casts_length]
+        have hb := Nat.mul_le_mul hsmall ht
+        change payments.val.length * targets.val.length ≤ 4096 * 82 at hb
+        omega
+      · simpa only [choices,hab,cardChoices,htarg,SpellCastMenu.two,order] using hresult
+    | TwoDistinct first second => simp [htarg,SpellCastMenu.two] at bound
   | Damage first second =>
     have hgsmall : (Mana.facts card).cost.generic.val ≤ 1 := by
-      simpa only [hab] using catalog_damage_generic_bound card hc
+      simpa only [hab] using catalog_damage_generic_bound card (by omega)
     step with WP.spec_and (InteractionPaymentOrder.payments_exact_order pool (Mana.facts card).cost hg)
       (InteractionPaymentSmall.payments_total pool (Mana.facts card).cost hgsmall)
       as ⟨payments, order, hsmall, _⟩
@@ -54,7 +89,7 @@ noncomputable def choices (pool : interaction.ManaPool) (card : cards.Card)
 
 theorem dispatch_order (actions : alloc.vec.Vec Action) (pool : interaction.ManaPool)
     (card : cards.Card) (hand : Usize) (targets : Slice Target) (sorcery : Bool)
-    (hc : card.val < 37) (ht : targets.length ≤ 82)
+    (hc : card.val < 46) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     (do
       let b ← cards.Card.is_land card
@@ -67,11 +102,11 @@ theorem dispatch_order (actions : alloc.vec.Vec Action) (pool : interaction.Mana
       r.length ≤ actions.length + 435584 ∧
         r.val = actions.val ++ (if InteractionCastTiming.eligible card sorcery then choices pool card hand targets.val else []) ⦄ := by
   unfold cards.Card.is_land
-  rw [InteractionCasting.catalog_facts card hc]
+  rw [InteractionCasting.catalog_facts card (by omega)]
   simp only [bind_ok]
   cases htcard : (Mana.facts card).card_type <;> cases sorcery <;>
     simp [InteractionCastTiming.eligible, htcard, registry.CardType.Insts.CoreCmpPartialEqCardType.eq,
       registry.CardType.read_discriminant, bind_ok]
-  all_goals exact card_order actions pool card hand targets hc ht hcap
+  all_goals exact card_order actions pool card hand targets (by omega) ht hcap
 
 end InteractionCastOrder

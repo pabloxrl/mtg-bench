@@ -5,26 +5,31 @@ import OpeningAPI
 open Aeneas Aeneas.Std mtg_engine
 
 namespace InteractionManaMenu
+noncomputable section
 
 /-- Mana color comes from the same immutable card definition as gameplay. -/
 def kind (c : cards.Card) : Usize :=
   match (Mana.facts c).color with
   | .White => 0#usize
+  | .Blue => 1#usize
   | .Red => 3#usize
   | .Green => 4#usize
 
-@[simp] theorem kind_refines (c : cards.Card) (hc : c.val < 34) :
+@[simp] theorem kind_catalog_refines (c : cards.Card) (hc : c.val < 46) :
     mana_kind c = .ok (kind c) := by
-  simp only [mana_kind, Mana.facts_refines c hc, bind_ok, kind]
+  simp only [mana_kind, Mana.catalog_facts_refines c hc, bind_ok, kind]
   cases (Mana.facts c).color <;> rfl
+
+@[simp] theorem kind_refines (c : cards.Card) (hc : c.val < 34) :
+    mana_kind c = .ok (kind c) := kind_catalog_refines c (by omega)
 
 /-- The menu offers only untapped lands whose pool counter has room. -/
 def available (pool : interaction.ManaPool) (p : Permanent) : Prop :=
-  (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) ∧ p.tapped = false ∧
+  (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧ p.tapped = false ∧
   (InteractionMana.amounts pool)[(kind p.card).val]! < 65535
 
 instance (pool : interaction.ManaPool) (p : Permanent) : Decidable (available pool p) :=
-  inferInstanceAs (Decidable ((_ ∨ _ ∨ _) ∧ _ ∧ _))
+  inferInstanceAs (Decidable ((_ ∨ _ ∨ _ ∨ _) ∧ _ ∧ _))
 
 def menu (pool : interaction.ManaPool) (board : List Permanent) : List Action :=
   board.flatMap (fun p => if available pool p then [.ActivateMana p.id] else [])
@@ -45,9 +50,9 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
   simp only [menu, Option.toList_some, List.flatMap_append, List.flatMap_cons,
     List.flatMap_nil, List.append_nil]
 
-@[step] theorem loop_refines (actor : Player) (pools : Array interaction.ManaPool 2#usize)
+@[step] theorem loop_catalog_refines (actor : Player) (pools : Array interaction.ManaPool 2#usize)
     (seat : Seat) (hb : seat.board.length ≤ 40)
-    (hc : ∀ p ∈ seat.board.val, p.card.val < 34) :
+    (hc : ∀ p ∈ seat.board.val, p.card.val < 46) :
     Game.mana_actions_loop actor pools seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = menu (TwoDeck.atPlayer pools (TwoDeck.player actor)) seat.board.val ⦄ := by
   let pool := TwoDeck.atPlayer pools (TwoDeck.player actor)
@@ -67,10 +72,10 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
     · have hidx : i.val < seat.board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
-      have hcard : p.card.val < 34 := hc p (by rw [hp]; exact List.getElem_mem _)
-      rw [Mana.land_refines p.card hcard]
+      have hcard : p.card.val < 46 := hc p (by rw [hp]; exact List.getElem_mem _)
+      rw [Mana.catalog_land_refines p.card hcard]
       simp only [bind_ok]
-      by_cases land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19
+      by_cases land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37
       · simp only [land, decide_true, ↓reduceIte]
         by_cases tap : p.tapped = true
         · simp only [tap, ↓reduceIte]
@@ -88,7 +93,7 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
           have hpool : Array.index_usize pools (OpeningTransition.actorIndex actor) = .ok pool := by
             cases actor <;> simp [Array.index_usize, pool, TwoDeck.atPlayer, TwoDeck.player, OpeningTransition.actorIndex]
           simp only [hpool, bind_ok]
-          rw [kind_refines p.card hcard]
+          rw [kind_catalog_refines p.card hcard]
           simp only [bind_ok]
           step with InteractionMana.add_one_accepts_iff pool (kind p.card) as ⟨added, hadd⟩
           have hk : (kind p.card).val < 6 := by
@@ -125,10 +130,10 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
   · simp [menu]
 
 /-- Actual runtime mana menus use only the deciding player's board and pool. -/
-@[step] theorem game_refines (g : Game)
+@[step] theorem game_catalog_refines (g : Game)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-      p.card.val < 34) :
+      p.card.val < 46) :
     Game.mana_actions g ⦃ r => r.val =
       menu (TwoDeck.atPlayer g.mana (TwoDeck.player g.actor))
         (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ⦄ := by
@@ -144,7 +149,7 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
       OpeningTransition.actorIndex]
   rw [hseat]
   simp only [bind_ok]
-  exact loop_refines g.actor g.mana _ hb hc
+  exact loop_catalog_refines g.actor g.mana _ hb hc
 
 theorem menu_membership (pool : interaction.ManaPool) (board : List Permanent) (id : U8) :
     Action.ActivateMana id ∈ menu pool board ↔
@@ -213,4 +218,23 @@ theorem menu_membership (pool : interaction.ManaPool) (board : List Permanent) (
   refine ⟨p, ?_, hid, hav⟩
   simpa only [List.getElem?_eq_getElem hr.1] using congrArg some he
 
+end
+@[step] theorem loop_refines (actor : Player) (pools : Array interaction.ManaPool 2#usize)
+    (seat : Seat) (hb : seat.board.length ≤ 40)
+    (hc : ∀ p ∈ seat.board.val, p.card.val < 34) :
+    Game.mana_actions_loop actor pools seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
+      r.val = menu (TwoDeck.atPlayer pools (TwoDeck.player actor)) seat.board.val ⦄ := by
+  apply loop_catalog_refines actor pools seat hb
+  intro p hp; have h := hc p hp; omega
+
+@[step] theorem game_refines (g : Game)
+    (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
+    (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val, p.card.val < 34) :
+    Game.mana_actions g ⦃ r =>
+      r.val = menu (TwoDeck.atPlayer g.mana (TwoDeck.player g.actor))
+        (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ⦄ := by
+  apply game_catalog_refines g hb
+  intro p hp; have h := hc p hp; omega
+
+#print axioms game_catalog_refines
 end InteractionManaMenu

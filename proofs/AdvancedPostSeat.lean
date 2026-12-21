@@ -7,9 +7,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedPostSeat
 open AdvancedResolve AdvancedConservation CombatMark AdvancedDeaths
 
-theorem toughness_facts (c : cards.Card) (hc : c.val < 34) :
+theorem toughness_facts (c : cards.Card) (hc : c.val < 46) :
     (Mana.facts c).toughness.val = TwoDeck.toughness c.val ∧ TwoDeck.toughness c.val ≤ 6 := by
-  have hf : ∀ i : Fin 34,
+  have hf : ∀ i : Fin 46,
       (cards.CATALOG.val[i.val]!).toughness.val = TwoDeck.toughness i.val ∧ TwoDeck.toughness i.val ≤ 6 := by
     intro i; fin_cases i <;> decide +kernel
   exact hf ⟨c.val,hc⟩
@@ -40,7 +40,8 @@ theorem seat_cards {initial mid after damage dt}
 theorem seat_valid {white initial mid after damage dt}
     (h : TwoDeck.seatValid white (TwoDeck.seat initial))
     (hm : Marked initial mid damage) (hk : Killed mid after dt)
-    (hzero : ∀ p ∈ initial.board.val, TwoDeck.land p.card.val → amount damage p.id.val = 0) :
+    (hzero : ∀ p ∈ initial.board.val, TwoDeck.land p.card.val → amount damage p.id.val = 0)
+    (htough : ∀ p ∈ initial.board.val, TwoDeck.effectiveToughness (TwoDeck.permanent p) ≤ 241) :
     TwoDeck.seatValid white (TwoDeck.seat after) := by
   have hc := (seat_cards hm hk).trans (by simpa using h.1)
   have htotal := hc.length_eq
@@ -59,19 +60,26 @@ theorem seat_valid {white initial mid after damage dt}
     have horig := h.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
     have hcard : raw.card.val = p.card.val := congrArg TwoDeck.Permanent.card he
     have hdamage : raw.damage.val = p.damage.val + amount damage p.id.val := congrArg TwoDeck.Permanent.damage he
-    have hcb : raw.card.val < 34 := by rw [hcard]; exact horig.1
-    have hsurvive : TwoDeck.land raw.card.val ∨ raw.damage.val < TwoDeck.toughness raw.card.val := by
+    have hcb : raw.card.val < 46 := by rw [hcard]; exact horig.1
+    have hsurvive : TwoDeck.land raw.card.val ∨
+        (raw.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent raw) := by
       have ht := (toughness_facts raw.card hcb).1
-      simp [dead,ht] at hdead
-      unfold TwoDeck.land
-      tauto
+      simp only [dead,ht,Bool.and_eq_false_iff,Bool.not_eq_false',Bool.or_eq_false_iff,
+        decide_eq_false_iff_not,not_le] at hdead
+      rcases hdead with land | survived
+      · left; simpa [TwoDeck.land,or_assoc] using land
+      · right
+        change (raw.damage.val : Int) < (TwoDeck.toughness raw.card.val : Int) + raw.temporary.toughness.val
+        have less := survived.1
+        omega
     refine ⟨hcb,?_,hsurvive⟩
     rcases hsurvive with hl | hd
     · change raw.damage.val ≤ 240
       have hpLand : TwoDeck.land p.card.val := hcard ▸ hl
       rw [hdamage,hzero p hp hpLand,Nat.add_zero]
       exact horig.2.1
-    · have hb := (toughness_facts raw.card hcb).2
+    · have hb : TwoDeck.effectiveToughness (TwoDeck.permanent raw) ≤ 241 := by
+        simpa only [he,marked,TwoDeck.effectiveToughness] using htough p hp
       change raw.damage.val ≤ 240
       omega
 

@@ -1,5 +1,6 @@
 import InteractionControlFrames
 import InteractionResolutionInvariant
+import SpellProgramFrame
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionControlResolution
@@ -21,9 +22,17 @@ open InteractionControlFrames
   · have creature : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second := by
       intro first second ability
       exact damage ⟨first,second,ability⟩
-    apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack creature)
-    rintro r ⟨valid,board,next,number,cards,rfl⟩
-    exact ⟨rfl,rfl,rfl⟩
+    by_cases program : ∃ p, (Mana.facts spell.card).ability = .Spell p
+    · obtain ⟨p,ability⟩ := program
+      apply WP.spec_mono (SpellProgramFrame.resolves h.toInv rest spell stack p ability)
+      intro r frame
+      rw [frame]
+      exact ⟨rfl,rfl,rfl⟩
+    · have noProgram : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p := by
+        intro p ability; exact program ⟨p,ability⟩
+      apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack creature noProgram)
+      rintro r ⟨valid,board,next,number,cards,rfl⟩
+      exact ⟨rfl,rfl,rfl⟩
 
 @[step] theorem accepted {decks g} (h : TurnPreserve.Inv decks g)
     (window : InteractionControl.Window g) (priority : InteractionInvariant.HasPriority g)

@@ -17,21 +17,25 @@ theorem domain {decks g} (h : DeploymentInvariant.Inv decks g)
     change (seatAt g p).life.val ≤ ceiling g
     simpa [WindowValid,windowCeiling,point] using bound
   have d := AdvancedGameDomain.resolution h
-  have basic : AdvancedAccumulate.Domain (closed g) := ⟨d.boards,d.unique,d.cards,d.ids⟩
+  have basic : AdvancedAccumulate.Domain (closed g) := ⟨d.boards,d.unique,d.cards,d.powerBudget,d.ids⟩
   have resolve : AdvancedResolve.Domain (closed g) :=
-    ⟨basic,d.graves,d.life,d.marked_bound,d.combat_bound,d.entries⟩
+    ⟨basic,d.toughnessBudget,d.graves,d.life,d.marked_bound,d.combat_bound,d.entries,
+      d.attackers,d.blockers,d.powers,d.assignedPower⟩
   refine ⟨resolve,life,?_,?_,phase,clock.2,
-    AdvancedGameDomain.capacity (g := g) h,AdvancedGameDomain.lands_outside (g := g) h,
+    AdvancedGameDomain.capacity (g := g) h,?_,AdvancedGameDomain.lands_outside (g := g) h,
     AdvancedGameDomain.blockers_count (g := g) h,?_⟩
   · exact h.valid.2.2.2.2.1
   · exact h.valid.2.2.2.2.2.1
+  · intro player p hp
+    have bounds := (CombatSnapshot.domain h).effective_toughness player p hp
+    omega
   · intro c member
     exact (CombatPending.assignment_bound h c member).2
 
 theorem data {decks g} (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase = .Damage) (actor : g.actor = g.active) (empty : g.stack.val = []) :
     Data decks (closed g) (closed g) := by
-  refine ⟨?_,?_,?_,h.budget,le_rfl,?_⟩
+  refine ⟨?_,?_,?_,h.budget,SpellResourceAllocation.seats_eq _ _ h.resources rfl,le_rfl,?_⟩
   · unfold Frame closed
     simp [phase,actor]
   · intro p
@@ -39,7 +43,7 @@ theorem data {decks g} (h : DeploymentInvariant.Inv decks g)
   · intro p
     exact List.Sublist.refl _
   · intro player q member
-    exact ⟨q,member,AdvancedEffectFacts.SameAttributes.refl q⟩
+    exact ⟨q,member,AdvancedPrunedEntries.DeclarationAttributes.refl q⟩
 
 theorem pending_valid {decks g i} (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase = .Damage) (point : g.priority_point = some .AfterFirstDamage)
@@ -70,6 +74,7 @@ theorem pending_valid {decks g i} (h : DeploymentInvariant.Inv decks g)
   · exact h.budget
   · simpa [TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance,
       TwoDeck.abstract,TwoDeck.priorityPoint,closed,point] using h.clock
+  · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
 
 theorem priority_valid {decks g result pruned} (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase = .Damage) (point : g.priority_point = some .AfterFirstDamage)
@@ -92,7 +97,7 @@ theorem priority_valid {decks g result pruned} (h : DeploymentInvariant.Inv deck
     have hb := bounded p
     rw [frame] at hb
     exact hb
-  have afterData := AdvancedCombatData.effect (data h phase actor empty) hd.toResolve effect bound hd.lands_outside
+  have afterData := AdvancedCombatData.effect (data h phase actor empty) hd.toResolve effect bound hd.effective_toughness hd.lands_outside
   have dat := AdvancedCombatData.pruned afterData ⟨frame,retained⟩
   have entries : pruned.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries pruned g.combat.val := by
     rw [retained,frame,AdvancedStepDomain.effect_combat effect]
@@ -112,7 +117,7 @@ theorem priority_valid {decks g result pruned} (h : DeploymentInvariant.Inv deck
     rw [dat.frame]
     simp [AdvancedBoundaryState.priority,AdvancedBoundaryState.damage,InteractionCombatAdvance.opened,
       closed,seats,cs,TwoDeck.abstract,TwoDeck.phase,TwoDeck.priorityPoint,outcome]
-  refine ⟨?_,dat.budget,clock⟩
+  refine ⟨?_,dat.budget,clock,SpellResourceAllocation.seats_eq _ _ dat.resources rfl⟩
   rw [hab]
   apply AdvancedBoundaryState.priority_valid_empty h.valid
     (Or.inr (by simp [TwoDeck.abstract,TwoDeck.phase,phase])) (by simp [TwoDeck.abstract,empty])
@@ -147,7 +152,7 @@ theorem terminal_valid {decks g result} (h : DeploymentInvariant.Inv decks g)
     rw [(effect_frames effect).1]
     exact hd.turn_max)
   have bound : ∀ p, (seatAt result p).life.val ≤ 40000 := bounded
-  have dat := AdvancedCombatData.effect (data h phase actor empty) hd.toResolve effect bound hd.lands_outside
+  have dat := AdvancedCombatData.effect (data h phase actor empty) hd.toResolve effect bound hd.effective_toughness hd.lands_outside
   let seats := (TwoDeck.abstract result).seats
   have hs : ∀ p, TwoDeck.seatValid (decks p) (seats p) := by
     intro p
@@ -162,7 +167,7 @@ theorem terminal_valid {decks g result} (h : DeploymentInvariant.Inv decks g)
     rw [dat.frame]
     simp [InteractionCombatAdvance.finished,seats,CombatState.finish,TwoDeck.abstract,TwoDeck.phase,
       TwoDeck.loss,hout,seatAt,hother,TwoDeck.seat,closed,live]
-  refine ⟨?_,dat.budget,clock⟩
+  refine ⟨?_,dat.budget,clock,SpellResourceAllocation.seats_eq _ _ dat.resources rfl⟩
   rw [hab]
   apply CombatState.finish_valid_empty h.valid
     (Or.inr (by simp [TwoDeck.abstract,TwoDeck.phase,phase]))

@@ -16,7 +16,7 @@ theorem plays (g : Game) (hand : Usize) (actions : alloc.vec.Vec Action)
     Game.apply g g.actor (.PlayLand hand) ⦃ r =>
       r.1 = .Ok () ∧ ∃ remaining board next,
       remaining.val = (seat g).hand.val.eraseIdx hand.val ∧
-      board.val = (seat g).board.val ++ [{id := g.next_id, card := (seat g).hand.val[hand.val]'hi, tapped := false, sick := true, damage := 0#u16}] ∧
+      board.val = (seat g).board.val ++ [{id := g.next_id, card := (seat g).hand.val[hand.val]'hi, tapped := false, sick := true, damage := 0#u16, temporary := spells.Temporary.NONE}] ∧
       next.val = g.next_id.val + 1 ∧
       r.2 = {g with seats := g.seats.set (actorIndex g.actor) {seat g with hand := remaining, board := board}, next_id := next, land_played := true, priority := {g.priority with passed := false}} ⦄ := by
   unfold Game.apply

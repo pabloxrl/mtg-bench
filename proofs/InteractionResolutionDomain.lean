@@ -4,12 +4,23 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionResolutionDomain
 
 /-- The selected internal real-card programs have at most three total damage. -/
-theorem damage_bound (card : cards.Card) (supported : card.val < 37) (first second : U16)
+theorem damage_bound (card : cards.Card) (supported : card.val < 46) (first second : U16)
     (ability : (Mana.facts card).ability = .Damage first second) : first.val + second.val ≤ 3 := by
-  have checked : ∀ i : Fin 37, ∀ a b : U16,
+  have checked : ∀ i : Fin 46, ∀ a b : U16,
       (Mana.facts (Usize.ofNat i.val (by scalar_tac))).ability = .Damage a b → a.val + b.val ≤ 3 := by
+    intro i a b ability
+    fin_cases i <;> simp [Mana.facts,Mana.catalog,cards.CATALOG] at ability
+    all_goals obtain ⟨rfl,rfl⟩ := ability; decide +kernel
+  exact checked ⟨card.val,supported⟩ first second ability
+
+/-- The selected damage constructor occurs only in the three compact catalog
+    definitions; full-program cards use the separate typed-program branch. -/
+theorem damage_supported (card : cards.Card) (supported : card.val < 46) (first second : U16)
+    (ability : (Mana.facts card).ability = .Damage first second) : card.val < 37 := by
+  have checked : ∀ i : Fin 46, ∀ a b : U16,
+      (Mana.facts (Usize.ofNat i.val (by scalar_tac))).ability = .Damage a b → i.val < 37 := by
     intro i a b
-    fin_cases i <;> simp [Mana.facts,cards.CATALOG] <;> intro ha hb <;> subst a <;> subst b <;> decide +kernel
+    fin_cases i <;> simp [Mana.facts,Mana.catalog,cards.CATALOG]
   exact checked ⟨card.val,supported⟩ first second ability
 
 theorem ready {decks g} (h : DeploymentInvariant.Inv decks g) (budget : Nat) (bound : budget ≤ 3) :
@@ -17,7 +28,8 @@ theorem ready {decks g} (h : DeploymentInvariant.Inv decks g) (budget : Nat) (bo
   have domain := CombatSnapshot.domain h
   have player : ∀ player, InteractionEffects.BoardReady (CombatSnapshot.seatAt g player).board budget := by
     intro player
-    refine ⟨domain.boards player,domain.cards player,domain.ids player,domain.unique_boards player,?_⟩
+    refine ⟨domain.boards player,domain.cards player,domain.ids player,domain.unique_boards player,
+      (AdvancedGameDomain.resolution h).toughnessBudget player,?_⟩
     intro p member
     have marked := domain.marked_bound player p member
     omega
@@ -58,7 +70,8 @@ theorem grave_capacity {decks g} (h : DeploymentInvariant.Inv decks g)
   have member : spell ∈ g.stack.val := by rw [stack]; simp
   have supported := DeploymentResolveInvariant.stack_supported h spell member
   have domain := CombatSnapshot.domain h
-  apply InteractionDamageComplete.resolves_detailed (InteractionStack.popped g rest) spell first second supported ability
+  apply InteractionDamageComplete.resolves_detailed (InteractionStack.popped g rest) spell first second
+    (damage_supported spell.card supported first second ability) ability
     (ready h _ (damage_bound spell.card supported first second ability)) ?_
     (grave_capacity h spell member) (CombatInvariant.combat_bound (g := g) h) ?_
   · intro i

@@ -13,11 +13,35 @@ theorem eligible {g id r} (h : InteractionManaInvariant.Effect g id r) :
   rw [lookup]
   exact (InteractionDecisionProjection.available_iff _ _).mp available |>.1
 
+/-- The selected physical source identities produce the same immutable color.
+    Mixed-color alternatives are equivalent only within this typed boundary. -/
+def SourceMatch (g : Game) (left : U8) (h : Game) (right : U8) : Prop :=
+  ∀ p ∈ (InteractionActivation.seat g).board.val, p.id = left → Mana.available p = true →
+    ∀ q ∈ (InteractionActivation.seat h).board.val, q.id = right → Mana.available q = true →
+      (Mana.facts p.card).color = (Mana.facts q.card).color
+
+/-- The original monochrome decks retain interchangeability of every offered
+    source. The mixed fixture uses the explicit same-color source relation. -/
+theorem monochrome {decks g} (domain : DeploymentInvariant.Inv decks g)
+    (mono : DeploymentInvariant.Monochrome (decks (TwoDeck.player g.actor))) (left right : U8) :
+    SourceMatch g left g right := by
+  have sources := actor_monocolor domain mono
+  intro p hp identity available q hq identity' available'
+  have land (r : Permanent) (hr : Mana.available r = true) :
+      r.card.val = 0 ∨ r.card.val = 7 ∨ r.card.val = 19 ∨ r.card.val = 37 := by
+    simpa [Mana.available,or_assoc] using (Bool.and_eq_true_iff.mp hr).1
+  have memp : p ∈ ManaGame.boardAt g g.actor := by simpa [ManaGame.boardAt,TurnCleanup.seatAt,
+    InteractionCleanup.seatAt,InteractionInventory.actor_seat] using hp
+  have memq : q ∈ ManaGame.boardAt g g.actor := by simpa [ManaGame.boardAt,TurnCleanup.seatAt,
+    InteractionCleanup.seatAt,InteractionInventory.actor_seat] using hq
+  exact (sources p memp (land p available)).trans (sources q memq (land q available')).symm
+
 /-- Corresponding explicit activations may use different interchangeable source
 IDs. Both are actual legal-source effects and preserve the complete comparison
 relation, including the exact resulting colored pools and priority state. -/
 theorem activation {decks g h ga hb left right}
     (domain : DeploymentInvariant.Inv decks g) (e : Same g h)
+    (matching : SourceMatch g left h right)
     (a : InteractionManaInvariant.Effect g left ga)
     (b : InteractionManaInvariant.Effect h right hb) : Same ga hb := by
   obtain ⟨i,p,next,lookup,identity,available,amounts,frame⟩ := a
@@ -32,20 +56,13 @@ theorem activation {decks g h ga hb left right}
   have source' : Mana.availableAt (InteractionActivation.seat h).board.val j.val = true := by
     change Option.any Mana.available ((InteractionActivation.seat h).board.val[j.val]?) = true
     rw [lookup']; exact flag'
-  have mono := actor_monocolor domain
-  have other := monocolor_transport (e.boards g.actor) _ mono
-  have belongs : p ∈ ManaGame.boardAt g g.actor := by
-    simpa [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
-      DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using List.mem_of_getElem? lookup
-  have kind := mono_kind mono p belongs flag
-  have member : q ∈ ManaGame.boardAt h g.actor := by
-    rw [e.actor]
-    simpa [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
-      DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using List.mem_of_getElem? lookup'
-  have kind' := mono_kind other q member flag'
+  have color := matching p (List.mem_of_getElem? lookup) identity flag q (List.mem_of_getElem? lookup') identity' flag'
+  have kind : InteractionManaMenu.kind p.card = InteractionManaMenu.kind q.card := by
+    unfold InteractionManaMenu.kind
+    rw [color]
   have pools : next = next' := by
     apply InteractionPaymentComplete.amounts_injective
-    rw [amounts,amounts',kind,kind',pool_same e]
+    rw [amounts,amounts',kind,pool_same e]
   have before : Equivalent (InteractionActivation.seat g).board.val (InteractionActivation.seat h).board.val := by
     have relation := e.boards g.actor
     have actors := e.actor
@@ -67,6 +84,14 @@ theorem activation {decks g h ga hb left right}
     · rw [ManaGame.ready_tapped _ _ (by simp) selected,ManaGame.ready_tapped _ _ (by simp) selected']
       rw [before.2]
       rfl
+  have colors_before : ManaColorResources.Equivalent (InteractionActivation.seat g).board.val
+      (InteractionActivation.seat h).board.val := by
+    have relation := e.colors g.actor
+    have actors := e.actor
+    cases ga : g.actor <;> cases hb : h.actor <;>
+      simp_all [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+        InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player]
+  have colors_after := ManaColorResources.activation colors_before lookup lookup' flag flag' color
   rw [frame,frame']
   refine {
     actor := e.actor,active := e.active,turn := e.turn,phase := e.phase,rng := e.rng,
@@ -74,7 +99,7 @@ theorem activation {decks g h ga hb left right}
     declarations := e.declarations,mulligans := e.mulligans,bottom := e.bottom,outcome := e.outcome,
     first_step := e.first_step,early := e.early,priority_point := e.priority_point,
     priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := e.stack,
-    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_}
+    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player
     have life := e.life player
@@ -82,6 +107,7 @@ theorem activation {decks g h ga hb left right}
     have library := e.library player
     have grave := e.graveyard player
     have board := e.boards player
+    have colors := e.colors player
     cases actor : g.actor <;> cases player <;>
       simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,InteractionActivation.seat,
         Deployment.tapSeat,TwoDeck.atPlayer,TwoDeck.player,OpeningTransition.actorIndex,

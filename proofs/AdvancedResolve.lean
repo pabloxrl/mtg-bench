@@ -1,5 +1,6 @@
 import AdvancedAccumulate
 import AdvancedStateBased
+import AdvancedBudget
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedResolve
@@ -28,8 +29,8 @@ theorem Marked.bound {initial after damage} (h : Marked initial after damage)
   omega
 
 theorem Marked.cards {initial after damage} (h : Marked initial after damage)
-    (hc : ∀ p ∈ initial.board.val, p.card.val < 34) :
-    ∀ p ∈ after.board.val, p.card.val < 34 := by
+    (hc : ∀ p ∈ initial.board.val, p.card.val < 46) :
+    ∀ p ∈ after.board.val, p.card.val < 46 := by
   intro p hp
   have hm : TwoDeck.permanent p ∈ initial.board.val.map (marked damage) := by
     rw [← h.board]; exact List.mem_map.mpr ⟨p,hp,rfl⟩
@@ -58,14 +59,40 @@ theorem Marked.ids {initial after damage} (h : Marked initial after damage)
   change q.id.val = p.id.val at hei
   rw [← hei]; exact hi q hq
 
+theorem Marked.toughness {initial after damage} (h : Marked initial after damage)
+    (ht : ∀ p ∈ initial.board.val, (Mana.facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
+    ∀ p ∈ after.board.val, (Mana.facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767 := by
+  intro p hp
+  have hm : TwoDeck.permanent p ∈ initial.board.val.map (marked damage) := by
+    rw [← h.board]; exact List.mem_map.mpr ⟨p,hp,rfl⟩
+  obtain ⟨q,hq,he⟩ := List.mem_map.mp hm
+  have hec := congrArg TwoDeck.Permanent.card he
+  have het := congrArg TwoDeck.Permanent.temporaryToughness he
+  change q.card.val = p.card.val at hec
+  change q.temporary.toughness.val = p.temporary.toughness.val at het
+  have hcard : q.card = p.card := UScalar.eq_of_val_eq hec
+  simpa [hcard, het] using ht q hq
+
 structure Domain (g : Game) extends AdvancedAccumulate.Domain g : Prop where
+  toughnessBudget : ∀ seat, ∀ p ∈ (seatAt g seat).board.val, (Mana.facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767
   graves : ∀ p, (seatAt g p).graveyard.length ≤ 40
   life : ∀ p, (seatAt g p).life.val ≤ 40000
   marked_bound : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.damage.val ≤ 240
-  combat_bound : g.combat.length ≤ 40
+  combat_bound : g.combat.length ≤ 24
   entries : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧
-      c.assigned.length = c.blockers.length ∧ c.assigned_player.val ≤ 5 ∧
-      ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 5
+      c.assigned.length = c.blockers.length ∧ c.assigned_player.val ≤ 23 ∧
+      ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23
+  attackers : (g.combat.val.map Combat.attacker).Nodup
+  blockers : (AdvancedBudget.blockerIds g g.combat.length).Nodup
+  powers : ∀ player, ((board g player).val.map AdvancedBudget.effectivePower).sum ≤ 200
+  assignedPower : ∀ c ∈ g.combat.val, c.assigned.length = c.blockers.length ∧
+    c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ AdvancedBudget.potential g g.active c.attacker
 
 def credited (g : Game) (activeLife : U16) : Array Seat 2#usize :=
   g.seats.set (idx g.active) {seatAt g g.active with life := activeLife}
@@ -114,16 +141,15 @@ set_option maxRecDepth 4096 in
   simp only [index_exact, Foundation.player_other_refines, bind_ok]
   have hinit : Bounded (abstract initial) 0 := by simp [hinitial, Bounded]
   step with accumulate g h.toDomain h.combat_bound h.entries initial hinit as ⟨ledger,hledger,hbound⟩
-  have hcap : 405*g.combat.length ≤ 16200 := by have := h.combat_bound; omega
-  have hgb : ∀ p, (ledger.gain.val[(idx p).val]!).val ≤ 16200 := by
+  have hcap : 1863*g.combat.length ≤ 44712 := by have := h.combat_bound; omega
+  have hgb : ∀ p, (ledger.gain.val[(idx p).val]!).val ≤ 200 := by
     intro p
-    have hb := get_bound hbound.2.1 (idx p).val
-    have hi : (idx p).val < ledger.gain.val.length := by simpa using idx_bound p
-    simp only [abstract] at hb
-    have he : (ledger.gain.val.map UScalar.val)[(idx p).val]! = (ledger.gain.val[(idx p).val]!).val := by
-      simp [List.getElem?_eq_getElem hi]
-    rw [he] at hb
-    omega
+    have hb := AdvancedBudget.gain_bound g h.attackers h.blockers h.powers h.assignedPower p
+    rw [hinitial] at hledger
+    rw [← hledger] at hb
+    have hi : index p < ledger.gain.val.length := by cases p <;> simp [index]
+    have he : (idx p).val = index p := by cases p <;> rfl
+    simpa [abstract, he, List.getElem?_eq_getElem hi] using hb
   have hac := idx_bound g.active
   have hdc := idx_bound (Foundation.other g.active)
   step as ⟨gainA,hgainA⟩
@@ -212,7 +238,8 @@ set_option maxRecDepth 4096 in
   step with AdvancedDeaths.remove_checked m0 ledger.deathtouch (hm0'.bound (by rw [hboard0]; exact h.boards .One))
     (by rw [hm0'.graveyard, hgrave0]; exact h.graves .One)
     (hm0'.cards (by rw [hboard0]; exact h.cards .One))
-    (hm0'.ids (by rw [hboard0]; exact h.ids .One)) as ⟨out0, ho0life, ho0hand, ho0lib, ho0grave, ho0board⟩
+    (hm0'.ids (by rw [hboard0]; exact h.ids .One))
+    (hm0'.toughness (by rw [hboard0]; exact h.toughnessBudget .One)) as ⟨out0, ho0life, ho0hand, ho0lib, ho0grave, ho0board⟩
   have hout0 : Killed m0 out0 ledger.deathtouch := ⟨ho0life,ho0hand,ho0lib,ho0grave,ho0board⟩
   simp only [hb2]
   step as ⟨t1, back3, ht1, hb3⟩
@@ -221,7 +248,8 @@ set_option maxRecDepth 4096 in
   step with AdvancedDeaths.remove_checked m1 ledger.deathtouch (hm1'.bound (by rw [hboard1]; exact h.boards .Two))
     (by rw [hm1'.graveyard, hgrave1]; exact h.graves .Two)
     (hm1'.cards (by rw [hboard1]; exact h.cards .Two))
-    (hm1'.ids (by rw [hboard1]; exact h.ids .Two)) as ⟨out1, ho1life, ho1hand, ho1lib, ho1grave, ho1board⟩
+    (hm1'.ids (by rw [hboard1]; exact h.ids .Two))
+    (hm1'.toughness (by rw [hboard1]; exact h.toughnessBudget .Two)) as ⟨out1, ho1life, ho1hand, ho1lib, ho1grave, ho1board⟩
   have hout1 : Killed m1 out1 ledger.deathtouch := ⟨ho1life,ho1hand,ho1lib,ho1grave,ho1board⟩
   simp only [hb3]
   step as ⟨last, hlast⟩

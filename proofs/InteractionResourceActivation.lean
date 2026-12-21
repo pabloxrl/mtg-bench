@@ -12,7 +12,7 @@ theorem counts {g id r} (h : InteractionManaInvariant.Effect g id r) (player : P
   obtain ⟨n,p,next,lookup,identity,available,pool,frame⟩ := h
   have index := (List.getElem?_eq_some_iff.mp lookup).1
   have flag : Mana.available p = true := by
-    rcases available.1 with land | land | land <;>
+    rcases available.1 with land | land | land | land <;>
       simp [Mana.available,land,available.2.1]
   have selected : Mana.availableAt (InteractionActivation.seat g).board.val n.val = true := by
     change Option.any Mana.available ((InteractionActivation.seat g).board.val[n.val]?) = true

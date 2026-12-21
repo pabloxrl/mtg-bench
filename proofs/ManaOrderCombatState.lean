@@ -88,7 +88,8 @@ theorem early {g h} (e : State g h) (p : Player) (id : U8) :
   apply ManaOrderResolution.lookup_observation e p id []
   intro a b he
   have h := ManaOrderResolution.attributes e he
-  simp only [h.1,h.2.1]
+  have temp : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
+  simp only [h.1,h.2.1,temp]
 
 theorem combat_early {g h} (e : State g h) :
     AdvancedBegin.combatEarly g = AdvancedBegin.combatEarly h := by
@@ -101,11 +102,13 @@ theorem combat_early {g h} (e : State g h) :
 theorem pending {g h} (e : State g h) (c : Combat) :
     AdvancedPending.pending g c = AdvancedPending.pending h c := by
   let f (game : Game) (p : Permanent) := AdvancedParticipation.eligible game p &&
-    !c.blockers.val.isEmpty && decide (c.assigned_player.val + CombatAllocation.total c.assigned.val < TwoDeck.power p.card.val)
+    !c.blockers.val.isEmpty && decide (c.assigned_player.val + CombatAllocation.total c.assigned.val < TwoDeck.combatPower (TwoDeck.permanent p))
   have he := ManaOrderResolution.lookup_observation e g.active c.attacker false (f g) (f h) (by
     intro a b he
     have hat := ManaOrderResolution.attributes e he
-    simp only [f,hat.2.1,hat.2.2])
+    have temp : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
+    simp only [f,TwoDeck.combatPower,TwoDeck.permanent,hat.2.1,hat.2.2,temp]
+    rfl)
   unfold AdvancedPending.pending
   rw [← e.active]
   change ((ManaGame.boardAt g g.active).find? _).any (f g) =

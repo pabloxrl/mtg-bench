@@ -103,6 +103,22 @@ class LiveComparisonTests(unittest.TestCase):
         self.assertTrue(any(d['field'].endswith('.summoning_sick')
                             for d in result['first_divergence']['differences']))
 
+    def test_effective_characteristics_are_compared_without_recomputation(self):
+        card = dict(id='b', card='Grizzly Bears', tapped=False, damage=0,
+                    summoning_sick=False, effective=dict(power=5, toughness=5, flying=True))
+        for state in self.scenario['checkpoints']:
+            state['boards'][0] = [deepcopy(card)]
+        for state in self.raw['raw_checkpoints'] + [self.raw['terminal']]:
+            state['seats'][0]['board'] = [deepcopy(card)]
+        self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
+        for field, value in [('power', 2), ('toughness', 2), ('flying', False)]:
+            changed = deepcopy(self.raw)
+            changed['raw_checkpoints'][0]['seats'][0]['board'][0]['effective'][field] = value
+            result = compare_live(self.scenario, changed, 'xmage')
+            self.assertEqual(result['first_divergence']['checkpoint'], 0)
+            self.assertEqual(result['first_divergence']['differences'][0]['field'],
+                             '$.players[0].board[0].effective.' + field)
+
     def test_damage_step_identity_and_between_step_checkpoint(self):
         early = dict(self.scenario['checkpoints'][0], phase='Damage', first_damage_step=True)
         normal = dict(early, first_damage_step=False)

@@ -26,6 +26,7 @@ fn creature(g: &mut Game, owner: Player, name: &str) -> Target {
         tapped: false,
         sick: false,
         damage: 0,
+        temporary: spells::Temporary::NONE,
     });
     Target::Creature(id)
 }
@@ -329,4 +330,232 @@ fn internal_stack_composition_complete_games_and_exact_replay() {
         spells > 100 && responses > 0,
         "spells {spells}, responses {responses}"
     );
+}
+
+fn spell_mana(g: &mut Game) {
+    g.mana = [interaction::ManaPool {
+        amounts: [10, 10, 0, 10, 10, 0],
+    }; 2];
+}
+fn cast_untargeted(g: &mut Game, name: &str) {
+    let o = g.observe(g.actor());
+    let action = o
+        .actions
+        .iter()
+        .find(|a| matches!(a, Action::CastPaid { hand, .. } if o.hand[*hand] == card(name)))
+        .unwrap()
+        .clone();
+    g.apply(g.actor(), action).unwrap();
+}
+#[test]
+fn growth_response_saves_creature_and_expires_with_damage_at_cleanup() {
+    let mut g = ready();
+    let target = creature(&mut g, Player::One, "Grizzly Bears");
+    let original = card("Grizzly Bears").facts();
+    g.seats[0].hand = vec![card("Giant Growth")];
+    g.seats[1].hand = vec![card("Lightning Strike")];
+    spell_mana(&mut g);
+    g.apply(Player::One, Action::Pass).unwrap();
+    cast(&mut g, "Lightning Strike", Targets::One(target));
+    g.apply(Player::Two, Action::Pass).unwrap();
+    cast(&mut g, "Giant Growth", Targets::One(target));
+    resolve(&mut g);
+    assert_eq!(g.seats[0].board[0].power(), 5);
+    resolve(&mut g);
+    assert_eq!(g.seats[0].board[0].damage, 3);
+    assert_eq!(card("Grizzly Bears").facts(), original);
+    g.phase = Phase::Cleanup;
+    g.priority_point = None;
+    g.cleanup();
+    let p = &g.seats[0].board[0];
+    assert_eq!((p.power(), p.toughness(), p.damage), (2, 2, 0));
+    assert_eq!(p.temporary, spells::Temporary::NONE);
+}
+#[test]
+fn temporary_grants_and_additions_commute_and_drive_blocking_legality() {
+    let mut results = Vec::new();
+    for reverse in [false, true] {
+        let mut g = ready();
+        let target = creature(&mut g, Player::One, "Grizzly Bears");
+        let Target::Creature(id) = target else {
+            unreachable!()
+        };
+        creature(&mut g, Player::Two, "Grizzly Bears");
+        g.seats[0].hand = vec![card("Mighty Leap"), card("Titanic Growth")];
+        spell_mana(&mut g);
+        let order = if reverse {
+            ["Titanic Growth", "Mighty Leap"]
+        } else {
+            ["Mighty Leap", "Titanic Growth"]
+        };
+        for name in order {
+            cast(&mut g, name, Targets::One(target));
+            resolve(&mut g);
+        }
+        let p = &g.seats[0].board[0];
+        assert_eq!(
+            (p.power(), p.toughness(), p.keywords().flying),
+            (8, 8, true)
+        );
+        assert!(!g.flying_block_legal(&g.seats[1].board[0], id));
+        results.push(p.clone());
+    }
+    assert_eq!(results[0], results[1]);
+}
+#[test]
+fn granting_flying_to_a_blocker_changes_the_actual_block_menu() {
+    let mut g = ready();
+    let Target::Creature(attacker) = creature(&mut g, Player::One, "Serra Angel") else {
+        unreachable!()
+    };
+    let target = creature(&mut g, Player::Two, "Grizzly Bears");
+    let Target::Creature(blocker) = target else {
+        unreachable!()
+    };
+    g.seats[0].hand = vec![card("Jump")];
+    spell_mana(&mut g);
+    let block_window = |mut game: Game| {
+        game.phase = Phase::Block;
+        game.actor = Player::Two;
+        game.priority_point = None;
+        game.combat = vec![Combat {
+            attacker,
+            blockers: vec![],
+            blocked: false,
+            assigned: vec![],
+            assigned_player: 0,
+        }];
+        game
+    };
+    let action = Action::Block { attacker, blocker };
+    let mut before = block_window(g.clone());
+    assert!(!before.legal_actions().contains(&action));
+    let unchanged = before.clone();
+    assert!(before.apply(Player::Two, action.clone()).is_err());
+    assert_eq!(before, unchanged);
+    cast(&mut g, "Jump", Targets::One(target));
+    resolve(&mut g);
+    let mut after = block_window(g);
+    assert!(after.legal_actions().contains(&action));
+    after.apply(Player::Two, action).unwrap();
+    assert_eq!(after.combat[0].blockers, vec![blocker]);
+}
+#[test]
+fn destruction_rechecks_flying_and_does_not_depend_on_damage_or_toughness() {
+    let mut g = ready();
+    let target = creature(&mut g, Player::One, "Grizzly Bears");
+    g.seats[0].hand = vec![card("Jump"), card("Titanic Growth"), card("Plummet")];
+    spell_mana(&mut g);
+    assert!(!g
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::CastTargeted { hand: 2, .. })));
+    cast(&mut g, "Jump", Targets::One(target));
+    resolve(&mut g);
+    cast(&mut g, "Titanic Growth", Targets::One(target));
+    resolve(&mut g);
+    assert_eq!(g.seats[0].board[0].toughness(), 6);
+    cast(&mut g, "Plummet", Targets::One(target));
+    resolve(&mut g);
+    assert!(g.seats[0].board.is_empty());
+    assert!(g.seats[0].graveyard.contains(&card("Grizzly Bears")));
+}
+#[test]
+fn vanished_target_counters_modification_and_removal_requires_tapped_target() {
+    let mut g = ready();
+    let target = creature(&mut g, Player::Two, "Grizzly Bears");
+    g.seats[0].hand = vec![card("Giant Growth"), card("Vengeance")];
+    g.seats[1].hand = vec![card("Shock")];
+    spell_mana(&mut g);
+    assert!(!g
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::CastTargeted { hand: 1, .. })));
+    cast(&mut g, "Giant Growth", Targets::One(target));
+    g.apply(Player::One, Action::Pass).unwrap();
+    cast(&mut g, "Shock", Targets::One(target));
+    resolve(&mut g);
+    resolve(&mut g);
+    assert!(g.seats[1].board.is_empty());
+    assert!(g.seats[0].graveyard.contains(&card("Giant Growth")));
+    let target = creature(&mut g, Player::Two, "Grizzly Bears");
+    g.seats[1].board[0].tapped = true;
+    cast(&mut g, "Vengeance", Targets::One(target));
+    resolve(&mut g);
+    assert!(g.seats[1].board.is_empty());
+}
+#[test]
+fn draw_spell_uses_its_controller_and_loses_only_on_an_unfulfilled_draw() {
+    for (name, count) in [("Divination", 2), ("Concentrate", 3)] {
+        for available in [count - 1, count] {
+            let mut g = ready();
+            g.seats[0].hand = vec![card(name)];
+            g.seats[0].library = vec![card("Forest"); available];
+            spell_mana(&mut g);
+            let before_other = g.seats[1].clone();
+            cast_untargeted(&mut g, name);
+            assert!(g.outcome().is_none());
+            resolve(&mut g);
+            assert_eq!(g.seats[0].hand.len(), available);
+            assert!(g.seats[0].library.is_empty());
+            assert!(g.seats[0].graveyard.contains(&card(name)));
+            assert_eq!(g.seats[1], before_other);
+            assert_eq!(g.outcome().is_some(), available < count);
+            if available < count {
+                assert_eq!(
+                    g.outcome().unwrap(),
+                    Outcome {
+                        winner: Some(Player::Two),
+                        reason: Loss::EmptyLibrary
+                    }
+                );
+            }
+            assert!(g
+                .observe(Player::Two)
+                .hand
+                .iter()
+                .all(|c| before_other.hand.contains(c)));
+        }
+    }
+}
+#[test]
+fn spell_fixture_complete_games_replay_and_rejection_atomicity() {
+    assert!(Deck::parse("spells_internal").is_err());
+    assert_eq!(Deck::SpellFixture.cards().len(), 40);
+    for other in [
+        Deck::Green,
+        Deck::White,
+        Deck::RegistryFixture,
+        Deck::ReachFixture,
+        Deck::FlyingFixture,
+        Deck::HasteFixture,
+        Deck::StrikeFixture,
+        Deck::VenomFixture,
+        Deck::RaptorFixture,
+        Deck::StackFixture,
+        Deck::SpellFixture,
+    ] {
+        for decks in [[Deck::SpellFixture, other], [other, Deck::SpellFixture]] {
+            for seed in 0..4 {
+                let mut g = Game::new(seed, decks);
+                let mut replay = g.clone();
+                for _ in 0..10000 {
+                    g.check_invariants().unwrap();
+                    if g.outcome().is_some() {
+                        break;
+                    }
+                    let actor = g.actor();
+                    let action = bot(&g.observe(actor)).unwrap();
+                    assert!(g.observe(actor.other()).actions.is_empty());
+                    let before = g.clone();
+                    assert!(g.apply(actor.other(), action.clone()).is_err());
+                    assert_eq!(g, before);
+                    g.apply(actor, action.clone()).unwrap();
+                    replay.apply(actor, action).unwrap();
+                    assert_eq!(g, replay);
+                }
+                assert!(g.outcome().is_some(), "{seed}, {decks:?}");
+            }
+        }
+    }
 }

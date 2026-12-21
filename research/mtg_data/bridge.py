@@ -40,7 +40,7 @@ def contract(root):
     cards = pin["cards"]
     facts = json.loads((root / "data/cards.json").read_text())
     source = (root / "crates/engine/src/registry_data.rs").read_text()
-    runtime = re.findall(r'Facts\s*\{\s*name:\s*"([^\"]+)".*?color:\s*Color::(Green|White|Red),\s*generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
+    runtime = re.findall(r'Facts\s*\{\s*name:\s*"([^\"]+)".*?color:\s*Color::(Green|White|Red|Blue),\s*generic:\s*(\d+),\s*colored:\s*(\d+),\s*power:\s*(\d+),\s*toughness:\s*(\d+)', source, re.S)
     if not cards or len(cards) != len(runtime) or len(cards) != len(facts) or len({x["oracle_id"] for x in cards}) != len(cards):
         raise s.SnapshotError("Bridge requires every unique supported registry identity.")
     for i, (entry, fact, actual) in enumerate(zip(cards, facts, runtime)):
@@ -48,7 +48,7 @@ def contract(root):
         color = game["color_identity"][0]
         cost = fact["mana_cost"]
         generic = sum(int(n) for n in re.findall(r'\{(\d+)\}', cost))
-        expected = (fact["name"], {"G": "Green", "W": "White", "R": "Red"}.get(color, "unsupported"), str(generic),
+        expected = (fact["name"], {"G": "Green", "W": "White", "R": "Red", "U": "Blue"}.get(color, "unsupported"), str(generic),
                     str(cost.count("{" + color + "}")), fact["power"] or "0", fact["toughness"] or "0")
         if actual != expected or entry["engine_id"] != i or entry["card_version"] != s.digest(game):
             raise s.SnapshotError(f"Runtime catalog mismatch for {fact['name']}; review required.")
@@ -79,7 +79,7 @@ def build(directory, root):
     teaching = {component["oracle_id"] for deck in ("green", "white")
                 for component in reviewed["decks"][deck]}
     public = {component["oracle_id"] for deck, components in reviewed["decks"].items()
-              if deck != "stack_internal" for component in components}
+              if not deck.endswith("_internal") for component in components}
     output = []
     with c.connect() as db:
         c.attach(db, Path(directory))

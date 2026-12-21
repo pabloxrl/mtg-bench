@@ -4,15 +4,13 @@ Play a small game of Magic in your terminal, watch reproducible bot matches,
 or explore card data locally. Two teaching decks keep the choices readable:
 you can learn the turn sequence, try combat decisions and replay a match.
 
-The Rust rules core is **formally verified for nine fixed forty-card compositions**,
-including all ordered pairings and mirrors, through actual source extraction and
-Lean refinement proofs. The scope includes the original teaching decks and seven
-mechanic fixtures. It covers finite typed API histories from initialization, with
-Player One starting and only the deciding player able to concede. See the
-[advanced combat evidence](docs/proof-combat-advanced.md),
-[abstraction boundaries](docs/proof-composition.md) and
-[trust boundary and reproduction](proofs/README.md); the CLI and bot are outside
-that proof.
+The Rust rules core has an explicit supported boundary: eleven fixed forty-card
+constructors, including two internal spell fixtures, and their 121 ordered
+pairings. Genuine Charon/Aeneas extraction connects the runtime to Lean
+specifications; [current proof and validation status](docs/proof-composition.md)
+distinguishes checked components from release evidence. The CLI and bot remain
+outside the proof. See the [spell scope](docs/proof-spells.md) and
+[trust boundary and reproduction](proofs/README.md).
 
 ## Get to your first game
 
@@ -124,17 +122,19 @@ attacks/blocks, multiple blockers, attacker-chosen damage allocation, simultaneo
 deaths, cleanup, deck-out and terminal enforcement. Combat decisions are
 incremental. Rejected API actions are atomic.
 
-The reviewed registry contains 34 definitions and nine fixed forty-card recipes:
-the original two decks, a Bear Cub fixture, flying/reach/haste fixtures, and
-strike/venom/raptor fixtures. First strike, double strike, trample, deathtouch and
-lifelink extend the shared combat semantics. Brawn supplies a typed graveyard
-trample grant conditioned on controlling a Forest. There are no instants, tokens
-or arbitrary deck imports. The [advanced-combat status](docs/proof-combat-advanced.md)
-records the checked scope and live reference evidence. These are teaching decks, not
-tournament Constructed decks. The [precise rules scope](docs/rules-scope.md)
-explains collapsed priority/mana choices and capacity bounds. This is not a
-general Magic rules engine; Standard gameplay, policy training, search and a
-graphical interface are future work.
+The reviewed registry contains 46 definitions and eleven fixed forty-card recipes.
+The original decks and seven public mechanic fixtures remain available. Two
+internal fixtures exercise actual priority, explicit mana payments, the LIFO
+stack, damage, drawing, destruction and temporary power/toughness or flying.
+They are available to tests and reference adapters, not CLI deck selection.
+First/double strike, trample, deathtouch and lifelink use shared combat semantics;
+Brawn supplies a typed graveyard trample grant conditioned on a Forest.
+
+These are teaching decks, not tournament Constructed decks. The
+[precise rules scope](docs/rules-scope.md) describes response windows, targets,
+continuous-effect ordering and capacity bounds. Tokens, arbitrary deck imports,
+Standard gameplay, policy training/search and a graphical interface remain
+outside this engine's supported scope.
 
 ## Explore card data
 

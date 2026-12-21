@@ -13,6 +13,20 @@ class RustTraceTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse_debug(text)
 
+    def test_effective_observations_are_runtime_records(self):
+        trace = ('mtg-bench-debug-trace-v2\n'
+                 'state\tGame { outcome: Some(Outcome { winner: One }) }\t'
+                 '[Effective { id: 2, power: -1, toughness: 4, flying: true }]\ncomplete\n')
+        states, actions = read_trace(trace)
+        self.assertEqual(actions, [])
+        self.assertEqual(states[0]['effective'][0]['power'], -1)
+        self.assertTrue(states[0]['effective'][0]['flying'])
+        for malformed in [trace.replace('flying: true', 'flying: 1'),
+                          trace.replace(', toughness: 4', ''),
+                          trace.replace('\t[Effective', '\t[Effective { id: 2, power: 0, toughness: 1, flying: false }, Effective')]:
+            with self.subTest(trace=malformed), self.assertRaises(ValueError):
+                read_trace(malformed)
+
     def test_completion_required(self):
         for text in ['mtg-bench-debug-trace-v1\nstate\tGame { outcome: None }\n',
                      'mtg-bench-debug-trace-v1\nstate\tGame { outcome: None }\ncomplete\n']:

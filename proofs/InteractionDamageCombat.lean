@@ -13,7 +13,10 @@ theorem same {before after : Permanent}
   have tapped := congrArg TwoDeck.Permanent.tapped shape
   have sick := congrArg TwoDeck.Permanent.sick shape
   simp only [InteractionEffectFrames.shape,TwoDeck.permanent] at id card
-  refine ⟨?_,?_,tapped,sick⟩ <;> scalar_tac
+  have power := congrArg TwoDeck.Permanent.temporaryPower shape
+  have toughness := congrArg TwoDeck.Permanent.temporaryToughness shape
+  have grants := congrArg TwoDeck.Permanent.temporaryGrants shape
+  refine ⟨?_,?_,tapped,sick,power,toughness,grants⟩ <;> scalar_tac
 
 theorem frame {g rest spell targets first second after pruned}
     (effect : InteractionEffects.Effects (InteractionStack.popped g rest) targets first second after)
@@ -44,7 +47,7 @@ theorem entries {decks g rest spell targets first second after pruned}
   apply AdvancedPrunedEntries.retained_preserving h ?_ ?_ ?_ (combat effect post)
   · intro player q member
     obtain ⟨old,origin,shape⟩ := InteractionResolutionFrames.origin effect post player q member
-    exact ⟨old,origin,same shape⟩
+    exact ⟨old,origin,AdvancedPrunedEntries.declaration (same shape)⟩
   · rw [frame effect post]
     rfl
   · intro phase

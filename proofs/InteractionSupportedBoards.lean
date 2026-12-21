@@ -1,12 +1,13 @@
 import InteractionIdentity
-import InteractionMainMenu
+import SpellLandSelection
+import SpellResourceAllocation
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionSupportedBoards
 open OpeningTransition OpeningActions InteractionInventory InteractionActivation
 
 def Supported (g : Game) : Prop :=
-  ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val, p.card.val < 34
+  ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val, p.card.val < 46
 
 theorem board_bounds (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g) :
     ∀ player, (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.length ≤ 40 := by
@@ -21,7 +22,7 @@ theorem hand_bound (decks : Player → cards.Deck) (g : Game) (h : Conserved dec
   omega
 
 theorem hand_supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g) :
-    ∀ c ∈ (seat g).hand.val, c.val < 37 := by
+    ∀ c ∈ (seat g).hand.val, c.val < 46 := by
   intro c hc
   apply supported decks g h g.actor
   simp [inventory, seatCards, actor_seat, hc]
@@ -45,22 +46,23 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
     (hs : g.stack.val = rest.val ++ [spell])
-    (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b) :
+    (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
+    (hp : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Supported r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hs]; simp
   have hc := stack_supported decks g conserved spell mem
-  have card := InteractionLandMenu.nondamage_card spell.card hc hv
+  have card := hc
   have cap := InteractionObjectBudget.fresh_stack decks g conserved budget spell mem
   have count := board_bounds decks g conserved spell.controller
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv
+  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hp
     (by simpa [InteractionStack.popped] using (show (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max by omega))
     (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
   intro r hr
   obtain ⟨board, next, hn, hboard, he⟩ := hr
   rw [he]
-  have added : ∀ p ∈ board.val, p.card.val < 34 := by
+  have added : ∀ p ∈ board.val, p.card.val < 46 := by
     rw [hboard]
     intro p hp
     simp only [List.mem_append, List.mem_singleton] at hp
@@ -79,22 +81,15 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     for land play; no fresh card-support premise is injected at application. -/
 @[step] theorem land (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
+    (fresh : InteractionIdentity.Fresh g)
     (live : g.outcome = none) (phase : g.phase = .Main1 ∨ g.phase = .Main2)
     (point : g.priority_point = none) (actions : alloc.vec.Vec Action)
     (menu : Game.legal_actions g = .ok actions) (i : Usize) (hm : Action.PlayLand i ∈ actions.val) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ Supported r.2 ⦄ := by
   have bounds := board_bounds decks g conserved
-  have hb : ∀ j : Fin 2, g.seats[j.val].board.length ≤ 40 := by
-    intro j; fin_cases j
-    · exact bounds .One
-    · exact bounds .Two
-  have hc : ∀ j : Fin 2, ∀ p ∈ g.seats[j.val].board.val, p.card.val < 34 := by
-    intro j; fin_cases j
-    · exact h .One
-    · exact h .Two
   have hh := hand_bound decks g conserved
-  obtain ⟨timing, unused, c, selected, card⟩ := InteractionMainMenu.chosen_land g live phase point hb hc
-    (bounds g.actor) (h g.actor) hh (hand_supported decks g conserved) actions menu i hm
+  obtain ⟨timing, unused, c, selected, card⟩ := SpellLandSelection.from_inventory decks g conserved fresh
+    live phase point actions menu i hm
   have hi := (List.getElem?_eq_some_iff.mp selected).1
   have selectedCard := (List.getElem?_eq_some_iff.mp selected).2
   have holder : g.priority.holder = g.actor := by
@@ -107,7 +102,7 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
   obtain ⟨hok, hand, board, next, hhand, hboard, hn, he⟩ := hr
   refine ⟨hok, ?_⟩
   rw [he]
-  have added : ∀ p ∈ board.val, p.card.val < 34 := by
+  have added : ∀ p ∈ board.val, p.card.val < 46 := by
     rw [hboard]
     intro p hp
     simp only [List.mem_append, List.mem_singleton] at hp
@@ -126,21 +121,32 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     invariants. Positive effect reserves still require the damage-budget proof. -/
 theorem ready (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (fresh : InteractionIdentity.Fresh g) : InteractionEffects.Ready g 0 := by
+    (fresh : InteractionIdentity.Fresh g) (temporary : SpellTemporaryBounds.Bounded 320 g) :
+    InteractionEffects.Ready g 0 := by
   have per_player : ∀ player, InteractionEffects.BoardReady (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board 0 := by
     intro player
     refine ⟨board_bounds decks g conserved player, h player,
       InteractionIdentity.board_bound decks g fresh conserved budget player,
-      InteractionIdentity.board_unique g fresh player, ?_⟩
-    intro p hp
-    scalar_tac
+      InteractionIdentity.board_unique g fresh player, ?_, ?_⟩
+    · intro p hp
+      have base := SpellRegistry.base_toughness p.card (h player p hp)
+      have temp : SpellTemporaryBounds.Stats 320 p := by
+        cases player
+        · exact temporary 0 p hp
+        · exact temporary 1 p hp
+      simp only [SpellTemporaryBounds.Stats] at temp
+      constructor
+      · omega
+      · constructor <;> omega
+    · intro p hp
+      scalar_tac
   intro i
   fin_cases i
   · exact per_player .One
   · exact per_player .Two
 
 theorem supported_keys (g : Game) : Supported g ↔
-    ∀ key ∈ InteractionDamageInventory.objectKeys g, key.2 < 34 := by
+    ∀ key ∈ InteractionDamageInventory.objectKeys g, key.2 < 46 := by
   constructor
   · intro h key mem
     simp only [InteractionDamageInventory.objectKeys, List.mem_append, List.mem_map] at mem
@@ -172,14 +178,25 @@ theorem supported_keys (g : Game) : Supported g ↔
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
     (hs : g.stack.val = rest.val ++ [spell])
     (hd : ∀ a b, (Mana.facts spell.card).ability = .Damage a b → InteractionEffects.Ready g (a.val + b.val))
-    (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
+    (programs : ∀ program, (Mana.facts spell.card).ability = .Spell program →
+      SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Supported r ⦄ := by
   classical
   by_cases damaging : ∃ a b, (Mana.facts spell.card).ability = .Damage a b
   · obtain ⟨a, b, hab⟩ := damaging
     exact damage decks g h conserved rest spell hs a b hab (hd a b hab) hcs hblocks
-  · apply creature decks g h conserved budget rest spell hs
-    intro a b hab
-    exact damaging ⟨a, b, hab⟩
+  · by_cases typed : ∃ program, (Mana.facts spell.card).ability = .Spell program
+    · obtain ⟨program,hab⟩ := typed
+      apply WP.spec_mono (SpellResolutionInventory.preserves decks g conserved rest spell hs program hab (programs program hab))
+      intro r inv player p hp
+      apply InteractionInventory.supported decks r inv player
+      simp only [InteractionInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
+      exact Or.inl (Or.inr ⟨p,hp,rfl⟩)
+    · apply creature decks g h conserved budget rest spell hs
+      · intro a b hab
+        exact damaging ⟨a,b,hab⟩
+      · intro program hab
+        exact typed ⟨program,hab⟩
 
 end InteractionSupportedBoards

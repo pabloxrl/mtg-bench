@@ -24,11 +24,15 @@ theorem allocation {decks g} (h : CombatInvariant.Inv decks g)
   have hcm := List.mem_of_getElem? hc
   have hd := AdvancedGameDomain.domain h hp point
   obtain ⟨p,hpm,hid,hcard,_⟩ := CombatPending.attacker h c hcm
-  have hpower : CombatPending.attackPower g c.attacker = TwoDeck.power p.card.val := by
+  have hpower : CombatPending.attackPower g c.attacker = TwoDeck.combatPower (TwoDeck.permanent p) := by
     rw [← hid,CombatPending.power_lookup h p hpm]
-  have hmax : face.val + total xs.val ≤ 5 :=
-    hsum.trans (by rw [hpower]; exact (CombatPending.power_facts p.card hcard).2)
-  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax
+  have temp := DeploymentInvariant.temporary_at h g.active p hpm
+  have base := (CombatPending.power_facts p.card hcard).2
+  have bound : TwoDeck.combatPower (TwoDeck.permanent p) ≤ 23 := by
+    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+    omega
+  have hmax : face.val + total xs.val ≤ 23 := hsum.trans (by rw [hpower]; exact bound)
+  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax hsum
   have hab := AdvancedAllocationInvariant.abstract_allocate g i c xs face
   have hcp : (TwoDeck.abstract g).combat[i.val]? = some (TwoDeck.combat c) := by
     simp [TwoDeck.abstract,List.getElem?_map,hc]
@@ -39,7 +43,7 @@ theorem allocation {decks g} (h : CombatInvariant.Inv decks g)
     change c.assigned.val.length = c.blockers.val.length at hb
     omega
   have hpure : ∀ a ∈ ((TwoDeck.abstract g).seats (TwoDeck.abstract g).active).board,
-      a.id = (TwoDeck.combat c).attacker → face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.power a.card := by
+      a.id = (TwoDeck.combat c).attacker → face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.combatPower a := by
     intro a ha hai
     obtain ⟨raw,hraw,rfl⟩ := List.mem_map.mp ha
     have hrawid : raw.id = c.attacker := by
@@ -47,7 +51,7 @@ theorem allocation {decks g} (h : CombatInvariant.Inv decks g)
       scalar_tac
     have he := CombatPending.power_lookup h raw hraw
     rw [hrawid] at he
-    change face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.power raw.card.val
+    change face.val + (xs.val.map UScalar.val).sum ≤ TwoDeck.combatPower (TwoDeck.permanent raw)
     rw [← he]
     exact hsum
   have he := AdvancedAllocationState.entries h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
@@ -75,8 +79,8 @@ theorem matrix_domain {g} (hd : AdvancedResolve.Domain g)
     (ha : ((TwoDeck.abstract g).combat.map TwoDeck.Combat.attacker).Nodup)
     (hb : ((TwoDeck.abstract g).combat.flatMap TwoDeck.Combat.blockers).Nodup) : MatrixDomain g := by
   have hatt : ∀ c ∈ g.combat.val, ∃ p ∈ CombatPending.board g,
-      p.id = c.attacker ∧ p.card.val < 34 ∧
-      c.assigned_player.val + total c.assigned.val ≤ TwoDeck.power p.card.val := by
+      p.id = c.attacker ∧ p.card.val < 46 ∧
+      c.assigned_player.val + total c.assigned.val ≤ TwoDeck.combatPower (TwoDeck.permanent p) := by
     intro c hc
     have hentry := he (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
     obtain ⟨a,ham,hai,_,_,_,hs⟩ := hentry.1
@@ -85,10 +89,21 @@ theorem matrix_domain {g} (hd : AdvancedResolve.Domain g)
       change p.id.val = c.attacker.val at hai
       scalar_tac
     exact ⟨p,hp,hid,hd.cards _ p hp,hs⟩
-  refine ⟨⟨hd.combat_bound,hd.boards g.active,hd.cards g.active,hd.unique g.active,hatt,?_⟩,?_,?_,?_⟩
+  refine ⟨⟨by have := hd.combat_bound; omega,hd.boards g.active,hd.cards g.active,?_,hd.unique g.active,hatt,?_⟩,?_,?_,?_⟩
+  · intro p hp
+    have facts := CombatPending.power_facts p.card (hd.cards _ p hp)
+    have base := facts.2
+    rw [← facts.1] at base
+    have budget := hd.powerBudget _ p hp
+    omega
   · intro c hc
     obtain ⟨p,hp,_,hcard,hs⟩ := hatt c hc
-    have hpower := (CombatPending.power_facts p.card hcard).2
+    have budget := hd.powerBudget _ p hp
+    have facts := (CombatPending.power_facts p.card hcard).1
+    have hpower : TwoDeck.combatPower (TwoDeck.permanent p) ≤ 23 := by
+      simp only [TwoDeck.combatPower,TwoDeck.permanent]
+      rw [facts] at budget
+      omega
     have hentry := hd.entries c hc
     exact ⟨by rw [hentry.2.1]; exact hentry.1,by omega⟩
   · apply List.Nodup.of_map UScalar.val

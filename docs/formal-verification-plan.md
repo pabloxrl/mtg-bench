@@ -40,7 +40,7 @@ The foundation task must turn this inventory into a machine-readable registry li
 
 | Required behavior | Current Rust surface | Proof obligation |
 | --- | --- | --- |
-| Catalog and decks | `Card::facts`, `Card::is_land`, `Deck::cards` | Exact checked-in card facts, 40-card multiset, 16 lands/24 creatures, supported constructors only |
+| Catalog and decks | `Card::facts`, `Card::is_land`, `Deck::cards` | Exact checked-in card facts and each supported 40-card multiset; original decks retain 16 lands/24 creatures, expanded fixtures have explicit checked counts |
 | Players and representation | `Player`, `Seat`, `Permanent`, `Game` | Two players, other/index laws, conserved card multisets, unique IDs, phase/actor consistency, deck-derived bounds |
 | Random initialization | `random`, `shuffle`, `Game::new` | Specified wrapping arithmetic, deterministic behavior, permutation conservation, 20 life/seven cards/33 library, no panic, explicit termination |
 | London mulligans | `Keep`, `Mulligan`, `Bottom`, `advance_mulligan` | Correct public ordering, kept players leave rounds, redraw multiset, bottom counts/order, seven-mulligan bound |
@@ -52,6 +52,14 @@ The foundation task must turn this inventory into a machine-readable registry li
 | Public API | `legal_actions`, `apply`, `observe` | Sound/complete available actions, rejection atomicity including RNG, public-only observations and legal menus, no hidden hand/library/RNG leakage |
 | Histories and search copies | `Game::clone`, action sequences | Same seed/decks/actions same state, deterministic branch replay; applying to a cloned state cannot alter the original or siblings |
 | Whole game | `new` + `apply` + observers | All required invariants initialized/preserved; extracted implementation refines modeled traces and observations; bounds sufficient for all reachable games |
+
+| Spell draw instruction | `execute_instruction` draw loop | Exact prescribed attempts, ordered hand/library transfer, controller binding and sticky failed-draw outcome; initialized capacity/resource conditions |
+| Spell destruction scan branches | `destroy_target` | Exact legal creature removal and graveyard transfer, retained object order, global identity safety and land preservation |
+| Temporary modification scan branches | `execute_instruction` modification loops | Exact per-instance changes, effective layer-6 keywords and layer-7c additions, preserved arithmetic budgets and cleanup expiration |
+| Typed spell target choices and resolution filters | `filtered_target`, `program_targets_legal`, `slot_legal` | Typed announced choices and current target restrictions, distinct targets where required, all/partial disappearance and untargeted resolution |
+| Typed spell program composition | `resolve_program` | Ordered shared instructions, immutable definitions, state-based actions after execution, simultaneous outcomes and preserved whole-game conditions |
+| Typed spell action filtering | `program_action_legal`, `filter_spell_actions` | Actual offered actions respect typed filters; filtering preserves exact order, complete legal choices and rejection atomicity |
+| Typed spell payment menu loop | `add_card_casts` spell loop | Complete ordered paid/targeted spell menu with actual explicit colored/generic pool payment and timing conditions |
 
 Card identity is conserved as a multiset even when identical copies are represented by one card enum; permanent IDs must remain unique. Validity must include combat references, assignment lengths, phase-specific action preconditions, mulligan bookkeeping and outcome consistency, not only the current runtime `check_invariants` checks.
 

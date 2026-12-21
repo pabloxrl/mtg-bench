@@ -250,8 +250,8 @@
     "mtg_engine.add_paid_casts_loop.body",
     "mtg_engine.add_paid_casts_loop",
     "mtg_engine.add_paid_casts",
-    "mtg_engine.add_card_casts_loop.body",
-    "mtg_engine.add_card_casts_loop",
+    "mtg_engine.add_card_casts_loop1.body",
+    "mtg_engine.add_card_casts_loop1",
     "mtg_engine.add_card_casts",
     "mtg_engine.add_hand_casts_loop.body",
     "mtg_engine.add_hand_casts_loop",
@@ -374,8 +374,10 @@
     "mtg_engine.Game.attacker_trample_loop1.body",
     "mtg_engine.Game.attacker_trample_loop1",
     "mtg_engine.Game.attacker_trample",
-    "mtg_engine.Game.can_assign_player_loop.body",
-    "mtg_engine.Game.can_assign_player_loop",
+    "mtg_engine.Game.can_assign_player_loop0.body",
+    "mtg_engine.Game.can_assign_player_loop0",
+    "mtg_engine.Game.can_assign_player_loop1.body",
+    "mtg_engine.Game.can_assign_player_loop1",
     "mtg_engine.Game.can_assign_player",
     "mtg_engine.Game.deals_damage",
     "mtg_engine.Game.resolve_damage_step",
@@ -516,5 +518,42 @@
     "mtg_engine.Game.check_invariants_loop.body",
     "mtg_engine.Game.check_invariants_loop",
     "mtg_engine.Game.check_invariants"
+  ],
+  "Spell draw instruction": [
+    "mtg_engine.spells.Game.execute_instruction_loop0.body",
+    "mtg_engine.spells.Game.execute_instruction_loop0",
+    "mtg_engine.spells.Game.execute_instruction"
+  ],
+  "Spell destruction scan branches": [
+    "mtg_engine.spells.Game.destroy_target_loop0_loop0.body",
+    "mtg_engine.spells.Game.destroy_target_loop0_loop0",
+    "mtg_engine.spells.Game.destroy_target_loop0.body",
+    "mtg_engine.spells.Game.destroy_target_loop0",
+    "mtg_engine.spells.Game.destroy_target"
+  ],
+  "Temporary modification scan branches": [
+    "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body",
+    "mtg_engine.spells.Game.execute_instruction_loop1_loop0",
+    "mtg_engine.spells.Game.execute_instruction_loop1.body",
+    "mtg_engine.spells.Game.execute_instruction_loop1"
+  ],
+  "Typed spell target choices and resolution filters": [
+    "mtg_engine.spells.Game.filtered_target",
+    "mtg_engine.spells.Game.program_targets_legal",
+    "mtg_engine.spells.Program.filter",
+    "mtg_engine.spells.Game.slot_legal"
+  ],
+  "Typed spell program composition": [
+    "mtg_engine.spells.Game.resolve_program"
+  ],
+  "Typed spell action filtering": [
+    "mtg_engine.Game.program_action_legal",
+    "mtg_engine.Game.filter_spell_actions_loop.body",
+    "mtg_engine.Game.filter_spell_actions_loop",
+    "mtg_engine.Game.filter_spell_actions"
+  ],
+  "Typed spell payment menu loop": [
+    "mtg_engine.add_card_casts_loop0.body",
+    "mtg_engine.add_card_casts_loop0"
   ]
 }

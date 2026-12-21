@@ -6,7 +6,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionTargetPool
 
 def creatures (board : List Permanent) : List Target :=
-  board.flatMap (fun p => if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 then []
+  board.flatMap (fun p => if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 then []
     else [.Creature p.id])
 
 theorem creatures_bound (board : List Permanent) : (creatures board).length ≤ board.length := by
@@ -18,7 +18,7 @@ theorem creatures_bound (board : List Permanent) : (creatures board).length ≤ 
 
 theorem creatures_step (board : List Permanent) (i : Nat) (hi : i < board.length) :
     creatures (board.take (i + 1)) = creatures (board.take i) ++
-      (if board[i].card.val = 0 ∨ board[i].card.val = 7 ∨ board[i].card.val = 19 then []
+      (if board[i].card.val = 0 ∨ board[i].card.val = 7 ∨ board[i].card.val = 19 ∨ board[i].card.val = 37 then []
        else [.Creature board[i].id]) := by
   rw [List.take_add_one, List.getElem?_eq_getElem hi]
   simp only [creatures, Option.toList_some, List.flatMap_append, List.flatMap_cons,
@@ -26,7 +26,7 @@ theorem creatures_step (board : List Permanent) (i : Nat) (hi : i < board.length
 
 @[step] theorem append_refines (board : Slice Permanent) (targets : alloc.vec.Vec Target)
     (hb : board.length ≤ 40) (ht : targets.length + board.length < Usize.max)
-    (hc : ∀ p ∈ board.val, p.card.val < 34) :
+    (hc : ∀ p ∈ board.val, p.card.val < 46) :
     append_creature_targets board targets ⦃ r => r.val = targets.val ++ creatures board.val ⦄ := by
   unfold append_creature_targets append_creature_targets_loop
   apply loop.spec_decr_nat
@@ -46,9 +46,9 @@ theorem creatures_step (board : List Permanent) (i : Nat) (hi : i < board.length
       step as ⟨p, hp⟩
       rw [Mana.clone_permanent]
       simp only [bind_ok]
-      rw [Mana.land_refines p.card (hc p (by rw [hp]; exact List.getElem_mem _))]
+      rw [Mana.catalog_land_refines p.card (hc p (by rw [hp]; exact List.getElem_mem _))]
       simp only [bind_ok]
-      by_cases land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19
+      by_cases land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37
       · simp only [land, decide_true, ↓reduceIte, bind_ok]
         step
         refine ⟨by scalar_tac, ?_, by scalar_tac⟩
@@ -68,9 +68,9 @@ theorem creatures_step (board : List Permanent) (i : Nat) (hi : i < board.length
 def targets (g : Game) : List Target :=
   [.Player .One, .Player .Two] ++ creatures g.seats[0].board.val ++ creatures g.seats[1].board.val
 
-@[step] theorem game_refines (g : Game)
+@[step] theorem game_catalog_refines (g : Game)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34) :
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46) :
     Game.damage_targets g ⦃ r => r.val = targets g ⦄ := by
   unfold Game.damage_targets
   step as ⟨r0, hr0⟩
@@ -97,6 +97,16 @@ def targets (g : Game) : List Target :=
     List.length_cons, List.length_nil]; scalar_tac)
   simp_all [targets, List.append_assoc]
 
+/-- Compatibility specialization for previously proved board domains. -/
+@[step] theorem game_refines (g : Game)
+    (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34) :
+    Game.damage_targets g ⦃ r => r.val = targets g ⦄ := by
+  apply game_catalog_refines g hb
+  intro i p hp
+  have h := hc i p hp
+  omega
+
 theorem targets_bound (g : Game)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40) :
     (targets g).length ≤ 82 := by
@@ -111,23 +121,23 @@ theorem targets_bound (g : Game)
 
 theorem creature_member (board : List Permanent) (target : Target) :
     target ∈ creatures board ↔ ∃ p ∈ board,
-      ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) ∧ target = .Creature p.id := by
+      ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧ target = .Creature p.id := by
   induction board with
   | nil => simp [creatures]
   | cons p ps ih =>
-    change target ∈ (if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 then []
+    change target ∈ (if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 then []
       else [.Creature p.id]) ++ creatures ps ↔ _
-    by_cases h : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 <;> simp [h, ih] <;> aesop
+    by_cases h : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 <;> simp [h, ih] <;> aesop
 
 /-- Every offered creature target is legal in the state that produced the
     menu. Global object identity prevents a different permanent from masking it. -/
 @[step] theorem offered_creature_legal (g : Game) (p : Permanent)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : p.card.val < 34)
+    (hc : p.card.val < 46)
     (hp : p ∈ g.seats[0].board.val ++ g.seats[1].board.val)
     (hu : ∀ p ∈ g.seats[0].board.val ++ g.seats[1].board.val,
       ∀ q ∈ g.seats[0].board.val ++ g.seats[1].board.val, p.id = q.id → p = q)
-    (hn : ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19)) :
+    (hn : ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)) :
     Game.target_legal g (.Creature p.id) ⦃ r => r = true ⦄ := by
   have unique0 : ∀ q ∈ g.seats[0].board.val, q.id = p.id → q = p := by
     intro q hq he
@@ -139,7 +149,7 @@ theorem creature_member (board : List Permanent) (target : Target) :
   rcases List.mem_append.mp hp with hp0 | hp1
   · step with CombatLookup.permanent g .One p (hb 0) hp0 unique0 as ⟨found, hf⟩
     subst found
-    simp [Mana.land_refines p.card hc, hn]
+    simp [Mana.catalog_land_refines p.card hc, hn]
   · have u0 : ∀ q ∈ g.seats[0].board.val, ∀ r ∈ g.seats[0].board.val, q.id = r.id → q = r := by
       intro q hq r hr he
       exact hu q (List.mem_append_left _ hq) r (List.mem_append_left _ hr) he
@@ -149,7 +159,7 @@ theorem creature_member (board : List Permanent) (target : Target) :
       simp only [hfound]
       step with CombatLookup.permanent g .Two p (hb 1) hp1 unique1 as ⟨found1, hf1⟩
       subst found1
-      simp [Mana.land_refines p.card hc, hn]
+      simp [Mana.catalog_land_refines p.card hc, hn]
     | some q =>
       simp only [hfound]
       have hfind : g.seats[0].board.val.find? (fun q => q.id == p.id) = some q := by
@@ -158,11 +168,11 @@ theorem creature_member (board : List Permanent) (target : Target) :
       have hid : q.id = p.id := by simpa using List.find?_some hfind
       have he := unique0 q hq hid
       subst q
-      simp [Mana.land_refines p.card hc, hn]
+      simp [Mana.catalog_land_refines p.card hc, hn]
 
 @[step] theorem offered_target_legal (g : Game) (target : Target)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
     (hu : ∀ p ∈ g.seats[0].board.val ++ g.seats[1].board.val,
       ∀ q ∈ g.seats[0].board.val ++ g.seats[1].board.val, p.id = q.id → p = q)
     (hm : target ∈ targets g) :

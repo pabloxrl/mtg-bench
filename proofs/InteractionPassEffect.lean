@@ -1,4 +1,5 @@
 import InteractionPriorityInvariant
+import SpellProgramFrame
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionPassEffect
@@ -7,12 +8,19 @@ namespace InteractionPassEffect
     instructions in order before simultaneous deaths and combat pruning. -/
 def Resolution (g : Game) (spell : StackSpell) (r : Game) : Prop :=
   ((∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second) ∧
+      (∀ program, (Mana.facts spell.card).ability ≠ .Spell program) ∧
       InteractionResolver.CreatureResult g spell r) ∨
-  ∃ (first second : U16) (after pruned : Game),
+  (∃ (first second : U16) (after pruned : Game),
     (Mana.facts spell.card).ability = .Damage first second ∧
     InteractionEffects.Effects g spell.targets first second after ∧
     InteractionResolutionState.Post after spell pruned ∧
-    r = InteractionDamageResolution.finish pruned
+    r = InteractionDamageResolution.finish pruned) ∨
+  ∃ (program : spells.Program) (after : Game) (failed : Bool) (pruned : Game),
+    (Mana.facts spell.card).ability = .Spell program ∧
+    SpellProgram.Executed g after spell program
+      (SpellTargets.slotLegal g program spell.targets .First)
+      (SpellTargets.slotLegal g program spell.targets .Second) failed ∧
+    SpellPost.Post after spell pruned ∧ r = SpellProgram.finish pruned spell.controller failed
 
 def Resolved (g r : Game) : Prop :=
   ∃ (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (resolved : Game),
@@ -71,12 +79,19 @@ def Effect (g r : Game) : Prop :=
   · obtain ⟨first,second,ability⟩ := damage
     apply WP.spec_mono (InteractionResolutionDomain.damage h.toInv rest spell stack first second ability)
     rintro r ⟨pruned,result,active,remaining,mana,protocol,stable,after,effect,post⟩
-    exact Or.inr ⟨first,second,after,pruned,ability,effect,post,result⟩
+    exact Or.inr (Or.inl ⟨first,second,after,pruned,ability,effect,post,result⟩)
   · have creature : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second := by
       intro first second ability
       exact damage ⟨first,second,ability⟩
-    apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack creature)
-    exact fun _ hr => Or.inl ⟨creature,hr.2⟩
+    by_cases program : ∃ p, (Mana.facts spell.card).ability = .Spell p
+    · obtain ⟨p,ability⟩ := program
+      apply WP.spec_mono (SpellProgramFrame.raw h.toInv rest spell stack p ability)
+      rintro r ⟨after,failed,pruned,effect,post,result⟩
+      exact Or.inr (Or.inr ⟨p,after,failed,pruned,ability,effect,post,result⟩)
+    · have noProgram : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p := by
+        intro p ability; exact program ⟨p,ability⟩
+      apply WP.spec_mono (DeploymentResolveInvariant.resolves h phase priority live rest spell stack creature noProgram)
+      exact fun _ hr => Or.inl ⟨creature,noProgram,hr.2⟩
 
 @[step] theorem blockers {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase = .Block) (point : g.priority_point = some .AfterBlockers)

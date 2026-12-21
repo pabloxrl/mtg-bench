@@ -32,7 +32,7 @@ theorem assembled {decks g r i} (h : CombatInvariant.Inv decks g)
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,AdvancedBoundaryState.damage,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using (hd.ids .One).append (hd.ids .Two)
-  refine ⟨?_,hd.budget,hc⟩
+  refine ⟨?_,hd.budget,hc,hd.resources⟩
   rw [hab]
   have hphase : (TwoDeck.abstract g).phase = .block ∨ (TwoDeck.abstract g).phase = .damage := by
     rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]

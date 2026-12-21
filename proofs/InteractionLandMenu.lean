@@ -4,21 +4,27 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionLandMenu
 open OpeningActions OpeningTransition
 
-def land (c : cards.Card) : Bool := match (Mana.facts c).card_type with
+noncomputable def land (c : cards.Card) : Bool := match (Mana.facts c).card_type with
   | .BasicLand => true
   | _ => false
 
-theorem land_refines (c : cards.Card) (hc : c.val < 37) : cards.Card.is_land c = .ok (land c) := by
+theorem land_catalog_refines (c : cards.Card) (hc : c.val < 46) : cards.Card.is_land c = .ok (land c) := by
   unfold cards.Card.is_land
-  rw [InteractionCasting.catalog_facts c hc]
+  rw [InteractionCasting.catalog_facts c (by omega)]
   cases ht : (Mana.facts c).card_type <;> simp [land, ht, registry.CardType.Insts.CoreCmpPartialEqCardType.eq, registry.CardType.read_discriminant]
 
-def choice (played : Bool) (hand : List cards.Card) (i : Nat) : List Action :=
+theorem land_iff (c : cards.Card) (hc : c.val < 46) : land c = true ↔ TwoDeck.land c.val := by
+  have eq := (land_catalog_refines c hc).symm.trans (Mana.catalog_land_refines c hc)
+  have value : land c = decide (c.val = 0 ∨ c.val = 7 ∨ c.val = 19 ∨ c.val = 37) := by simpa using eq
+  rw [value]
+  simp [TwoDeck.land]
+
+noncomputable def choice (played : Bool) (hand : List cards.Card) (i : Nat) : List Action :=
   match hand[i]? with
   | none => []
   | some card => if land card && !played then [.PlayLand (index i)] else []
 
-def menu (played : Bool) (hand : List cards.Card) (n : Nat) : List Action :=
+noncomputable def menu (played : Bool) (hand : List cards.Card) (n : Nat) : List Action :=
   (List.range n).flatMap (choice played hand)
 
 theorem choice_bound (played : Bool) (hand : List cards.Card) (i : Nat) : (choice played hand i).length ≤ 1 := by
@@ -36,8 +42,8 @@ theorem menu_bound (played : Bool) (hand : List cards.Card) (n : Nat) : (menu pl
 
 /-- Actual main-phase land scan, with no collapsed creature-casting or payment
     choices. Card bounds cover the complete internal spell fixture. -/
-@[step] theorem scan (played : Bool) (s : Seat)
-    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 37) :
+@[step] theorem scan_catalog (played : Bool) (s : Seat)
+    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 46) :
     Game.decision_actions_loop1 played s (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = menu played s.hand.val s.hand.length ⦄ := by
   unfold Game.decision_actions_loop1
@@ -55,8 +61,8 @@ theorem menu_bound (played : Bool) (hand : List cards.Card) (n : Nat) : (menu pl
     · have hidx : i.val < s.hand.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨c, he⟩
-      have hcard : c.val < 37 := hc c (by rw [he]; exact List.getElem_mem _)
-      rw [land_refines c hcard]
+      have hcard : c.val < 46 := hc c (by rw [he]; exact List.getElem_mem _)
+      rw [land_catalog_refines c hcard]
       simp only [bind_ok]
       cases hlnd : land c <;> cases hp : played <;> simp only [Bool.false_eq_true, ↓reduceIte]
       all_goals step
@@ -69,12 +75,29 @@ theorem menu_bound (played : Bool) (hand : List cards.Card) (n : Nat) : (menu pl
       simpa [hend] using ha
   · simp [menu]
 
+@[step] theorem scan_second_catalog (played : Bool) (s : Seat)
+    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 46) :
+    Game.decision_actions_loop7 played s (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
+      r.val = menu played s.hand.val s.hand.length ⦄ := by
+  simpa only [Game.decision_actions_loop7, Game.decision_actions_loop1,
+    Game.decision_actions_loop7.body, Game.decision_actions_loop1.body] using scan_catalog played s hh hc
+
+theorem land_refines (c : cards.Card) (hc : c.val < 37) : cards.Card.is_land c = .ok (land c) :=
+  land_catalog_refines c (by omega)
+
+@[step] theorem scan (played : Bool) (s : Seat)
+    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 37) :
+    Game.decision_actions_loop1 played s (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
+      r.val = menu played s.hand.val s.hand.length ⦄ := by
+  apply scan_catalog played s hh
+  intro c hc'; have h := hc c hc'; omega
+
 @[step] theorem scan_second (played : Bool) (s : Seat)
     (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 37) :
     Game.decision_actions_loop7 played s (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = menu played s.hand.val s.hand.length ⦄ := by
-  simpa only [Game.decision_actions_loop7, Game.decision_actions_loop1,
-    Game.decision_actions_loop7.body, Game.decision_actions_loop1.body] using scan played s hh hc
+  apply scan_second_catalog played s hh
+  intro c hc'; have h := hc c hc'; omega
 
 theorem index_nat (n : Nat) (hn : n ≤ 40) : (index n).val = n := by
   have h := index_val (Usize.ofNat n (by scalar_tac))
@@ -99,16 +122,21 @@ theorem selected (played : Bool) (hand : List cards.Card) (i : Usize)
 
 theorem permanent_card (c : cards.Card) (hc : c.val < 37) (hl : land c = true) : c.val < 34 := by
   by_contra notold
+  have hf := Mana.catalog_facts_refines c (by omega)
   have possible : c = 34#usize ∨ c = 35#usize ∨ c = 36#usize := by scalar_tac
-  rcases possible with rfl | rfl | rfl <;> simp [land, Mana.facts, cards.CATALOG] at hl
+  rcases possible with rfl | rfl | rfl <;>
+    simp [cards.Card.facts,cards.CATALOG,Array.index_usize] at hf <;>
+    simp [land,← hf] at hl
 
 theorem nondamage_card (c : cards.Card) (hc : c.val < 37)
     (hv : ∀ a b, (Mana.facts c).ability ≠ .Damage a b) : c.val < 34 := by
   by_contra notold
+  have hf := Mana.catalog_facts_refines c (by omega)
   have possible : c = 34#usize ∨ c = 35#usize ∨ c = 36#usize := by scalar_tac
-  rcases possible with rfl | rfl | rfl
-  · exact hv 2#u16 0#u16 (by simp [Mana.facts, cards.CATALOG])
-  · exact hv 3#u16 0#u16 (by simp [Mana.facts, cards.CATALOG])
-  · exact hv 2#u16 1#u16 (by simp [Mana.facts, cards.CATALOG])
+  rcases possible with rfl | rfl | rfl <;>
+    simp [cards.Card.facts,cards.CATALOG,Array.index_usize] at hf
+  · exact hv 2#u16 0#u16 (by simp [← hf])
+  · exact hv 3#u16 0#u16 (by simp [← hf])
+  · exact hv 2#u16 1#u16 (by simp [← hf])
 
 end InteractionLandMenu

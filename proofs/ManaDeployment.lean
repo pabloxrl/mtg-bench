@@ -7,9 +7,10 @@ open ManaView ManaObservation
 /-- Alternative legal sources are actual explicit mana actions, not synthetic
 post-cast states produced by an automatic payment abstraction. -/
 theorem same {decks g left right ga gb} (h : DeploymentInvariant.Inv decks g)
+    (matching : ManaSourceTransport.SourceMatch g left g right)
     (a : InteractionManaInvariant.Effect g left ga)
     (b : InteractionManaInvariant.Effect g right gb) : Same ga gb :=
-  ManaSourceTransport.activation h (ManaTransport.refl g) a b
+  ManaSourceTransport.activation h (ManaTransport.refl g) matching a b
 
 /-- Every offered source has a concrete accepted runtime transition with the
 complete preserved API domain. -/
@@ -33,7 +34,8 @@ theorem exists_effect {decks g} (h : InterfaceSafety.Domain decks g)
 theorem source_choices {decks g} (h : InterfaceSafety.Domain decks g)
     (actions : alloc.vec.Vec Action) (menu : Game.legal_actions g = .ok actions)
     (left right : U8) (lm : Action.ActivateMana left ∈ actions.val)
-    (rm : Action.ActivateMana right ∈ actions.val) :
+    (rm : Action.ActivateMana right ∈ actions.val)
+    (matching : ManaSourceTransport.SourceMatch g left g right) :
     (do let a ← Game.apply g g.actor (.ActivateMana left)
         let b ← Game.apply g g.actor (.ActivateMana right)
         .ok (a,b)) ⦃ r =>
@@ -45,7 +47,7 @@ theorem source_choices {decks g} (h : InterfaceSafety.Domain decks g)
   obtain ⟨a,actual,a_effect,a_domain⟩ := exists_effect h actions menu left lm
   obtain ⟨b,actual',b_effect,b_domain⟩ := exists_effect h actions menu right rm
   simp only [actual,actual',bind_ok,WP.spec_ok]
-  have equivalent := same h.state.toInv a_effect b_effect
+  have equivalent := same h.state.toInv matching a_effect b_effect
   exact ⟨True.intro,True.intro,equivalent,a_domain,b_domain,
     actual_menus equivalent a_domain.state.toInv b_domain.state.toInv,
     observations equivalent a_domain b_domain⟩
@@ -55,7 +57,8 @@ under the comparison relation. The explicit payment is not inferred or hidden. -
 theorem cast_choices {decks g} (h : InterfaceSafety.Domain decks g)
     (actions : alloc.vec.Vec Action) (menu : Game.legal_actions g = .ok actions)
     (left right : U8) (lm : Action.ActivateMana left ∈ actions.val)
-    (rm : Action.ActivateMana right ∈ actions.val) (i : Usize) (payment : interaction.ManaPool) :
+    (rm : Action.ActivateMana right ∈ actions.val)
+    (matching : ManaSourceTransport.SourceMatch g left g right) (i : Usize) (payment : interaction.ManaPool) :
     (do let a ← Game.apply g g.actor (.ActivateMana left)
         let b ← Game.apply g g.actor (.ActivateMana right)
         let c ← Game.apply a.2 g.actor (.CastPaid i payment)
@@ -64,15 +67,16 @@ theorem cast_choices {decks g} (h : InterfaceSafety.Domain decks g)
   obtain ⟨a,actual,a_effect,a_domain⟩ := exists_effect h actions menu left lm
   obtain ⟨b,actual',b_effect,b_domain⟩ := exists_effect h actions menu right rm
   simp only [actual,actual',bind_ok]
-  exact ManaTransport.cast (same h.state.toInv a_effect b_effect) a_domain b_domain g.actor i payment
+  exact ManaTransport.cast (same h.state.toInv matching a_effect b_effect) a_domain b_domain g.actor i payment
 
-/-- All source alternatives are concrete runtime calls after real initialization
+/-- Same-color source alternatives are concrete runtime calls after real initialization
 and arbitrary typed histories. No alternative-state validity premise is supplied. -/
 theorem initialized_complete (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
         ∀ left right, Action.ActivateMana left ∈ actions.val → Action.ActivateMana right ∈ actions.val →
+          ManaSourceTransport.SourceMatch g left g right →
           (do let a ← Game.apply g g.actor (.ActivateMana left)
               let b ← Game.apply g g.actor (.ActivateMana right)
               .ok (a,b)) ⦃ r =>
@@ -92,6 +96,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
         ∀ left right, Action.ActivateMana left ∈ actions.val → Action.ActivateMana right ∈ actions.val →
+          ManaSourceTransport.SourceMatch g left g right →
           ∀ i payment,
           (do let a ← Game.apply g g.actor (.ActivateMana left)
               let b ← Game.apply g g.actor (.ActivateMana right)
@@ -101,5 +106,20 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,init,history,domain⟩
   exact cast_choices domain
+
+
+/-- Every pair of offered sources in an original monochrome composition still
+    satisfies the strengthened source relation after arbitrary real history. -/
+theorem initialized_monochrome (seed : U64) (decks : Array cards.Deck 2#usize)
+    (mono : ∀ p : Fin 2, DeploymentInvariant.Monochrome (OpeningRound.get decks p))
+    (xs : List (Player × Action)) :
+    (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
+      ∀ left right, ManaSourceTransport.SourceMatch g left g right ⦄ := by
+  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  rintro g ⟨initial,init,history,domain⟩ left right
+  apply ManaSourceTransport.monochrome domain.state.toInv
+  cases actor : g.actor
+  · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 0
+  · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 1
 
 end ManaDeployment

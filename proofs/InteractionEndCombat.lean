@@ -69,6 +69,7 @@ theorem ended_preserves {decks g} (h : DeploymentInvariant.Inv decks g)
   · exact h.budget
   · change TwoDeck.LifeClock (InteractionEndCombatState.endCombat (TwoDeck.abstract g))
     exact InteractionEndCombatState.end_clock h.clock (by simp [TwoDeck.abstract,TwoDeck.priorityPoint,point])
+  · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
 
 theorem finished_preserves {decks g} (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
@@ -84,5 +85,6 @@ theorem finished_preserves {decks g} (h : DeploymentInvariant.Inv decks g)
   · exact h.budget
   · change TwoDeck.LifeClock (InteractionEndCombatState.finished (TwoDeck.abstract g))
     exact InteractionEndCombatState.finish_clock h.clock (by simp [TwoDeck.abstract,TwoDeck.priorityPoint,point])
+  · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
 
 end InteractionEndCombat

@@ -20,28 +20,52 @@ theorem blocker_counts (g : Game) (i : Usize) (c : Combat)
   rw [← hm]
   exact List.set_getElem_self _
 
-/-- A legal point assignment preserves the checked advancement domain. It
-    changes neither participating identities nor their step eligibility. -/
+theorem map_allocate {α : Type} (g : Game) (i : Usize) (c : Combat)
+    (hc : g.combat.val[i.val]? = some c) (xs : alloc.vec.Vec U16) (face : U16)
+    (f : Combat → α) (same : f {c with assigned := xs,assigned_player := face} = f c) :
+    (allocate g i c xs face).combat.val.map f = g.combat.val.map f := by
+  have hi := (List.getElem?_eq_some_iff.mp hc).1
+  have he := (List.getElem?_eq_some_iff.mp hc).2
+  simp only [allocate,alloc.vec.Vec.set_val_eq,List.map_set,same]
+  have hm : (g.combat.val.map f)[i.val]'(by simpa using hi) = f c := by simp [he]
+  rw [← hm]
+  exact List.set_getElem_self _
+
+/-- A legal point assignment preserves the checked advancement domain,
+    including the actual attacker's effective power and distinct participants. -/
 theorem domain {g : Game} (h : Domain g) (i : Usize) (c : Combat)
     (hc : g.combat.val[i.val]? = some c) (xs : alloc.vec.Vec U16) (face : U16)
-    (hlen : xs.length = c.assigned.length) (htotal : face.val + total xs.val ≤ 5) :
+    (hlen : xs.length = c.assigned.length) (htotal : face.val + total xs.val ≤ 23)
+    (source : face.val + total xs.val ≤ AdvancedBudget.potential g g.active c.attacker) :
     Domain (allocate g i c xs face) := by
   have hcm := List.mem_of_getElem? hc
-  refine ⟨⟨⟨h.boards,h.unique,h.cards,h.ids⟩,h.graves,h.life,h.marked_bound,?_,?_⟩,
-    h.life_clock,h.turn_min,h.turn_max,h.phase,h.snapshot,h.capacity,?_,?_,?_⟩
+  refine ⟨⟨⟨h.boards,h.unique,h.cards,h.powerBudget,h.ids⟩,h.toughnessBudget,
+    h.graves,h.life,h.marked_bound,?_,?_,?_,?_,h.powers,?_⟩,
+    h.life_clock,h.turn_min,h.turn_max,h.phase,h.snapshot,h.capacity,h.effective_toughness,?_,?_,?_⟩
   · simpa [alloc.vec.Vec.length,alloc.vec.Vec.set_val_eq] using h.combat_bound
   · intro d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl
     · exact h.entries d hd
     · have he := h.entries c hcm
-      refine ⟨he.1,hlen.trans he.2.1,by change face.val ≤ 5; omega,?_⟩
+      refine ⟨he.1,hlen.trans he.2.1,by change face.val ≤ 23; omega,?_⟩
       intro n hn
       change n < xs.val.length at hn
-      change xs.val[n].val ≤ 5
+      change xs.val[n].val ≤ 23
       have hm : xs.val[n].val ∈ xs.val.map UScalar.val := List.mem_map.mpr ⟨_,List.getElem_mem hn,rfl⟩
       have hb : xs.val[n].val ≤ total xs.val := List.single_le_sum (by intros; omega) _ hm
       omega
+  · rw [map_allocate g i c hc xs face Combat.attacker rfl]
+    exact h.attackers
+  · have same := congrArg List.flatten (map_allocate g i c hc xs face (fun c => c.blockers.val) rfl)
+    simp only [AdvancedBudget.blockerIds,List.take_length,List.flatMap]
+    rw [same]
+    simpa only [AdvancedBudget.blockerIds,List.take_length,List.flatMap] using h.blockers
+  · intro d hd
+    simp only [alloc.vec.Vec.set_val_eq] at hd
+    rcases List.mem_or_eq_of_mem_set hd with hd | rfl
+    · exact h.assignedPower d hd
+    · exact ⟨hlen.trans (h.entries c hcm).2.1,source⟩
   · intro player p hp hl d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl

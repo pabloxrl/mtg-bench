@@ -30,7 +30,7 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : 
     (hg : graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!]) :
     Inv decks (normalized g hand graveyard) := by
   have hab := abstract_discard g i hand graveyard hh hg
-  refine ⟨⟨?_,?_,?_⟩,?_⟩
+  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
   · rw [hab]
     apply TurnDiscardState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
       (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,holder])
@@ -48,11 +48,22 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : 
     cases ha : g.actor <;> simpa [TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance,
       TurnDiscardState.discard,TurnDiscardState.discardSeat,
       TwoDeck.abstract,TwoDeck.phase,TwoDeck.player,ha,hp,point] using hc
+  · apply SpellTurnResources.boards g _ h.resources
+    · intro j
+      fin_cases j <;> cases ha : g.actor <;>
+        simp [normalized,TurnAPI.discarded,seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq]
+    · cases ha : g.actor <;>
+        simp [SpellResource.graveCredit,SpellResource.credits,normalized,TurnAPI.discarded,
+          seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq,hg]
   · have hb := h.draws
     rw [hab]
     cases ha : g.actor <;>
       simpa [TurnState.DrawBudget,TurnDiscardState.discard,TurnDiscardState.discardSeat,
         TwoDeck.abstract,TwoDeck.player,ha] using hb
+  · apply SpellBoardTypes.cards g _ h.permanents
+    intro j
+    fin_cases j <;> cases ha : g.actor <;>
+      simp [normalized,TurnAPI.discarded,seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq]
 
 theorem discard {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : g.priority_point = none)
     (holder : g.priority.holder = g.active) (ho : g.outcome = none)

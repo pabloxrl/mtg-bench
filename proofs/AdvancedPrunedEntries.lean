@@ -7,13 +7,33 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedPrunedEntries
 open AdvancedSurvivors AdvancedEffectFacts CombatInvariant
 
+/-- Pruning resets allocation counters. Declaration validity depends on identity,
+    tapped/sick flags, haste and vigilance; power, toughness and flying may change. -/
+def DeclarationAttributes (p q : Permanent) : Prop :=
+  p.id = q.id ∧ p.card = q.card ∧ p.tapped = q.tapped ∧ p.sick = q.sick ∧
+  p.temporary.grants.vigilance = q.temporary.grants.vigilance ∧
+  p.temporary.grants.haste = q.temporary.grants.haste
+
+theorem DeclarationAttributes.refl (p : Permanent) : DeclarationAttributes p p :=
+  ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
+
+theorem DeclarationAttributes.trans {p q r : Permanent}
+    (h : DeclarationAttributes p q) (j : DeclarationAttributes q r) : DeclarationAttributes p r :=
+  ⟨h.1.trans j.1,h.2.1.trans j.2.1,h.2.2.1.trans j.2.2.1,
+    h.2.2.2.1.trans j.2.2.2.1,h.2.2.2.2.1.trans j.2.2.2.2.1,h.2.2.2.2.2.trans j.2.2.2.2.2⟩
+
+theorem declaration {p q : Permanent} (h : SameAttributes p q) : DeclarationAttributes p q :=
+  ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,
+    congrArg keywords.Keywords.vigilance h.2.2.2.2.2.2,
+    congrArg keywords.Keywords.haste h.2.2.2.2.2.2⟩
+
 def Origins (g r : Game) : Prop := ∀ player, ∀ q ∈ (board r player).val,
-  ∃ p ∈ (board g player).val, SameAttributes p q
+  ∃ p ∈ (board g player).val, DeclarationAttributes p q
 
 theorem live_attributes {decks g r} (h : Inv decks g) (ho : Origins g r)
     (player : Player) (p : Permanent) (hp : p ∈ (board g player).val)
     (hl : live r player p.id = true) :
-    ∃ q ∈ (board r player).val, SameAttributes p q := by
+    ∃ q ∈ (board r player).val, DeclarationAttributes p q := by
   unfold live at hl
   cases hf : (board r player).val.find? (fun q => q.id == p.id) with
   | none => simp [hf] at hl
@@ -37,7 +57,7 @@ theorem entry_valid_preserving {decks g r} (h : Inv decks g) (ho : Origins g r)
     change p.id.val = old.attacker.val at haid
     scalar_tac
   have hlp : live r g.active p.id = true := by simpa [ha,hid] using hl
-  obtain ⟨q,hqm,⟨hqi,hqc,hqt,hqs⟩⟩ := live_attributes h ho g.active p hpm hlp
+  obtain ⟨q,hqm,⟨hqi,hqc,hqt,hqs,hqv,hqh⟩⟩ := live_attributes h ho g.active p hpm hlp
   refine ⟨?_,?_,?_,?_,?_,?_⟩
   · refine ⟨TwoDeck.permanent q,?_,?_,?_,?_,?_,?_⟩
     · exact List.mem_map.mpr ⟨q,by simpa [TwoDeck.abstract,board,ha] using hqm,rfl⟩
@@ -46,11 +66,11 @@ theorem entry_valid_preserving {decks g r} (h : Inv decks g) (ho : Origins g r)
     · change ¬ TwoDeck.land q.card.val
       rw [← hqc]
       exact hal
-    · change q.tapped = !TwoDeck.vigilance q.card.val
-      rw [← hqt,← hqc]
+    · change q.tapped = !(TwoDeck.vigilance q.card.val || q.temporary.grants.vigilance)
+      rw [← hqt,← hqc,← hqv]
       exact hat
-    · change q.sick = false ∨ TwoDeck.haste q.card.val = true
-      rw [← hqs,← hqc]
+    · change q.sick = false ∨ (TwoDeck.haste q.card.val || q.temporary.grants.haste) = true
+      rw [← hqs,← hqc,← hqh]
       exact has
     · simp [entry,List.sum_replicate]
   · simp [entry]
@@ -73,7 +93,7 @@ theorem entry_valid_preserving {decks g r} (h : Inv decks g) (ho : Origins g r)
       change braw.id.val = bid.val at hbi
       scalar_tac
     have hlb : live r (Foundation.other g.active) braw.id = true := by simpa [ha,hbidRaw] using hlive
-    obtain ⟨br,hbrm,⟨hri,hrc,hrt,hrs⟩⟩ := live_attributes h ho (Foundation.other g.active) braw hbr hlb
+    obtain ⟨br,hbrm,⟨hri,hrc,hrt,hrs,hrv,hrh⟩⟩ := live_attributes h ho (Foundation.other g.active) braw hbr hlb
     refine ⟨TwoDeck.permanent br,?_,?_,?_,?_⟩
     · simp only [TwoDeck.abstract,TwoDeck.seat,ha,hother]
       exact List.mem_map.mpr ⟨br,hbrm,rfl⟩

@@ -250,6 +250,11 @@
       "pairing": "stack_internal-stack_internal",
       "seed": 3,
       "strategy": "stack-targets"
+    },
+    {
+      "pairing": "spells_internal-spells_internal",
+      "seed": 1,
+      "strategy": "spell-effects"
     }
   ],
   "required_coverage": [
@@ -296,6 +301,15 @@
     "lifo-resolution",
     "all-targets-illegal",
     "partially-legal-targets",
-    "mana-pool-expiration"
+    "mana-pool-expiration",
+    "draw-2",
+    "draw-3",
+    "destroy-flying",
+    "destroy-tapped",
+    "temporary-power-toughness-2",
+    "temporary-power-toughness-3",
+    "temporary-power-toughness-4",
+    "temporary-flying",
+    "temporary-effect-expiration"
   ]
 }

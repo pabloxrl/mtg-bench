@@ -13,7 +13,8 @@ def reset (g : Game) (pool : interaction.ManaPool) : Game :=
 theorem reset_preserves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase = .Damage) (point : g.priority_point = some .AfterFirstDamage)
     (live : g.outcome = none) (pool : interaction.ManaPool) : TurnPreserve.Inv decks (reset g pool) := by
-  refine ⟨⟨?_,h.budget,h.clock⟩,h.draws⟩
+  refine ⟨⟨?_,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,
+    h.draws,SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   change TwoDeck.Valid decks (InteractionResetState.reset (TwoDeck.abstract g))
   exact InteractionResetState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,phase])
     (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,live])
@@ -38,7 +39,9 @@ theorem reset_preserves {decks g} (h : TurnPreserve.Inv decks g)
       ⦃ r => TurnPreserve.Inv decks r ⦄ := by
     apply WP.spec_mono checked
     intro r hr
-    refine ⟨hr.1,?_⟩
+    refine ⟨hr.1,?_,SpellBoardCombat.advance
+      (g := InteractionResumeCombat.closed (reset g pool))
+      (SpellBoardTypes.seats_eq _ _ h.permanents rfl) hr.2⟩
     exact TurnFrames.frame_budget (g := InteractionResumeCombat.closed (reset g pool))
       (by simpa [TurnState.DrawBudget,TwoDeck.abstract,TwoDeck.priorityPoint,
         InteractionResumeCombat.closed,reset,point] using h.draws)

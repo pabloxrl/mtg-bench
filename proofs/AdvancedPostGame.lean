@@ -19,7 +19,7 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
   have hlife := life_domain (finish r) hl htmin htmax
   have empty := AdvancedCombatData.empty_stack h (Or.inr hp) point
   have hs := AdvancedEffectFacts.seats_valid he hd.toResolve
-    (fun p => by simpa [TwoDeck.abstract, seatAt, empty] using h.valid.1 (TwoDeck.player p)) hlife hd.lands_outside
+    (fun p => by simpa [TwoDeck.abstract, seatAt, empty] using h.valid.1 (TwoDeck.player p)) hlife hd.effective_toughness hd.lands_outside
   have hi0 := AdvancedEffectFacts.ids he .One
   have hi1 := AdvancedEffectFacts.ids he .Two
   have ha : g.actor = g.active := by
@@ -52,7 +52,7 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using hi0.append hi1
-  refine ⟨?_,?_,?_⟩
+  refine ⟨?_,?_,?_,SpellResourceAllocation.seats_eq r _ (SpellResourceCombat.preserves h.resources he) rfl⟩
   · rw [hab]
     apply CombatState.finish_valid h.valid (Or.inr (by simp [TwoDeck.abstract,TwoDeck.phase,hp]))
       (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,holder])
@@ -95,7 +95,7 @@ theorem assembled {decks g r} (h : Inv decks g)
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using (hd.ids .One).append (hd.ids .Two)
-  refine ⟨?_,hd.budget,?_⟩
+  refine ⟨?_,hd.budget,?_,SpellResourceAllocation.seats_eq _ _ hd.resources rfl⟩
   · rw [hab]
     apply CombatState.finish_valid h.valid ?_ (by simp [TwoDeck.abstract,point])
       (by simp [TwoDeck.abstract,holder]) (by simp [TwoDeck.abstract,hg]) seats hs hid
@@ -107,6 +107,8 @@ theorem resolution {decks g before after} (h : Inv decks g)
     (hp : g.phase = .Block ∨ g.phase = .Damage) (point : g.priority_point = none)
     (holder : g.priority.holder = g.active) (hg : g.outcome = none)
     (hd : AdvancedCombatData.Data decks g before) (hdom : AdvancedResolve.Domain before)
+    (htough : ∀ player, ∀ p ∈ (AdvancedSurvivors.board before player).val,
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 241)
     (houtside : ∀ player, ∀ p ∈ (AdvancedSurvivors.board before player).val,
       AdvancedStepDomain.Land p → AdvancedNoncombat.Outside before p.id)
     (ho : before.outcome = none) (he : Effect before after) (hl : LifeValid (finish after)) :
@@ -117,7 +119,7 @@ theorem resolution {decks g before after} (h : Inv decks g)
   have hlife := life_domain (finish after) hl
     (by simpa only [finish,hturn,TwoDeck.abstract] using h.valid.2.2.2.2.1)
     (by simpa only [finish,hturn,TwoDeck.abstract] using h.valid.2.2.2.2.2.1)
-  have hdata := AdvancedCombatData.effect hd hdom he hlife houtside
+  have hdata := AdvancedCombatData.effect hd hdom he hlife htough houtside
   have hresult := AdvancedEffectFacts.outcome he
   rw [hactive,ho] at hresult
   exact assembled h hp point holder hg hdata hresult hl

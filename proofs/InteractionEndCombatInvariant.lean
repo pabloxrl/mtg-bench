@@ -13,7 +13,7 @@ namespace InteractionEndCombatInvariant
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ⦄ := by
   apply WP.spec_mono (InteractionEndCombat.after_damage h.toInv phase point live passed empty)
   rintro ⟨result,r⟩ ⟨ok,pool,zero,rfl⟩
-  refine ⟨ok,InteractionEndCombat.ended_preserves h.toInv phase point live pool,?_⟩
+  refine ⟨ok,InteractionEndCombat.ended_preserves h.toInv phase point live pool,?_,SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   change TurnState.DrawBudget (InteractionEndCombatState.endCombat (TwoDeck.abstract g))
   exact InteractionEndCombatState.end_draws h.draws (by simp [TwoDeck.abstract,TwoDeck.priorityPoint,point])
 
@@ -26,7 +26,7 @@ namespace InteractionEndCombatInvariant
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ TurnPreserve.Inv decks r.2 ⦄ := by
   apply WP.spec_mono (InteractionEndCombat.end_combat h.toInv phase point live passed empty)
   rintro ⟨result,r⟩ ⟨ok,pool,zero,rfl⟩
-  refine ⟨ok,InteractionEndCombat.finished_preserves h.toInv phase point live empty pool,?_⟩
+  refine ⟨ok,InteractionEndCombat.finished_preserves h.toInv phase point live empty pool,?_,SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   change TurnState.DrawBudget (InteractionEndCombatState.finished (TwoDeck.abstract g))
   exact InteractionEndCombatState.finish_draws h.draws (by simp [TwoDeck.abstract,TwoDeck.priorityPoint,point])
 

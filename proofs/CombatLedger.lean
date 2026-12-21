@@ -21,7 +21,7 @@ theorem contribution_succ (g : Game) (c : Combat) (n k : Nat) :
   simp [contribution, List.range_succ]
 
 theorem point_bound {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
-    (n k : Nat) (hn : n < c.blockers.val.length) : point g c n k ≤ 10 := by
+    (n k : Nat) (hn : n < c.blockers.val.length) : point g c n k ≤ 46 := by
   have he := (h.references c hc).1
   have hn' : n < c.assigned.val.length := by change c.assigned.val.length = c.blockers.val.length at he; omega
   have ha := assigned_point h c hc n hn'
@@ -31,7 +31,7 @@ theorem point_bound {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
   split_ifs <;> omega
 
 theorem contribution_bound {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
-    (n k : Nat) (hn : n ≤ c.blockers.val.length) : contribution g c n k ≤ 10*n := by
+    (n k : Nat) (hn : n ≤ c.blockers.val.length) : contribution g c n k ≤ 46*n := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -61,19 +61,19 @@ open AdvancedLedger AdvancedEvents AdvancedAccumulate in
     step-specific participation. The pure contribution arithmetic above is the
     ordinary single-step special case, not this runtime specification. -/
 @[step] theorem blockers_loop (g : Game) (h : AdvancedAccumulate.Domain g) (c : Combat) (a : Permanent)
-    (ha : a.card.val < 34) (hid : a.id.val < 80)
+    (ha : a.card.val < 46) (hid : a.id.val < 80)
     (hl : c.blockers.length ≤ 40) (he : c.assigned.length = c.blockers.length)
-    (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 5)
-    (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 20000) :
+    (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
+    (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 45000) :
     Game.resolve_damage_step_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome initial
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize)
-      c.blockers c.assigned a.id (Keywords.characteristics a.card.val)
+      c.blockers c.assigned a (SpellCharacteristics.grants (Keywords.characteristics a.card.val) a.temporary.grants)
       (AdvancedParticipation.eligible g a) 0#usize ⦃ r =>
       abstract r = record (abstract initial) (events g c a c.blockers.length) ∧
-      Bounded (abstract r) (b + 10*c.blockers.length) ⦄ :=
+      Bounded (abstract r) (b + 46*c.blockers.length) ⦄ :=
   AdvancedAccumulate.blockers g h c a ha hid hl he hs initial b hb hbmax
 
 end CombatLedger

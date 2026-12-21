@@ -1,9 +1,15 @@
 # Mana and deployment correspondence (GH-5)
 
-GH-34 migration status: the explicit activation and pool-payment component proofs
-below compile against current extraction. Legacy deployment and whole-game
-composition callers are still being migrated; this document does not establish
-whole-game refinement for the new priority model.
+GH-35 extends source comparison to the mixed-color internal spell fixture.
+`ManaView.Same` retains equal available-source counts for each immutable color,
+and `ManaOrder.State` retains the corresponding per-color inequalities.
+Activation correspondence selects an actual offered source of the same color;
+an Island and a Mountain are not interchangeable. The initialized monochrome
+corollaries retain the original universal source-choice guarantee for the
+teaching decks. Ordered draws, creature destruction, temporary characteristics
+and effective state-based removal preserve these relations through their actual
+program effects. The full build, audits and independent review bind release evidence to the
+exact committed candidate.
 
 > This is the historical stage proof map. References to later obligations or
 > incomplete broad rows describe that stage; [GH-9 composition](proof-composition.md)
@@ -43,7 +49,8 @@ needed by deterministic legal-action consumers.
 explicit distinct eligible payment of the exact total. On a monocolored board,
 all such choices leave the same affordability for every later card of that
 color. `DeploymentInvariant.monocolor` derives this restriction from deck
-multiset conservation; it is not an unsupported per-move premise. The tap frame
+multiset conservation and the explicit monochrome constructor classification.
+This historical restriction does not apply to the mixed-color spell fixture. The tap frame
 also preserves every creature and every non-tap permanent field. Basic-land
 identity does not affect a supported rule; this equivalence is about future
 mana resources, not equality of the displayed tapped land IDs. Tapping solely

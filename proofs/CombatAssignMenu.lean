@@ -14,8 +14,12 @@ def Menu (g : Game) (actions : List Action) : Prop :=
 @[step] theorem menu (g : Game) (h : CombatSnapshot.Domain g)
     (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
-  have hb : AdvancedAccumulate.Domain g := ⟨h.boards,h.unique_boards,h.cards,h.ids⟩
-  apply WP.spec_mono (AdvancedMenus.menu g hb h.combat_bound
+  have hb : AdvancedAccumulate.Domain g := h.basic
+  apply WP.spec_mono (AdvancedMenus.menu g hb (by
+    intro player p hp
+    have bounds := h.effective_toughness player p hp
+    have base := SpellRegistry.base_toughness p.card (h.cards player p hp)
+    omega) h.combat_bound
     (fun c hc => ⟨(h.references c hc).2.1,(h.references c hc).1,(h.assignments c hc).2⟩) hp ho point)
   intro actions hm
   rcases hm with ⟨hn,ha⟩ | ⟨i,c,hn,hc,ha⟩

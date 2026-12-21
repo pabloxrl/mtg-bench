@@ -20,7 +20,7 @@ theorem valid {decks s} (h : Valid decks s) (hp : s.phase = .block ∨ s.phase =
     (he : ∀ c ∈ combat, CombatState.Entry (damage s seats combat first early) c)
     (hpend : ∃ c ∈ combat, c.blockers ≠ [] ∧ ∃ a ∈ (seats s.active).board,
       a.id = c.attacker ∧ dealsDamage (damage s seats combat first early) a = true ∧
-        c.assignedPlayer + c.assigned.sum < power a.card)
+        c.assignedPlayer + c.assigned.sum < combatPower a)
     (hl : ∀ p, 0 < (seats p).life) : Valid decks (damage s seats combat first early) := by
   have hn := hi.nodup h.2.1
   have hid : ∀ id ∈ boardIds (damage s seats combat first early), id < s.nextId := by
@@ -101,7 +101,7 @@ theorem closed_valid {decks s} (h : Valid decks s) (hp : s.phase = .block ∨ s.
     (he : ∀ c ∈ combat, CombatState.Entry (closedDamage s seats combat first early) c)
     (hpend : ∃ c ∈ combat, c.blockers ≠ [] ∧ ∃ a ∈ (seats s.active).board,
       a.id = c.attacker ∧ dealsDamage (closedDamage s seats combat first early) a = true ∧
-        c.assignedPlayer + c.assigned.sum < power a.card)
+        c.assignedPlayer + c.assigned.sum < combatPower a)
     (hl : ∀ p, 0 < (seats p).life) : Valid decks (closedDamage s seats combat first early) := by
   have hn := hi.nodup h.2.1
   have hid : ∀ id ∈ boardIds (closedDamage s seats combat first early), id < s.nextId := by

@@ -57,10 +57,14 @@ theorem effects_conserve (g r : Game) (targets : Targets) (first second : U16)
     seat inventory even when several creatures die simultaneously. -/
 @[step] theorem removal_conserves (s : Seat) (dt : Array Bool 80#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 34)
-    (hi : ∀ p ∈ s.board.val, p.id.val < 80) :
+    (hc : ∀ p ∈ s.board.val, p.card.val < 46)
+    (hi : ∀ p ∈ s.board.val, p.id.val < 80)
+    (ht : ∀ p ∈ s.board.val,
+      (Mana.facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
     Seat.remove_lethal s dt ⦃ r => (seatCards r).Perm (seatCards s) ⦄ := by
-  step with AdvancedDeaths.remove_checked s dt hb hg hc hi as ⟨r, hl, hh, hlib, hgrave, hboard⟩
+  step with AdvancedDeaths.remove_checked s dt hb hg hc hi ht as ⟨r, hl, hh, hlib, hgrave, hboard⟩
   simp only [seatCards, hh, hlib, hgrave, hboard]
   have partition := (List.perm_append_comm.trans (AdvancedDeaths.partition dt s.board.val))
   simpa only [List.append_assoc] using partition.append_left (s.hand.val ++ s.library.val ++ s.graveyard.val)
@@ -75,7 +79,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
     (hstack : g.stack.val = rest.val ++ [spell])
     (board : alloc.vec.Vec Permanent) (next : U8)
     (hboard : board.val = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.val ++
-      [⟨g.next_id, spell.card, false, true, 0#u16⟩]) (p : Player) :
+      [⟨g.next_id, spell.card, false, true, 0#u16, spells.Temporary.NONE⟩]) (p : Player) :
     (inventory {InteractionStack.popped g rest with seats := g.seats.set (actorIndex spell.controller) {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board := board}, next_id := next} p).Perm (inventory g p) := by
   have moved := insert_before_tail (seatCards (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)))
     (stackCards rest.val spell.controller) spell.card
@@ -89,6 +93,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
     (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
     (hstack : g.stack.val = rest.val ++ [spell])
     (hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second)
+    (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program)
     (hi : g.next_id.val < 255) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Conserved decks r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hstack]; simp
@@ -97,7 +102,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max := by omega
-  have checked := InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hb hi
+  have checked := InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hprogram hb hi
   apply WP.spec_mono checked
   intro r hr
   obtain ⟨board, next, hn, hboard, he⟩ := hr

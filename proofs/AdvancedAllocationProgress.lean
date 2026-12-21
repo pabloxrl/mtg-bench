@@ -86,11 +86,12 @@ theorem blockers_nodup {decks g} (h : CombatInvariant.Inv decks g) (c : Combat) 
 theorem pending_domain_update {g : Game} (h : CombatPending.Domain g) (i : Usize) (c : Combat)
     (hc : c ∈ g.combat.val) (xs : alloc.vec.Vec U16) (player : U16)
     (hlen : xs.length = c.assigned.length)
-    (hsum : player.val + total xs.val ≤ CombatPending.attackPower g c.attacker) :
+    (hsum : player.val + total xs.val ≤ CombatPending.attackPower g c.attacker)
+    (hmax : player.val + total xs.val ≤ 23) :
     CombatPending.Domain (allocate g i c xs player) := by
   have hatt : ∀ d ∈ (allocate g i c xs player).combat.val,
-      ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 34 ∧
-        d.assigned_player.val + total d.assigned.val ≤ TwoDeck.power p.card.val := by
+      ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 46 ∧
+        d.assigned_player.val + total d.assigned.val ≤ TwoDeck.combatPower (TwoDeck.permanent p) := by
     intro d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl
@@ -100,16 +101,13 @@ theorem pending_domain_update {g : Game} (h : CombatPending.Domain g) (i : Usize
       have he := CombatPending.power_lookup_domain h p hp
       simpa [← hid,he] using hsum
   have hass : ∀ d ∈ (allocate g i c xs player).combat.val,
-      d.assigned.length ≤ 40 ∧ d.assigned_player.val + total d.assigned.val ≤ 5 := by
+      d.assigned.length ≤ 40 ∧ d.assigned_player.val + total d.assigned.val ≤ 23 := by
     intro d hd
-    obtain ⟨p,hp,hid,hcard,hs⟩ := hatt d hd
-    have hb := (CombatPending.power_facts p.card hcard).2
-    refine ⟨?_,by omega⟩
     simp only [alloc.vec.Vec.set_val_eq] at hd
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl
-    · exact (h.assignments d hd).1
-    · simpa [hlen] using (h.assignments c hc).1
-  refine ⟨?_,h.board_bound,h.active_cards,h.unique,hatt,hass⟩
+    · exact h.assignments d hd
+    · exact ⟨by simpa [hlen] using (h.assignments c hc).1,hmax⟩
+  refine ⟨?_,h.board_bound,h.active_cards,h.power_budget,h.unique,hatt,hass⟩
   simpa [alloc.vec.Vec.length,alloc.vec.Vec.set_val_eq] using h.combat_bound
 
 end AdvancedAllocationTargets

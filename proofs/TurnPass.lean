@@ -17,7 +17,9 @@ theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (point :
     simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,
       TwoDeck.combatAllowance,TwoDeck.phase,hp,point] using h.clock
   have hclock := TurnClock.effect (g := {g with phase := .Cleanup}) rfl point h.valid.2.2.2.2.1 hc he
-  refine ⟨⟨?_,hbudget.2,hclock⟩,hbudget.1⟩
+  refine ⟨⟨?_,hbudget.2,hclock,SpellResourceAllocation.cleanup_effect {g with phase := .Cleanup} r
+    (SpellResourceAllocation.seats_eq _ _ h.resources rfl) he⟩,hbudget.1,
+    SpellBoardTypes.cleanup {g with phase := .Cleanup} r (SpellBoardTypes.seats_eq _ _ h.permanents rfl) he⟩
   have hsphase : seatAt {g with phase := .Cleanup} g.active = seatAt g g.active := rfl
   by_cases hlarge : 7 < (seatAt g g.active).hand.length
   · have heq : r = {g with phase := .Cleanup} := by simpa only [Effect, InteractionCleanup.Effect, hsphase, if_pos hlarge] using he
@@ -28,7 +30,7 @@ theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (point :
     intro _
     simpa [TwoDeck.abstract,TwoDeck.seat,seatAt,InteractionCleanup.seatAt] using hlarge
   · have he' : Effect g r := by simpa only [Effect, InteractionCleanup.Effect, hsphase, if_neg hlarge] using he
-    exact advanced_valid h.toInv (Or.inl hp) ho empty ht hlarge he'
+    exact advanced_valid h.toInv h.permanents (Or.inl hp) ho empty ht hlarge he'
 
 theorem pass_main2 {decks g} (h : Inv decks g) (hp : g.phase = .Main2)
     (point : g.priority_point = none) (ho : g.outcome = none)
@@ -41,7 +43,8 @@ theorem pass_main2 {decks g} (h : Inv decks g) (hp : g.phase = .Main2)
   have base : TwoDeck.Valid decks (TwoDeck.abstract {g with mana := Array.repeat 2#usize pool}) := h.valid
   have valid := TurnPriorityState.valid base (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
     (by simp [TwoDeck.abstract,ho])
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+    SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · simpa [TwoDeck.abstract,TurnPriorityState.endStep,TwoDeck.priorityPoint] using valid
   · simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,
       TwoDeck.combatAllowance,TwoDeck.phase,TwoDeck.priorityPoint,hp,point] using h.clock
@@ -54,8 +57,10 @@ theorem pass_main1 {decks g} (h : Inv decks g) (hp : g.phase = .Main1)
   apply WP.spec_mono (WP.spec_and (CombatInvariant.enter_attack_valid h.toInv hp point ho passed empty)
     (CombatInvariant.enter_attack g (DeploymentInvariant.domain h.toInv (Or.inl hp) point ho) hp passed empty))
   rintro ⟨result,r⟩ ⟨⟨ok,valid⟩,_,pool,zero,frame⟩
-  refine ⟨ok,valid,?_⟩
-  rw [frame]
-  simpa [TurnState.DrawBudget,TwoDeck.abstract,TwoDeck.seat,TwoDeck.priorityPoint,point] using h.draws
+  refine ⟨ok,valid,?_,?_⟩
+  · rw [frame]
+    simpa [TurnState.DrawBudget,TwoDeck.abstract,TwoDeck.seat,TwoDeck.priorityPoint,point] using h.draws
+  · rw [frame]
+    exact SpellBoardTypes.seats_eq _ _ h.permanents rfl
 
 end TurnPass

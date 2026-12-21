@@ -45,7 +45,7 @@ theorem cleanup {g r} (zero : ZeroFace g) (effect : TurnCleanup.Effect g r) : Ze
 
 theorem resolution {g r spell} (zero : ZeroFace g)
     (effect : InteractionPassEffect.Resolution g spell r) : ZeroFace r := by
-  rcases effect with ⟨_,creature⟩ | ⟨first,second,after,pruned,ability,damage,post,frame⟩
+  rcases effect with ⟨_,_,creature⟩ | ⟨first,second,after,pruned,ability,damage,post,frame⟩ | ⟨program,after,failed,pruned,ability,effect,post,frame⟩
   · obtain ⟨board,next,number,cards,frame⟩ := creature
     rw [frame]; exact zero
   · obtain ⟨grave,s0,s1,cards,zero',one',frame',retained⟩ := post
@@ -53,6 +53,11 @@ theorem resolution {g r spell} (zero : ZeroFace g)
     rw [frame]
     unfold InteractionDamageResolution.finish
     split_ifs <;> exact cleared
+  · have cleared : ZeroFace pruned := entries (SpellPostFacts.post after pruned spell post).combat
+    rw [frame]
+    unfold SpellProgram.finish
+    dsimp only
+    split <;> exact cleared
 
 theorem resolved {g r} (zero : ZeroFace g) (effect : InteractionPassEffect.Resolved g r) : ZeroFace r := by
   obtain ⟨rest,spell,after,stack,resolves,frame⟩ := effect

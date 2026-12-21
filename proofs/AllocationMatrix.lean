@@ -63,7 +63,7 @@ theorem started_matrix {decks g initial} (h : CombatInvariant.Inv decks g)
   have hi := AdvancedAllocationMatrix.initialized_ids h
   have hl := (CombatSnapshot.domain h).references
   rw [hf]
-  exact ⟨⟨hd.combat_bound,hd.board_bound,hd.active_cards,hd.unique,hd.attackers,hd.assignments⟩,
+  exact ⟨⟨hd.combat_bound,hd.board_bound,hd.active_cards,hd.power_budget,hd.unique,hd.attackers,hd.assignments⟩,
     hi.1,hi.2,fun c hc => (hl c hc).1⟩
 
 theorem finish_sound {decks g middle} (hg : InterfaceSafety.Domain decks g)

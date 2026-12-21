@@ -40,7 +40,7 @@ theorem transition_valid {decks g initial after} (h : CombatInvariant.Inv decks 
   rintro ⟨result,r⟩ ⟨ok,effect⟩
   obtain ⟨pool,initial,zero,snapshot,frame,transition,clock⟩ := effect
   have base : CombatInvariant.Inv decks {g with mana := Array.repeat 2#usize pool} :=
-    ⟨h.valid,h.budget,h.clock⟩
+    ⟨h.valid,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
   refine ⟨ok,?_,pool,initial,zero,snapshot,frame,transition,clock⟩
   exact transition_valid base phase point (by simp [protocol]) live frame transition clock
 

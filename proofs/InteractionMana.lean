@@ -1,4 +1,4 @@
-import generated.MtgEngine
+import RegistryData
 
 open Aeneas Aeneas.Std mtg_engine
 

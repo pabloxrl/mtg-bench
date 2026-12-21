@@ -33,7 +33,8 @@ theorem attack_preserves {decks g} (h : TurnPreserve.Inv decks g)
   have hp : (TwoDeck.abstract (base g pool)).phase = .attack := by simp [TwoDeck.abstract,base,TwoDeck.phase,phase]
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .beginningCombat := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+    SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionDeclareState.attack_valid h.valid hp (by simp [TwoDeck.abstract,base,empty]) hl
   · rw [abstract]
@@ -52,7 +53,8 @@ theorem block_preserves {decks g} (h : TurnPreserve.Inv decks g)
   have hp : (TwoDeck.abstract (base g pool)).phase = .attack := by simp [TwoDeck.abstract,base,TwoDeck.phase,phase]
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .afterAttackers := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+    SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionDeclareState.block_valid h.valid hp (by simp [TwoDeck.abstract,base,empty]) hl
   · rw [abstract]
@@ -71,7 +73,8 @@ theorem skipped_preserves {decks g} (h : TurnPreserve.Inv decks g)
   have hp : (TwoDeck.abstract (base g pool)).phase = .attack := by simp [TwoDeck.abstract,base,TwoDeck.phase,phase]
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .afterAttackers := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
-  refine ⟨⟨?_,h.budget,?_⟩,?_⟩
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+    SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionDeclareState.skipped_valid h.valid hp hl
   · rw [abstract]

@@ -13,20 +13,20 @@ def available (g : Game) (source : cards.Card) : Bool :=
 
 @[simp] theorem grant_card (c : cards.Card) :
     cards.Card.grants_graveyard_trample c = .ok (c.val == 32) := by
-  by_cases hc : c.val < 37
-  · have hf : ∀ i : Fin 37, cards.Card.grants_graveyard_trample (Usize.ofNat i.val (by scalar_tac)) = .ok (i.val == 32) := by
+  by_cases hc : c.val < 46
+  · have hf : ∀ i : Fin 46, cards.Card.grants_graveyard_trample (Usize.ofNat i.val (by scalar_tac)) = .ok (i.val == 32) := by
       intro i
       fin_cases i <;> simp [cards.Card.grants_graveyard_trample, cards.DEFINITION_BOUND, cards.Card.facts, cards.CATALOG, Array.index_usize]
     exact hf ⟨c.val,hc⟩
   · have hn : c.val ≠ 32 := by omega
     simp [cards.Card.grants_graveyard_trample, cards.DEFINITION_BOUND, hc,hn]
 
-@[simp] theorem forest_card (c : cards.Card) (hc : c.val < 34) :
+@[simp] theorem forest_card (c : cards.Card) (hc : c.val < 46) :
     Aeneas.Std.bind (cards.Card.is_land c) (fun land =>
       if land then Aeneas.Std.bind (cards.Card.facts c) (fun f =>
         cards.Color.Insts.CoreCmpPartialEqColor.eq f.color .Green)
       else .ok false) = .ok (c.val == 0) := by
-  have hf : ∀ i : Fin 34,
+  have hf : ∀ i : Fin 46,
       Aeneas.Std.bind (cards.Card.is_land (Usize.ofNat i.val (by scalar_tac))) (fun land =>
         if land then Aeneas.Std.bind (cards.Card.facts (Usize.ofNat i.val (by scalar_tac))) (fun f =>
           cards.Color.Insts.CoreCmpPartialEqColor.eq f.color .Green)
@@ -71,7 +71,7 @@ def available (g : Game) (source : cards.Card) : Bool :=
   · simp
 
 @[step] theorem forest_loop (v : alloc.vec.Vec Permanent)
-    (hc : ∀ p ∈ v.val, p.card.val < 34) :
+    (hc : ∀ p ∈ v.val, p.card.val < 46) :
     Game.attacker_trample_loop1 v false 0#usize ⦃ r =>
       r = v.val.any (fun p => p.card.val == 0) ⦄ := by
   have hb := v.property
@@ -86,7 +86,7 @@ def available (g : Game) (source : cards.Card) : Bool :=
     · have hidx : j.val < v.val.length := by scalar_tac
       simp only [hlt,↓reduceIte]
       step as ⟨p,hp⟩
-      have hpc : p.card.val < 34 := hc p (by rw [hp]; exact List.getElem_mem _)
+      have hpc : p.card.val < 46 := hc p (by rw [hp]; exact List.getElem_mem _)
       have hn : (v.val.take (j.val+1)).any (fun p => p.card.val == 0) = (forest || p.card.val == 0) := by
         rw [List.take_add_one,List.getElem?_eq_getElem hidx]
         simp only [Option.toList_some,List.any_append,List.any_cons,List.any_nil,Bool.or_false,← hf,hp]
@@ -106,11 +106,11 @@ def available (g : Game) (source : cards.Card) : Bool :=
       exact hf
   · simp
 
-@[step] theorem attacker_trample (g : Game) (source : cards.Card) (hs : source.val < 34)
-    (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 34) :
+@[step] theorem attacker_trample (g : Game) (source : cards.Card) (hs : source.val < 46)
+    (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 46) :
     Game.attacker_trample g source ⦃ r => r = available g source ⦄ := by
   unfold Game.attacker_trample
-  rw [Keywords.characteristics_all_refines source hs]
+  rw [Keywords.catalog_characteristics_refines source hs]
   simp only [bind_ok,Keywords.characteristics]
   split_ifs with ht
   · simp [available,ht]

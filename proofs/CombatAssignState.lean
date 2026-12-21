@@ -10,10 +10,10 @@ set_option maxHeartbeats 1000000 in
 theorem assign_valid {decks s} (h : Valid decks s) (hp : s.phase = .damage)
     (i : Nat) (c : Combat) (hc : s.combat[i]? = some c) (xs : List Nat)
     (hlen : xs.length = c.blockers.length)
-    (hpower : ∀ a ∈ (s.seats s.active).board, a.id = c.attacker → c.assignedPlayer + xs.sum ≤ power a.card)
+    (hpower : ∀ a ∈ (s.seats s.active).board, a.id = c.attacker → c.assignedPlayer + xs.sum ≤ combatPower a)
     (hpending : ∃ d ∈ (assign s i c xs).combat,
       ∃ a ∈ (s.seats s.active).board, a.id = d.attacker ∧
-        d.blockers ≠ [] ∧ dealsDamage s a = true ∧ d.assignedPlayer + d.assigned.sum < power a.card) :
+        d.blockers ≠ [] ∧ dealsDamage s a = true ∧ d.assignedPlayer + d.assigned.sum < combatPower a) :
     Valid decks (assign s i c xs) := by
   have hi : i < s.combat.length := List.getElem?_eq_some_iff.mp hc |>.1
   have hci : s.combat[i] = c := (List.getElem?_eq_some_iff.mp hc).2
@@ -41,7 +41,7 @@ theorem assign_valid {decks s} (h : Valid decks s) (hp : s.phase = .damage)
     rw [← he]
     exact List.set_getElem_self _
   have hpend : ∃ d ∈ (assign s i c xs).combat, d.blockers ≠ [] ∧
-      ∃ a ∈ (s.seats s.active).board, a.id = d.attacker ∧ dealsDamage s a = true ∧ d.assignedPlayer + d.assigned.sum < power a.card := by
+      ∃ a ∈ (s.seats s.active).board, a.id = d.attacker ∧ dealsDamage s a = true ∧ d.assignedPlayer + d.assigned.sum < combatPower a := by
     obtain ⟨d,hd,a,ha,hid,hb,hel,hs⟩ := hpending
     exact ⟨d,hd,hb,a,ha,hid,hel,hs⟩
   unfold Valid at h ⊢

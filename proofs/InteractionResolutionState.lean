@@ -9,8 +9,12 @@ open OpeningTransition OpeningActions InteractionDamageResolution
 structure SeatDomain (s : Seat) : Prop where
   board : s.board.length ≤ 40
   grave : s.graveyard.length ≤ 40
-  cards : ∀ p ∈ s.board.val, p.card.val < 34
+  cards : ∀ p ∈ s.board.val, p.card.val < 46
   ids : ∀ p ∈ s.board.val, p.id.val < 80
+  toughness : ∀ p ∈ s.board.val,
+    (Mana.facts p.card).toughness.val ≤ 32767 ∧
+    -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+    ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767
   unique : ∀ p ∈ s.board.val, ∀ q ∈ s.board.val, p.id = q.id → p = q
 
 /-- Removal establishes the battlefield conditions needed by combat pruning. -/
@@ -69,8 +73,9 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
         AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧ Post after spell pruned ⦄ := by
   unfold Game.resolve_spell
-  rw [player_index_exact, InteractionCasting.catalog_facts spell.card hc]
+  rw [player_index_exact, InteractionCasting.catalog_facts spell.card (by omega)]
   simp only [bind_ok, hab]
+  rw [instructions g spell first second]
   change (do let after ← effects g spell.targets first second; _) ⦃ r => _ ⦄
   rw [he]
   simp only [bind_ok]
@@ -85,12 +90,12 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
   step as ⟨s0, back0, hs0, hback0⟩
   have ds0 : SeatDomain s0 := by simpa [hs0] using d0
   step with AdvancedDeaths.remove_checked s0 (Array.repeat 80#usize false)
-    ds0.board ds0.grave ds0.cards ds0.ids as ⟨r0, hl0, hh0, hlib0, hg0, hb0⟩
+    ds0.board ds0.grave ds0.cards ds0.ids ds0.toughness as ⟨r0, hl0, hh0, hlib0, hg0, hb0⟩
   simp only [hback0]
   step as ⟨s1, back1, hs1, hback1⟩
   have ds1 : SeatDomain s1 := by simpa [hs1, Array.set_val_eq] using d1
   step with AdvancedDeaths.remove_checked s1 (Array.repeat 80#usize false)
-    ds1.board ds1.grave ds1.cards ds1.ids as ⟨r1, hl1, hh1, hlib1, hg1, hb1⟩
+    ds1.board ds1.grave ds1.cards ds1.ids ds1.toughness as ⟨r1, hl1, hh1, hlib1, hg1, hb1⟩
   simp only [hback1]
   have dr0 := removed_domain s0 r0 ds0 hb0
   have dr1 := removed_domain s1 r1 ds1 hb1

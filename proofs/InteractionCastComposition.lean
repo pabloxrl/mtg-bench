@@ -33,6 +33,14 @@ theorem preserves (decks : Player → cards.Deck) (g : Game) (h : Domain decks g
     · exact h.supported .One
     · exact h.supported .Two
   · exact ⟨h.protocol.active, h.protocol.owner⟩
+  · have objects : SpellResource.objects (committed g hand stack next) = SpellResource.objects g := by
+      cases ha : g.actor <;> simp [SpellResource.objects,committed,actorIndex,seat,ha,Array.set_val_eq]
+    have grave : SpellResource.graveCredit (committed g hand stack next) = SpellResource.graveCredit g := by
+      cases ha : g.actor <;> simp [SpellResource.graveCredit,committed,actorIndex,seat,ha,Array.set_val_eq]
+    constructor
+    · simpa only [objects] using h.resources.nonnegative
+    · simpa only [SpellResource.power,objects,grave] using h.resources.power
+    · simpa only [SpellResource.toughness,objects,grave] using h.resources.toughness
 
 /-- A legal creature-cast menu entry commits an accepted chosen payment and
     stack object while preserving the initialized shared structural domain. -/
@@ -64,7 +72,7 @@ theorem preserves (decks : Player → cards.Deck) (g : Game) (h : Domain decks g
     (hm : Action.CastTargeted i pay targets ∈ actions.val) :
     Game.apply g g.actor (.CastTargeted i pay targets) ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   have offered := InteractionCastSelection.legal_spell decks g h live priority actions menu (.CastTargeted i pay targets) trivial hm
-  obtain ⟨hi, eligible, payable, first, second, ability, announced⟩ := InteractionCastSelection.targeted _ _ _ _ _ i pay targets offered
+  obtain ⟨hi, eligible, payable, two, announced⟩ := InteractionCastSelection.targeted _ _ _ _ _ i pay targets offered
   obtain ⟨next, accepted⟩ := InteractionCastSelection.payment _ pay _ payable
   have cost : (seat g).hand.val[i.val]! = (seat g).hand.val[i.val]'hi := by
     simp [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi]

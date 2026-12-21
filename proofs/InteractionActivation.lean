@@ -13,12 +13,12 @@ def pool (g : Game) : interaction.ManaPool := TwoDeck.atPlayer g.mana (TwoDeck.p
     and clears the consecutive-pass marker. In particular it never uses the
     stack or transfers priority. Conditions are discharged by menu/source proofs;
     their preservation throughout a complete game is a separate obligation. -/
-theorem activates (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
+theorem activates_catalog (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hholder : g.priority.holder = g.actor)
     (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.ActivateMana id ∈ actions.val)
     (hb : (seat g).board.length ≤ 40)
-    (hc : ∀ p ∈ (seat g).board.val, p.card.val < 34)
+    (hc : ∀ p ∈ (seat g).board.val, p.card.val < 46)
     (hu : ∀ p ∈ (seat g).board.val, ∀ q ∈ (seat g).board.val, p.id = q.id → p = q)
     (hsource : Action.ActivateMana id ∈ menu (pool g) (seat g).board.val) :
     Game.apply g g.actor (.ActivateMana id) ⦃ r =>
@@ -48,7 +48,7 @@ theorem activates (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
   have hqp : q = p := hq.trans (List.getElem?_eq_some_iff.mp hp).2
   rw [hqp]
   have hcard := hc p (List.mem_of_getElem? hp)
-  rw [kind_refines p.card hcard]
+  rw [kind_catalog_refines p.card hcard]
   simp only [bind_ok]
   step as ⟨mp, hmp⟩
   have hpool : mp = pool g := by
@@ -81,5 +81,26 @@ theorem activates (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
     have hqfinal : q = p := hboardback.trans (List.getElem?_eq_some_iff.mp hp).2
     rw [hback, hbackBoard, hmval, hqfinal]
     rfl
+
+theorem activates (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
+    (ho : g.outcome = none) (hholder : g.priority.holder = g.actor)
+    (hmenu : Game.legal_actions g = .ok actions)
+    (hm : Action.ActivateMana id ∈ actions.val)
+    (hb : (seat g).board.length ≤ 40)
+    (hc : ∀ p ∈ (seat g).board.val, p.card.val < 34)
+    (hu : ∀ p ∈ (seat g).board.val, ∀ q ∈ (seat g).board.val, p.id = q.id → p = q)
+    (hsource : Action.ActivateMana id ∈ menu (pool g) (seat g).board.val) :
+    Game.apply g g.actor (.ActivateMana id) ⦃ r =>
+      r.1 = .Ok () ∧ ∃ n p next,
+        (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
+        InteractionMana.amounts next = (InteractionMana.amounts (pool g)).set
+          (kind p.card).val ((InteractionMana.amounts (pool g))[(kind p.card).val]! + 1) ∧
+        r.2 = {g with
+          seats := g.seats.set (actorIndex g.actor)
+            {seat g with board := (seat g).board.set n {p with tapped := true}}
+          mana := g.mana.set (actorIndex g.actor) next
+          priority := {g.priority with passed := false}} ⦄ := by
+  apply activates_catalog g id actions ho hholder hmenu hm hb _ hu hsource
+  intro p hp; have h := hc p hp; omega
 
 end InteractionActivation

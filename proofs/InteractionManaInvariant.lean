@@ -1,6 +1,7 @@
 import InteractionCastInvariant
 import InteractionManaState
 import AdvancedGameDomain
+import SpellManaPreservation
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionManaInvariant
@@ -15,7 +16,9 @@ theorem no_cast (hand : List cards.Card) (pool : interaction.ManaPool)
   all_goals
     simp [InteractionSpellCastMenu.casts,InteractionTargetMenu.choices,
       InteractionTargetMenu.seconds] at member
-  split at member <;> simp_all
+  all_goals try (split at member)
+  all_goals try (split_ifs at member)
+  all_goals simp_all [InteractionTargetMenu.choices,InteractionTargetMenu.seconds]
 
 theorem source {g id} (member : InteractionMainMenu.Member g (.ActivateMana id)) :
     Action.ActivateMana id ∈ InteractionManaMenu.menu (InteractionActivation.pool g)
@@ -66,11 +69,11 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
 
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
-  have offered := source ((menu _).mp member)
+  have offered := source (menu _ member)
   have bound : (InteractionActivation.seat g).board.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.1
-  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 34 := by
+  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 46 := by
     intro p hp
     apply ((h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.2 (TwoDeck.permanent p) ?_).1
     exact List.mem_map.mpr ⟨p,by simpa [activation_seat,seat_at] using hp,rfl⟩
@@ -109,11 +112,11 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
         priority := {g.priority with passed := false}} ⦄ := by
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
-  have offered := source ((menu _).mp member)
+  have offered := source (menu _ member)
   have bound : (InteractionActivation.seat g).board.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.1
-  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 34 := by
+  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 46 := by
     intro p hp
     apply ((h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.2 (TwoDeck.permanent p) ?_).1
     exact List.mem_map.mpr ⟨p,by simpa [activation_seat,seat_at] using hp,rfl⟩
@@ -140,7 +143,7 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
       ← value] using land
   refine ⟨ok,?_,n,next,frame⟩
   rw [frame]
-  refine ⟨⟨?_,?_,?_⟩,?_⟩
+  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
   · rw [abstract_activation]
     apply InteractionManaState.valid h.valid ?_ _ _ hi selected
     cases hp : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
@@ -148,8 +151,11 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
     exact InteractionManaState.budget h.budget _ _
   · rw [abstract_activation]
     exact InteractionManaState.clock h.clock _ _
+  · exact SpellResourceAllocation.seats_eq _ _ (SpellManaPreservation.resources g n.val h.resources) rfl
   · rw [abstract_activation]
     exact InteractionManaState.draws h.draws _ _
+
+  · exact SpellBoardTypes.seats_eq _ _ (SpellManaPreservation.permanents g n.val h.permanents) rfl
 
 @[step] theorem activates {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)

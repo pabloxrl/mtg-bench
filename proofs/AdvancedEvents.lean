@@ -77,11 +77,11 @@ def blockerEvents (g : Game) (c : Combat) (attacker : Permanent) (j : Nat) : Lis
   | some blocker =>
     (if AdvancedParticipation.eligible g attacker then
       [.creature (index g.active) blocker.id.val
-        (TwoDeck.deathtouch attacker.card.val) (TwoDeck.lifelink attacker.card.val) (c.assigned.val[j]!).val]
+        (TwoDeck.deathtouch attacker.card.val || attacker.temporary.grants.deathtouch) (TwoDeck.lifelink attacker.card.val || attacker.temporary.grants.lifelink) (c.assigned.val[j]!).val]
      else []) ++
     (if AdvancedParticipation.eligible g blocker then
       [.creature (index (Foundation.other g.active)) attacker.id.val
-        (TwoDeck.deathtouch blocker.card.val) (TwoDeck.lifelink blocker.card.val) (TwoDeck.power blocker.card.val)]
+        (TwoDeck.deathtouch blocker.card.val || blocker.temporary.grants.deathtouch) (TwoDeck.lifelink blocker.card.val || blocker.temporary.grants.lifelink) (((TwoDeck.power blocker.card.val : Int) + blocker.temporary.power.val).toNat)]
      else [])
 
 @[step] theorem creature_checked (l : DamageLedger) (controller : Usize) (target : U8)

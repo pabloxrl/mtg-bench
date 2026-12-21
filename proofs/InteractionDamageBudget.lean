@@ -1,5 +1,6 @@
 import InteractionObjectBudget
 import InteractionDamageInventory
+import SpellAllocation
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionDamageBudget
@@ -56,15 +57,22 @@ theorem resolution_budget (decks : Player → cards.Deck) (g r : Game)
     (h : Conserved decks g) (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
     (hs : g.stack.val = rest.val ++ [spell])
     (hd : ∀ a b, (Mana.facts spell.card).ability = .Damage a b → InteractionEffects.Ready g (a.val + b.val))
-    (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
+    (programs : ∀ program, (Mana.facts spell.card).ability = .Spell program →
+      SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   classical
   by_cases damage : ∃ a b, (Mana.facts spell.card).ability = .Damage a b
   · obtain ⟨a, b, hab⟩ := damage
     exact preserves decks g h budget rest spell hs a b hab (hd a b hab) hcs hblocks
-  · apply InteractionObjectBudget.creature decks g h budget rest spell hs
-    intro a b hab
-    exact damage ⟨a, b, hab⟩
+  · by_cases typed : ∃ program, (Mana.facts spell.card).ability = .Spell program
+    · obtain ⟨program,hab⟩ := typed
+      exact SpellAllocation.preserves decks g h budget rest spell hs program hab (programs program hab)
+    · apply InteractionObjectBudget.creature decks g h budget rest spell hs
+      · intro a b hab
+        exact damage ⟨a,b,hab⟩
+      · intro program hab
+        exact typed ⟨program,hab⟩
 
 @[step] theorem resolving_pass (decks : Player → cards.Deck) (g : Game)
     (h : Conserved decks g) (budget : Budget g) (actions : alloc.vec.Vec Action)
@@ -73,13 +81,16 @@ theorem resolution_budget (decks : Player → cards.Deck) (g r : Game)
     (hp : g.priority.passed = true) (hs : 0 < g.stack.length)
     (hd : ∀ spell ∈ g.stack.val, ∀ a b, (Mana.facts spell.card).ability = .Damage a b →
       InteractionEffects.Ready g (a.val + b.val))
-    (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
+    (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
+    (programs : ∀ rest spell, rest.val ++ [spell] = g.stack.val → ∀ program,
+      (Mana.facts spell.card).ability = .Spell program →
+        SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Budget r.2 ⦄ := by
   have resolve : ∀ rest spell, rest.val ++ [spell] = g.stack.val →
       Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
     intro rest spell he
     have mem : spell ∈ g.stack.val := by rw [← he]; simp
-    exact resolver decks g h budget rest spell he.symm (hd spell mem) hcs hblocks
+    exact resolver decks g h budget rest spell he.symm (hd spell mem) hcs hblocks (programs rest spell he)
   apply WP.spec_mono (InteractionPass.resolves g actions Budget ho hmenu hm hh hp hs resolve)
   intro r hr
   obtain ⟨hok, resolved, hresolved, he⟩ := hr

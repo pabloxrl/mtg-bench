@@ -1,4 +1,4 @@
-import ManaOrderState
+import ManaOrderTargets
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaOrder
@@ -35,43 +35,44 @@ legal choice rather than equating different raw menus. -/
 theorem mana_labels_subset {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g) :
     decisions (InteractionManaMenu.menu (InteractionActivation.pool g) (ManaGame.boardAt g g.actor)) ⊆
       decisions (InteractionManaMenu.menu (InteractionActivation.pool h) (ManaGame.boardAt h h.actor)) := by
-  have mono := ManaView.actor_monocolor hg
-  have other := mono_color (e.boards g.actor) _ mono
-  rw [← e.actor]
-  rw [mana_labels,mana_labels,mana_count _ _ _ (ManaView.mono_kind mono),mana_count _ _ _ (ManaView.mono_kind other),
-    pool_same e]
-  split
-  · intro choice member
-    have bound := (e.boards g.actor).2
-    simp only [List.mem_replicate] at member ⊢
-    exact ⟨by omega,member.2⟩
-  · exact List.Subset.refl _
+  rw [← e.actor,mana_labels,mana_labels,pool_same e]
+  have bound := ManaColorOrder.menus_le (e.colors g.actor) (InteractionActivation.pool h)
+  intro choice member
+  simp only [List.mem_replicate] at member ⊢
+  exact ⟨by omega,member.2⟩
+
+theorem filter_same {g h} (e : State g h) : SpellActionFilter.legal g = SpellActionFilter.legal h := by
+  have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
+  funext action
+  cases action <;> simp only [SpellActionFilter.legal,hand,target_choices_equal e]
 
 theorem main_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g) :
     decisions (DeploymentMenus.menu g) ⊆ decisions (DeploymentMenus.menu h) := by
   have mana := mana_labels_subset e hg
   have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
-  unfold DeploymentMenus.menu InteractionMainOrder.menu
+  unfold DeploymentMenus.menu SpellMainMenu.menu
   simp only [decisions,List.map_append]
-  rw [timing_same e,hand,e.land,casts_same e]
+  rw [timing_same e,hand,e.land,casts_same e,filter_same e]
   intro action member
   simp only [List.mem_append] at member ⊢
-  rcases member with ((land | cast) | activation) | terminal
-  · exact Or.inl (Or.inl (Or.inl land))
-  · exact Or.inl (Or.inl (Or.inr cast))
+  rcases member with (spell | activation) | terminal
+  · exact Or.inl (Or.inl spell)
   · exact Or.inl (Or.inr (mana activation))
   · exact Or.inr terminal
 
 theorem priority_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g) :
-    decisions (InteractionGameOrder.priority g) ⊆ decisions (InteractionGameOrder.priority h) := by
+    decisions (SpellGameMenu.priority g) ⊆ decisions (SpellGameMenu.priority h) := by
   have mana := mana_labels_subset e hg
-  unfold InteractionGameOrder.priority
+  unfold SpellGameMenu.priority
   simp only [decisions,List.map_append]
-  rw [casts_same e]
+  rw [casts_same e,filter_same e]
+  simp only [List.filter_append,ManaView.filter_mana,List.map_append]
+  have mana' := mana
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,InteractionInventory.actor_seat] at mana'
   intro action member
   simp only [List.mem_append] at member ⊢
   rcases member with (activation | cast) | terminal
-  · exact Or.inl (Or.inl (mana activation))
+  · exact Or.inl (Or.inl (mana' activation))
   · exact Or.inl (Or.inr cast)
   · exact Or.inr terminal
 
@@ -152,8 +153,8 @@ theorem menu_transport {decks g h left right} (e : State g h)
     cases point : g.priority_point with
     | some window =>
       have other_point : h.priority_point = some window := e.priority_point.symm.trans point
-      have left_eq : left = InteractionGameOrder.priority g := by simpa [InterfaceMenu.Menu,outcome,point] using lm
-      have right_eq : right = InteractionGameOrder.priority h := by simpa [InterfaceMenu.Menu,other,other_point] using rm
+      have left_eq : left = SpellGameMenu.priority g := by simpa [InterfaceMenu.Menu,outcome,point] using lm
+      have right_eq : right = SpellGameMenu.priority h := by simpa [InterfaceMenu.Menu,other,other_point] using rm
       rw [left_eq,right_eq]
       exact priority_menu e hg
     | none =>

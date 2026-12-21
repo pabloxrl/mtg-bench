@@ -40,8 +40,8 @@ class Bridge(unittest.TestCase):
         cat = self.catalog()
         first = b.build(cat, ROOT)
         self.assertEqual(first, b.build(cat, ROOT))
-        self.assertEqual([x['engine_id'] for x in first['cards']], list(range(37)))
-        self.assertEqual(len({x['oracle_id'] for x in first['cards']}), 37)
+        self.assertEqual([x['engine_id'] for x in first['cards']], list(range(46)))
+        self.assertEqual(len({x['oracle_id'] for x in first['cards']}), 46)
         bear = b.inspect_card(cat, ROOT, 'Grizzly Bears', True)
         self.assertEqual(bear['implementation_status'], 'supported_two_deck')
         self.assertEqual(bear['proof_status'], 'registered_refinement')
@@ -55,7 +55,9 @@ class Bridge(unittest.TestCase):
             added = b.inspect_card(cat, ROOT, name, True)
             self.assertEqual(added['implementation_status'], 'supported_registry_fixture')
             self.assertEqual(added['proof_status'], 'registered_refinement')
-        for name in ('Shock', 'Lightning Strike', 'Arc Trail'):
+        for name in ('Shock', 'Lightning Strike', 'Arc Trail', 'Island', 'Divination',
+                     'Concentrate', 'Plummet', 'Vengeance', 'Giant Growth', 'Titanic Growth',
+                     'Jump', 'Mighty Leap'):
             internal = b.inspect_card(cat, ROOT, name, True)
             self.assertEqual(internal['implementation_status'], 'supported_internal_fixture')
             self.assertEqual(internal['proof_status'], 'registered_refinement')

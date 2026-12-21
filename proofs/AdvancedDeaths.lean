@@ -1,12 +1,14 @@
 import Mana
+import SpellCharacteristics
 
 open Aeneas Aeneas.Std mtg_engine
 
 namespace AdvancedDeaths
+noncomputable section
 open Mana
 
 def dead (dt : Array Bool 80#usize) (p : Permanent) : Bool :=
-  !(p.card.val == 0 || p.card.val == 7 || p.card.val == 19) && (decide ((facts p.card).toughness.val ≤ p.damage.val) || dt.val[p.id.val]!)
+  !(p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) && (decide ((((facts p.card).toughness.val : Int) + p.temporary.toughness.val).toNat ≤ p.damage.val) || dt.val[p.id.val]!)
 
 def survivors (dt : Array Bool 80#usize) (ps : List Permanent) := ps.filter (fun p => !(dead dt p))
 def deaths (dt : Array Bool 80#usize) (ps : List Permanent) := (ps.filter (dead dt)).map Permanent.card
@@ -34,8 +36,12 @@ theorem deaths_length (dt : Array Bool 80#usize) (ps : List Permanent) : (deaths
   simp only [deaths, List.length_map]; exact List.length_filter_le _ _
 
 @[step] theorem remove_loop (s : Seat) (dt : Array Bool 80#usize) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 34)
-    (hids : ∀ p ∈ s.board.val, p.id.val < 80) :
+    (hc : ∀ p ∈ s.board.val, p.card.val < 46)
+    (hids : ∀ p ∈ s.board.val, p.id.val < 80)
+    (ht : ∀ p ∈ s.board.val,
+      (facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
     Seat.remove_lethal_loop s dt (alloc.vec.Vec.new Permanent) 0#usize ⦃ r =>
       r.1 = s.life ∧ r.2.1 = s.hand ∧ r.2.2.1 = s.library ∧
       r.2.2.2.1.val = s.graveyard.val ++ deaths dt s.board.val ∧ r.2.2.2.2.val = survivors dt s.board.val ⦄ := by
@@ -69,15 +75,16 @@ theorem deaths_length (dt : Array Bool 80#usize) (ps : List Permanent) : (deaths
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
       have hp' : p = s.board.val[i.val] := by simpa [hboard] using hp
-      have hcard : p.card.val < 34 := hc p (by rw [hp']; exact List.getElem_mem _)
+      have hcard : p.card.val < 46 := hc p (by rw [hp']; exact List.getElem_mem _)
       have hid : p.id.val < 80 := hids p (by rw [hp']; exact List.getElem_mem _)
+      have htough := ht p (by rw [hp']; exact List.getElem_mem _)
       simp only [clone_permanent, bind_ok]
-      rw [land_all_refines p.card hcard]
+      rw [catalog_land_refines p.card hcard]
       simp only [bind_ok]
       split_ifs with hland
       all_goals try
-        rw [facts_all_refines p.card hcard]
-        simp only [bind_ok]
+        step with SpellCharacteristics.lethal_toughness_refines p (facts p.card)
+          (catalog_facts_refines p.card hcard) htough.1 htough.2 as ⟨threshold, hthreshold⟩
         rw [Foundation.engine_lethal_refines]
         simp only [bind_ok, MtgSpec.lethal]
         split_ifs
@@ -99,12 +106,16 @@ theorem deaths_length (dt : Array Bool 80#usize) (ps : List Permanent) : (deaths
   · simp [survivors, deaths]
 
 @[step] theorem remove_checked (s : Seat) (dt : Array Bool 80#usize) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 34)
-    (hids : ∀ p ∈ s.board.val, p.id.val < 80) :
+    (hc : ∀ p ∈ s.board.val, p.card.val < 46)
+    (hids : ∀ p ∈ s.board.val, p.id.val < 80)
+    (ht : ∀ p ∈ s.board.val,
+      (facts p.card).toughness.val ≤ 32767 ∧
+      -32768 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
+      ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
     Seat.remove_lethal s dt ⦃ r => r.life = s.life ∧ r.hand = s.hand ∧ r.library = s.library ∧
       r.graveyard.val = s.graveyard.val ++ deaths dt s.board.val ∧ r.board.val = survivors dt s.board.val ⦄ := by
   unfold Seat.remove_lethal
-  step with remove_loop s dt hb hg hc hids
+  step with remove_loop s dt hb hg hc hids ht
   simp_all
 
 /-- The state-based action partitions the existing board; it creates no cards. -/
@@ -127,4 +138,5 @@ theorem survivor_origin (dt : Array Bool 80#usize) (ps : List Permanent) (p : Pe
 theorem survivors_sublist (dt : Array Bool 80#usize) (ps : List Permanent) :
     (survivors dt ps).Sublist ps := List.filter_sublist
 
+end
 end AdvancedDeaths

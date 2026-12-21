@@ -15,6 +15,25 @@ def effects (g : Game) (targets : Targets) (first second : U16) : Result Game :=
     let next ← Game.damage_target g a first
     Game.damage_target next b second
 
+/-- The selected real damage cards execute the shared typed instruction. The
+    compatibility encoding preserves the established ordered damage semantics. -/
+theorem instructions (g : Game) (spell : StackSpell) (first second : U16) :
+    (Targets.read_discriminant.match_1 (fun _ => Result Game) spell.targets
+      (fun _ => .ok g)
+      (fun _ => do
+        let (_,after) ← spells.Game.execute_instruction g spell
+          (.Damage .ThisSpell .First (.Fixed first)) true false
+        .ok after)
+      (fun _ _ => do
+        let (_,after) ← spells.Game.execute_instruction g spell
+          (.Damage .ThisSpell .First (.Fixed first)) true true
+        let (_,last) ← spells.Game.execute_instruction after spell
+          (.Damage .ThisSpell .Second (.Fixed second)) true true
+        .ok last)) = effects g spell.targets first second := by
+  cases ht : spell.targets <;>
+    simp [spells.Game.execute_instruction,spells.TargetSlot.select,spells.Quantity.value,ht,effects]
+
+
 theorem all_illegal (g : Game) (a b : Target) (first second : U16)
     (ha : Game.target_legal g a = .ok false)
     (hb : Game.target_legal g b = .ok false) :
@@ -61,8 +80,9 @@ theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U1
         Game.surviving_combat {after with seats := both} = .ok pruned) :
     Game.resolve_spell g spell ⦃ r => r = finish pruned ⦄ := by
   unfold Game.resolve_spell
-  rw [player_index_exact, InteractionCasting.catalog_facts spell.card hc]
+  rw [player_index_exact, InteractionCasting.catalog_facts spell.card (by omega)]
   simp only [bind_ok, hab]
+  rw [instructions g spell first second]
   change (do
     let after ← effects g spell.targets first second
     _) ⦃ r => r = finish pruned ⦄
@@ -99,4 +119,6 @@ theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U1
     by_cases h1z : pruned.seats.val[1].life = 0#u16 <;>
       simp [h0z, h1z, finish]
 
+#print axioms instructions
+#print axioms damage_resolves
 end InteractionDamageResolution

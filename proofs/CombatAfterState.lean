@@ -34,8 +34,7 @@ theorem finish_valid {decks s} (h : Valid decks s)
     | some (some winner, .life) =>
         ((finish s seats).seats (other winner)).life = 0 ∧ 0 < ((finish s seats).seats winner).life
     | some (none, .life) => ∀ p, ((finish s seats).seats p).life = 0
-    | some (some winner, .emptyLibrary) => other winner = (finish s seats).active ∧ (finish s seats).phase = .main1 ∧
-        ((finish s seats).seats (other winner)).library = [] ∧ ∀ p, 0 < ((finish s seats).seats p).life
+    | some (some winner, .emptyLibrary) => ((finish s seats).seats (other winner)).library = [] ∧ ∀ p, 0 < ((finish s seats).seats p).life
     | some (some winner, .concession) => winner = other (finish s seats).actor ∧ ∀ p, 0 < ((finish s seats).seats p).life
     | some (none, _) => False := by
     unfold finish
@@ -77,8 +76,7 @@ theorem finish_valid_empty {decks s} (h : Valid decks s)
     | some (some winner, .life) =>
         ((finish s seats).seats (other winner)).life = 0 ∧ 0 < ((finish s seats).seats winner).life
     | some (none, .life) => ∀ p, ((finish s seats).seats p).life = 0
-    | some (some winner, .emptyLibrary) => other winner = (finish s seats).active ∧ (finish s seats).phase = .main1 ∧
-        ((finish s seats).seats (other winner)).library = [] ∧ ∀ p, 0 < ((finish s seats).seats p).life
+    | some (some winner, .emptyLibrary) => ((finish s seats).seats (other winner)).library = [] ∧ ∀ p, 0 < ((finish s seats).seats p).life
     | some (some winner, .concession) => winner = other (finish s seats).actor ∧ ∀ p, 0 < ((finish s seats).seats p).life
     | some (none, _) => False := by
     unfold finish

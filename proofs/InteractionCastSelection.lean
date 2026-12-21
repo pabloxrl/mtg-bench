@@ -1,4 +1,5 @@
 import InteractionComposition
+import SpellMenuMembership
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionCastSelection
@@ -28,6 +29,17 @@ theorem paid (hand : List cards.Card) (pool : interaction.ManaPool) (timing : Bo
     simp [InteractionSpellCastMenu.casts, InteractionTargetMenu.choices,
       InteractionTargetMenu.seconds] at member
     split at member <;> simp_all
+  case Spell program =>
+    cases ht : program.targets <;> simp only [ht] at member
+    · simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false,Action.CastPaid.injEq] at member
+      obtain ⟨rfl,rfl⟩ := member
+      refine ⟨hi,eligible,payable,?_⟩
+      intro a b impossible
+      rw [hab] at impossible
+      cases impossible
+    all_goals
+      simp [InteractionSpellCastMenu.casts,InteractionTargetMenu.choices,
+        InteractionTargetMenu.seconds,SpellCastMenu.two] at member
   all_goals
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
       or_false, Action.CastPaid.injEq] at member
@@ -42,31 +54,41 @@ def Announced (two : Bool) (available : List Target) : Targets → Prop
   | .One a => two = false ∧ a ∈ available
   | .Two a b => two = true ∧ a ∈ available ∧ b ∈ available ∧ a ≠ b
 
+theorem targeted_choice (index i : Usize) (offer pay : interaction.ManaPool)
+    (two : Bool) (available : List Target) (targets : Targets)
+    (member : Action.CastTargeted i pay targets ∈ InteractionSpellCastMenu.casts index two available [offer]) :
+    index = i ∧ offer = pay ∧ Announced two available targets := by
+  simp only [InteractionSpellCastMenu.casts,List.flatMap_cons,List.flatMap_nil,List.append_nil] at member
+  obtain ⟨first,hfirst,chosen⟩ := (InteractionTargetMenu.choices_member index offer two available _).mp member
+  cases ht : two
+  · simp only [ht,Bool.false_eq_true,↓reduceIte,Action.CastTargeted.injEq] at chosen
+    obtain ⟨rfl,rfl,rfl⟩ := chosen
+    exact ⟨rfl,rfl,rfl,hfirst⟩
+  · simp only [ht,↓reduceIte] at chosen
+    obtain ⟨second,hsecond,different,chosen⟩ := chosen
+    simp only [Action.CastTargeted.injEq] at chosen
+    obtain ⟨rfl,rfl,rfl⟩ := chosen
+    exact ⟨rfl,rfl,rfl,hfirst,hsecond,different⟩
+
 theorem targeted (hand : List cards.Card) (pool : interaction.ManaPool) (timing : Bool)
     (available : List Target) (count : Nat) (i : Usize) (pay : interaction.ManaPool) (targets : Targets)
     (h : HandAction hand pool timing available count (.CastTargeted i pay targets)) :
     i.val < hand.length ∧ InteractionCastTiming.eligible hand[i.val]! timing = true ∧
       Payable (Mana.facts hand[i.val]!).cost pool pay ∧
-      ∃ a b, (Mana.facts hand[i.val]!).ability = .Damage a b ∧
-        Announced (b != 0#u16) available targets := by
-  obtain ⟨index, hb, hi, eligible, offer, payable, member⟩ := h
+      ∃ two, Announced two available targets := by
+  obtain ⟨index,hb,hi,eligible,offer,payable,member⟩ := h
   unfold InteractionCardCastMenu.cardChoices at member
   cases hab : (Mana.facts hand[index.val]!).ability <;> simp only [hab] at member
   all_goals try (simp at member)
   case Damage a b =>
-    simp only [InteractionSpellCastMenu.casts, List.flatMap_cons, List.flatMap_nil,
-      List.append_nil] at member
-    obtain ⟨first, hfirst, chosen⟩ := (InteractionTargetMenu.choices_member index offer (b != 0#u16) available _).mp member
-    by_cases two : (b != 0#u16) = true
-    · simp only [two, ↓reduceIte] at chosen
-      obtain ⟨second, hsecond, different, chosen⟩ := chosen
-      simp only [Action.CastTargeted.injEq] at chosen
-      obtain ⟨rfl, rfl, rfl⟩ := chosen
-      exact ⟨hi, eligible, payable, a, b, hab, two, hfirst, hsecond, different⟩
-    · have one : (b != 0#u16) = false := Bool.eq_false_iff.mpr two
-      simp only [one, Bool.false_eq_true, ↓reduceIte, Action.CastTargeted.injEq] at chosen
-      obtain ⟨rfl, rfl, rfl⟩ := chosen
-      exact ⟨hi, eligible, payable, a, b, hab, one, hfirst⟩
+    obtain ⟨rfl,rfl,announced⟩ := targeted_choice index i offer pay (b != 0#u16) available targets member
+    exact ⟨hi,eligible,payable,_,announced⟩
+  case Spell program =>
+    cases ht : program.targets <;> simp only [ht] at member
+    · simp at member
+    all_goals
+      obtain ⟨rfl,rfl,announced⟩ := targeted_choice index i offer pay _ available targets member
+      exact ⟨hi,eligible,payable,_,announced⟩
 
 def IsSpell : Action → Prop
   | .CastPaid _ _ | .CastTargeted _ _ _ => True
@@ -114,6 +136,7 @@ theorem legal_spell (decks : Player → cards.Deck) (g : Game) (h : InteractionC
       (InteractionTargetPool.targets g) (seat g).hand.length action := by
   have checked := InteractionComposition.legal_menu decks g h live priority
   rw [menu, WP.spec_ok] at checked
-  exact member_spell g action kind ((checked.2 _).mp member)
+  rw [checked.2] at member
+  exact member_spell g action kind (SpellMenuMembership.member decks g h.conserved action member)
 
 end InteractionCastSelection

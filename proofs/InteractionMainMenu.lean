@@ -58,13 +58,22 @@ theorem clone_action (a : Action) : Action.Insts.CoreCloneClone.clone a = .ok a 
   simpa only [Game.decision_actions_loop9, Game.decision_actions_loop2,
     Game.decision_actions_loop9.body, Game.decision_actions_loop2.body] using append_mana actions mana hm hcap
 
+theorem land_safe (g : Game) (played : Bool) (hand : List cards.Card) (n : Nat) (a : Action)
+    (h : a ∈ InteractionLandMenu.menu played hand n) : SpellActionFilter.Safe g a := by
+  simp only [InteractionLandMenu.menu,List.mem_flatMap] at h
+  obtain ⟨i,hi,h⟩ := h
+  unfold InteractionLandMenu.choice at h
+  split at h <;> try simp_all
+  simp_all [SpellActionFilter.Safe]
+
 @[step] theorem finish_menu (g : Game) (initial : alloc.vec.Vec Action)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34)
     (ha : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hac : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val, p.card.val < 34)
     (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 37)
-    (hi : initial.length ≤ 40) :
+    (hi : initial.length ≤ 40)
+    (hsafe : ∀ a ∈ initial.val, SpellActionFilter.Safe g a) :
     (do
       let casts ← Game.add_spell_actions g initial
       let mana ← Game.mana_actions g
@@ -77,7 +86,7 @@ theorem clone_action (a : Action) : Action.Insts.CoreCloneClone.clone a = .ok a 
           (InteractionTargetPool.targets g) (seat g).hand.length action ∨
         action ∈ InteractionManaMenu.menu (pool g) (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ∨
         action = Action.Pass ∨ action = Action.Concede ⦄ := by
-  step with InteractionGameCastMenu.spell_actions_refines g initial hb hc hh hhand (by scalar_tac)
+  step with InteractionGameCastMenu.spell_actions_refines g initial hb hc hh hhand (by scalar_tac) hsafe
     as ⟨casts, hcasts, hmcasts⟩
   step with InteractionManaMenu.game_refines g ha hac as ⟨mana, hmana⟩
   have hmb : mana.length ≤ 40 := by
@@ -156,13 +165,14 @@ def Member (g : Game) (action : Action) : Prop :=
         change lands.val.length ≤ 40
         rw [hlands]
         exact (InteractionLandMenu.menu_bound _ _ _).trans hh
-      apply WP.spec_mono (finish_menu g lands hb hc ha hac hh hhand landbound)
+      apply WP.spec_mono (finish_menu g lands hb hc ha hac hh hhand landbound
+        (fun a ha => land_safe g _ _ _ a (by simpa only [hlands] using ha)))
       intro r hr
       refine ⟨hr.1, ?_⟩
       intro action
       simpa only [Member, allowed, true_and, hlands] using hr.2 action
     · simp only [allowed, ↓reduceIte]
-      apply WP.spec_mono (finish_menu g (alloc.vec.Vec.new Action) hb hc ha hac hh hhand (by simp))
+      apply WP.spec_mono (finish_menu g (alloc.vec.Vec.new Action) hb hc ha hac hh hhand (by simp) (by simp [alloc.vec.Vec.new]))
       intro r hr
       refine ⟨hr.1, ?_⟩
       intro action
@@ -189,7 +199,9 @@ theorem no_land_cast (hand : List cards.Card) (pool : interaction.ManaPool)
   all_goals
     simp [InteractionSpellCastMenu.casts, InteractionTargetMenu.choices,
       InteractionTargetMenu.seconds] at member
-  split at member <;> simp_all
+  all_goals try (split at member)
+  all_goals try (split_ifs at member)
+  all_goals simp_all [InteractionTargetMenu.choices, InteractionTargetMenu.seconds]
 
 theorem no_land_mana (pool : interaction.ManaPool) (board : List Permanent) (i : Usize) :
     Action.PlayLand i ∉ InteractionManaMenu.menu pool board := by

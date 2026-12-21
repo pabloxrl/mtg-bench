@@ -21,7 +21,7 @@ theorem opening_phase {decks g actions a} (domain : DeploymentInvariant.Inv deck
     have same := InterfaceMenu.unique hm specified
     have choices := InteractionCastInvariant.menu domain live priority
     rw [legal,WP.spec_ok] at choices
-    have offered := (choices a).mp (same ▸ ha)
+    have offered := choices a (same ▸ ha)
     rcases offered with land | cast | mana | pass | concede
     · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
       exact hoa

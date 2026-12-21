@@ -8,7 +8,7 @@ open AdvancedSurvivors
 def early (g : Game) (player : Player) (id : U8) : List U8 :=
   match (board g player).val.find? (fun p => p.id == id) with
   | none => []
-  | some p => if TwoDeck.firstStrike p.card.val || TwoDeck.doubleStrike p.card.val then [p.id] else []
+  | some p => if (TwoDeck.firstStrike p.card.val || p.temporary.grants.first_strike) || (TwoDeck.doubleStrike p.card.val || p.temporary.grants.double_strike) then [p.id] else []
 
 theorem early_length (g : Game) (player : Player) (id : U8) : (early g player id).length ≤ 1 := by
   unfold early
@@ -28,7 +28,7 @@ theorem early_list_length (g : Game) (player : Player) (ids : List U8) :
     (hb : (board g (Foundation.other g.active)).length ≤ 40)
     (hu : ∀ p ∈ (board g (Foundation.other g.active)).val,
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
-    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 34) :
+    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 46) :
     Game.begin_damage_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step start g.kept g.declarations
       g.mulligans g.bottom g.outcome ids 0#usize
@@ -73,8 +73,8 @@ theorem early_list_length (g : Game) (player : Player) (ids : List U8) :
       | some p =>
         have hp : p ∈ (board g (Foundation.other g.active)).val := List.mem_of_find?_eq_some hfind
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player (Foundation.other g.active))).board.val.find? (fun p => p.id == id) = some p from hfind, bind_ok]
-        rw [Keywords.characteristics_all_refines p.card (hc p hp)]
-        simp only [bind_ok, AdvancedKeywords.early_refines, Keywords.characteristics]
+        rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card (hc p hp))]
+        simp only [bind_ok, AdvancedKeywords.early_refines, SpellCharacteristics.grants, Keywords.characteristics]
         split_ifs with he
         all_goals step
         all_goals try step
@@ -111,7 +111,7 @@ theorem combat_list_length (g : Game) (cs : List Combat)
     (hb : ∀ p, (board g p).length ≤ 40)
     (hu : ∀ player, ∀ p ∈ (board g player).val,
       ∀ q ∈ (board g player).val, p.id = q.id → p = q)
-    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 34)
+    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 46)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.begin_damage_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step (alloc.vec.Vec.new U8) g.kept
@@ -158,8 +158,8 @@ theorem combat_list_length (g : Game) (cs : List Combat)
       | some p =>
         have hp : p ∈ (board g g.active).val := List.mem_of_find?_eq_some hfind
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) = some p from hfind, bind_ok]
-        rw [Keywords.characteristics_all_refines p.card (hc g.active p hp)]
-        simp only [bind_ok, AdvancedKeywords.early_refines, Keywords.characteristics]
+        rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card (hc g.active p hp))]
+        simp only [bind_ok, AdvancedKeywords.early_refines, SpellCharacteristics.grants, Keywords.characteristics]
         split_ifs with he
         · step as ⟨out1, hout1⟩
           step with blockers g c.blockers out1 (hblocks c hcm) (by scalar_tac)
@@ -183,7 +183,7 @@ theorem combat_list_length (g : Game) (cs : List Combat)
     (hb : ∀ p, (board g p).length ≤ 40)
     (hu : ∀ player, ∀ p ∈ (board g player).val,
       ∀ q ∈ (board g player).val, p.id = q.id → p = q)
-    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 34)
+    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 46)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.begin_damage g ⦃ r =>
       r.early_participants.val = g.combat.val.flatMap (combatEarly g) ∧

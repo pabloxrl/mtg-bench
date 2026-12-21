@@ -76,18 +76,20 @@ theorem spent_source {g id r} (fresh : g.priority.passed = false)
     · exact tapped_board _ _ selected
     · rw [ManaGame.ready_tapped _ _ (by simp) selected]
       exact Nat.sub_le _ _
+  have colors := ManaColorOrder.spent_one (a := (InteractionActivation.seat g).board.val)
+    ⟨Nat.le_refl _,fun _ => Nat.le_refl _⟩ lookup
   rw [frame]
   refine {
     actor := rfl,active := rfl,turn := rfl,phase := rfl,rng := rfl,nextId := rfl,
     land := rfl,combat := rfl,kept := rfl,declarations := rfl,mulligans := rfl,
     bottom := rfl,outcome := rfl,first_step := rfl,early := rfl,priority_point := rfl,
     priority := by rw [← fresh],mana := rfl,stack := rfl,
-    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_}
+    life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player
     cases actor : g.actor <;> cases player <;>
       simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,ManaGame.boardAt,InteractionActivation.seat,
         Deployment.tapSeat,TwoDeck.atPlayer,TwoDeck.player,OpeningTransition.actorIndex,
-        Array.set_val_eq,Covers]
+        Array.set_val_eq,Covers,ManaColorOrder.Covers]
 
 end ManaWasteBoundary

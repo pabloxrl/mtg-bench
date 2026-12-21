@@ -41,11 +41,11 @@ theorem stack_bound (decks : Player → cards.Deck) (g : Game) (h : Conserved de
   change g.stack.val.length ≤ 80
   omega
 
-theorem deck_supported (d : cards.Deck) : ∀ c ∈ Foundation.deckList d, c.val < 37 := by
+theorem deck_supported (d : cards.Deck) : ∀ c ∈ Foundation.deckList d, c.val < 46 := by
   cases d <;> decide +kernel
 
 theorem supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
-    (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 37 :=
+    (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 46 :=
   deck_supported (decks p) c ((h p).mem_iff.mp hc)
 
 /-- Stack objects participate in the per-player forty-card inventory. -/
@@ -97,7 +97,7 @@ theorem actor_seat (g : Game) :
 theorem cast_bounds (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
     (hand : Usize) (hi : hand.val < (InteractionActivation.seat g).hand.length) :
     (InteractionActivation.seat g).hand.length ≤ 40 ∧
-      ((InteractionActivation.seat g).hand.val[hand.val]'hi).val < 37 ∧ g.stack.length ≤ 80 := by
+      ((InteractionActivation.seat g).hand.val[hand.val]'hi).val < 46 ∧ g.stack.length ≤ 80 := by
   have total := seat_total decks g h g.actor
   rw [actor_seat] at total
   refine ⟨by omega, ?_, stack_bound decks g h⟩
@@ -152,7 +152,7 @@ theorem stack_card_mem (g : Game) (spell : StackSpell) (hs : spell ∈ g.stack.v
   simp [List.mem_filter, hs]
 
 theorem stack_supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
-    (spell : StackSpell) (hs : spell ∈ g.stack.val) : spell.card.val < 37 := by
+    (spell : StackSpell) (hs : spell ∈ g.stack.val) : spell.card.val < 46 := by
   apply supported decks g h spell.controller
   exact List.mem_append_right _ (stack_card_mem g spell hs)
 

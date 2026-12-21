@@ -24,7 +24,7 @@ theorem complete_bounded {decks g t} (h : CombatInvariant.Inv decks g)
     Bounded Game.apply fuel g (fun r => CombatInvariant.Inv decks r ∧ Resolved g t r) := by
   induction fuel generalizing g with
   | zero =>
-    have hb := assigned_bound (CombatPending.domain h)
+    have hb := assigned_reachable h
     omega
   | succ fuel ih =>
     obtain ⟨a,ha⟩ := choose h hp point holder ho ht
@@ -34,7 +34,7 @@ theorem complete_bounded {decks g t} (h : CombatInvariant.Inv decks g)
     have he' := he
     cases he with
     | pending i hnext =>
-      have hb := assigned_bound hd
+      have hb := assigned_reachable hinv
       change assigned r = assigned g + 1 at hinc
       have hnextfuel : 201 - assigned r ≤ fuel := by omega
       have hpoint : r.priority_point = none := by

@@ -24,6 +24,7 @@ theorem trans {g h k} (a : State g h) (b : State h k) : State g k := by
   · intro p; exact (a.library p).trans (b.library p)
   · intro p; exact (a.graveyard p).trans (b.graveyard p)
   · intro p; exact ⟨(a.boards p).1.trans (b.boards p).1,(a.boards p).2.trans (b.boards p).2⟩
+  · intro p; exact ⟨(a.colors p).1.trans (b.colors p).1,fun color => (a.colors p).2 color |>.trans ((b.colors p).2 color)⟩
   · exact a.first_step.trans b.first_step
   · exact a.early.trans b.early
   · exact a.priority_point.trans b.priority_point

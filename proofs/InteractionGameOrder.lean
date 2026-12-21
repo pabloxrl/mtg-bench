@@ -22,7 +22,8 @@ noncomputable def priority (g : Game) : List Action :=
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34)
     (hh : (seat g).hand.length ≤ 40)
     (hhand : ∀ c ∈ (seat g).hand.val, c.val < 37)
-    (hcap : actions.length + 40 * 435584 < Usize.max) :
+    (hcap : actions.length + 40 * 435584 < Usize.max)
+    (hsafe : ∀ a ∈ actions.val, SpellActionFilter.Safe g a) :
     Game.add_spell_actions g actions ⦃ r =>
       r.length ≤ actions.length + (seat g).hand.length * 435584 ∧
       r.val = actions.val ++ casts g ⦄ := by
@@ -47,11 +48,26 @@ noncomputable def priority (g : Game) : List Action :=
   step as ⟨s, hs⟩
   have hseat : s = seat g := hs
   rw [hseat]
-  step with InteractionHandOrder.hand_order (alloc.vec.Vec.deref (seat g).hand) (pool g) (sorcery g) (alloc.vec.Vec.deref targets) actions (by simpa [alloc.vec.Vec.deref] using hh) (by simpa [alloc.vec.Vec.deref] using hhand)
-    (by simpa [alloc.vec.Vec.deref, htargets] using InteractionTargetPool.targets_bound g hb) hcap as ⟨r, hr, hm⟩
+  step with WP.spec_and (InteractionHandOrder.hand_order (alloc.vec.Vec.deref (seat g).hand) (pool g) (sorcery g) (alloc.vec.Vec.deref targets) actions (by simpa [alloc.vec.Vec.deref] using hh) (by intro c hm; have hc := hhand c (by simpa [alloc.vec.Vec.deref] using hm); omega)
+    (by simpa [alloc.vec.Vec.deref, htargets] using InteractionTargetPool.targets_bound g hb) hcap)
+    (InteractionHandCastMenu.hand_casts_refines (alloc.vec.Vec.deref (seat g).hand) (pool g) (sorcery g) (alloc.vec.Vec.deref targets) actions (by simpa [alloc.vec.Vec.deref] using hh) (by intro c hm; have hc := hhand c (by simpa [alloc.vec.Vec.deref] using hm); omega)
+    (by simpa [alloc.vec.Vec.deref, htargets] using InteractionTargetPool.targets_bound g hb) hcap) as ⟨r,hr,hm,_,members⟩
+  simp only [alloc.vec.Vec.deref,Slice.from_val,Slice.length,alloc.vec.Vec.length] at hr
+  have safe : ∀ a ∈ r.val, SpellActionFilter.Safe g a := by
+    intro a ha
+    rcases (members a).mp ha with original | generated
+    · exact hsafe a original
+    · apply SpellMenuSafety.hand g (pool g) (sorcery g) targets.val (seat g).hand.length a
+      simpa only [alloc.vec.Vec.deref,Slice.from_val,Slice.length,alloc.vec.Vec.length] using generated
+  step with SpellActionFilter.legacy_filter g (alloc.vec.Vec.deref r)
+    (by simpa only [alloc.vec.Vec.deref,Slice.from_val,Slice.length] using (show r.length < Usize.max by scalar_tac))
+    (by simpa only [alloc.vec.Vec.deref,Slice.from_val] using safe) hhand as ⟨filtered,hfiltered⟩
+  simp only [alloc.vec.Vec.deref,Slice.from_val] at hfiltered
   constructor
-  · simpa only [alloc.vec.Vec.deref, Slice.length, alloc.vec.Vec.length, Slice.from_val] using hr
-  · simpa only [alloc.vec.Vec.deref, Slice.from_val, Slice.length, alloc.vec.Vec.length, htargets, casts] using hm
+  · have length := congrArg List.length hfiltered
+    simpa only [alloc.vec.Vec.length,length] using hr
+  · rw [hfiltered]
+    simpa only [alloc.vec.Vec.deref, Slice.from_val, Slice.length, alloc.vec.Vec.length, htargets, casts] using hm
 
 /-- Priority windows expose only actor-owned mana and instant-cast choices,
     followed by the two explicit control actions. -/
@@ -70,6 +86,7 @@ noncomputable def priority (g : Game) : List Action :=
     rw [hmana]
     exact (InteractionManaMenu.menu_bound _ _).trans ha
   step with spell_actions_order g mana hb hc hh hhand (by scalar_tac)
+    (fun a ha => SpellMenuSafety.mana g _ _ a (by simpa only [hmana] using ha))
     as ⟨casts, hbcasts, hmcasts⟩
   step as ⟨passed, hpassed⟩
   have hpbound : passed.length ≤ 17423401 := by

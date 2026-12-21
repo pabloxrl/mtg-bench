@@ -7,7 +7,7 @@ open CombatReach CombatInvariant CombatAPI DeploymentAPI CombatMenus OpeningTran
 
 def EligibleIDs (g : Game) (ids : List U8) : Prop :=
   ∀ id ∈ ids, ∃ p ∈ (seat g).board.val, p.id = id ∧
-    ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19) ∧ p.tapped = false ∧ (p.sick = false ∨ Keywords.haste p.card.val = true) ∧
+    ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧ p.tapped = false ∧ (p.sick = false ∨ (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).haste = true) ∧
     p.id ∉ g.combat.val.map Combat.attacker
 
 theorem set_preserves {α : Type} (xs : List α) (n : Nat) (old fresh q : α)
