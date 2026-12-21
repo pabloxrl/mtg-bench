@@ -122,7 +122,7 @@ class Bridge(unittest.TestCase):
 
     def test_fixture_matches_pinned_source_projection_and_no_artwork(self):
         pin, _ = b.contract(ROOT)
-        self.assertEqual(len(self.rows), 38)
+        self.assertEqual(len(self.rows), 47)
         self.assertEqual(self.rows, c.scrub(self.rows))
         for entry in pin['cards']:
             row = next(r for r in self.rows if r['oracle_id'] == entry['oracle_id'])
