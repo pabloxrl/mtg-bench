@@ -29,10 +29,46 @@ theorem casts_same {g h} (e : State g h) : InteractionGameOrder.casts g = Intera
   have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
   rw [hand,pool_same e,timing_same e,targets_same e]
 
+theorem source_same {g h} (e : State g h) (pool : interaction.ManaPool)
+    (targets : List Target) (source : Permanent) :
+    ActivatedOuter.sourceActions g pool targets source =
+      ActivatedOuter.sourceActions h pool targets source := by
+  have accepted : ∀ effect, ActivatedMenu.accepted g effect = ActivatedMenu.accepted h effect := by
+    intro effect; funext targets
+    cases effect <;> simp only [ActivatedMenu.accepted,target_choices_equal e]
+  unfold ActivatedOuter.sourceActions
+  split
+  · unfold ActivatedPerSource.menu
+    congr 1
+    funext payment
+    unfold ActivatedPerSource.perPayment
+    split <;> simp only [ActivatedPayments.programActions,accepted]
+  · rfl
+
+theorem abilities_same {g h} (e : State g h) :
+    (InteractionActivation.seat g).board.val.flatMap
+      (ActivatedOuter.sourceActions g (InteractionActivation.pool g) (InteractionTargetPool.targets g)) =
+    (InteractionActivation.seat h).board.val.flatMap
+      (ActivatedOuter.sourceActions h (InteractionActivation.pool h) (InteractionTargetPool.targets h)) := by
+  have projected := (e.boards g.actor).1
+  rw [e.actor] at projected
+  have original := (e.boards g.actor).1
+  have mapped := congrArg (List.flatMap
+    (ActivatedOuter.sourceActions g (InteractionActivation.pool g) (InteractionTargetPool.targets g))) original
+  simp only [board,List.flatMap_map,Function.comp_def,ManaView.source_project] at mapped
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+    InteractionInventory.actor_seat] at mapped
+  rw [e.actor] at mapped
+  have funcs : ActivatedOuter.sourceActions g = ActivatedOuter.sourceActions h := by
+    funext pool targets source
+    exact source_same e pool targets source
+  simpa only [pool_same e,targets_same e,funcs,
+    InteractionInventory.actor_seat] using mapped
+
 /-- The projected lists retain every activation occurrence. Each list still
 comes from the actual source-ID menu, so offered supplies a corresponding real
 legal choice rather than equating different raw menus. -/
-theorem mana_labels_subset {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g) :
+theorem mana_labels_subset {decks g h} (e : State g h) (hg : InterfaceSafety.Domain decks g) :
     decisions (InteractionManaMenu.menu (InteractionActivation.pool g) (ManaGame.boardAt g g.actor)) ⊆
       decisions (InteractionManaMenu.menu (InteractionActivation.pool h) (ManaGame.boardAt h h.actor)) := by
   rw [← e.actor,mana_labels,mana_labels,pool_same e]
@@ -46,34 +82,36 @@ theorem filter_same {g h} (e : State g h) : SpellActionFilter.legal g = SpellAct
   funext action
   cases action <;> simp only [SpellActionFilter.legal,hand,target_choices_equal e]
 
-theorem main_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g) :
+theorem main_menu {decks g h} (e : State g h) (hg : InterfaceSafety.Domain decks g) :
     decisions (DeploymentMenus.menu g) ⊆ decisions (DeploymentMenus.menu h) := by
   have mana := mana_labels_subset e hg
   have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
   unfold DeploymentMenus.menu SpellMainMenu.menu
   simp only [decisions,List.map_append]
-  rw [timing_same e,hand,e.land,casts_same e,filter_same e]
+  rw [timing_same e,hand,e.land,casts_same e,filter_same e,abilities_same e]
   intro action member
   simp only [List.mem_append] at member ⊢
-  rcases member with (spell | activation) | terminal
-  · exact Or.inl (Or.inl spell)
+  rcases member with ((spell | ability) | activation) | terminal
+  · exact Or.inl (Or.inl (Or.inl spell))
+  · exact Or.inl (Or.inl (Or.inr ability))
   · exact Or.inl (Or.inr (mana activation))
   · exact Or.inr terminal
 
-theorem priority_menu {decks g h} (e : State g h) (hg : DeploymentInvariant.Inv decks g) :
+theorem priority_menu {decks g h} (e : State g h) (hg : InterfaceSafety.Domain decks g) :
     decisions (SpellGameMenu.priority g) ⊆ decisions (SpellGameMenu.priority h) := by
   have mana := mana_labels_subset e hg
   unfold SpellGameMenu.priority
   simp only [decisions,List.map_append]
-  rw [casts_same e,filter_same e]
+  rw [casts_same e,filter_same e,abilities_same e]
   simp only [List.filter_append,ManaView.filter_mana,List.map_append]
   have mana' := mana
   simp only [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,InteractionInventory.actor_seat] at mana'
   intro action member
   simp only [List.mem_append] at member ⊢
-  rcases member with (activation | cast) | terminal
-  · exact Or.inl (Or.inl (mana' activation))
-  · exact Or.inl (Or.inr cast)
+  rcases member with ((activation | cast) | ability) | terminal
+  · exact Or.inl (Or.inl (Or.inl (mana' activation)))
+  · exact Or.inl (Or.inl (Or.inr cast))
+  · exact Or.inl (Or.inr ability)
   · exact Or.inr terminal
 
 theorem closed_menu_transport {g h} (e : State g h)
@@ -140,7 +178,7 @@ theorem closed_menu_transport {g h} (e : State g h)
 /-- Priority menus agree after abstracting only interchangeable source identity.
 Closed declaration/allocation menus still agree in their original exact order. -/
 theorem menu_transport {decks g h left right} (e : State g h)
-    (hg : DeploymentInvariant.Inv decks g) (lm : InterfaceMenu.Menu g left)
+    (hg : InterfaceSafety.Domain decks g) (lm : InterfaceMenu.Menu g left)
     (rm : InterfaceMenu.Menu h right) : decisions left ⊆ decisions right := by
   cases outcome : g.outcome with
   | some result =>
@@ -172,10 +210,10 @@ theorem menu_transport {decks g h left right} (e : State g h)
         rw [same]
 
 theorem legal {decks decks' g h p a} (e : State g h)
-    (hg : DeploymentInvariant.Inv decks g) (hh : DeploymentInvariant.Inv decks' h)
+    (hg : InterfaceSafety.Domain decks g) (hh : InterfaceSafety.Domain decks' h)
     (nonmana : ManaTransport.NonMana a) (hl : InterfaceAPI.Legal g p a) : InterfaceAPI.Legal h p a := by
   obtain ⟨live,actor,actions,menu,member⟩ := hl
-  obtain ⟨other,actual,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh)
+  obtain ⟨other,actual,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ hh)
   have inclusion := menu_transport e hg menu specified
   have offered := inclusion (List.mem_map.mpr ⟨a,member,rfl⟩)
   obtain ⟨choice,offered,labels⟩ := List.mem_map.mp offered

@@ -79,7 +79,7 @@ theorem matrix_domain {g} (hd : AdvancedResolve.Domain g)
     (ha : ((TwoDeck.abstract g).combat.map TwoDeck.Combat.attacker).Nodup)
     (hb : ((TwoDeck.abstract g).combat.flatMap TwoDeck.Combat.blockers).Nodup) : MatrixDomain g := by
   have hatt : ∀ c ∈ g.combat.val, ∃ p ∈ CombatPending.board g,
-      p.id = c.attacker ∧ p.card.val < 46 ∧
+      p.id = c.attacker ∧ p.card.val < 52 ∧
       c.assigned_player.val + total c.assigned.val ≤ TwoDeck.combatPower (TwoDeck.permanent p) := by
     intro c hc
     have hentry := he (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
@@ -125,4 +125,26 @@ theorem MatrixDomain.target {g} (h : MatrixDomain g) :
     ∃ t : AdvancedAllocationTargets.Target, AdvancedAllocationTargets.Full g t :=
   AdvancedAllocationMatrix.target_exists g h.attackers_unique h.blockers_unique h.lengths
 
+/-- The current shared-definition invariant supplies the matrix conditions,
+    including combat membership after a blocker pays a tap cost. -/
+theorem current {decks g} (h : ActivatedGlobal.Live decks g) (ho : g.outcome = none) : MatrixDomain g := by
+  have combat := h.state.live.combat.combat
+  refine ⟨ActivatedPendingDomain.pending (ActivatedGlobal.playerDecks decks) g h.state ho h.allocations,?_,?_,?_⟩
+  · apply List.Nodup.of_map UScalar.val
+    simpa [TwoDeck.combat,List.map_map,Function.comp_def] using combat.attackers
+  · intro c hc
+    have hn := (List.nodup_flatMap.mp combat.blockers).1 (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
+    exact List.Nodup.of_map UScalar.val hn
+  · intro c hc
+    simpa [TwoDeck.combat] using combat.lengths (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
+
+theorem allocated_matrix {decks g} (h : ActivatedGlobal.Live decks g)
+    (hp : g.phase = .Damage) (point : g.priority_point = none) (ho : g.outcome = none)
+    (i : Usize) (c : Combat) (hc : g.combat.val[i.val]? = some c)
+    (xs : alloc.vec.Vec U16) (face : U16) (hlen : xs.length = c.assigned.length)
+    (hsum : face.val + total xs.val ≤ CombatPending.attackPower g c.attacker) :
+    MatrixDomain (allocate g i c xs face) :=
+  current (ActivatedGlobalDamage.allocated decks g h ho hp point i c hc xs face hlen hsum) ho
+
+#print axioms allocated_matrix
 end AdvancedAllocationContext

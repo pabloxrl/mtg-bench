@@ -267,3 +267,12 @@ SpellResourceResolution.program
 SpellResourceAllocation.land
 SpellResourceAllocation.creature
 SpellResourceAllocation.cleanup
+
+# Activated-ability initialized invariants and closed helper boundaries
+ActivatedCoreHistory.initialized
+ActivatedHealthyHistory.initialized
+ActivatedDiagnosticHistory.initialized
+ActivatedStackHistory.initialized
+ActivatedMana.registry_valid
+ActivatedMana.prepare_source
+ActivatedTargetPairs.bounded

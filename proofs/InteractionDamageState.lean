@@ -10,7 +10,7 @@ def outcome (seats : Player → Seat) : Option (Option Player × Loss) :=
 
 def resolved (s : State) (seats : Player → Seat) (combat : List Combat) (rest : List (Nat × Player)) : State :=
   {s with
-    seats,combat,stack := rest,stackTargets := s.stackTargets.dropLast,
+    seats,combat,stack := rest,stackTargets := s.stackTargets.dropLast, stackAbilities := s.stackAbilities.dropLast,
     actor := s.active,priorityActive := s.active,priorityHolder := s.active,priorityPassed := false,
     outcome := outcome seats}
 
@@ -20,7 +20,7 @@ theorem valid {decks s} (h : Valid decks s)
     (seats : Player → Seat) (combat : List Combat) (rest : List (Nat × Player))
     (hs : ∀ p, seatValid (decks p) (seats p) ((rest.filter (fun spell => spell.2 == p)).map Prod.fst))
     (ids : (boardIds (resolved s seats combat rest)).Sublist (boardIds s))
-    (stack : ∀ spell ∈ rest, spell.1 < 46 ∧ ¬land spell.1)
+    (stack : ∀ spell ∈ rest, spell.1 < 52 ∧ ¬land spell.1)
     (empty : (s.phase = .main1 ∨ s.phase = .main2 ∨ s.phase = .cleanup) → combat = [])
     (ha : (combat.map Combat.attacker).Nodup) (hb : (combat.flatMap Combat.blockers).Nodup)
     (he : ∀ c ∈ combat, CombatState.Entry (resolved s seats combat rest) c) :

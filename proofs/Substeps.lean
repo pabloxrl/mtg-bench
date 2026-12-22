@@ -1,5 +1,5 @@
 import ReachableDecisions
-import ManaHistory
+import InteractionDecisionPhase
 
 open Aeneas Aeneas.Std mtg_engine
 namespace Substeps
@@ -49,8 +49,8 @@ theorem owner {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (a : A
     have actor : AllocationOwner g a := by
       cases a <;> try trivial
       all_goals
-        have closed := InteractionDecisionPhase.closed h.state.toInv (by trivial) menu member
-        exact InteractionDecisionPhase.damage_actor h.state.toInv closed.2 closed.1
+        have closed := InteractionDecisionPhase.closed h (by trivial) menu member
+        exact InteractionDecisionPhase.damage_actor (h live) closed.2 closed.1
     exact effect_owner hm actor (hr.1.2.2 he)
   | Err error => rw [hr.1.2.1 error he]; exact ⟨rfl,rfl,rfl,rfl⟩
 

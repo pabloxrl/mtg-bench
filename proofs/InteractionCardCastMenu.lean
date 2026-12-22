@@ -11,20 +11,20 @@ open InteractionMana InteractionPaymentSoundness InteractionPaymentExact Interac
 
 /-- Bounds are checked over the actual extracted catalog, including internal
     response fixtures; they are not inferred from Oracle prose. -/
-theorem catalog_generic_bound (card : cards.Card) (hc : card.val < 46) :
+theorem catalog_generic_bound (card : cards.Card) (hc : card.val < 52) :
     (Mana.facts card).cost.generic.val ≤ 6 := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f → f.cost.generic.val ≤ 6 := by
     intro i f hf
     fin_cases i <;> simp [cards.Card.facts,cards.CATALOG,Array.index_usize] at hf <;>
       subst f <;> simp
   exact all ⟨card.val,hc⟩ (Mana.facts card) (Mana.catalog_facts_refines card (by omega))
 
-theorem catalog_damage_generic_bound (card : cards.Card) (hc : card.val < 46) :
+theorem catalog_damage_generic_bound (card : cards.Card) (hc : card.val < 52) :
     match (Mana.facts card).ability with
     | .Damage _ _ => (Mana.facts card).cost.generic.val ≤ 1
     | _ => True := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
       match f.ability with
       | .Damage _ _ => f.cost.generic.val ≤ 1
@@ -36,10 +36,10 @@ theorem catalog_damage_generic_bound (card : cards.Card) (hc : card.val < 46) :
 
 /-- The selected catalog uses at most three generic mana and no double-target
     typed programs. This is checked against every actual extracted definition. -/
-theorem catalog_program_bound (card : cards.Card) (hc : card.val < 46) :
+theorem catalog_program_bound (card : cards.Card) (hc : card.val < 52) :
     ∀ program, (Mana.facts card).ability = .Spell program →
       (Mana.facts card).cost.generic.val ≤ 3 ∧ SpellCastMenu.two program.targets = false := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
       ∀ program, f.ability = .Spell program →
         f.cost.generic.val ≤ 3 ∧ SpellCastMenu.two program.targets = false := by
@@ -59,7 +59,7 @@ def cardChoices (ability : registry.Ability) (hand : Usize) (targets : List Targ
 
 @[step] theorem card_casts_refines (actions : alloc.vec.Vec Action)
     (pool : interaction.ManaPool) (card : cards.Card) (hand : Usize) (targets : Slice Target)
-    (hc : card.val < 46) (ht : targets.length ≤ 82)
+    (hc : card.val < 52) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     add_card_casts actions pool card hand targets ⦃ r =>
       r.length ≤ actions.length + 435584 ∧ ∃ payments : List interaction.ManaPool,
@@ -115,7 +115,7 @@ def cardChoices (ability : registry.Ability) (hand : Usize) (targets : List Targ
     have hb := casts_bound hand (second != 0#u16) targets.val payments.val ht
     change payments.val.length ≤ 64 at hsmall
     omega
-  | Vanilla | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+  | Vanilla | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
     simp only [cardChoices]
     apply WP.spec_mono (paid_casts_refines actions pool (Mana.facts card).cost hand hg (by scalar_tac))
     intro r hr
@@ -139,7 +139,7 @@ def LegalCardAction (pool : interaction.ManaPool) (card : cards.Card) (hand : Us
 
 @[step] theorem card_casts_membership (actions : alloc.vec.Vec Action)
     (pool : interaction.ManaPool) (card : cards.Card) (hand : Usize) (targets : Slice Target)
-    (hc : card.val < 46) (ht : targets.length ≤ 82)
+    (hc : card.val < 52) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     add_card_casts actions pool card hand targets ⦃ r =>
       r.length ≤ actions.length + 435584 ∧ ∀ action,

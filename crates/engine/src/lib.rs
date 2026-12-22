@@ -1,5 +1,6 @@
 //! Deterministic two-deck rules. Game internals are private; policies consume Observation.
 #![forbid(unsafe_code)]
+pub mod activated;
 pub mod cards;
 pub mod interaction;
 pub mod keywords;
@@ -64,6 +65,14 @@ pub struct Permanent {
     pub temporary: spells::Temporary,
 }
 impl Permanent {
+    fn activation_source(&self) -> activated::Source {
+        activated::Source {
+            creature: matches!(self.card.facts().card_type, registry::CardType::Creature),
+            tapped: self.tapped,
+            sick: self.sick,
+            haste: self.keywords().haste,
+        }
+    }
     pub fn power(&self) -> i16 {
         self.card.facts().power as i16 + self.temporary.power
     }
@@ -113,6 +122,11 @@ pub enum Action {
     Bottom(usize),
     PlayLand(usize),
     ActivateMana(u8),
+    Activate {
+        source: u8,
+        payment: interaction::ManaPool,
+        targets: Targets,
+    },
     CastPaid {
         hand: usize,
         payment: interaction::ManaPool,
@@ -175,6 +189,9 @@ pub enum Targets {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StackSpell {
+    /// Activation payload copied at announcement; resolution does not require
+    /// the source object to remain on the battlefield.
+    pub ability: Option<(u8, spells::Program)>,
     pub targets: Targets,
     pub card: Card,
     pub controller: Player,
@@ -684,6 +701,7 @@ impl Game {
     fn priority_actions(&self) -> Vec<Action> {
         let mut actions = self.mana_actions();
         self.add_spell_actions(&mut actions);
+        self.add_activation_actions(&mut actions);
         actions.push(Action::Pass);
         actions.push(Action::Concede);
         actions
@@ -778,6 +796,10 @@ impl Game {
         }
     }
     fn resolve_spell(&mut self, spell: StackSpell) {
+        if let Some((_, program)) = spell.ability {
+            self.resolve_program(&spell, program);
+            return;
+        }
         let controller = spell.controller.index();
         match spell.card.facts().ability {
             registry::Ability::Spell(program) => self.resolve_program(&spell, program),
@@ -886,6 +908,7 @@ impl Game {
                     }
                 }
                 self.add_spell_actions(&mut actions);
+                self.add_activation_actions(&mut actions);
                 let mana_actions = self.mana_actions();
                 let mut i = 0;
                 while i < mana_actions.len() {
@@ -1033,9 +1056,37 @@ impl Game {
                 while self.seats[i].board[n].id != id {
                     n += 1;
                 }
-                let kind = mana_kind(self.seats[i].board[n].card);
-                self.mana[i] = self.mana[i].add(kind, 1).unwrap();
-                self.seats[i].board[n].tapped = true;
+                let source = &self.seats[i].board[n];
+                let paid = source.basic_mana_payment(self.mana[i]).unwrap();
+                self.mana[i] = paid.pool;
+                self.seats[i].board[n].tapped = paid.tapped;
+                self.priority.acted(player);
+            }
+            Action::Activate {
+                source,
+                payment,
+                targets,
+            } => {
+                let mut n = 0;
+                while self.seats[i].board[n].id != source {
+                    n += 1;
+                }
+                let permanent = &self.seats[i].board[n];
+                let card = permanent.card;
+                let ability = card.activation().unwrap();
+                let paid = ability
+                    .prepare(permanent.activation_source(), self.mana[i], payment)
+                    .unwrap();
+                self.mana[i] = paid.pool;
+                self.seats[i].board[n].tapped = paid.tapped;
+                if let activated::Effect::Program(program) = ability.effect {
+                    self.stack.push(StackSpell {
+                        ability: Some((source, program)),
+                        card,
+                        controller: player,
+                        targets,
+                    });
+                }
                 self.priority.acted(player);
             }
             Action::CastPaid { hand, payment } => {
@@ -1043,6 +1094,7 @@ impl Game {
                 self.mana[i] = self.mana[i].pay(c.facts().cost, payment).unwrap();
                 remove_card(&mut self.seats[i].hand, hand);
                 self.stack.push(StackSpell {
+                    ability: None,
                     card: c,
                     controller: player,
                     targets: Targets::None,
@@ -1058,6 +1110,7 @@ impl Game {
                 self.mana[i] = self.mana[i].pay(c.facts().cost, payment).unwrap();
                 remove_card(&mut self.seats[i].hand, hand);
                 self.stack.push(StackSpell {
+                    ability: None,
                     card: c,
                     controller: player,
                     targets,
@@ -1362,11 +1415,8 @@ impl Game {
         let mut i = 0;
         while i < seat.board.len() {
             let p = &seat.board[i];
-            if p.card.is_land()
-                && !p.tapped
-                && self.mana[self.actor.index()]
-                    .add(mana_kind(p.card), 1)
-                    .is_some()
+            if p.basic_mana_payment(self.mana[self.actor.index()])
+                .is_some()
             {
                 actions.push(Action::ActivateMana(p.id));
             }
@@ -1407,7 +1457,9 @@ impl Game {
         let mut stacked = [0usize; 2];
         let mut i = 0;
         while i < self.stack.len() {
-            stacked[self.stack[i].controller.index()] += 1;
+            if self.stack[i].ability.is_none() {
+                stacked[self.stack[i].controller.index()] += 1;
+            }
             i += 1;
         }
         self.seats[0].check_invariants(&mut ids, stacked[0])?;

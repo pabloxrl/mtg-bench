@@ -170,17 +170,17 @@ theorem used_resolution (decks : Player → cards.Deck) (g r : Game)
     Draws preserve hand+library, so they cannot replenish the allocation budget. -/
 @[step] theorem preserves (decks : Player → cards.Deck) (g : Game)
     (h : InteractionInventory.Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hstack : g.stack.val = rest.val ++ [spell]) (program : spells.Program)
     (hab : (Mana.facts spell.card).ability = .Spell program)
     (domain : SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => InteractionObjectBudget.Budget r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hstack]; simp
   have hc := InteractionInventory.stack_supported decks g h spell mem
-  have inv := SpellResolutionInventory.preserves decks g h rest spell hstack program hab domain
-  rw [SpellProgram.dispatch _ spell program hc hab] at inv ⊢
+  have inv := SpellResolutionInventory.preserves decks g h rest spell ordinary hstack program hab domain
+  rw [SpellProgram.dispatch _ spell program ordinary hc hab] at inv ⊢
   apply WP.spec_mono (WP.spec_and inv
-    (SpellPost.resolve _ spell program domain.targets domain.head domain.next domain.post))
+    (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post))
   rintro r ⟨conserved,after,failed,pruned,he,hp,hr⟩
   have frame := resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he hp hr
   have old0 := InteractionInventory.seat_total decks g h .One

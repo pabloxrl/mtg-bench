@@ -1,19 +1,32 @@
 # Composed rules refinement and release audit
 
-GH-35 extends the model with selected typed spell programs, including ordered
-draw/deck-out, target revalidation, effective characteristics, cleanup expiration
-and preservation of resource and battlefield conditions. Source-choice transport
-keeps per-color budgets and pairs actual offered same-color sources; original
-monochrome guarantees have explicit corollaries. `SpellResourceHistory` derives
-individual temporary bounds and aggregate effective power after actual
-initialization and arbitrary typed replay. Allocation retains its aggregate
-progress bound while using effective characteristics.
+GH-36 extends the initialized model to twelve fixed forty-card constructors,
+all 144 ordered compositions, and the 52 reviewed definitions. Typed activations
+share payment, target and instruction semantics with spells. The independent
+`ActivatedActionSpec.Effect` distinguishes immediate mana from captured stack
+programs; the public `Composition` and `Ruleset.checked` roots consume it.
 
-The 19 required coverage rows include every original obligation and seven
-explicit spell obligations. Release evidence is tied to the exact committed
-candidate by the full local verification and independent review helpers. Their
-recorded commands, candidate SHA and limitations belong in the PR and issue
-workpad; component checks alone are not a release claim.
+`ActivatedGlobal.Inv` is initialized and preserved at every continuing decision.
+Separate `ActivatedCoreHistory`, `ActivatedHealthyHistory` and
+`ActivatedDiagnosticHistory` retain physical inventory, battlefield health and
+runtime diagnostic bounds even after terminal outcomes and rejected calls.
+Physical inventory excludes captured abilities. `ActivatedPotential` separately
+bounds stack growth using floating mana, available source credits and undeployed
+cards. `ActivatedStackHistory` preserves ordinary-card versus captured-program
+typing. These are proved conditions, not caller-supplied per-move assumptions.
+
+The resource trace includes produced floating mana and its expiration. The
+collapsed basic-land trace retains that balance separately from deferred land
+credit. Source-choice equivalence and resource-inclusion proofs transport actual
+activated choices and mixed-stack resolution. Their initialized roots, observation
+isolation, rejection atomicity and complete damage-allocation roots remain gates.
+
+The 22 required coverage rows preserve every original obligation and add explicit
+activation cost/restriction, source-menu/payment and mixed-stack obligations.
+See [the activation scope](proof-activated.md) for selected definitions and trust
+boundaries. Component checks alone are not release evidence: full verification,
+live references and fresh independent review must pass for the exact committed
+candidate recorded in the PR and issue workpad.
 
 The following GH-34 migration notes are historical checkpoints:
 

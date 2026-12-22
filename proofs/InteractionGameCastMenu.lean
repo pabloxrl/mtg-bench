@@ -1,3 +1,4 @@
+import ActivatedAbsent
 import InteractionHandCastMenu
 import InteractionTargetPool
 import SpellMenuSafety
@@ -92,6 +93,9 @@ def sorcery (g : Game) : Bool :=
   step with spell_actions_refines g mana hb hc hh hhand (by scalar_tac)
     (fun a ha => SpellMenuSafety.mana g _ _ a (by simpa only [hmana] using ha))
     as ⟨casts, hbcasts, hmcasts⟩
+  step with ActivatedAbsent.unchanged g casts hb
+    (by intro i p hp; have h := hc i p hp; omega) as ⟨activated, hactivated⟩
+  subst activated
   step as ⟨passed, hpassed⟩
   have hpbound : passed.length ≤ 17423401 := by
     simp only [alloc.vec.Vec.length, hpassed, List.length_append, List.length_cons, List.length_nil] at *

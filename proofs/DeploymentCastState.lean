@@ -30,13 +30,14 @@ def cast (s : State) (i : Nat) (targets : List Target) (next : List Nat) : State
     seats := fun p => if p = s.actor then castSeat (s.seats p) i else s.seats p,
     stack := s.stack ++ [((s.seats s.actor).hand[i]!, s.actor)],
     stackTargets := s.stackTargets ++ [targets],
+    stackAbilities := s.stackAbilities ++ [none],
     mana := fun p => if p = s.actor then next else s.mana p, priorityPassed := false}
 
 set_option maxHeartbeats 2000000 in
 theorem valid_preserved {decks s} (h : Valid decks s)
     (phase : s.phase = .main1 ∨ s.phase = .main2) (live : s.outcome = none)
     (i : Nat) (targets : List Target) (next : List Nat) (hi : i < (s.seats s.actor).hand.length)
-    (card : (s.seats s.actor).hand[i]! < 46) (nonland : ¬land (s.seats s.actor).hand[i]!) :
+    (card : (s.seats s.actor).hand[i]! < 52) (nonland : ¬land (s.seats s.actor).hand[i]!) :
     Valid decks (cast s i targets next) := by
   have seats : ∀ p, seatValid (decks p) ((cast s i targets next).seats p)
       (((cast s i targets next).stack.filter (fun spell => spell.2 == p)).map Prod.fst) := by
@@ -72,7 +73,7 @@ theorem priority_valid {decks s} (h : Valid decks s)
     (priority : s.priorityPoint.isSome = true ∨ s.phase = .main1 ∨ s.phase = .main2)
     (live : s.outcome = none)
     (i : Nat) (targets : List Target) (next : List Nat) (hi : i < (s.seats s.actor).hand.length)
-    (card : (s.seats s.actor).hand[i]! < 46) (nonland : ¬land (s.seats s.actor).hand[i]!) :
+    (card : (s.seats s.actor).hand[i]! < 52) (nonland : ¬land (s.seats s.actor).hand[i]!) :
     Valid decks (cast s i targets next) := by
   have seats : ∀ p, seatValid (decks p) ((cast s i targets next).seats p)
       (((cast s i targets next).stack.filter (fun spell => spell.2 == p)).map Prod.fst) := by

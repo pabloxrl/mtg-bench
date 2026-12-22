@@ -59,6 +59,40 @@ theorem destroy (limit : Int) (g after : Game) (id : U8)
   fin_cases i <;> simp [SpellDestroy.update,SpellDestroy.seatAt,Array.set_val_eq,b0,b1]
   all_goals assumption
 
+/-- Damage changes marked damage only, preserving temporary characteristics. -/
+theorem damage_seat (limit : Int) (s r : Seat) (id : U8) (amount : U16)
+    (h : InteractionCreatureTargets.SeatEffect s r id amount)
+    (bounded : ∀ p ∈ s.board.val, Stats limit p) :
+    ∀ p ∈ r.board.val, Stats limit p := by
+  intro p hp
+  have mapped : TwoDeck.permanent p ∈ r.board.val.map TwoDeck.permanent := List.mem_map.mpr ⟨p,hp,rfl⟩
+  rw [h.2.2.2.2] at mapped
+  obtain ⟨old,present,eq⟩ := List.mem_map.mp mapped
+  have bound := bounded old present
+  have power := congrArg TwoDeck.Permanent.temporaryPower eq
+  have toughness := congrArg TwoDeck.Permanent.temporaryToughness eq
+  simp only [InteractionCreatureDamage.marked,TwoDeck.permanent,apply_ite] at power toughness
+  simp only [Stats] at bound ⊢
+  omega
+
+theorem damage (limit : Int) (g after : Game) (target : Target) (amount : U16)
+    (h : SpellDamage.Effect g target amount after) (bounded : Bounded limit g) : Bounded limit after := by
+  cases target with
+  | Player player =>
+    obtain ⟨life,hl,rfl⟩ := h
+    intro i
+    fin_cases i <;> cases player <;> simp [TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] <;> first | exact bounded 0 | exact bounded 1
+  | Creature id =>
+    simp only [SpellDamage.Effect] at h
+    split_ifs at h with legal
+    · obtain ⟨s0,s1,rfl,h0,h1⟩ := h
+      have b0 := damage_seat limit _ _ _ _ h0 (bounded 0)
+      have b1 := damage_seat limit _ _ _ _ h1 (bounded 1)
+      intro i
+      fin_cases i <;> simp [Array.set_val_eq,b0,b1]
+      all_goals assumption
+    · subst after; exact bounded
+
 theorem draw (limit : Int) (g after : Game) (spell : StackSpell) (amount : U16) (failed : Bool)
     (h : SpellInstruction.Effect g spell (.Draw .Controller (.Fixed amount)) false false failed after)
     (bounded : Bounded limit g) : Bounded limit after := by

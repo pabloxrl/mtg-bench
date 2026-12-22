@@ -19,7 +19,7 @@ theorem attacks (seed : U64) (decks : Array cards.Deck 2#usize)
           CombatAttackComplete.Declared g ids after) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,hh,hg⟩ ids hn he hp point ho
-  apply CombatReach.mono (CombatAttackComplete.complete hg.state.toInv hp point ho ids hn he)
+  apply CombatReach.mono (CombatAttackComplete.complete hg hp point ho ids hn he)
   intro after h; exact h.2
 
 /-- Every legal block mapping, including no blockers and multiple blockers on
@@ -36,7 +36,7 @@ theorem blocks (seed : U64) (decks : Array cards.Deck 2#usize)
             CombatFinish.Started declared after) ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,hh,hg⟩ choices hl hp point ho
-  apply CombatReach.mono (CombatBlockComplete.complete_finish hg.state.toInv hp point ho choices hl)
+  apply CombatReach.mono (CombatBlockComplete.complete_finish hg hp point ho choices hl)
   rintro after ⟨_,declared,_,hp,he,ha⟩
   exact ⟨declared,hp,he,ha⟩
 
@@ -46,13 +46,13 @@ first order or upper bound by blocker toughness is imposed on the distribution. 
 theorem allocations (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
-      ∀ plan, CombatAllocationPlan.LegalPlan (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) plan →
+      ∀ plan, CombatAllocationPlan.LegalPlan (OpeningRound.get decks) plan →
         g.phase = .Block → g.priority_point = none → g.outcome = none →
         CombatReach.Bounded Game.apply 411 g
           (fun r => CombatAllocationPlan.Finished g plan r ∧ r.phase = .Main2) ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,hh,hg⟩ target ht hp point ho
-  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg.state.toInv hp point (hg.control.closed point (Or.inr (Or.inl hp))) ho target ht)
+  apply WP.spec_mono (ActivatedPendingReplay.initialized seed decks xs)
+  rintro g hg target ht hp point ho
+  apply CombatReach.bounded_mono (CombatAllocationPlan.finish_complete hg hp point ((hg.1 ho).flow.compatible.closed point (Or.inr (Or.inl hp))) ho target ht)
   intro after h; exact h.2
 
 end ReachableDecisions

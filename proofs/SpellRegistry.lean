@@ -13,10 +13,10 @@ def SupportedInstruction : spells.Instruction → Prop
       0 ≤ change.toughness.val ∧ change.toughness.val ≤ 4
   | _ => False
 
-theorem program_shape (card : cards.Card) (hc : card.val < 46) :
+theorem program_shape (card : cards.Card) (hc : card.val < 52) :
     ∀ program, (Mana.facts card).ability = .Spell program →
       program.second = none ∧ SupportedInstruction program.first := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
       ∀ program, f.ability = .Spell program →
         program.second = none ∧ SupportedInstruction program.first := by
@@ -25,9 +25,9 @@ theorem program_shape (card : cards.Card) (hc : card.val < 46) :
       subst f <;> simp [SupportedInstruction]
   exact all ⟨card.val,hc⟩ (Mana.facts card) (Mana.catalog_facts_refines card hc)
 
-theorem base_toughness (card : cards.Card) (hc : card.val < 46) :
+theorem base_toughness (card : cards.Card) (hc : card.val < 52) :
     (Mana.facts card).toughness.val ≤ 7 := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f → f.toughness.val ≤ 7 := by
     intro i f hf
     fin_cases i <;> simp [cards.Card.facts,cards.CATALOG,Array.index_usize] at hf <;>

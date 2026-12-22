@@ -29,6 +29,53 @@ theorem casts_same {g h} (e : Same g h) : InteractionGameOrder.casts g = Interac
   have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
   rw [hand,pool_same e,timing_same e,targets_same e]
 
+theorem source_project (g : Game) (pool : interaction.ManaPool) (targets : List Target)
+    (source : Permanent) :
+    ActivatedOuter.sourceActions g pool targets (permanent source) =
+      ActivatedOuter.sourceActions g pool targets source := by
+  by_cases land : ManaGame.land source = true
+  · have cards : source.card.val = 0 ∨ source.card.val = 7 ∨ source.card.val = 19 ∨ source.card.val = 37 := by
+      simpa [ManaGame.land,Bool.or_eq_true,or_assoc] using land
+    rcases cards with hc | hc | hc | hc <;>
+      simp [ActivatedOuter.sourceActions,Mana.facts,Mana.catalog,cards.CATALOG,hc]
+  · simp [permanent,land]
+
+theorem source_same {g h} (e : Same g h) (pool : interaction.ManaPool)
+    (targets : List Target) (source : Permanent) :
+    ActivatedOuter.sourceActions g pool targets source =
+      ActivatedOuter.sourceActions h pool targets source := by
+  have accepted : ∀ effect, ActivatedMenu.accepted g effect = ActivatedMenu.accepted h effect := by
+    intro effect; funext targets
+    cases effect <;> simp only [ActivatedMenu.accepted,target_choices_equal e]
+  unfold ActivatedOuter.sourceActions
+  split
+  · unfold ActivatedPerSource.menu
+    congr 1
+    funext payment
+    unfold ActivatedPerSource.perPayment
+    split <;> simp only [ActivatedPayments.programActions,accepted]
+  · rfl
+
+theorem abilities_same {g h} (e : Same g h) :
+    (InteractionActivation.seat g).board.val.flatMap
+      (ActivatedOuter.sourceActions g (InteractionActivation.pool g) (InteractionTargetPool.targets g)) =
+    (InteractionActivation.seat h).board.val.flatMap
+      (ActivatedOuter.sourceActions h (InteractionActivation.pool h) (InteractionTargetPool.targets h)) := by
+  have projected := (e.boards g.actor).1
+  rw [e.actor] at projected
+  have original := (e.boards g.actor).1
+  have mapped := congrArg (List.flatMap
+    (ActivatedOuter.sourceActions g (InteractionActivation.pool g) (InteractionTargetPool.targets g))) original
+  simp only [board,List.flatMap_map,Function.comp_def,source_project] at mapped
+  simp only [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,
+    InteractionInventory.actor_seat] at mapped
+  rw [e.actor] at mapped
+  have funcs : ActivatedOuter.sourceActions g = ActivatedOuter.sourceActions h := by
+    funext pool targets source
+    exact source_same e pool targets source
+  simpa only [pool_same e,targets_same e,funcs,
+    InteractionInventory.actor_seat] using mapped
+
 /-- The actual actor's basic sources have their deck's single color even when
 that actor is responding during the other player's turn. -/
 theorem actor_monocolor {decks g} (h : DeploymentInvariant.Inv decks g)
@@ -52,7 +99,7 @@ theorem mono_kind {ps color} (h : ManaChoices.Monocolor ps color) :
 /-- The projected lists retain every activation occurrence. Each list still
 comes from the actual source-ID menu, so offered supplies a corresponding real
 legal choice rather than equating different raw menus. -/
-theorem mana_labels_same {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks g) :
+theorem mana_labels_same {decks g h} (e : Same g h) (hg : InterfaceSafety.Domain decks g) :
     decisions (InteractionManaMenu.menu (InteractionActivation.pool g) (ManaGame.boardAt g g.actor)) =
       decisions (InteractionManaMenu.menu (InteractionActivation.pool h) (ManaGame.boardAt h h.actor)) := by
   rw [mana_labels,mana_labels,← e.actor,pool_same e]
@@ -63,13 +110,13 @@ theorem filter_same {g h} (e : Same g h) : SpellActionFilter.legal g = SpellActi
   funext action
   cases action <;> simp only [SpellActionFilter.legal,hand,target_choices_equal e]
 
-theorem main_menu {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks g) :
+theorem main_menu {decks g h} (e : Same g h) (hg : InterfaceSafety.Domain decks g) :
     decisions (DeploymentMenus.menu g) = decisions (DeploymentMenus.menu h) := by
   have mana := mana_labels_same e hg
   have hand : (InteractionActivation.seat g).hand = (InteractionActivation.seat h).hand := hand_same e
   unfold DeploymentMenus.menu SpellMainMenu.menu
   simp only [decisions,List.map_append]
-  rw [timing_same e,hand,e.land,casts_same e,filter_same e]
+  rw [timing_same e,hand,e.land,casts_same e,filter_same e,abilities_same e]
   exact congrArg (fun xs => _ ++ xs ++ _) mana
 
 theorem filter_mana (g : Game) (pool : interaction.ManaPool) (ps : List Permanent) :
@@ -82,16 +129,16 @@ theorem filter_mana (g : Game) (pool : interaction.ManaPool) (ps : List Permanen
     by_cases offered : InteractionManaMenu.available pool p <;>
       simp [offered,List.filter_cons,List.filter_nil,SpellActionFilter.legal,ih]
 
-theorem priority_menu {decks g h} (e : Same g h) (hg : DeploymentInvariant.Inv decks g) :
+theorem priority_menu {decks g h} (e : Same g h) (hg : InterfaceSafety.Domain decks g) :
     decisions (SpellGameMenu.priority g) = decisions (SpellGameMenu.priority h) := by
   have mana := mana_labels_same e hg
   unfold SpellGameMenu.priority
   simp only [decisions,List.map_append]
-  rw [casts_same e,filter_same e]
+  rw [casts_same e,filter_same e,abilities_same e]
   simp only [List.filter_append,filter_mana,List.map_append]
   have mana' := mana
   simp only [ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt,InteractionInventory.actor_seat] at mana'
-  exact congrArg (fun xs => xs ++ _ ++ _) mana'
+  simpa only [decisions] using congrArg (fun xs => ((xs ++ _) ++ _) ++ _) mana'
 
 theorem closed_menu_transport {g h} (e : Same g h)
     (point : g.priority_point = none) (not_priority : ¬InteractionInvariant.HasPriority g)
@@ -157,7 +204,7 @@ theorem closed_menu_transport {g h} (e : Same g h)
 /-- Priority menus agree after abstracting only interchangeable source identity.
 Closed declaration/allocation menus still agree in their original exact order. -/
 theorem menu_transport {decks g h left right} (e : Same g h)
-    (hg : DeploymentInvariant.Inv decks g) (lm : InterfaceMenu.Menu g left)
+    (hg : InterfaceSafety.Domain decks g) (lm : InterfaceMenu.Menu g left)
     (rm : InterfaceMenu.Menu h right) : decisions left = decisions right := by
   cases outcome : g.outcome with
   | some result =>

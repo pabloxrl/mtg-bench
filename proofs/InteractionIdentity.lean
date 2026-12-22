@@ -83,7 +83,7 @@ theorem appended (g : Game) (controller : Player) (board : alloc.vec.Vec Permane
 
 @[step] theorem creature (decks : Player → cards.Deck) (g : Game)
     (h : Fresh g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
     (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program) :
@@ -95,7 +95,7 @@ theorem appended (g : Game) (controller : Player) (board : alloc.vec.Vec Permane
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max := by omega
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hprogram hb (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
+  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
   intro r hr
   obtain ⟨board, next, hn, hboard, he⟩ := hr
   rw [he]
@@ -133,13 +133,13 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
 
 @[step] theorem damage (decks : Player → cards.Deck) (g : Game)
     (h : Fresh g) (conserved : Conserved decks g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell]) (a b : U16)
     (hab : (Mana.facts spell.card).ability = .Damage a b)
     (hd : InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Fresh r ⦄ := by
-  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved rest spell hs a b hab hd hcs hblocks)
+  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved rest spell ordinary hs a b hab hd hcs hblocks)
   intro r hr
   apply retained g r h hr.2.1
   have sub := hr.2.2.2.2.map Prod.fst
@@ -148,15 +148,15 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
 
 @[step] theorem program (decks : Player → cards.Deck) (g : Game)
     (h : Fresh g) (conserved : Conserved decks g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell]) (program : spells.Program)
     (hab : (Mana.facts spell.card).ability = .Spell program)
     (domain : SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Fresh r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hs]; simp
   have hc := stack_supported decks g conserved spell mem
-  rw [SpellProgram.dispatch _ spell program hc hab]
-  apply WP.spec_mono (SpellPost.resolve _ spell program domain.targets domain.head domain.next domain.post)
+  rw [SpellProgram.dispatch _ spell program ordinary hc hab]
+  apply WP.spec_mono (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post)
   rintro r ⟨after,failed,pruned,he,hp,hr⟩
   have frame := SpellAllocation.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he hp hr
   apply retained g r h frame.2.1
@@ -166,7 +166,7 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
 
 @[step] theorem resolver (decks : Player → cards.Deck) (g : Game)
     (h : Fresh g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hd : ∀ a b, (Mana.facts spell.card).ability = .Damage a b → InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
@@ -176,11 +176,11 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
   classical
   by_cases damaging : ∃ a b, (Mana.facts spell.card).ability = .Damage a b
   · obtain ⟨a, b, hab⟩ := damaging
-    exact damage decks g h conserved rest spell hs a b hab (hd a b hab) hcs hblocks
+    exact damage decks g h conserved rest spell ordinary hs a b hab (hd a b hab) hcs hblocks
   · by_cases typed : ∃ program, (Mana.facts spell.card).ability = .Spell program
     · obtain ⟨prog,hab⟩ := typed
-      exact program decks g h conserved rest spell hs prog hab (programs prog hab)
-    · apply creature decks g h conserved budget rest spell hs
+      exact program decks g h conserved rest spell ordinary hs prog hab (programs prog hab)
+    · apply creature decks g h conserved budget rest spell ordinary hs
       · intro a b hab
         exact damaging ⟨a,b,hab⟩
       · intro prog hab
@@ -191,6 +191,7 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
     (actions : alloc.vec.Vec Action) (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
     (hp : g.priority.passed = true) (hs : 0 < g.stack.length)
+    (ordinary : ∀ spell ∈ g.stack.val, spell.ability = none)
     (hd : ∀ spell ∈ g.stack.val, ∀ a b, (Mana.facts spell.card).ability = .Damage a b →
       InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
@@ -202,7 +203,7 @@ theorem retained (g r : Game) (h : Fresh g) (hn : r.next_id = g.next_id)
       Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Fresh r ⦄ := by
     intro rest spell he
     have mem : spell ∈ g.stack.val := by rw [← he]; simp
-    exact resolver decks g h conserved budget rest spell he.symm (hd spell mem) hcs hblocks (programs rest spell he)
+    exact resolver decks g h conserved budget rest spell (ordinary spell mem) he.symm (hd spell mem) hcs hblocks (programs rest spell he)
   apply WP.spec_mono (InteractionPass.resolves g actions Fresh ho hmenu hm hh hp hs resolve)
   intro r hr
   obtain ⟨hok, resolved, hresolved, he⟩ := hr

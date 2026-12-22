@@ -7,9 +7,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedTrample
 open AdvancedSurvivors
 
-theorem toughness_facts (c : cards.Card) (hc : c.val < 46) :
+theorem toughness_facts (c : cards.Card) (hc : c.val < 52) :
     (Mana.facts c).toughness.val = TwoDeck.toughness c.val := by
-  have hf : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have hf : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
       f.toughness.val = TwoDeck.toughness i.val := by
     intro i f h
@@ -31,12 +31,12 @@ theorem all_succ (g : Game) (c : Combat) (source : Permanent) (n : Nat) :
   simp [allLethal, List.range_succ]
 
 @[step] theorem lethal_loop (g : Game) (c : Combat) (source : Permanent)
-    (hsource : source.card.val < 46) (hlen : c.blockers.length ≤ 40)
+    (hsource : source.card.val < 52) (hlen : c.blockers.length ≤ 40)
     (hassign : c.assigned.length = c.blockers.length)
     (hb : (board g (Foundation.other g.active)).length ≤ 40)
     (hu : ∀ p ∈ (board g (Foundation.other g.active)).val,
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
-    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 46)
+    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 52)
     (ht : ∀ p ∈ (board g (Foundation.other g.active)).val,
       (Mana.facts p.card).toughness.val ≤ 32767 ∧
       -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
@@ -105,7 +105,7 @@ def permitted (g : Game) (c : Combat) : Bool :=
     (hb : ∀ player, (board g player).length ≤ 40)
     (hu : ∀ player, ∀ p ∈ (board g player).val,
       ∀ q ∈ (board g player).val, p.id = q.id → p = q)
-    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 46)
+    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 52)
     (htough : ∀ player, ∀ p ∈ (board g player).val,
       (Mana.facts p.card).toughness.val ≤ 32767 ∧
       -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧

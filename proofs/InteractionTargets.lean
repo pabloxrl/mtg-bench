@@ -30,7 +30,7 @@ theorem illegal_target_unchanged (g : Game) (target : Target) (amount : U16)
 
 @[step] theorem legal_refines (g : Game) (target : Target)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
     (hu : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q) :
     Game.target_legal g target ⦃ r => r = legal g target ⦄ := by

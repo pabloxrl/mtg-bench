@@ -7,9 +7,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedPending
 open AdvancedSurvivors CombatAllocation
 
-theorem power_facts (c : cards.Card) (hc : c.val < 46) :
+theorem power_facts (c : cards.Card) (hc : c.val < 52) :
     (Mana.facts c).power.val = TwoDeck.power c.val := by
-  have hf : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have hf : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
       f.power.val = TwoDeck.power i.val := by
     intro i f h
@@ -43,7 +43,7 @@ theorem prior_extend (g : Game) (i : Nat) (c : Combat) (hi : i < g.combat.val.le
 @[step] theorem checked (g : Game) (hcs : g.combat.length ≤ 40)
     (hb : (board g g.active).length ≤ 40)
     (hu : ∀ p ∈ (board g g.active).val, ∀ q ∈ (board g g.active).val, p.id = q.id → p = q)
-    (hc : ∀ p ∈ (board g g.active).val, p.card.val < 46)
+    (hc : ∀ p ∈ (board g g.active).val, p.card.val < 52)
     (hpower : ∀ p ∈ (board g g.active).val,
       (Mana.facts p.card).power.val ≤ 32767 ∧
       -32768 ≤ ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ∧

@@ -14,7 +14,7 @@ theorem priority_indices {g a} (hh : (seat g).hand.length ≤ 40)
   · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
     obtain ⟨_,c,lookup,_,_⟩ := InteractionMainMenu.land_member g i hh (Or.inl land)
     simpa [Bounded,activation_seat] using (List.getElem?_eq_some_iff.mp lookup).1
-  · have kind := InteractionPriorityActions.cast_kind cast
+  · have kind := ActivatedPriorityActions.cast_kind cast
     cases a <;> simp only [InteractionCastSelection.IsSpell] at kind
     all_goals try contradiction
     case CastPaid i pay =>
@@ -25,18 +25,26 @@ theorem priority_indices {g a} (hh : (seat g).hand.length ≤ 40)
     trivial
   all_goals trivial
 
-theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
+theorem menu_indices {decks g} (h : InterfaceSafety.Domain decks g) {actions}
     (hm : InterfaceMenu.Menu g actions) : ∀ a ∈ actions, Bounded g a := by
-  have hh : (seat g).hand.length ≤ 40 := by
-    simpa [TwoDeck.abstract,TwoDeck.seat,seat_at] using (h.valid.1 (TwoDeck.player g.actor)).2.2.1
   by_cases live : g.outcome = none
-  · by_cases priority : InteractionInvariant.HasPriority g
-    · obtain ⟨actual,menu,specified⟩ := InterfaceClone.returns (InterfaceMenu.total h)
+  · have core := (h live).state.live.combat.turn.state.core
+    have hh : (seat g).hand.length ≤ 40 := by
+      have total := ActivatedInventory.seat_total (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor
+      rw [← seat_at]
+      omega
+    by_cases priority : InteractionInvariant.HasPriority g
+    · obtain ⟨actual,returned,_,ordered⟩ := InteractionEffects.exact_result _ _
+        (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+      have specified := ActivatedGlobalMenu.total decks g h
+      rw [returned,WP.spec_ok] at specified
       have same := InterfaceMenu.unique hm specified
-      have members := InteractionCastInvariant.menu h live priority
-      rw [menu,WP.spec_ok] at members
       intro a member
-      exact priority_indices hh (members a (same ▸ member))
+      have offered : a ∈ SpellLegalMenu.menu g := by simpa only [← ordered,← same] using member
+      rcases ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a offered with ordinary | activation
+      · exact priority_indices hh ordinary
+      · obtain ⟨id,payment,targets,rfl⟩ := SpellMenuMembership.activation_shape g a activation
+        trivial
     have point : g.priority_point = none := by
       cases eq : g.priority_point with
       | none => rfl
@@ -98,11 +106,12 @@ theorem menu_indices {decks g} (h : DeploymentInvariant.Inv decks g) {actions}
 
 /-- All five hand-index constructors reject every out-of-range index in every
     phase. Wrong callers and terminal attempts are covered by apply_exact. -/
-theorem rejected {decks g} (h : DeploymentInvariant.Inv decks g) (ho : g.outcome = none)
+theorem rejected {decks g} (h : InterfaceSafety.Domain decks g) (ho : g.outcome = none)
     (a : Action) (hi : ¬Bounded g a) :
     Game.apply g g.actor a ⦃ r => r.1 = .Err (.IllegalAction a g.phase) ∧ r.2 = g ⦄ := by
-  apply InterfaceMenu.rejected h ho a
-  intro actions hm ha
-  exact hi (menu_indices h hm a ha)
+  apply WP.spec_mono (ActivatedGlobalMenu.rejected decks g h ho a ?_)
+  · exact fun r result => ⟨result.1,result.2.1⟩
+  · intro actions hm ha
+    exact hi (menu_indices h hm a ha)
 
 end InterfaceIndices

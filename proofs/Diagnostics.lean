@@ -1,5 +1,6 @@
 import Composition
 import InteractionStackCount
+import ActivatedDiagnosticHistory
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -25,7 +26,7 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
 @[step] theorem loop_checked (board : alloc.vec.Vec Permanent) (initial : alloc.vec.Vec U8)
     (hb : board.length ≤ 40) (hsize : initial.length + board.length ≤ 80)
     (hn : (initial.val ++ board.val.map Permanent.id).Nodup)
-    (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 46 ∧
+    (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 52 ∧
       (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
        ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
       (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val)) :
@@ -88,7 +89,7 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
     (hc : s.hand.length + s.library.length + s.board.length + s.graveyard.length + stacked.val = 40)
     (hsize : ids.length + s.board.length ≤ 80)
     (hn : (ids.val ++ s.board.val.map Permanent.id).Nodup)
-    (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 46 ∧
+    (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 52 ∧
       (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
        ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
       (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val)) :
@@ -107,52 +108,71 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
   simp only [he,bne_self_eq_false,Bool.false_eq_true,↓reduceIte]
   exact loop_checked s.board ids hb hsize hn hv
 
+structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
+  core : ActivatedInvariant.Domain decks g
+  health : ActivatedHealthy.Valid g
+  bounds : ActivatedDiagnosticBounds.Valid g
+
 open TurnCleanup in
-theorem seat_properties {decks g} (h : DeploymentInvariant.Inv decks g) (player : Player) :
+theorem seat_properties {decks g} (h : Domain decks g) (player : Player) :
     let s := seatAt g player
     (s.hand.length + s.library.length + s.board.length + s.graveyard.length + InteractionStackCount.count g.stack.val player = 40) ∧
     s.life.val ≤ 20 + 400*g.turn.val ∧
-    ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 46 ∧
+    ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 52 ∧
       (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
        ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
       (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val) := by
-  have hs := h.valid.1 (TwoDeck.player player)
-  have hc := InteractionInventory.seat_total _ g (InteractionInventoryBridge.conserved h) player
-  have hl := (AdvancedClock.abstract_clock g).mp h.clock |>.1 player
-  have hceil : AdvancedClock.windowCeiling g ≤ 20 + 400*g.turn.val := by
-    have ordinary := AdvancedClock.ceiling_bound g h.valid.2.2.2.2.1
-    have turn : 1 ≤ g.turn.val := h.valid.2.2.2.2.1
-    unfold AdvancedClock.windowCeiling
-    split <;> omega
-  refine ⟨by simpa [seatAt,InteractionCleanup.seatAt,InteractionStackCount.count,Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using hc,Nat.le_trans hl hceil,?_⟩
-  intro p hp
-  have hv := hs.2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
-  refine ⟨CombatSnapshot.board_id_bound h player p hp,hv.1,
-    (CombatSnapshot.domain h).effective_toughness player p hp,?_⟩
-  rw [AdvancedTrample.toughness_facts p.card hv.1]
-  simpa only [TwoDeck.permanent,TwoDeck.effectiveToughness] using hv.2.2
+  have total := ActivatedInventory.seat_total decks g h.core.structural.inventory player
+  have capacity := ActivatedBudget.capacity decks g h.core.structural.inventory h.core.structural.allocation
+  have temporary := ActivatedResource.bounded decks g h.core.structural.inventory h.core.resource
+  refine ⟨by simpa [seatAt,InteractionCleanup.seatAt,InteractionStackCount.count,Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using total,?_,?_⟩
+  · cases player
+    · exact h.bounds.life 0
+    · exact h.bounds.life 1
+  · intro p hp
+    have card := ActivatedAttack.board_cards decks g h.core.structural.inventory player p hp
+    have member : p.id.val ∈ InteractionIdentity.ids g := by
+      cases player <;> simp [InteractionIdentity.ids,List.mem_map] <;> aesop
+    have ident := h.core.structural.identities.below p.id.val member
+    have base := SpellRegistry.base_toughness p.card card
+    have stats : SpellTemporaryBounds.Stats 18 p := by
+      cases player
+      · exact temporary 0 p hp
+      · exact temporary 1 p hp
+    have alive : ActivatedHealthy.Object p := by
+      cases player
+      · exact h.health 0 p hp
+      · exact h.health 1 p hp
+    simp only [SpellTemporaryBounds.Stats] at stats
+    refine ⟨by omega,card,⟨by omega,by omega⟩,?_⟩
+    rcases alive.2 with land | nonlethal
+    · exact Or.inl land
+    · right; omega
 
 open TurnCleanup in
-theorem ids_unique {decks g} (h : DeploymentInvariant.Inv decks g) :
+theorem ids_unique {decks g} (h : Domain decks g) :
     ((seatAt g .One).board.val.map Permanent.id ++
       (seatAt g .Two).board.val.map Permanent.id).Nodup := by
   apply List.Nodup.of_map (f := UScalar.val)
-  simpa [TwoDeck.boardIds,TwoDeck.abstract,TwoDeck.seat,TwoDeck.permanent,
-    seatAt,InteractionCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player,List.map_append,List.map_map,Function.comp_def]
-    using h.valid.2.1
+  simpa [InteractionIdentity.ids,seatAt,InteractionCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player,
+    List.map_append,List.map_map,Function.comp_def] using h.core.structural.identities.unique
 
 /-- The runtime diagnostic accepts every state in the preserved rules domain.
 It is a consequence of the proof invariant, never its definition. -/
-theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
+theorem game_checked {decks g} (h : Domain decks g) :
     Game.check_invariants g ⦃ r => r = .Ok () ⦄ := by
-  have p0 := seat_properties h.state.toInv .One
-  have p1 := seat_properties h.state.toInv .Two
-  have hn := ids_unique h.state.toInv
-  have hb := (TurnBounds.card_bounds h.state).2
-  have hc := (TurnBounds.card_bounds h.state).1
-  have ht := (TurnBounds.turn_bound h.state).1
+  have p0 := seat_properties h .One
+  have p1 := seat_properties h .Two
+  have hn := ids_unique h
+  have hb := ActivatedAttack.board_bound decks g h.core.structural.inventory
+  have hc := ActivatedBudget.capacity decks g h.core.structural.inventory h.core.structural.allocation
+  have ht := h.bounds.turn
+  have stackBound : g.stack.length ≤ 80 := by
+    have budget := h.core.potential
+    simp only [ActivatedPotential.Budget,ActivatedPotential.potential] at budget
+    omega
   unfold Game.check_invariants
-  step with InteractionStackCount.counted g (by simpa [TwoDeck.abstract] using DeploymentState.stack_bound h.state.valid)
+  step with InteractionStackCount.counted g stackBound
     as ⟨seats,turn,next,counts,seats_eq,turn_eq,next_eq,counted⟩
   subst seats turn next
   step as ⟨s0,hs0⟩
@@ -163,7 +183,7 @@ theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
   have count0 : n0.val = InteractionStackCount.count g.stack.val .One := by
     simpa [TwoDeck.atPlayer,TwoDeck.player,hn0] using counted .One
   step with seat_checked (TurnCleanup.seatAt g .One) (alloc.vec.Vec.new U8) n0
-    (by simpa [count0] using p0.1) (by simpa [alloc.vec.Vec.new] using Nat.le_trans ((hb .One).2.2.2) (by decide : 40 ≤ 80))
+    (by simpa [count0] using p0.1) (by simpa [alloc.vec.Vec.new,TurnCleanup.seatAt,InteractionCleanup.seatAt] using Nat.le_trans (hb .One) (by decide : 40 ≤ 80))
     (by simpa [alloc.vec.Vec.new] using (List.nodup_append.mp hn).1) p0.2.2
     as ⟨r0,ids,h0,hids⟩
   simp only [h0,core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
@@ -178,7 +198,7 @@ theorem game_checked {decks g} (h : InterfaceSafety.Domain decks g) :
   have count1 : n1.val = InteractionStackCount.count g.stack.val .Two := by
     simpa [TwoDeck.atPlayer,TwoDeck.player,hn1] using counted .Two
   step with seat_checked (TurnCleanup.seatAt g .Two) ids n1 (by simpa [count1] using p1.1)
-    (by rw [hi]; have := (hb .One).2.2.2; have := (hb .Two).2.2.2; omega)
+    (by rw [hi]; have := hb .One; have := hb .Two; omega)
     (by simpa [hids,alloc.vec.Vec.new] using hn) p1.2.2 as ⟨r1,ids1,h1,hids1⟩
   have hn80 : ¬ g.next_id > 80#u8 := by scalar_tac
   have ht83 : ¬ g.turn > 83#u16 := by scalar_tac
@@ -199,8 +219,17 @@ theorem initialized_checked (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let g ← Game.new seed decks
         let after ← InterfaceReplay.replay g xs
         Game.check_invariants after) ⦃ r => r = .Ok () ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨g,hi,hg⟩
-  step with Composition.history_refines hg xs as ⟨after,hh,ha⟩
-  exact game_checked ha
+  step with WP.spec_and (ActivatedGlobal.initialized seed decks)
+    (WP.spec_and (ActivatedInvariant.initialized seed decks)
+      (WP.spec_and (ActivatedHealthyHistory.initialized_health seed decks) (ActivatedDiagnosticHistory.initialized_health seed decks)))
+    as ⟨initial,domain,physical,healthy,bounds⟩
+  step with WP.spec_and (ActivatedCoreHistory.history (OpeningRound.get decks) initial domain physical xs)
+    (WP.spec_and (ActivatedHealthyHistory.history (OpeningRound.get decks) initial domain healthy xs)
+      (ActivatedDiagnosticHistory.history (OpeningRound.get decks) initial domain bounds xs))
+    as ⟨g,_,physical,_,healthy,_,bounds⟩
+  exact game_checked ⟨physical,healthy,bounds⟩
+
+#print axioms game_checked
+#print axioms initialized_checked
 
 end Diagnostics

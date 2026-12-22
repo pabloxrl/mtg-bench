@@ -90,7 +90,7 @@ theorem pending_domain_update {g : Game} (h : CombatPending.Domain g) (i : Usize
     (hmax : player.val + total xs.val ≤ 23) :
     CombatPending.Domain (allocate g i c xs player) := by
   have hatt : ∀ d ∈ (allocate g i c xs player).combat.val,
-      ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 46 ∧
+      ∃ p ∈ CombatPending.board g, p.id = d.attacker ∧ p.card.val < 52 ∧
         d.assigned_player.val + total d.assigned.val ≤ TwoDeck.combatPower (TwoDeck.permanent p) := by
     intro d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd

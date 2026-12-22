@@ -37,7 +37,7 @@ def deploySeat (s : Seat) (i id : Nat) (ids : List Nat) : Seat :=
 
 theorem deck_length (white : mtg_engine.cards.Deck) : (deck white).length = 40 := by cases white <;> decide +kernel
 
-theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 46 := by
+theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 52 := by
   cases white <;> decide +kernel
 
 theorem positive_toughness : ∀ c : Fin 34, land c.val ∨ 0 < toughness c.val := by
@@ -69,7 +69,7 @@ theorem stack_bound {decks s} (h : Valid decks s) : s.stack.length ≤ 80 := by
   simp only [List.length_map] at one two
   omega
 
-theorem hand_supported {white s stacked} (h : seatValid white s stacked) {c : Nat} (hc : c ∈ s.hand) : c < 46 := by
+theorem hand_supported {white s stacked} (h : seatValid white s stacked) {c : Nat} (hc : c ∈ s.hand) : c < 52 := by
   apply deck_supported white c
   apply h.1.mem_iff.mp
   simp [allCards, hc]
@@ -88,7 +88,7 @@ theorem move_conserves (s : Seat) (i id : Nat) (ids : List Nat) (hi : i < s.hand
         ([s.hand[i]!] ++ (s.hand.eraseIdx i ++ s.library ++ s.graveyard ++ s.board.map (·.card))))
 
 theorem seat_preserved {white s} (h : seatValid white s) (i id : Nat) (ids : List Nat)
-    (hi : i < s.hand.length) (hc : s.hand[i]! < 46)
+    (hi : i < s.hand.length) (hc : s.hand[i]! < 52)
     (hpos : land s.hand[i]! ∨ 0 < toughness s.hand[i]!) : seatValid white (deploySeat s i id ids) := by
   have ht := seat_total h
   refine ⟨by simpa only [List.append_nil] using (move_conserves s i id ids hi).trans (by simpa only [List.append_nil] using h.1), h.2.1, ?_, h.2.2.2.1,
@@ -150,7 +150,7 @@ set_option maxHeartbeats 2000000 in
 theorem valid_preserved {decks s} (h : Valid decks s) (hb : Budget s)
     (hp : s.phase = .main1 ∨ s.phase = .main2) (ho : s.outcome = none)
     (i : Nat) (ids : List Nat) (land : Bool) (hi : i < (s.seats s.active).hand.length)
-    (empty : s.stack = []) (card : (s.seats s.active).hand[i]! < 46)
+    (empty : s.stack = []) (card : (s.seats s.active).hand[i]! < 52)
     (positive : TwoDeck.land (s.seats s.active).hand[i]! ∨ 0 < toughness (s.seats s.active).hand[i]!) :
     Valid decks (deploy s i ids land) := by
   have hcap := capacity h hb hi

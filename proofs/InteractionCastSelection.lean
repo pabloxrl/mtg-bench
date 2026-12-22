@@ -128,6 +128,16 @@ theorem member_spell (g : Game) (action : Action) (kind : IsSpell action)
   · subst action; exact False.elim kind
   · subst action; exact False.elim kind
 
+theorem expanded_member_spell (g : Game) (action : Action) (kind : IsSpell action)
+    (member : SpellMenuMembership.Member g action) :
+    HandAction (seat g).hand.val (pool g) (InteractionGameCastMenu.sorcery g)
+      (InteractionTargetPool.targets g) (seat g).hand.length action := by
+  apply member_spell g action kind
+  apply SpellMenuMembership.ordinary g action member
+  intro id payment targets eq
+  subst action
+  exact kind
+
 theorem legal_spell (decks : Player → cards.Deck) (g : Game) (h : InteractionComposition.Domain decks g)
     (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g)
     (actions : alloc.vec.Vec Action) (menu : Game.legal_actions g = .ok actions)
@@ -137,6 +147,6 @@ theorem legal_spell (decks : Player → cards.Deck) (g : Game) (h : InteractionC
   have checked := InteractionComposition.legal_menu decks g h live priority
   rw [menu, WP.spec_ok] at checked
   rw [checked.2] at member
-  exact member_spell g action kind (SpellMenuMembership.member decks g h.conserved action member)
+  exact expanded_member_spell g action kind (SpellMenuMembership.member decks g h.conserved action member)
 
 end InteractionCastSelection

@@ -39,6 +39,7 @@ theorem legacy_not_program (c : cards.Card) (hc : c.val < 37) (program : spells.
     objects. All premises concern the input state, never an assumed successful
     helper output. Initialization/preservation of these premises is separate. -/
 @[step] theorem resolves (g : Game) (spell : StackSpell)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hd : ∀ first second, (Mana.facts spell.card).ability = .Damage first second →
       InteractionEffects.Ready g (first.val + second.val))
@@ -52,11 +53,11 @@ theorem legacy_not_program (c : cards.Card) (hc : c.val < 37) (program : spells.
   by_cases damage : ∃ first second, (Mana.facts spell.card).ability = .Damage first second
   · obtain ⟨first, second, hab⟩ := damage
     simpa only [ResultSpec, hab, DamageResult] using
-      InteractionDamageComplete.resolves g spell first second hc hab (hd first second hab) hg hcs hblocks
+      InteractionDamageComplete.resolves g spell first second ordinary hc hab (hd first second hab) hg hcs hblocks
   · have hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second := by
       intro first second he
       exact damage ⟨first, second, he⟩
-    have he := InteractionResolution.creature_resolves g spell (by omega) hv (legacy_not_program spell.card hc) hb hi
+    have he := InteractionResolution.creature_resolves g spell ordinary (by omega) hv (legacy_not_program spell.card hc) hb hi
     have spec : ∀ r, CreatureResult g spell r → ResultSpec g spell r := by
       intro r hr
       unfold ResultSpec

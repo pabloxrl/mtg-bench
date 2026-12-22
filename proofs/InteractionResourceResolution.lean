@@ -6,9 +6,8 @@ namespace InteractionResourceResolution
 open ManaGame
 
 /-- Damage changes neither land identity nor its tapped flag. -/
-theorem effects {g r targets first second} (h : InteractionEffects.Effects g targets first second r) :
+theorem frames {g r} (frame : InteractionEffectFrames.Frames g r) :
     Counts g r ∧ r.mana = g.mana := by
-  have frame := InteractionEffectFrames.effects h
   constructor
   · intro p
     have shape := (frame.2 p).2
@@ -23,6 +22,9 @@ theorem effects {g r targets first second} (h : InteractionEffects.Effects g tar
       simp only [List.map_map,Function.comp_def,InteractionEffectFrames.shape,TwoDeck.permanent] at flags
       exact flags
   · rw [frame.1.1]
+
+theorem effects {g r targets first second} (h : InteractionEffects.Effects g targets first second r) :
+    Counts g r ∧ r.mana = g.mana := frames (InteractionEffectFrames.effects h)
 
 theorem post {g spell r} (h : InteractionResolutionState.Post g spell r) :
     Counts g r ∧ r.mana = g.mana := by
@@ -93,8 +95,8 @@ theorem land_counts {g r} (preserved : SpellLandPreservation.Preserved g r) : Co
   · rw [← ready_lengths,← ready_lengths,same]
 
 theorem program {g r spell program failed}
-    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 46)
-    (unique : (InteractionIdentity.ids g).Nodup) (supported : spell.card.val < 46)
+    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
+    (unique : (InteractionIdentity.ids g).Nodup) (supported : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed g r spell program
       (SpellTargets.slotLegal g program spell.targets .First)
@@ -105,62 +107,159 @@ theorem program {g r spell program failed}
   · have frame := (SpellConservation.executed g r spell program _ _ failed effect).1
     rw [frame]
 
-/-- Resolving one top object consumes no additional mana. Creature entry and
-state-based creature deaths preserve both players' land budgets. -/
-theorem resolved {decks g r} (h : DeploymentInvariant.Inv decks g)
-    (effect : InteractionPassEffect.Resolved g r) : Counts g r ∧ r.mana = g.mana := by
+theorem damage_frame (g r : Game) (target : Target) (amount : U16)
+    (he : SpellDamage.Effect g target amount r) : InteractionEffects.Frame g r := by
+  cases target with
+  | Player player =>
+    obtain ⟨life, hl, hr⟩ := he
+    subst r
+    refine ⟨rfl, ?_⟩
+    intro i
+    have hi : i.val = 0 ∨ i.val = 1 := by omega
+    cases player <;> rcases hi with hi | hi <;>
+      simp [TwoDeck.atPlayer, TwoDeck.player, Array.set_val_eq, hi]
+  | Creature id =>
+    simp only [SpellDamage.Effect] at he
+    split at he
+    · obtain ⟨s0, s1, hr, h0, h1⟩ := he
+      subst r
+      refine ⟨rfl, ?_⟩
+      intro i
+      have hi : i.val = 0 ∨ i.val = 1 := by omega
+      rcases hi with hi | hi
+      · simpa [Array.set_val_eq, hi] using And.intro h0.2.1 (And.intro h0.2.2.1 h0.2.2.2.1)
+      · simpa [Array.set_val_eq, hi] using And.intro h1.2.1 (And.intro h1.2.2.1 h1.2.2.2.1)
+    · subst r
+      exact ⟨rfl, fun _ => ⟨rfl, rfl, rfl⟩⟩
+
+theorem damage_frames {g r target amount} (effect : SpellDamage.Effect g target amount r) : InteractionEffectFrames.Frames g r := by
+  refine ⟨damage_frame g r target amount effect,?_⟩
+  intro p
+  cases target with
+  | Player player =>
+    obtain ⟨life,value,rfl⟩ := effect
+    cases player <;> cases p <;>
+      simp [InteractionEffectFrames.SeatFrame,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] at value ⊢
+    all_goals omega
+  | Creature id =>
+    simp only [SpellDamage.Effect] at effect
+    split at effect
+    · obtain ⟨s0,s1,rfl,h0,h1⟩ := effect
+      cases p
+      · simpa [TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] using InteractionEffectFrames.seat_frame h0
+      · simpa [TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] using InteractionEffectFrames.seat_frame h1
+    · subst r
+      exact ⟨Nat.le_refl _,rfl⟩
+
+theorem ability_program {g r spell program failed}
+    (selected : ActivatedRegistry.SelectedProgram program)
+    (effect : SpellProgram.Executed g r spell program
+      (SpellTargets.slotLegal g program spell.targets .First)
+      (SpellTargets.slotLegal g program spell.targets .Second) failed) :
+    Counts g r ∧ r.mana = g.mana := by
+  have mana := (SpellConservation.executed g r spell program _ _ failed effect).1
+  refine ⟨?_,by rw [mana]⟩
+  unfold SpellProgram.Executed at effect
+  split at effect
+  · obtain ⟨middle,failedHead,head,tail⟩ := effect
+    simp only [selected.1] at tail
+    rw [tail.1]
+    rcases selected.2 with ⟨targets,damage⟩ | ⟨targets,draw⟩
+    · simp only [damage,SpellInstruction.Effect] at head
+      split at head
+      · rw [head.2]; exact fun _ => ⟨rfl,rfl⟩
+      · exact (frames (damage_frames head.2)).1
+    · have kept : SpellLandPreservation.Preserved g middle :=
+        SpellLandPreservation.draw (by simpa only [draw,SpellInstruction.Effect] using head)
+      exact land_counts kept
+  · rw [effect.1]; exact fun _ => ⟨rfl,rfl⟩
+
+theorem ability_post {g r} (effect : ActivatedPost.Post g r)
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
+    Counts g r ∧ r.mana = g.mana := by
+  obtain ⟨s0,s1,h0,h1,frame,combat⟩ := effect
+  refine ⟨land_counts ?_,by rw [frame]; rfl⟩
+  have b0 := congrArg SpellLandPreservation.board h0.2.2.2.2
+  have b1 := congrArg SpellLandPreservation.board h1.2.2.2.2
+  rw [SpellLandPreservation.survivors _ _ (show ∀ p ∈ g.seats.val[0].board.val, p.card.val < 52 from cards ⟨0,by decide⟩)] at b0
+  rw [SpellLandPreservation.survivors _ _ (show ∀ p ∈ g.seats.val[1].board.val, p.card.val < 52 from cards ⟨1,by decide⟩)] at b1
+  intro i
+  rw [frame]
+  fin_cases i <;> simpa [ActivatedPost.cleared,Array.set_val_eq] using (by first | exact b0 | exact b1)
+
+theorem program_finish (g : Game) (controller : Player) (failed : Bool) :
+    Counts g (SpellProgram.finish g controller failed) ∧ (SpellProgram.finish g controller failed).mana = g.mana := by
+  unfold SpellProgram.finish
+  dsimp only
+  split_ifs <;> exact ⟨fun _ => ⟨rfl,rfl⟩,rfl⟩
+
+theorem retained_cards {g r} (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
+    (retained : SpellObjects.Retained g r) :
+    ∀ i : Fin 2, ∀ p ∈ r.seats.val[i.val].board.val, p.card.val < 52 := by
+  intro i p hp
+  have key := (retained i).subset (List.mem_map.mpr ⟨p,hp,rfl⟩)
+  obtain ⟨old,member,same⟩ := List.mem_map.mp key
+  have card : old.card.val = p.card.val := congrArg Prod.snd same
+  rw [← card]
+  exact cards i old member
+
+/-- Resolving one top object consumes no additional mana. The ordinary-card
+    condition is tracked independently from captured ability payloads. -/
+theorem resolved {decks g r} (h : ActivatedInvariant.Domain decks g)
+    (ordinary : ∀ spell ∈ g.stack.val, spell.ability = none → ¬TwoDeck.land spell.card.val)
+    (effect : ActivatedPassEffect.Resolved g r) : Counts g r ∧ r.mana = g.mana := by
   obtain ⟨rest,spell,result,stack,resolution,frame⟩ := effect
-  have nonland : ¬TwoDeck.land spell.card.val := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,support,_⟩
-    exact (support (spell.card.val,TwoDeck.player spell.controller)
-      (List.mem_map.mpr ⟨spell,by rw [← stack]; simp,rfl⟩)).2
+  have member : spell ∈ g.stack.val := by rw [← stack]; simp
+  have cards : ∀ i : Fin 2, ∀ p ∈ (InteractionStack.popped g rest).seats.val[i.val].board.val, p.card.val < 52 :=
+    by
+      intro i p hp
+      fin_cases i
+      · exact ActivatedAttack.board_cards decks g h.structural.inventory .One p hp
+      · exact ActivatedAttack.board_cards decks g h.structural.inventory .Two p hp
+  have flatCards : ∀ p ∈ InteractionLandDamage.board (InteractionStack.popped g rest), p.card.val < 52 := by
+    intro p hp
+    rcases List.mem_append.mp hp with one | two
+    · exact cards 0 p one
+    · exact cards 1 p two
+  have unique : (InteractionIdentity.ids (InteractionStack.popped g rest)).Nodup := h.structural.identities.unique
   have resources : Counts (InteractionStack.popped g rest) result ∧
       result.mana = (InteractionStack.popped g rest).mana := by
-    rcases resolution with creature_case | damage | program_case
-    · exact creature nonland creature_case.2.2
-    · obtain ⟨first,second,after,pruned,ability,damage,removed,rfl⟩ := damage
-      have a := effects damage
-      have b := post removed
-      have c := finish pruned
+    cases payload : spell.ability with
+    | some captured =>
+      obtain ⟨source,program⟩ := captured
+      obtain ⟨registered,ability,definition,programEffect⟩ := h.structural.payload spell member source program payload
+      have selected := ActivatedRegistry.program_shape spell.card registered ability program definition programEffect
+      simp only [ActivatedResolveEffect.Effect,payload] at resolution
+      obtain ⟨after,pruned,failed,executed,removed,rfl⟩ := resolution
+      have a := ability_program selected executed
+      have b := ability_post removed (retained_cards cards (SpellObjects.executed _ after spell program _ _ failed executed))
+      have c := program_finish pruned spell.controller failed
       exact ⟨(a.1.trans b.1).trans c.1,c.2.trans (b.2.trans a.2)⟩
-    · obtain ⟨programValue,after,failed,pruned,ability,executed,removed,rfl⟩ := program_case
-      have domain := CombatSnapshot.domain h
-      have cards : ∀ p ∈ InteractionLandDamage.board (InteractionStack.popped g rest), p.card.val < 46 := by
-        intro p hp
-        rcases List.mem_append.mp hp with one | two
-        · exact domain.cards .One p one
-        · exact domain.cards .Two p two
-      have unique : (InteractionIdentity.ids (InteractionStack.popped g rest)).Nodup := by
-        simpa [InteractionIdentity.ids,InteractionStack.popped,TwoDeck.abstract,TwoDeck.boardIds,
-          TwoDeck.seat,TwoDeck.permanent,TwoDeck.atPlayer,List.map_map,Function.comp_def] using h.valid.2.1
-      have supported := InteractionInventory.stack_supported _ g (InteractionInventoryBridge.conserved h) spell
-        (by rw [← stack]; simp)
-      have a := program cards unique supported ability executed
-      have facts := SpellProgramFacts.executed _ after spell programValue _ _ failed supported ability executed
-      have after_cards : ∀ i : Fin 2, ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 46 := by
-        intro i p hp
-        obtain ⟨old,member,origin⟩ := facts.origins i p hp
-        have bound : old.card.val < 46 := by
-          fin_cases i
-          · exact cards old (List.mem_append_left _ member)
-          · exact cards old (List.mem_append_right _ member)
-        rw [← origin.1.2.1]
-        exact bound
-      have b := land_counts (SpellLandPreservation.post removed after_cards)
-      have post_frame := (SpellPostFacts.post after pruned spell removed).frame
-      have c : Counts pruned (SpellProgram.finish pruned spell.controller failed) ∧
-          (SpellProgram.finish pruned spell.controller failed).mana = pruned.mana := by
-        unfold SpellProgram.finish
-        dsimp only
-        split <;> exact ⟨fun _ => ⟨rfl,rfl⟩,rfl⟩
-      exact ⟨(a.1.trans b).trans c.1,c.2.trans ((congrArg Game.mana post_frame).trans a.2)⟩
+    | none =>
+      simp only [ActivatedResolveEffect.Effect,payload] at resolution
+      rcases resolution with creature_case | damage | program_case
+      · exact creature (ordinary spell member payload) creature_case.2.2
+      · obtain ⟨first,second,after,pruned,ability,damage,removed,rfl⟩ := damage
+        have a := effects damage
+        have b := post removed
+        have c := finish pruned
+        exact ⟨(a.1.trans b.1).trans c.1,c.2.trans (b.2.trans a.2)⟩
+      · obtain ⟨programValue,after,pruned,failed,ability,executed,removed,rfl⟩ := program_case
+        have supported := ActivatedOrdinaryBoundary.registered decks g spell h.structural.inventory member payload
+        have a := program flatCards unique supported ability executed
+        have after_cards := retained_cards cards (SpellObjects.executed _ after spell programValue _ _ failed executed)
+        have b := land_counts (SpellLandPreservation.post removed after_cards)
+        have post_frame := (SpellPostFacts.post after pruned spell removed).frame
+        have c := program_finish pruned spell.controller failed
+        exact ⟨(a.1.trans b).trans c.1,c.2.trans ((congrArg Game.mana post_frame).trans a.2)⟩
   rw [frame]
   exact resources
 
-theorem trace {decks g r} (h : DeploymentInvariant.Inv decks g)
-    (effect : InteractionPassEffect.Resolved g r) (p : Player) :
+theorem trace {decks g r} (h : ActivatedInvariant.Domain decks g)
+    (ordinary : ∀ spell ∈ g.stack.val, spell.ability = none → ¬TwoDeck.land spell.card.val)
+    (effect : ActivatedPassEffect.Resolved g r) (p : Player) :
     ManaTrace.Expanded (Projection g p) [] (Projection r p) := by
-  have resources := resolved h effect
+  have resources := resolved h ordinary effect
   have counts := resources.1 p
   have mana : InteractionResources.pool r p = InteractionResources.pool g p := by
     unfold InteractionResources.pool
@@ -169,4 +268,5 @@ theorem trace {decks g r} (h : DeploymentInvariant.Inv decks g)
   rw [counts.1,counts.2,mana]
   exact .nil _
 
+#print axioms resolved
 end InteractionResourceResolution

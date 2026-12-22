@@ -278,6 +278,42 @@
       "oracle_id": "593caa15-e1d1-477f-bbb4-124d7a7b81f3",
       "card_revision": "d71eb44979747b2b1c71fdd09cfd8ca4bc5e3cd3eb8c0cb53de8c64d2eeb8f95",
       "operation": "modify:2,2:flying"
+    },
+    {
+      "engine_id": 46,
+      "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+      "card_revision": "6b7412176890a75ee5040fcc1acc0cd607166025047f4ee588422313196d3328",
+      "operation": "activate:tap|-|priority|mana:G"
+    },
+    {
+      "engine_id": 47,
+      "oracle_id": "3f3b2c10-21f8-4e13-be83-4ef3fa36e123",
+      "card_revision": "133b27b3f5d77c3684f431c0541b5722fa417396747550c40039f9069cb81d11",
+      "operation": "activate:tap|-|priority|mana:G"
+    },
+    {
+      "engine_id": 48,
+      "oracle_id": "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe",
+      "card_revision": "9c2182f1a69f3bba0ac57637219fce0d2d7585de2f9ad2c10c416decbc639fda",
+      "operation": "activate:tap|-|priority|damage:1"
+    },
+    {
+      "engine_id": 49,
+      "oracle_id": "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd",
+      "card_revision": "4468d03a1c09aba31b617b9c168e69f095bc3d0a1fb55a85f5c36cbedf1fdb6c",
+      "operation": "activate:tap|-|priority|damage:1"
+    },
+    {
+      "engine_id": 50,
+      "oracle_id": "d137586f-83b0-40af-8100-443460b07ac0",
+      "card_revision": "6e92c05e609cd8cbf01ee1f47f129d74c522816ee9a05ae7984ca0c2b50f9215",
+      "operation": "activate:tap|-|priority|draw:1"
+    },
+    {
+      "engine_id": 51,
+      "oracle_id": "bbf9fd47-10e1-4749-b06f-4fe72200afc7",
+      "card_revision": "64cebd792d883b73258447a49e8f9da2c19f4fd09f739369b2713ab11a5fd25e",
+      "operation": "activate:none|{3}{U}|priority|draw:1"
     }
   ],
   "decks": {
@@ -613,6 +649,44 @@
       {
         "oracle_id": "593caa15-e1d1-477f-bbb4-124d7a7b81f3",
         "count": 1
+      }
+    ],
+    "activated_internal": [
+      {
+        "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+        "count": 8
+      },
+      {
+        "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+        "count": 8
+      },
+      {
+        "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+        "count": 8
+      },
+      {
+        "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+        "count": 4
+      },
+      {
+        "oracle_id": "3f3b2c10-21f8-4e13-be83-4ef3fa36e123",
+        "count": 4
+      },
+      {
+        "oracle_id": "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe",
+        "count": 2
+      },
+      {
+        "oracle_id": "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd",
+        "count": 2
+      },
+      {
+        "oracle_id": "d137586f-83b0-40af-8100-443460b07ac0",
+        "count": 2
+      },
+      {
+        "oracle_id": "bbf9fd47-10e1-4749-b06f-4fe72200afc7",
+        "count": 2
       }
     ]
   }

@@ -30,17 +30,17 @@ theorem step {decks decks' g h} (e : Same g h)
     | Ok unit =>
       cases unit
       obtain ⟨live,actor,actions,menu,member⟩ := hs.1.1.mp outcome
-      obtain ⟨right,actual,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh.state.toInv)
+      obtain ⟨right,actual,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ hh)
       have priority := InteractionTiming.choice_priority (a := .ActivateMana id) trivial menu member
       have priority' : InteractionInvariant.HasPriority h := by
         simpa only [InteractionInvariant.HasPriority,e.priority_point,e.phase] using priority
-      obtain ⟨source,offered,matching⟩ := ManaSourceChoices.corresponding e hg.state.toInv hh.state.toInv
+      obtain ⟨source,offered,matching⟩ := ManaSourceChoices.corresponding e (hg live).state.live.combat.turn.state.core (hh (e.outcome.symm.trans live)).state.live.combat.turn.state.core
         (by simpa only [e.outcome] using live) priority' specified (hs.1.2.2 outcome)
       obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p (.ActivateMana source))
       have success := ht.1.1.mpr ⟨by simpa only [e.outcome] using live,
         actor.trans e.actor,right.val,specified,offered⟩
       exact ⟨.ActivateMana source,rb,rfl,hrb,
-        ManaSourceTransport.activation hg.state.toInv e matching (hs.1.2.2 outcome) (ht.1.2.2 success),
+        ManaSourceTransport.activation hg e matching (hs.1.2.2 outcome) (ht.1.2.2 success),
         hs.2,ht.2,by simp only [outcome,success]⟩
     | Err error =>
       obtain ⟨rb,hrb,ht⟩ := InterfaceClone.returns (Composition.step_refines hh p (.ActivateMana 255#u8))
@@ -103,7 +103,7 @@ theorem future {decks decks' g h} (e : Same g h)
   refine ⟨ys,labels,?_⟩
   rw [hga,hhb]
   simp only [bind_ok,WP.spec_ok]
-  exact ⟨same,actual_menus same da.state.toInv db.state.toInv,observations same da db⟩
+  exact ⟨same,actual_menus same da db,observations same da db⟩
 
 /-- Both starting domains come from actual initialization and prior histories. -/
 theorem initialized (seed seed' : U64) (decks decks' : Array cards.Deck 2#usize)
@@ -151,15 +151,11 @@ theorem payment_futures_monochrome (seed : U64) (decks : Array cards.Deck 2#usiz
               let b ← Game.apply g g.actor (.ActivateMana right)
               .ok (a,b)) ⦃ r => r.1.1 = .Ok () ∧ r.2.1 = .Ok () ∧
                 ∀ futureLog, FutureEquivalent r.1.2 r.2.2 futureLog ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
-  rintro g ⟨initial,hi,history,h⟩ actions menu left right lm rm
-  have matching : ManaSourceTransport.SourceMatch g left g right := by
-    apply ManaSourceTransport.monochrome h.state.toInv
-    cases actor : g.actor
-    · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 0
-    · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 1
-  apply WP.spec_mono (ManaDeployment.source_choices h actions menu left right lm rm matching)
-  rintro r ⟨leftOk,rightOk,same,leftDomain,rightDomain,menus,observations⟩
-  exact ⟨leftOk,rightOk,fun log => future same leftDomain rightDomain log⟩
+  apply WP.spec_mono (WP.spec_and (payment_futures seed decks past)
+    (ManaDeployment.initialized_monochrome seed decks mono past))
+  rintro g ⟨futures,matching⟩ actions menu left right lm rm
+  exact futures actions menu left right lm rm (matching left right)
 
+#print axioms payment_futures
+#print axioms payment_futures_monochrome
 end ManaBisim

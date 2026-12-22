@@ -15,7 +15,7 @@ noncomputable def eligible (card : cards.Card) (sorcery : Bool) : Bool :=
     hand loop. The enclosing loop must still establish its card/index bounds. -/
 theorem dispatch_spec (actions : alloc.vec.Vec Action) (pool : interaction.ManaPool)
     (card : cards.Card) (hand : Usize) (targets : Slice Target) (sorcery : Bool)
-    (hc : card.val < 46) (ht : targets.length ≤ 82)
+    (hc : card.val < 52) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     (do
       let b ← cards.Card.is_land card

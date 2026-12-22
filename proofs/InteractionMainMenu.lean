@@ -76,6 +76,7 @@ theorem land_safe (g : Game) (played : Bool) (hand : List cards.Card) (n : Nat) 
     (hsafe : ∀ a ∈ initial.val, SpellActionFilter.Safe g a) :
     (do
       let casts ← Game.add_spell_actions g initial
+      let casts ← activated.Game.add_activation_actions g casts
       let mana ← Game.mana_actions g
       let combined ← Game.decision_actions_loop2 casts mana 0#usize
       let passed ← alloc.vec.Vec.push combined Action.Pass
@@ -88,6 +89,9 @@ theorem land_safe (g : Game) (played : Bool) (hand : List cards.Card) (n : Nat) 
         action = Action.Pass ∨ action = Action.Concede ⦄ := by
   step with InteractionGameCastMenu.spell_actions_refines g initial hb hc hh hhand (by scalar_tac) hsafe
     as ⟨casts, hcasts, hmcasts⟩
+  step with ActivatedAbsent.unchanged g casts hb
+    (by intro i p hp; have h := hc i p hp; omega) as ⟨same,hsame⟩
+  subst same
   step with InteractionManaMenu.game_refines g ha hac as ⟨mana, hmana⟩
   have hmb : mana.length ≤ 40 := by
     change mana.val.length ≤ 40

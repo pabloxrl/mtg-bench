@@ -224,9 +224,9 @@ def readyFor (g : Game) (p : Player) : Nat :=
 /-- The projection retains actual holder and consecutive-pass history. -/
 def window (g : Game) : Window := ⟨g.priority.holder,g.priority.passed,readyFor g .One,readyFor g .Two,false⟩
 
-theorem ready_bound {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) :
+theorem ready_bound {decks g} (h : ActivatedInvariant.Domain decks g) (p : Player) :
     readyFor g p ≤ 40 := by
-  have hb := (TurnBounds.card_bounds h.state).2 p |>.2.2.2
+  have hb := ActivatedAttack.board_bound decks g h.structural.inventory p
   have hn := List.length_filter_le (Mana.availableAt (TurnCleanup.seatAt g p).board.val)
     (List.range (TurnCleanup.seatAt g p).board.length)
   simp only [List.length_range] at hn
@@ -239,7 +239,7 @@ theorem initialized_windows (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       (g.outcome = none → InteractionInvariant.HasPriority g → Game.apply g g.actor .Pass ⦃ r =>
-        r.1 = .Ok () ∧ InteractionPassEffect.Effect g r.2 ⦄) ∧
+        r.1 = .Ok () ∧ ActivatedPassEffect.Effect g r.2 ⦄) ∧
       (∀ es t, Trace (window g) es t → es.length ≤ 162) ∧
       (g.priority.passed = false → ∀ players,
         (∃ es t, Trace (window g) es t ∧ t.closed = true ∧ actors es = players) ↔
@@ -255,22 +255,22 @@ theorem initialized_windows (seed : U64) (decks : Array cards.Deck 2#usize)
         r.1 = .Ok () → InteractionInvariant.HasPriority g ∧ p = g.priority.holder ∧
         ((Mana.facts (InteractionActivation.seat g).hand.val[i.val]!).card_type = .Instant ∨ InteractionTiming.Sorcery g) ⦄) ∧
       (∀ depth, Quiet g.phase depth → ∀ p, ¬ CastTiming g.active p g.phase depth) ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,hh,hg⟩
+  apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks xs) (ActivatedCoreHistory.initialized seed decks xs))
+  rintro g ⟨⟨initial,hi,hh,hg⟩,_,physical⟩
   refine ⟨?_,?_,?_,fun es t ht p lands floating => resources ht p lands floating,
     fun p i payment => ⟨cast_timing hg p i payment,land_timing hg p i⟩,
     fun p i payment targets => InteractionTiming.targeted hg p i payment targets,
     fun depth hquiet p => no_quiet_cast g.active p g.phase depth hquiet⟩
   · intro live priority
-    obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (InterfaceMenu.total hg.state.toInv)
-    apply WP.spec_mono (WP.spec_and (InteractionPriorityInvariant.accepted hg.state hg.control.window priority live
-      actions actual .Pass (InteractionWaitInvariant.pass_member g live priority actions.val menu))
-      (InteractionPassEffect.accepted hg.state hg.control.window priority live))
-    exact fun _ hr => ⟨hr.1.1,hr.2⟩
+    obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total (OpeningRound.get decks) g hg)
+    apply WP.spec_mono (Composition.step_refines hg g.actor .Pass)
+    intro r result
+    have ok := result.1.1.mpr ⟨live,rfl,actions.val,menu,InteractionWaitInvariant.pass_member g live priority actions.val menu⟩
+    exact ⟨ok,result.1.2.2 ok⟩
   · intro es t ht
     have hb := length_bound ht
-    have h1 := ready_bound hg .One
-    have h2 := ready_bound hg .Two
+    have h1 := ready_bound physical .One
+    have h2 := ready_bound physical .Two
     cases passed : g.priority.passed <;> simp only [fuel,window,passed,Bool.false_eq_true,↓reduceIte] at hb <;> omega
   · intro first players
     simpa [window,first] using language players g.priority.holder (readyFor g .One) (readyFor g .Two)

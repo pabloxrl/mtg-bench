@@ -62,7 +62,24 @@
     "mtg_engine.cards.DEFINITION_BOUND",
     "mtg_engine.cards.DEFINITION_34",
     "mtg_engine.cards.DEFINITION_35",
-    "mtg_engine.cards.DEFINITION_36"
+    "mtg_engine.cards.DEFINITION_36",
+    "mtg_engine.cards.DEFINITION_37",
+    "mtg_engine.cards.DEFINITION_38",
+    "mtg_engine.cards.DEFINITION_39",
+    "mtg_engine.cards.DEFINITION_40",
+    "mtg_engine.cards.DEFINITION_41",
+    "mtg_engine.cards.DEFINITION_42",
+    "mtg_engine.cards.DEFINITION_43",
+    "mtg_engine.cards.DEFINITION_44",
+    "mtg_engine.cards.DEFINITION_45",
+    "mtg_engine.cards.DEFINITION_46",
+    "mtg_engine.cards.DEFINITION_47",
+    "mtg_engine.cards.DEFINITION_48",
+    "mtg_engine.cards.DEFINITION_49",
+    "mtg_engine.cards.DEFINITION_50",
+    "mtg_engine.cards.DEFINITION_51",
+    "mtg_engine.cards.SPELL_FIXTURE_DECK",
+    "mtg_engine.cards.ACTIVATED_FIXTURE_DECK"
   ],
   "Players and representation": [
     "mtg_engine.Player.Insts.CoreCloneClone.clone",
@@ -124,7 +141,9 @@
     "mtg_engine.interaction.ManaPool.pay_loop",
     "mtg_engine.interaction.ManaPool.pay",
     "mtg_engine.PriorityPoint",
-    "mtg_engine.StackSpell"
+    "mtg_engine.StackSpell",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Random initialization": [
     "mtg_engine.pop_card",
@@ -177,7 +196,9 @@
     "mtg_engine.Game.apply_loop3",
     "mtg_engine.Game.apply_loop4.body",
     "mtg_engine.Game.apply_loop4",
-    "mtg_engine.Game.apply"
+    "mtg_engine.Game.apply",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Mana and deployment": [
     "mtg_engine.remove_card_loop.body",
@@ -255,7 +276,9 @@
     "mtg_engine.add_card_casts",
     "mtg_engine.add_hand_casts_loop.body",
     "mtg_engine.add_hand_casts_loop",
-    "mtg_engine.add_hand_casts"
+    "mtg_engine.add_hand_casts",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Declare combat": [
     "mtg_engine.Game.blocker_used_loop.body",
@@ -314,7 +337,9 @@
     "mtg_engine.Game.attacker_used_loop.body",
     "mtg_engine.Game.attacker_used_loop",
     "mtg_engine.Game.attacker_used",
-    "mtg_engine.Game.flying_block_legal"
+    "mtg_engine.Game.flying_block_legal",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Allocate and resolve": [
     "mtg_engine.Seat.mark_damage_loop.body",
@@ -386,7 +411,9 @@
     "mtg_engine.Game.begin_damage_loop0.body",
     "mtg_engine.Game.begin_damage_loop0",
     "mtg_engine.Game.begin_damage",
-    "mtg_engine.cards.Card.grants_graveyard_trample"
+    "mtg_engine.cards.Card.grants_graveyard_trample",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Phases and cleanup": [
     "mtg_engine.pop_card",
@@ -414,7 +441,9 @@
     "mtg_engine.Game.apply",
     "mtg_engine.Game.open_priority",
     "mtg_engine.Game.advance_priority_window",
-    "mtg_engine.Game.finish_combat"
+    "mtg_engine.Game.finish_combat",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Outcomes": [
     "mtg_engine.mtg_kernel.lose_life",
@@ -440,7 +469,9 @@
     "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
     "mtg_engine.Game.resolve_damage_step_loop0_loop0",
     "mtg_engine.Game.resolve_damage_step_loop0.body",
-    "mtg_engine.Game.resolve_damage_step_loop0"
+    "mtg_engine.Game.resolve_damage_step_loop0",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Public API": [
     "mtg_engine.Game.legal_actions",
@@ -489,7 +520,9 @@
     "mtg_engine.Game.mana_actions_loop.body",
     "mtg_engine.Game.mana_actions_loop",
     "mtg_engine.Game.mana_actions",
-    "mtg_engine.Game.add_spell_actions"
+    "mtg_engine.Game.add_spell_actions",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Histories and search copies": [
     "mtg_engine.Game.Insts.CoreCloneClone.clone"
@@ -517,7 +550,9 @@
     "mtg_engine.Game.apply",
     "mtg_engine.Game.check_invariants_loop.body",
     "mtg_engine.Game.check_invariants_loop",
-    "mtg_engine.Game.check_invariants"
+    "mtg_engine.Game.check_invariants",
+    "mtg_engine.Game.apply_loop5.body",
+    "mtg_engine.Game.apply_loop5"
   ],
   "Spell draw instruction": [
     "mtg_engine.spells.Game.execute_instruction_loop0.body",
@@ -555,5 +590,46 @@
   "Typed spell payment menu loop": [
     "mtg_engine.add_card_casts_loop0.body",
     "mtg_engine.add_card_casts_loop0"
+  ],
+  "Typed activated costs and restrictions": [
+    "mtg_engine.activated.Ability",
+    "mtg_engine.activated.Ability.prepare",
+    "mtg_engine.activated.Ability.valid",
+    "mtg_engine.activated.Cost",
+    "mtg_engine.activated.Cost.bounded",
+    "mtg_engine.activated.Cost.has_mana_cost",
+    "mtg_engine.activated.Effect",
+    "mtg_engine.activated.Paid",
+    "mtg_engine.activated.Source",
+    "mtg_engine.activated.Timing",
+    "mtg_engine.activated.Timing.Insts.CoreCmpPartialEqTiming.eq"
+  ],
+  "Activated source menus and payment choices": [
+    "mtg_engine.Permanent.activation_source",
+    "mtg_engine.activated.Card.activation",
+    "mtg_engine.activated.Game.add_activation_actions",
+    "mtg_engine.activated.Game.add_activation_actions_loop0",
+    "mtg_engine.activated.Game.add_activation_actions_loop0.body",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop0",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop0.body",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0.body",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop1",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop1.body",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0",
+    "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0.body",
+    "mtg_engine.activated.Permanent.basic_mana_payment",
+    "mtg_engine.activated.target_selections",
+    "mtg_engine.activated.target_selections_loop0",
+    "mtg_engine.activated.target_selections_loop0.body",
+    "mtg_engine.activated.target_selections_loop1",
+    "mtg_engine.activated.target_selections_loop1.body",
+    "mtg_engine.activated.target_selections_loop1_loop0",
+    "mtg_engine.activated.target_selections_loop1_loop0.body"
+  ],
+  "Captured ability and mixed stack resolution": [
+    "mtg_engine.Game.resolve_spell",
+    "mtg_engine.StackSpell",
+    "mtg_engine.StackSpell.Insts.CoreCloneClone.clone"
   ]
 }

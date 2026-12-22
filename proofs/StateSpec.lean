@@ -55,6 +55,7 @@ structure State where
   mana : Player → List Nat
   stack : List (Nat × Player)
   stackTargets : List (List Target)
+  stackAbilities : List (Option (Nat × mtg_engine.spells.Program))
   priorityPoint : Option PriorityPoint
   priorityActive : Player
   priorityHolder : Player
@@ -100,6 +101,7 @@ def deck (white : mtg_engine.cards.Deck) : List Nat :=
 
   | .StackFixture => List.replicate 16 19 ++ [20,21,25,34,35,36].flatMap (List.replicate 4)
   | .SpellFixture => [0,0,0,0,0,0,7,7,7,7,7,7,37,37,37,37,37,37,19,19,19,19,19,19,1,1,8,8,34,34,35,35,38,39,40,41,42,43,44,45]
+  | .ActivatedFixture => ([0,37,19].flatMap (List.replicate 8)) ++ ([46,47].flatMap (List.replicate 4)) ++ ([48,49,50,51].flatMap (List.replicate 2))
 
 def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
   | .White | .FlyingFixture | .StrikeFixture => .White
@@ -108,8 +110,8 @@ def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
 
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
 def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19 ∨ c = 37
-def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1,3,3] : List Nat)[c]!
-def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1,3,5] : List Nat)[c]!
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1,3,3,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1,3,5,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1] : List Nat)[c]!
 /-- Runtime characteristic layers: printed values plus selected temporary
     additions, clamped only when converted to combat's unsigned quantity. -/
 def combatPower (p : Permanent) : Nat := ((power p.card : Int) + p.temporaryPower).toNat
@@ -133,7 +135,7 @@ def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).b
 def seatValid (white : mtg_engine.cards.Deck) (s : Seat) (stacked : List Nat := []) : Prop :=
   (allCards s ++ stacked).Perm (deck white) ∧ s.life ≤ 40000 ∧
   s.hand.length ≤ 40 ∧ s.library.length ≤ 40 ∧ s.graveyard.length ≤ 40 ∧ s.board.length ≤ 40 ∧
-  ∀ p ∈ s.board, p.card < 46 ∧ p.damage ≤ 240 ∧ (land p.card ∨ (p.damage : Int) < effectiveToughness p)
+  ∀ p ∈ s.board, p.card < 52 ∧ p.damage ≤ 240 ∧ (land p.card ∨ (p.damage : Int) < effectiveToughness p)
 
 /-- Phase constraints describe observable API substeps, not extra priority windows.
     Initialization and preservation of this predicate are obligations for stages 2–7. -/
@@ -160,7 +162,7 @@ def Valid (decks : Player → mtg_engine.cards.Deck) (s : State) : Prop :=
       else if s.phase = .block then other s.active else s.active)) ∧
   s.priorityActive = s.active ∧
   ((s.phase ≠ .main1 ∧ s.phase ≠ .main2 ∧ s.priorityPoint = none) → s.stack = []) ∧
-  (∀ spell ∈ s.stack, spell.1 < 46 ∧ ¬land spell.1) ∧
+  (∀ spell ∈ s.stack, spell.1 < 52 ∧ ¬land spell.1) ∧
   (s.phase = .cleanup → 7 < (s.seats s.active).hand.length) ∧
   ((s.phase = .main1 ∨ s.phase = .main2 ∨ s.phase = .cleanup) → s.combat = []) ∧
   (s.combat.map (·.attacker)).Nodup ∧ (s.combat.flatMap (·.blockers)).Nodup ∧
@@ -222,6 +224,7 @@ def abstract (g : mtg_engine.Game) : State := {
   mana := fun p => (atPlayer g.mana p).amounts.val.map UScalar.val
   stack := g.stack.val.map (fun spell => (spell.card.val, player spell.controller))
   stackTargets := g.stack.val.map (fun spell => targets spell.targets)
+  stackAbilities := g.stack.val.map (fun spell => spell.ability.map (fun (source, program) => (source.val, program)))
   priorityPoint := g.priority_point.map priorityPoint
   priorityActive := player g.priority.active
   priorityHolder := player g.priority.holder

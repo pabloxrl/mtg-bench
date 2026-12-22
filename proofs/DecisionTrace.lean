@@ -78,7 +78,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
           (CombatBlockComplete.pairs declared.combat.val).Perm
             (CombatBlockComplete.pairs g.combat.val ++ choices) ∧
           CombatFinish.Started declared after)) ∧
-      (∀ target, CombatAllocationPlan.LegalPlan (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) target →
+      (∀ target, CombatAllocationPlan.LegalPlan (OpeningRound.get decks) target →
         g.phase = .Block → g.priority_point = none → g.outcome = none →
         Completes g 411 (fun r => CombatAllocationPlan.Finished g target r ∧ r.phase = .Main2)) ⦄ := by
   apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks past)

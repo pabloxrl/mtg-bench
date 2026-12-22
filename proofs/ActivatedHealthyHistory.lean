@@ -1,0 +1,57 @@
+import ActivatedHealthyAccepted
+import InterfaceReplaySpec
+
+open Aeneas Aeneas.Std mtg_engine
+namespace ActivatedHealthyHistory
+open ActivatedGlobal
+
+@[step] theorem initialized_health (seed : U64) (decks : Array cards.Deck 2#usize) :
+    Game.new seed decks ⦃ g => ActivatedHealthy.Valid g ⦄ := by
+  apply WP.spec_mono (OpeningInvariant.initialized seed decks)
+  exact fun g h => ActivatedHealthy.opening _ g h
+
+/-- Battlefield health is retained even after a terminal outcome. -/
+@[step] theorem applies (decks : Fin 2 → cards.Deck) (g : Game)
+    (h : Inv decks g) (core : ActivatedHealthy.Valid g)
+    (p : Player) (action : Action) :
+    Game.apply g p action ⦃ r => Inv decks r.2 ∧ ActivatedHealthy.Valid r.2 ⦄ := by
+  obtain ⟨r,actual,specified⟩ := InteractionEffects.exact_result _ _ (ActivatedGlobalAPI.applies decks g h p action)
+  rw [actual,WP.spec_ok]
+  refine ⟨specified.2.2,?_⟩
+  cases result : r.1 with
+  | Err error =>
+    rw [specified.2.1 error result]
+    exact core
+  | Ok unit =>
+    cases unit
+    obtain ⟨live,actor,actions,menu,member⟩ := specified.1.mp result
+    subst p
+    obtain ⟨available,returned,ordered⟩ := InteractionEffects.exact_result _ _ (ActivatedGlobalMenu.total decks g h)
+    have checked := ActivatedHealthyAccepted.accepted decks g (h live) core live action available returned ordered
+      (by simpa only [InterfaceMenu.unique menu ordered] using member)
+    rw [actual,WP.spec_ok] at checked
+    exact checked
+
+@[step] theorem history (decks : Fin 2 → cards.Deck) (g : Game)
+    (h : Inv decks g) (core : ActivatedHealthy.Valid g)
+    (calls : List (Player × Action)) :
+    InterfaceReplay.replay g calls ⦃ r => Inv decks r ∧ ActivatedHealthy.Valid r ⦄ := by
+  induction calls generalizing g with
+  | nil => simpa [InterfaceReplay.replay] using And.intro h core
+  | cons call calls ih =>
+    unfold InterfaceReplay.replay
+    step with applies decks g h core call.1 call.2 as ⟨result,middle,domain,physical⟩
+    exact ih middle domain physical
+
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (calls : List (Player × Action)) :
+    (do let initial ← Game.new seed decks; InterfaceReplay.replay initial calls)
+      ⦃ g => Inv (OpeningRound.get decks) g ∧ ActivatedHealthy.Valid g ⦄ := by
+  step with WP.spec_and (ActivatedGlobal.initialized seed decks) (initialized_health seed decks)
+    as ⟨g,domain,physical⟩
+  exact history (OpeningRound.get decks) g domain physical calls
+
+#print axioms applies
+#print axioms history
+#print axioms initialized
+end ActivatedHealthyHistory

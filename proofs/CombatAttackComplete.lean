@@ -1,4 +1,5 @@
 import CombatReach
+import ActivatedRefinement
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -31,14 +32,14 @@ def Declared (before : Game) (ids : List U8) (after : Game) : Prop :=
 
 /-- Every distinct optional list of eligible attackers is expressible, in that
     order, followed by FinishAttacks. The empty list finishes immediately. -/
-theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none)
+theorem complete {decks g} (h : ActivatedGlobal.Inv decks g) (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none)
     (ids : List U8) (hn : ids.Nodup) (he : EligibleIDs g ids) :
-    Reach Game.apply (ids.length+1) g (fun r => Inv decks r ∧ Declared g ids r) := by
+    Reach Game.apply (ids.length+1) g (fun r => ActivatedGlobal.Inv decks r ∧ Declared g ids r) := by
   induction ids generalizing g with
   | nil =>
     refine ⟨.FinishAttacks,?_⟩
-    apply WP.spec_mono (WP.spec_and (finish_attacks_valid h hp point ho)
-      (CombatAPI.finish_attacks g (attack_domain h hp point ho)))
+    apply WP.spec_mono (WP.spec_and (ActivatedGlobalDeclarations.attacks_done decks g (h ho) ho hp point)
+      (CombatAPI.finish_attacks g (ActivatedAttack.attack_domain (ActivatedGlobal.playerDecks decks) g (h ho).state.live.combat.turn ho hp point)))
     rintro ⟨result,r⟩ ⟨⟨hok,hinv⟩,_,hr⟩
     refine ⟨hok,hinv,?_⟩
     unfold Declared
@@ -51,8 +52,8 @@ theorem complete {decks g} (h : Inv decks g) (hp : g.phase = .Attack) (point : g
       apply List.mem_append_left
       exact (attack_mem _ _ _).mpr (by simpa using hel)
     refine ⟨.Attack id,?_⟩
-    apply WP.spec_mono (WP.spec_and (attack_valid h hp point ho id hlegal)
-      (CombatAPI.attack g (attack_domain h hp point ho) id (combat_bound h) hlegal))
+    apply WP.spec_mono (WP.spec_and (ActivatedGlobalDeclarations.attack decks g (h ho) ho hp point id hlegal)
+      (CombatAPI.attack g (ActivatedAttack.attack_domain (ActivatedGlobal.playerDecks decks) g (h ho).state.live.combat.turn ho hp point) id (h ho).state.live.combat.turn.state.geometry.combat hlegal))
     rintro ⟨result,r⟩ ⟨⟨hok,hinv⟩,_,n,p,board,combat,hnb,hlookup,hid,hboard,hcombat,rfl⟩
     refine ⟨hok,?_⟩
     have hremain : EligibleIDs {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ids := by

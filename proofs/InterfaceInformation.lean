@@ -132,12 +132,35 @@ theorem menu_transport {v g h} (e : Same v g h) (hv : v = g.actor)
   have filter : SpellActionFilter.legal g = SpellActionFilter.legal h := by
     funext action
     cases action <;> simp only [SpellActionFilter.legal,actorHand,targetChoices]
+  have accepted : ∀ effect, ActivatedMenu.accepted g effect = ActivatedMenu.accepted h effect := by
+    intro effect
+    funext selected
+    cases effect <;> simp only [ActivatedMenu.accepted,targetChoices]
+  have actorBoard : (InteractionActivation.seat g).board = (InteractionActivation.seat h).board := by
+    simpa only [← InteractionInventory.actor_seat,e.actor] using hb (TwoDeck.player g.actor)
+  have activations :
+      (InteractionActivation.seat g).board.val.flatMap
+        (ActivatedOuter.sourceActions g (InteractionActivation.pool g) (InteractionTargetPool.targets g)) =
+      (InteractionActivation.seat h).board.val.flatMap
+        (ActivatedOuter.sourceActions h (InteractionActivation.pool h) (InteractionTargetPool.targets h)) := by
+    rw [actorBoard]
+    congr 1
+    funext source
+    have perPayment : ∀ definition pool targets,
+        ActivatedPerSource.perPayment g source definition pool targets =
+        ActivatedPerSource.perPayment h source definition pool targets := by
+      intro definition pool targets
+      funext payment
+      cases effect : definition.effect <;>
+        simp [ActivatedPerSource.perPayment,effect,ActivatedPayments.programActions,accepted]
+    simp only [ActivatedOuter.sourceActions,ActivatedPerSource.menu,perPayment,
+      InteractionActivation.pool,e.mana,e.actor,targets]
   have main : DeploymentMenus.menu g = DeploymentMenus.menu h := by
-    simp only [DeploymentMenus.menu,SpellMainMenu.menu,timing,actorHand,e.land,casts,mana,filter]
+    simp only [DeploymentMenus.menu,SpellMainMenu.menu,timing,actorHand,e.land,casts,mana,filter,activations]
   have priority : SpellGameMenu.priority g = SpellGameMenu.priority h := by
     have mana' := mana
     simp only [InteractionInventory.actor_seat] at mana'
-    simp only [SpellGameMenu.priority,mana',casts,filter]
+    simp only [SpellGameMenu.priority,mana',casts,filter,activations]
   have hd : ∀ c, CombatPending.Pending g c ↔ CombatPending.Pending h c := by
     intro c
     simp only [CombatPending.Pending,CombatPending.attackPower,CombatPending.board,AdvancedParticipation.eligible,e.first_step,e.early,e.active,hb]

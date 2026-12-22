@@ -17,7 +17,7 @@ def canonical(seat):
 def compare_live(scenario, raw, engine):
     if raw.get('status') != 'executed' or raw['action_prefix_length'] != len(scenario['actions']):
         raise ComparisonFailure(f'{engine}: incomplete execution')
-    explicit = scenario.get('version', 1) == 2
+    explicit = scenario.get('version', 1) >= 2
     required = {0, len(scenario['actions'])}
     for index, state in enumerate(scenario['checkpoints']):
         if explicit and (state.get('priority_point') is not None or state['phase'] in ('Main1', 'Main2')) and state.get('outcome') is None:

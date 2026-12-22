@@ -9,7 +9,7 @@ open OpeningTransition OpeningActions InteractionDamageResolution
 structure SeatDomain (s : Seat) : Prop where
   board : s.board.length ≤ 40
   grave : s.graveyard.length ≤ 40
-  cards : ∀ p ∈ s.board.val, p.card.val < 46
+  cards : ∀ p ∈ s.board.val, p.card.val < 52
   ids : ∀ p ∈ s.board.val, p.id.val < 80
   toughness : ∀ p ∈ s.board.val,
     (Mana.facts p.card).toughness.val ≤ 32767 ∧
@@ -56,6 +56,7 @@ def Post (after : Game) (spell : StackSpell) (pruned : Game) : Prop :=
     actual combat pruning after damage. Effects and registry selection are
     still explicit inputs; this is not a reachability theorem. -/
 theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : U16)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (he : effects g spell.targets first second = .ok after)
@@ -73,6 +74,7 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
         AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧ Post after spell pruned ⦄ := by
   unfold Game.resolve_spell
+  simp only [ordinary]
   rw [player_index_exact, InteractionCasting.catalog_facts spell.card (by omega)]
   simp only [bind_ok, hab]
   rw [instructions g spell first second]
@@ -149,6 +151,7 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
 
 /-- Retained stable-board contract, projected from the detailed actual frame. -/
 theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (he : effects g spell.targets first second = .ok after)
@@ -165,7 +168,7 @@ theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
       pruned.mana = after.mana ∧ pruned.priority = after.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
         AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
-  apply WP.spec_mono (resolves_detailed g after spell first second hc hab he hg domains hcs hblocks)
+  apply WP.spec_mono (resolves_detailed g after spell first second ordinary hc hab he hg domains hcs hblocks)
   rintro r ⟨pruned,result,active,stack,mana,priority,stable,post⟩
   exact ⟨pruned,result,active,stack,mana,priority,stable⟩
 

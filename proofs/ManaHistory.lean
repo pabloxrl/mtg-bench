@@ -1,4 +1,6 @@
 import InteractionDecisionPhase
+import InteractionResourceQuiet
+import ActivatedManaTrace
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaHistory
@@ -64,11 +66,11 @@ theorem bottom_mana {g i r} (h : OpeningTransition.BottomEffect g i r) : r.mana 
   obtain ⟨hand,library,bottom,a,b,c,frame⟩ := h
   rw [frame,advance_mana]
 
-abbrev cleanupEvents := InteractionResourceWindows.cleanupEvents
+abbrev legacyCleanupEvents := InteractionResourceWindows.cleanupEvents
 
-theorem cleanup_trace {g r} (empty : InteractionResourceBoundary.Empty g)
+theorem legacy_cleanup_trace {g r} (empty : InteractionResourceBoundary.Empty g)
     (h : TurnCleanup.Effect g r) (p : Player) :
-    ManaTrace.Expanded (Projection g p) (cleanupEvents g r p) (Projection r p) := by
+    ManaTrace.Expanded (Projection g p) (legacyCleanupEvents g r p) (Projection r p) := by
   have counts := cleaned h p
   have mana := InteractionResourceBoundary.cleanup_mana h
   have last : InteractionResources.pool r p = List.replicate 6 0 := by
@@ -79,40 +81,49 @@ theorem cleanup_trace {g r} (empty : InteractionResourceBoundary.Empty g)
   rw [counts.1,counts.2,last]
   have zero : InteractionResources.total (List.replicate 6 0) 6 = 0 := by decide
   rw [zero]
-  unfold cleanupEvents InteractionResourceWindows.cleanupEvents
+  unfold legacyCleanupEvents InteractionResourceWindows.cleanupEvents
   split
   · exact .boundary (.nil _)
   · exact .boundary (.untap (.nil _))
 
+noncomputable def cleanupEvents (g r : Game) (p : Player) : List ManaAbilityTrace.Event :=
+  (legacyCleanupEvents g r p).map ManaAbilityTrace.legacy
+
+theorem cleanup_trace {g r} (empty : InteractionResourceBoundary.Empty g)
+    (h : TurnCleanup.Effect g r) (p : Player) :
+    ManaAbilityTrace.Expanded (Projection g p) (cleanupEvents g r p) (Projection r p) :=
+  ManaAbilityTrace.lift (legacy_cleanup_trace empty h p)
+
 theorem counts_trace {g r} (h : Counts g r) (mana : r.mana = g.mana) (p : Player) :
-    ManaTrace.Expanded (Projection g p) [] (Projection r p) := by
+    ManaAbilityTrace.Expanded (Projection g p) [] (Projection r p) := by
   have counts := h p
   unfold Projection boardAt InteractionResources.pool
   rw [counts.1,counts.2,mana]
   exact .nil _
 
-theorem menu_attack_phase {decks g actions i} (domain : DeploymentInvariant.Inv decks g)
+theorem menu_attack_phase {decks g actions i} (domain : ActivatedGlobal.Inv decks g)
     (menu : InterfaceMenu.Menu g actions) (member : Action.Attack i ∈ actions) :
     g.phase = .Attack := (InteractionDecisionPhase.closed domain (by trivial) menu member).2
 
 /-- The full labeled history retains the typed source, payment, target and pass
 choices. This auxiliary count projection erases source identity only. -/
-noncomputable def events (g : Game) (a : Action) (r : Game) (p : Player) : List ManaTrace.Event :=
+noncomputable def events (g : Game) (a : Action) (r : Game) (p : Player) : List ManaAbilityTrace.Event :=
   match a with
   | .CastPaid _ payment | .CastTargeted _ payment _ =>
       if p = g.actor then [.spend (InteractionResources.total (InteractionMana.amounts payment) 6)] else []
   | .PlayLand _ => if p = g.actor then [.land] else []
-  | .Pass => InteractionResourceWindows.passEvents g r p
+  | .Activate id payment _ => ActivatedManaEvents.events g id payment p
+  | .Pass => (InteractionResourceWindows.passEvents g r p).map ManaAbilityTrace.legacy
   | .Discard _ => cleanupEvents g r p
   | _ => []
 
 /-- Every actual action, including atomic rejection, admits its labeled resource
 trace. Cleanup's empty-pool condition is preserved separately from turn safety. -/
-theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (quiet : InteractionResourceQuiet.Quiet g)
+theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (quiet : InteractionResourceQuiet.Ready g)
     (actor : Player) (a : Action) :
     Game.apply g actor a ⦃ r =>
-      (r.1 = .Ok () → ∀ p, ManaTrace.Expanded (Projection g p) (events g a r.2 p) (Projection r.2 p)) ∧
-      (∀ error, r.1 = .Err error → ∀ p, ManaTrace.Expanded (Projection g p) [] (Projection r.2 p)) ⦄ := by
+      (r.1 = .Ok () → ∀ p, ManaAbilityTrace.Expanded (Projection g p) (events g a r.2 p) (Projection r.2 p)) ∧
+      (∀ error, r.1 = .Err error → ∀ p, ManaAbilityTrace.Expanded (Projection g p) [] (Projection r.2 p)) ⦄ := by
   obtain ⟨r,hr,hstep⟩ := InterfaceClone.returns (Composition.step_refines h actor a)
   rw [hr,WP.spec_ok]
   constructor
@@ -120,22 +131,23 @@ theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (quiet : Inter
     have he := hstep.1.2.2 hok
     obtain ⟨ho,ha,actions,hm,hmem⟩ := hstep.1.1.mp hok
     cases a with
-    | CastPaid i payment => exact cast_trace he p
-    | CastTargeted i payment targets => exact cast_trace he p
-    | ActivateMana id => exact InteractionResourceActivation.trace he p
+    | CastPaid i payment => by_cases hp : p = g.actor <;> simpa [events,ManaAbilityTrace.legacy,hp] using ManaAbilityTrace.lift (cast_trace he p)
+    | CastTargeted i payment targets => by_cases hp : p = g.actor <;> simpa [events,ManaAbilityTrace.legacy,hp] using ManaAbilityTrace.lift (cast_trace he p)
+    | ActivateMana id => exact ManaAbilityTrace.lift (InteractionResourceActivation.trace he p)
+    | Activate id payment targets => exact ActivatedManaEvents.trace (h ho).state.live.combat.turn.state.core he p
     | PlayLand i =>
       have hc := land_step h actor i
       rw [hr,WP.spec_ok] at hc
-      exact hc hok p
+      by_cases hp : p = g.actor <;> simpa [events,ManaAbilityTrace.legacy,hp] using ManaAbilityTrace.lift (hc hok p)
     | Keep | Mulligan => exact counts_trace (declared_counts he.1) (declared_mana he.1) p
     | Bottom i => exact counts_trace (bottom_counts he) (bottom_mana he) p
     | Concede => rw [he]; exact .nil _
     | Attack id =>
-      have closed := InteractionDecisionPhase.closed h.state.toInv (by trivial) hm hmem
+      have closed := InteractionDecisionPhase.closed h (by trivial) hm hmem
       have phase : g.phase = .Attack := closed.2
       have hm' : actions = CombatAPI.attackMenu g := by
         simpa [InterfaceMenu.Menu,ho,closed.1,phase] using hm
-      have counts := attacked h.state.toInv (hm' ▸ hmem) he
+      have counts := attacked (h ho).state.live.combat.turn.state.core (hm' ▸ hmem) he
       have mana : r.2.mana = g.mana := by
         obtain ⟨n,p,board,combat,a,b,c,d,e,frame⟩ := he
         rw [frame]
@@ -154,12 +166,12 @@ theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (quiet : Inter
       have counts := advanced transition
       have mana := InteractionResourceBoundary.advanced_mana transition
       exact counts_trace counts mana p
-    | Pass => exact InteractionResourceWindows.pass_trace h.state.toInv he p
+    | Pass => exact ManaAbilityTrace.lift (InteractionResourceWindows.pass_trace (h ho).state.live.combat.turn.state.core quiet.2 he p)
     | Discard i =>
       obtain ⟨hand,grave,hh,hgrave,cleanup⟩ := he
       have phase : g.phase = .Cleanup :=
-        (InteractionDecisionPhase.closed h.state.toInv (by trivial) hm hmem).2
-      have empty : InteractionResourceBoundary.Empty (TurnAPI.discarded g hand grave) := quiet phase
+        (InteractionDecisionPhase.closed h (by trivial) hm hmem).2
+      have empty : InteractionResourceBoundary.Empty (TurnAPI.discarded g hand grave) := quiet.1 phase
       have trace := cleanup_trace empty cleanup p
       have same : Projection (TurnAPI.discarded g hand grave) p = Projection g p := by
         unfold Projection
@@ -172,8 +184,8 @@ theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (quiet : Inter
     exact .nil _
 
 /-- Concatenation preserves explicit activations and all expiration boundaries. -/
-theorem append {s es mid fs last} (h : ManaTrace.Expanded s es mid)
-    (k : ManaTrace.Expanded mid fs last) : ManaTrace.Expanded s (es ++ fs) last := by
+theorem append {s es mid fs last} (h : ManaAbilityTrace.Expanded s es mid)
+    (k : ManaAbilityTrace.Expanded mid fs last) : ManaAbilityTrace.Expanded s (es ++ fs) last := by
   induction h with
   | nil => exact k
   | tap h ih => exact .tap (ih k)
@@ -181,23 +193,24 @@ theorem append {s es mid fs last} (h : ManaTrace.Expanded s es mid)
   | boundary h ih => exact .boundary (ih k)
   | land h ih => exact .land (ih k)
   | untap h ih => exact .untap (ih k)
+  | produce h ih => exact .produce (ih k)
 
 noncomputable def label (g : Game) (a : Action) (result : core.result.Result Unit errors.ActionError)
-    (r : Game) (p : Player) : List ManaTrace.Event :=
+    (r : Game) (p : Player) : List ManaAbilityTrace.Event :=
   match result with | .Ok _ => events g a r p | .Err _ => []
 
 /-- The event log is tied to each independent rules step, including rejections;
 it is not an arbitrary resource path chosen only to match endpoint counts. -/
-inductive Labeled : Game → List (Player × Action) → (Player → List ManaTrace.Event) → Game → Prop where
+inductive Labeled : Game → List (Player × Action) → (Player → List ManaAbilityTrace.Event) → Game → Prop where
   | nil (g) : Labeled g [] (fun _ => []) g
   | cons {g actor a result mid xs es last} : Composition.Step g actor a result mid →
       Labeled mid xs es last →
       Labeled g ((actor,a)::xs) (fun p => label g a result mid p ++ es p) last
 
-theorem history {decks g} (h : InterfaceSafety.Domain decks g) (quiet : InteractionResourceQuiet.Quiet g) (xs : List (Player × Action)) :
+theorem history {decks g} (h : InterfaceSafety.Domain decks g) (quiet : InteractionResourceQuiet.Ready g) (xs : List (Player × Action)) :
     InterfaceReplay.replay g xs ⦃ last => InterfaceSafety.Domain decks last ∧
       ∃ es, Labeled g xs es last ∧ ∀ p,
-        ManaTrace.Expanded (Projection g p) (es p) (Projection last p) ⦄ := by
+        ManaAbilityTrace.Expanded (Projection g p) (es p) (Projection last p) ⦄ := by
   induction xs generalizing g with
   | nil =>
     simp only [InterfaceReplay.replay,WP.spec_ok]
@@ -205,11 +218,11 @@ theorem history {decks g} (h : InterfaceSafety.Domain decks g) (quiet : Interact
   | cons x xs ih =>
     obtain ⟨r,hr,hs⟩ := InterfaceClone.returns (Composition.step_refines h x.1 x.2)
     have ht := transition h quiet x.1 x.2
-    have next_quiet := InteractionResourceQuiet.preserves h quiet x.1 x.2
+    have next_quiet := InteractionResourceQuiet.preserves_ready h quiet x.1 x.2
     rw [hr,WP.spec_ok] at next_quiet
     rw [hr] at ht
     simp only [WP.spec_ok] at ht
-    have first : ∀ p, ManaTrace.Expanded (Projection g p) (label g x.2 r.1 r.2 p) (Projection r.2 p) := by
+    have first : ∀ p, ManaAbilityTrace.Expanded (Projection g p) (label g x.2 r.1 r.2 p) (Projection r.2 p) := by
       cases he : r.1 with
       | Ok u => cases u; exact ht.1 he
       | Err e => exact ht.2 e he
@@ -225,9 +238,9 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial xs) ⦃ last =>
       InterfaceSafety.Domain (OpeningRound.get decks) last ∧
       ∃ initial es, Composition.Initial seed decks initial ∧ Labeled initial xs es last ∧
-        ∀ p, ManaTrace.Expanded (Projection initial p) (es p) (Projection last p) ⦄ := by
+        ∀ p, ManaAbilityTrace.Expanded (Projection initial p) (es p) (Projection last p) ⦄ := by
   step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
-  apply WP.spec_mono (history hinit (InteractionResourceQuiet.initial hi) xs)
+  apply WP.spec_mono (history hinit (InteractionResourceQuiet.initial_ready hi) xs)
   rintro last ⟨hl,es,hh,hm⟩
   exact ⟨hl,initial,es,hi,hh,hm⟩
 
@@ -256,10 +269,10 @@ theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
         let o ← Game.observe last viewer
         .ok (last,o)) ⦃ r =>
       ∃ initial es, Composition.Initial seed decks initial ∧ Labeled initial xs es r.1 ∧
-        (∀ p, ManaTrace.Expanded ⟨0,0,0⟩ (es p) (observed r.2 p)) ∧
+        (∀ p, ManaAbilityTrace.Expanded ⟨0,0,0⟩ (es p) (observed r.2 p)) ∧
         Composition.ObservationSpec r.1 viewer r.2 ⦄ := by
   step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
-  step with history hinit (InteractionResourceQuiet.initial hi) xs as ⟨last,hl,es,hh,hm⟩
+  step with history hinit (InteractionResourceQuiet.initial_ready hi) xs as ⟨last,hl,es,hh,hm⟩
   step with Composition.observation_refines hl viewer as ⟨o,ho⟩
   obtain ⟨actions,hmenu,he⟩ := ho
   refine ⟨initial,es,hi,hh,?_,actions,hmenu,he⟩
@@ -276,4 +289,7 @@ theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
   rw [he,observed_view,← hz]
   exact hm p
 
+#print axioms transition
+#print axioms initialized
+#print axioms initialized_observation
 end ManaHistory

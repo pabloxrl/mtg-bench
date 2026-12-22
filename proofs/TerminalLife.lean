@@ -75,7 +75,9 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
       g.phase = .Damage → g.priority_point = none → g.outcome = none → Game.advance_damage g ⦃ r => Audited g r ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks past)
   rintro g ⟨initial,hi,history,hg⟩ hp point ho
-  apply WP.spec_mono (AdvancedAdvance.advance g (AdvancedGameDomain.domain hg.state.toInv hp point))
+  have ready := hg ho
+  apply WP.spec_mono (ActivatedAdvanceDamage.advance (ActivatedGlobal.playerDecks (OpeningRound.get decks)) g
+    ready.state ho ready.allocations hp point ready.flow.snapshot)
   exact fun r hr => advance hr.1
 
 end TerminalLife

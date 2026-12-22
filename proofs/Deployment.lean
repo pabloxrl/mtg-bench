@@ -58,7 +58,7 @@ theorem tapSeat_step (s : Seat) (prior : List Nat) (i : Usize)
     (menu : Game.legal_actions g = .ok actions)
     (member : Action.ActivateMana id ∈ actions.val)
     (bound : (InteractionActivation.seat g).board.length ≤ 40)
-    (cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 46)
+    (cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 52)
     (unique : ∀ p ∈ (InteractionActivation.seat g).board.val,
       ∀ q ∈ (InteractionActivation.seat g).board.val, p.id = q.id → p = q)
     (source : Action.ActivateMana id ∈ InteractionManaMenu.menu (InteractionActivation.pool g)

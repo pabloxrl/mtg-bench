@@ -1,6 +1,7 @@
 import ManaSpellTransport
 import ManaProgramTransport
 import SpellPostBridge
+import ManaAbilityResolution
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaSpellResolution
@@ -56,16 +57,16 @@ theorem program_finish {g h} (same : Same g h) (controller : Player) (failed : B
   split <;> first | exact same | exact {same with outcome := rfl}
 
 theorem after_cards {g r spell program failed}
-    (ready : ManaProgramTransport.Ready g) (supported : spell.card.val < 46)
+    (ready : ManaProgramTransport.Ready g) (supported : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed g r spell program
       (SpellTargets.slotLegal g program spell.targets .First)
       (SpellTargets.slotLegal g program spell.targets .Second) failed) :
-    ∀ i : Fin 2, ∀ p ∈ r.seats.val[i.val].board.val, p.card.val < 46 := by
+    ∀ i : Fin 2, ∀ p ∈ r.seats.val[i.val].board.val, p.card.val < 52 := by
   have facts := SpellProgramFacts.executed g r spell program _ _ failed supported ability effect
   intro i p hp
   obtain ⟨old,member,origin⟩ := facts.origins i p hp
-  have bound : old.card.val < 46 := by
+  have bound : old.card.val < 52 := by
     fin_cases i
     · exact ready.cards old (List.mem_append_left _ member)
     · exact ready.cards old (List.mem_append_right _ member)
@@ -74,25 +75,27 @@ theorem after_cards {g r spell program failed}
 
 theorem resolution {g h a b spell} (e : Same g h)
     (ready : ManaProgramTransport.Ready g) (ready' : ManaProgramTransport.Ready h)
-    (supported : spell.card.val < 46)
-    (ha : InteractionPassEffect.Resolution g spell a)
-    (hb : InteractionPassEffect.Resolution h spell b) : Same a b := by
+    (supported : spell.card.val < 52)
+    (ordinary : spell.ability = none)
+    (ha : ActivatedResolveEffect.Effect g spell a)
+    (hb : ActivatedResolveEffect.Effect h spell b) : Same a b := by
+  simp only [ActivatedResolveEffect.Effect,ordinary] at ha hb
   rcases ha with ⟨nonDamage,nonProgram,creatureA⟩ |
     ⟨first,second,after,pruned,ability,damageA,postA,rfl⟩ |
-    ⟨program,after,failed,pruned,ability,executedA,postA,rfl⟩
-  · rcases hb with ⟨_,_,creatureB⟩ | ⟨first,second,after,pruned,ability,_⟩ | ⟨program,after,failed,pruned,ability,_⟩
+    ⟨program,after,pruned,failed,ability,executedA,postA,rfl⟩
+  · rcases hb with ⟨_,_,creatureB⟩ | ⟨first,second,after,pruned,ability,_⟩ | ⟨program,after,pruned,failed,ability,_⟩
     · exact creature e creatureA creatureB
     · exact False.elim (nonDamage first second ability)
     · exact False.elim (nonProgram program ability)
   · rcases hb with ⟨nonDamage,_,_⟩ | ⟨first',second',after',pruned',ability',damageB,postB,rfl⟩ |
-      ⟨program,after',failed',pruned',ability',_⟩
+      ⟨program,after',pruned',failed',ability',_⟩
     · exact False.elim (nonDamage first second ability)
     · have eqAmounts := ability.symm.trans ability'
       cases eqAmounts
       exact finish (post (effects e damageA damageB) postA postB)
     · cases ability.symm.trans ability'
   · rcases hb with ⟨_,nonProgram,_⟩ | ⟨first',second',after',pruned',ability',_⟩ |
-      ⟨program',after',failed',pruned',ability',executedB,postB,rfl⟩
+      ⟨program',after',pruned',failed',ability',executedB,postB,rfl⟩
     · exact False.elim (nonProgram program ability)
     · cases ability.symm.trans ability'
     · have eqProgram := ability.symm.trans ability'
@@ -104,22 +107,20 @@ theorem resolution {g h a b spell} (e : Same g h)
       rw [paired.2]
       exact program_finish stable spell.controller failed'
 
-theorem ready {decks g} (domain : DeploymentInvariant.Inv decks g) (rest : alloc.vec.Vec StackSpell) :
+theorem ready {decks g} (domain : ActivatedInvariant.Domain decks g) (rest : alloc.vec.Vec StackSpell) :
     ManaProgramTransport.Ready (InteractionStack.popped g rest) := by
-  have snapshot := CombatSnapshot.domain domain
   constructor
   · intro p hp
     rcases List.mem_append.mp hp with one | two
-    · exact snapshot.cards .One p one
-    · exact snapshot.cards .Two p two
-  · simpa [InteractionIdentity.ids,InteractionStack.popped,TwoDeck.abstract,TwoDeck.boardIds,
-      TwoDeck.seat,TwoDeck.permanent,TwoDeck.atPlayer,List.map_map,Function.comp_def] using domain.valid.2.1
+    · exact ActivatedAttack.board_cards decks g domain.structural.inventory .One p one
+    · exact ActivatedAttack.board_cards decks g domain.structural.inventory .Two p two
+  · exact domain.structural.identities.unique
 
 /-- Two corresponding states pop the same LIFO object, resolve the same announced
 choices and return decision ownership to the active player. -/
 theorem resolved {decks decks' g h a b} (e : Same g h)
-    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
-    (ha : InteractionPassEffect.Resolved g a) (hb : InteractionPassEffect.Resolved h b) : Same a b := by
+    (domain : ActivatedInvariant.Domain decks g) (domain' : ActivatedInvariant.Domain decks' h)
+    (ha : ActivatedPassEffect.Resolved g a) (hb : ActivatedPassEffect.Resolved h b) : Same a b := by
   obtain ⟨rest,spell,result,stack,resolves,rfl⟩ := ha
   obtain ⟨rest',spell',result',stack',resolves',rfl⟩ := hb
   have eqStack := stack.trans (congrArg alloc.vec.Vec.val e.stack |>.trans stack'.symm)
@@ -132,9 +133,34 @@ theorem resolved {decks decks' g h a b} (e : Same g h)
   subst rest'
   have popped : Same (InteractionStack.popped g rest) (InteractionStack.popped h rest) :=
     {e with stack := rfl, priority := by simp only [InteractionStack.popped,e.priority]}
-  have supported := InteractionInventory.stack_supported _ g (InteractionInventoryBridge.conserved domain) spell
-    (by rw [← stack]; simp)
-  have er := resolution popped (ready domain rest) (ready domain' rest) supported resolves resolves'
+  have member : spell ∈ g.stack.val := by rw [← stack]; simp
+  have er : Same result result' := by
+    cases payload : spell.ability with
+    | none =>
+      have supported := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload
+      exact resolution popped (ready domain rest) (ready domain' rest) supported payload resolves resolves'
+    | some captured =>
+      obtain ⟨source,program⟩ := captured
+      obtain ⟨registered,ability,definition,effect⟩ := domain.structural.payload spell member source program payload
+      have selected := ActivatedRegistry.program_shape spell.card registered ability program definition effect
+      simp only [ActivatedResolveEffect.Effect,payload] at resolves resolves'
+      obtain ⟨after,pruned,failed,run,cleaned,rfl⟩ := resolves
+      obtain ⟨after',pruned',failed',run',cleaned',rfl⟩ := resolves'
+      have executed := ManaAbilityResolution.executed popped selected run run'
+      have cards (game : Game) {ds} (dom : ActivatedInvariant.Domain ds game) :
+          ∀ i : Fin 2, ∀ p ∈ (InteractionStack.popped game rest).seats.val[i.val].board.val, p.card.val < 52 := by
+        intro i p hp
+        fin_cases i
+        · exact ActivatedAttack.board_cards ds game dom.structural.inventory .One p hp
+        · exact ActivatedAttack.board_cards ds game dom.structural.inventory .Two p hp
+      have leftCards := InteractionResourceResolution.retained_cards (cards g domain)
+        (SpellObjects.executed _ after spell program _ _ failed run)
+      have rightCards := InteractionResourceResolution.retained_cards (cards h domain')
+        (SpellObjects.executed _ after' spell program _ _ failed' run')
+      have cleaned := ManaAbilityResolution.post executed.1 leftCards rightCards cleaned cleaned'
+      rw [executed.2]
+      exact program_finish cleaned spell.controller failed'
   exact {er with actor := er.active}
 
+#print axioms resolved
 end ManaSpellResolution

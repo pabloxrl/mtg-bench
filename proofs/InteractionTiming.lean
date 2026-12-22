@@ -4,7 +4,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionTiming
 
 def IndexedPriority : Action → Prop
-  | .PlayLand _ | .CastPaid _ _ | .CastTargeted _ _ _ | .ActivateMana _ | .Pass => True
+  | .PlayLand _ | .CastPaid _ _ | .CastTargeted _ _ _ | .ActivateMana _ | .Activate _ _ _ | .Pass => True
   | _ => False
 
 /-- Spell and land choices occur only in a priority window, even while the underlying
@@ -52,9 +52,20 @@ def Sorcery (g : Game) : Prop :=
 
 theorem sorcery {decks g} (h : DeploymentInvariant.Inv decks g)
     (timing : InteractionGameCastMenu.sorcery g = true) : Sorcery g := by
-  obtain ⟨point,phase⟩ := InteractionPriorityActions.sorcery_phase timing
+  obtain ⟨point,phase⟩ := ActivatedPriorityActions.sorcery_phase timing
   obtain ⟨actor,stack⟩ := DeploymentInvariant.sorcery_owner h timing
   exact ⟨actor,phase,point,stack⟩
+
+theorem current_sorcery {decks g} (h : ActivatedGlobal.Live decks g)
+    (timing : InteractionGameCastMenu.sorcery g = true) : Sorcery g := by
+  obtain ⟨point,phase⟩ := ActivatedPriorityActions.sorcery_phase timing
+  have active := h.state.live.combat.turn.state.core.structural.protocol.active
+  simp only [InteractionGameCastMenu.sorcery,Bool.and_eq_true,decide_eq_true_eq] at timing
+  have owner := timing.1.1.2
+  have eq : g.actor = g.priority.active := by
+    cases a : g.actor <;> cases b : g.priority.active <;>
+      simp only [InteractionPriority.same,a,b] at owner <;> first | rfl | contradiction
+  exact ⟨eq.trans active,phase,point,timing.1.2⟩
 
 theorem creature_timing (card : cards.Card) (supported : card.val < 37)
     (ability : ∀ a b, (Mana.facts card).ability ≠ .Damage a b) (timing : Bool)
@@ -69,14 +80,14 @@ theorem creature_timing (card : cards.Card) (supported : card.val < 37)
 /-- Untargeted paid choices include the selected draw sorceries. Instant
     programs require targets and cannot enter this action constructor. -/
 theorem paid_timing {hand pool timing targets count i payment}
-    (supported : ∀ c ∈ hand, c.val < 46)
+    (supported : ∀ c ∈ hand, c.val < 52)
     (choice : InteractionHandCastMenu.HandAction hand pool timing targets count (.CastPaid i payment)) : timing = true := by
   obtain ⟨index,hcount,hi,eligible,offer,payable,member⟩ := choice
   have memberCard : hand[index.val]! ∈ hand := by
     rw [List.getElem!_eq_getElem?_getD,List.getElem?_eq_getElem hi]
     exact List.getElem_mem hi
   have hc := supported hand[index.val]! memberCard
-  have finite : ∃ c : Fin 46, hand[index.val]! = Usize.ofNat c.val (by scalar_tac) := by
+  have finite : ∃ c : Fin 52, hand[index.val]! = Usize.ofNat c.val (by scalar_tac) := by
     refine ⟨⟨hand[index.val]!.val,hc⟩,?_⟩; scalar_tac
   obtain ⟨c,equal⟩ := finite
   rw [equal] at eligible member
@@ -96,16 +107,23 @@ theorem paid_timing {hand pool timing targets count i payment}
   intro r legal ok
   obtain ⟨live,actor,actions,menu,member⟩ := legal.1.mp ok
   have priority := choice_priority (a := .CastPaid i payment) trivial menu member
-  obtain ⟨actual,actual_eq,specified⟩ := InterfaceClone.returns (InterfaceMenu.total h.state.toInv)
+  have core := (h live).state.live.combat.turn.state.core
+  obtain ⟨actual,actual_eq,_,ordered⟩ := InteractionEffects.exact_result _ _
+    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+  have specified := ActivatedGlobalMenu.total decks g h
+  rw [actual_eq,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
-  have offered := InteractionCastInvariant.menu h.state.toInv live priority
-  rw [actual_eq,WP.spec_ok] at offered
-  have choice := InteractionCastSelection.member_spell g (.CastPaid i payment) trivial (offered _ (same ▸ member))
-  have supported : ∀ c ∈ (InteractionActivation.seat g).hand.val, c.val < 46 := by
+  have offered : ∀ a ∈ actual.val, SpellMenuMembership.Member g a := by
+    intro a present
+    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a
+      (by simpa only [ordered] using present)
+  have choice := InteractionCastSelection.expanded_member_spell g (.CastPaid i payment) trivial (offered _ (same ▸ member))
+  have supported : ∀ c ∈ (InteractionActivation.seat g).hand.val, c.val < 52 := by
     intro c member
-    apply DeploymentState.hand_supported (h.state.valid.1 (TwoDeck.player g.actor))
-    exact List.mem_map.mpr ⟨c,by simpa only [TwoDeck.abstract,TwoDeck.seat,InteractionInventory.actor_seat] using member,rfl⟩
-  have timing := sorcery h.state.toInv (paid_timing supported choice)
+    apply ActivatedInventory.supported (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor
+    simp [ActivatedInventory.inventory,InteractionInventory.seatCards]
+    exact Or.inl (by simpa only [DeploymentAPI.activation_seat] using member)
+  have timing := current_sorcery (h live) (paid_timing supported choice)
   exact ⟨timing,actor.trans timing.1⟩
 
 @[step] theorem land {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (i : Usize) :
@@ -114,15 +132,22 @@ theorem paid_timing {hand pool timing targets count i payment}
   intro r legal ok
   obtain ⟨live,actor,actions,menu,member⟩ := legal.1.mp ok
   have priority := choice_priority (a := .PlayLand i) trivial menu member
-  obtain ⟨actual,actual_eq,specified⟩ := InterfaceClone.returns (InterfaceMenu.total h.state.toInv)
+  have core := (h live).state.live.combat.turn.state.core
+  obtain ⟨actual,actual_eq,_,ordered⟩ := InteractionEffects.exact_result _ _
+    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+  have specified := ActivatedGlobalMenu.total decks g h
+  rw [actual_eq,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
-  have offered := InteractionCastInvariant.menu h.state.toInv live priority
-  rw [actual_eq,WP.spec_ok] at offered
+  have offered : ∀ a ∈ actual.val, SpellMenuMembership.Member g a := by
+    intro a present
+    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a
+      (by simpa only [ordered] using present)
   have bound : (InteractionActivation.seat g).hand.length ≤ 40 := by
-    simpa [TwoDeck.abstract,TwoDeck.seat,DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using
-      (h.state.valid.1 (TwoDeck.player g.actor)).2.2.1
-  have choice := InteractionMainMenu.land_member g i bound (offered _ (same ▸ member))
-  have timing := sorcery h.state.toInv choice.1
+    have total := ActivatedInventory.seat_total (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor
+    rw [InteractionInventory.actor_seat] at total
+    omega
+  have choice := InteractionMainMenu.land_member g i bound (SpellMenuMembership.ordinary g (.PlayLand i) (offered _ (same ▸ member)) (by intros; simp))
+  have timing := current_sorcery (h live) choice.1
   exact ⟨timing,actor.trans timing.1⟩
 
 @[step] theorem targeted {decks g} (h : InterfaceSafety.Domain decks g) (p : Player)
@@ -134,18 +159,23 @@ theorem paid_timing {hand pool timing targets count i payment}
   intro r legal ok
   obtain ⟨live,actor,actions,menu,member⟩ := legal.1.mp ok
   have priority := choice_priority (a := .CastTargeted i payment targets) trivial menu member
-  obtain ⟨actual,actual_eq,specified⟩ := InterfaceClone.returns (InterfaceMenu.total h.state.toInv)
+  have core := (h live).state.live.combat.turn.state.core
+  obtain ⟨actual,actual_eq,_,ordered⟩ := InteractionEffects.exact_result _ _
+    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+  have specified := ActivatedGlobalMenu.total decks g h
+  rw [actual_eq,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
-  have offered := InteractionCastInvariant.menu h.state.toInv live priority
-  rw [actual_eq,WP.spec_ok] at offered
-  have choice := InteractionCastSelection.member_spell g (.CastTargeted i payment targets) trivial (offered _ (same ▸ member))
+  have offered : ∀ a ∈ actual.val, SpellMenuMembership.Member g a := by
+    intro a present
+    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a
+      (by simpa only [ordered] using present)
+  have choice := InteractionCastSelection.expanded_member_spell g (.CastTargeted i payment targets) trivial (offered _ (same ▸ member))
   have eligible := (InteractionCastSelection.targeted _ _ _ _ _ i payment targets choice).2.1
-  refine ⟨priority,actor.trans (InteractionWaitInvariant.holder h.state.toInv
-    (InteractionControl.priority_phase h.control.window priority) priority).symm,?_⟩
+  refine ⟨priority,actor.trans (core.structural.protocol.owner priority).symm,?_⟩
   cases card_type : (Mana.facts (InteractionActivation.seat g).hand.val[i.val]!).card_type
   case Instant => exact Or.inl rfl
   all_goals
     simp only [InteractionCastTiming.eligible,card_type] at eligible
-    first | contradiction | exact Or.inr (sorcery h.state.toInv eligible)
+    first | contradiction | exact Or.inr (current_sorcery (h live) eligible)
 
 end InteractionTiming

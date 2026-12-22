@@ -1,4 +1,4 @@
-import InteractionResourceQuiet
+import Composition
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionDecisionPhase
@@ -13,7 +13,7 @@ def Phase (g : Game) : Action → Prop
   | .Assign _ _ | .AssignPlayer _ => g.phase = .Damage
   | _ => True
 
-theorem closed {decks g actions a} (domain : DeploymentInvariant.Inv decks g)
+theorem closed {decks g actions a} (domain : ActivatedGlobal.Inv decks g)
     (kind : Kind a) (menu : InterfaceMenu.Menu g actions) (member : a ∈ actions) :
     g.priority_point = none ∧ Phase g a := by
   have live : g.outcome = none := by
@@ -22,20 +22,24 @@ theorem closed {decks g actions a} (domain : DeploymentInvariant.Inv decks g)
     | some result => simp [InterfaceMenu.Menu,outcome] at menu; subst actions; simp at member
   have not_priority : ¬InteractionInvariant.HasPriority g := by
     intro priority
-    obtain ⟨actual,legal,specified⟩ := InterfaceClone.returns (InterfaceMenu.total domain)
+    obtain ⟨actual,legal,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total decks g domain)
     have same := InterfaceMenu.unique menu specified
-    have choices := InteractionCastInvariant.menu domain live priority
+    have core := (domain live).state.live.combat.turn.state.core
+    have choices := SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority
     rw [legal,WP.spec_ok] at choices
-    have offered := choices a (same ▸ member)
-    rcases offered with land | cast | mana | pass | concede
-    · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
+    have offered := ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a (by simpa only [← choices.2] using (same ▸ member))
+    rcases offered with old | activation
+    · rcases old with land | cast | mana | pass | concede
+      · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
+        exact kind
+      · have spell := ActivatedPriorityActions.cast_kind cast
+        cases a <;> simp_all [Kind,InteractionCastSelection.IsSpell]
+      · obtain ⟨id,rfl⟩ := InteractionCastSelection.mana_shape _ _ _ mana
+        exact kind
+      · subst a; exact kind
+      · subst a; exact kind
+    · obtain ⟨id,payment,targets,rfl⟩ := SpellMenuMembership.activation_shape g a activation
       exact kind
-    · have spell := InteractionPriorityActions.cast_kind cast
-      cases a <;> simp_all [Kind,InteractionCastSelection.IsSpell]
-    · obtain ⟨id,rfl⟩ := InteractionCastSelection.mana_shape _ _ _ mana
-      exact kind
-    · subst a; exact kind
-    · subst a; exact kind
   have point : g.priority_point = none := by
     cases h : g.priority_point with
     | none => rfl
@@ -63,13 +67,9 @@ theorem closed {decks g actions a} (domain : DeploymentInvariant.Inv decks g)
     subst actions
     cases a <;> simp_all [Kind,Phase,TurnMenus.discards]
 
-theorem damage_actor {decks g} (h : DeploymentInvariant.Inv decks g)
-    (phase : g.phase = .Damage) (point : g.priority_point = none) : g.actor = g.active := by
-  rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,ownership,_⟩
-  have he := (ownership (by simp [TwoDeck.abstract,TwoDeck.phase,phase])
-    (by simp [TwoDeck.abstract,TwoDeck.phase,phase])).2
-  have same : TwoDeck.player g.actor = TwoDeck.player g.active := by
-    simpa [TwoDeck.abstract,TwoDeck.phase,phase,point] using he
-  cases actor : g.actor <;> cases active : g.active <;> simp_all [TwoDeck.player]
+theorem damage_actor {decks g} (h : ActivatedGlobal.Live decks g)
+    (phase : g.phase = .Damage) (point : g.priority_point = none) : g.actor = g.active :=
+  h.flow.activeActor point (Or.inr (Or.inl phase))
 
+#print axioms closed
 end InteractionDecisionPhase

@@ -9,7 +9,7 @@ def Announce (g : Game) (action : Action) (after : Game) : Prop :=
   InteractionCastSelection.IsSpell action ∧ Composition.Effect g action after
 
 abbrev Pending := StackSpell
-abbrev Resolve := InteractionPassEffect.Resolution
+abbrev Resolve := ActivatedResolveEffect.Effect
 
 /-- Actual second-pass resolution consumes exactly the current LIFO object.
 The checked resolver includes target revalidation, ordered effects and SBAs. -/
@@ -20,14 +20,14 @@ theorem top_resolution {decks g} (h : InterfaceSafety.Domain decks g)
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ InterfaceSafety.Domain decks r.2 ∧
       ∃ resolved, Resolve (InteractionStack.popped g rest) spell resolved ∧
         r.2 = {resolved with actor := resolved.active} ⦄ := by
-  obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (InterfaceMenu.total h.state.toInv)
+  obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ h)
   apply WP.spec_mono (Composition.step_refines h g.actor .Pass)
   intro r spec
   have success := spec.1.1.mpr ⟨live,rfl,actions.val,menu,
     InteractionWaitInvariant.pass_member g live priority actions.val menu⟩
   have effect := spec.1.2.2 success
   have nonempty : g.stack.val ≠ [] := by rw [top]; simp
-  simp only [Composition.Effect,InteractionPassEffect.Effect,passed,nonempty,↓reduceIte] at effect
+  simp only [Composition.Effect,ActivatedActionSpec.Effect,ActivatedPassEffect.Effect,passed,nonempty,↓reduceIte] at effect
   obtain ⟨rest',spell',resolved,stack,resolution,frame⟩ := effect
   have same := stack.trans top
   have spellSame : spell' = spell := by simpa using List.append_inj_right' same (by simp)
@@ -61,9 +61,9 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
   apply WP.spec_mono (Composition.initial_refines seed decks)
   rintro initial ⟨init,initialDomain⟩ past g pools trace actor action spell legal
   obtain ⟨domain,quiet,budget,replay⟩ := ManaExpanded.history initialDomain
-    (InteractionResourceQuiet.initial init) (ManaExpanded.initial_budget init) trace
+    (InteractionResourceQuiet.initial_ready init) (ManaExpanded.initial_budget init) trace
   apply WP.spec_mono (WP.spec_and (Composition.step_refines domain actor action)
-    (InteractionResourceQuiet.preserves domain quiet actor action))
+    (InteractionResourceQuiet.preserves_ready domain quiet actor action))
   rintro r ⟨spec,nextQuiet⟩
   have success := spec.1.1.mpr legal
   refine ⟨success,⟨spell,spec.1.2.2 success⟩,?_⟩

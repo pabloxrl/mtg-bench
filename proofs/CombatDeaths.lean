@@ -39,7 +39,7 @@ theorem deaths_length (ps : List Permanent) : (deaths ps).length ≤ ps.length :
     ledger. The toughness-only filters above remain useful special cases. -/
 @[step] theorem remove_loop (s : Seat) (dt : Array Bool 80#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
     (ht : ∀ p ∈ s.board.val,
       (facts p.card).toughness.val ≤ 32767 ∧
       -32768 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
@@ -52,7 +52,7 @@ theorem deaths_length (ps : List Permanent) : (deaths ps).length ≤ ps.length :
 
 @[step] theorem remove_checked (s : Seat) (dt : Array Bool 80#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
     (ht : ∀ p ∈ s.board.val,
       (facts p.card).toughness.val ≤ 32767 ∧
       -32768 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧

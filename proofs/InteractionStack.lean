@@ -15,6 +15,7 @@ def popped (g : Game) (rest : alloc.vec.Vec StackSpell) : Game :=
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
     (hp : g.priority.passed = true) (hs : 0 < g.stack.length)
+    (ordinary : ∀ spell ∈ g.stack.val, spell.ability = none)
     (hc : ∀ spell ∈ g.stack.val, spell.card.val < 37)
     (hd : ∀ spell ∈ g.stack.val, ∀ first second,
       (Mana.facts spell.card).ability = .Damage first second →
@@ -35,7 +36,7 @@ def popped (g : Game) (rest : alloc.vec.Vec StackSpell) : Game :=
       Game.resolve_spell (popped g rest) spell ⦃ r => Q r ⦄ := by
     intro rest spell he
     have mem : spell ∈ g.stack.val := by rw [← he]; simp
-    step with InteractionResolver.resolves (popped g rest) spell (hc spell mem)
+    step with InteractionResolver.resolves (popped g rest) spell (ordinary spell mem) (hc spell mem)
       (hd spell mem) hg (hb spell.controller) hi hcs hblocks as ⟨r, hr⟩
     exact ⟨rest, spell, he, hr⟩
   have checked := InteractionPass.resolves g actions Q ho hmenu hm hh hp hs resolver

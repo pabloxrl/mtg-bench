@@ -1402,11 +1402,13 @@ fn upkeep_precedes_draw_and_starting_player_skips_first_draw_step() {
 #[test]
 fn stack_pop_is_lifo_and_empty_stack_is_unchanged() {
     let first = StackSpell {
+        ability: None,
         targets: Targets::None,
         card: card("Grizzly Bears"),
         controller: Player::One,
     };
     let second = StackSpell {
+        ability: None,
         targets: Targets::None,
         card: card("Youthful Knight"),
         controller: Player::Two,

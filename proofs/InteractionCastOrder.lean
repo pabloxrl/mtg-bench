@@ -14,7 +14,7 @@ noncomputable def choices (pool : interaction.ManaPool) (card : cards.Card)
 /-- Actual per-card menus preserve payment order and each payment's target order. -/
 @[step] theorem card_order (actions : alloc.vec.Vec Action)
     (pool : interaction.ManaPool) (card : cards.Card) (hand : Usize) (targets : Slice Target)
-    (hc : card.val < 46) (ht : targets.length ≤ 82)
+    (hc : card.val < 52) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     add_card_casts actions pool card hand targets ⦃ r =>
       r.length ≤ actions.length + 435584 ∧ r.val = actions.val ++ choices pool card hand targets.val ⦄ := by
@@ -73,7 +73,7 @@ noncomputable def choices (pool : interaction.ManaPool) (card : cards.Card)
       change payments.val.length ≤ 64 at hsmall
       omega
     · simpa only [choices, hab, cardChoices, order] using hresult
-  | Vanilla | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+  | Vanilla | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
     unfold add_paid_casts
     step with WP.spec_and (payments_exact pool (Mana.facts card).cost hg)
       (InteractionPaymentOrder.payments_exact_order pool (Mana.facts card).cost hg)
@@ -89,7 +89,7 @@ noncomputable def choices (pool : interaction.ManaPool) (card : cards.Card)
 
 theorem dispatch_order (actions : alloc.vec.Vec Action) (pool : interaction.ManaPool)
     (card : cards.Card) (hand : Usize) (targets : Slice Target) (sorcery : Bool)
-    (hc : card.val < 46) (ht : targets.length ≤ 82)
+    (hc : card.val < 52) (ht : targets.length ≤ 82)
     (hcap : actions.length + 435584 < Usize.max) :
     (do
       let b ← cards.Card.is_land card

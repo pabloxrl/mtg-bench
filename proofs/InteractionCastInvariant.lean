@@ -7,11 +7,11 @@ open DeploymentAPI
 
 theorem menu {decks g} (h : DeploymentInvariant.Inv decks g) (live : g.outcome = none)
     (priority : InteractionInvariant.HasPriority g) :
-    Game.legal_actions g ⦃ r => ∀ action, action ∈ r.val → InteractionMainMenu.Member g action ⦄ := by
+    Game.legal_actions g ⦃ r => ∀ action, action ∈ r.val → SpellMenuMembership.Member g action ⦄ := by
   have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
     intro p
     simpa [TwoDeck.abstract,TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
-  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 46 := by
+  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
   apply WP.spec_mono (SpellLegalMenu.legal g live priority
@@ -54,7 +54,7 @@ theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
       TurnPreserve.Inv decks r.2 ∧ CastEffect g i payment .None r.2 ⦄ := by
   have members := menu h.toInv live priority
   rw [actual,WP.spec_ok] at members
-  have selected := InteractionCastSelection.member_spell g (.CastPaid i payment) trivial (members _ member)
+  have selected := InteractionCastSelection.expanded_member_spell g (.CastPaid i payment) trivial (members _ member)
   obtain ⟨hi,eligible,payable,nondamage⟩ := InteractionCastSelection.paid _ _ _ _ _ i payment selected
   obtain ⟨next,paid⟩ := InteractionCastSelection.payment _ payment _ payable
   have cost : (InteractionActivation.seat g).hand.val[i.val]! = (InteractionActivation.seat g).hand.val[i.val]'hi := by
@@ -62,7 +62,7 @@ theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
   have hand : (InteractionActivation.seat g).hand.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
-  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 46 := by
+  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 52 := by
     apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
     refine List.mem_map.mpr ⟨_,?_,rfl⟩
     simpa [activation_seat,seat_at] using List.getElem_mem hi
@@ -92,7 +92,7 @@ theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
       TurnPreserve.Inv decks r.2 ∧ CastEffect g i payment targets r.2 ⦄ := by
   have members := menu h.toInv live priority
   rw [actual,WP.spec_ok] at members
-  have selected := InteractionCastSelection.member_spell g (.CastTargeted i payment targets) trivial (members _ member)
+  have selected := InteractionCastSelection.expanded_member_spell g (.CastTargeted i payment targets) trivial (members _ member)
   obtain ⟨hi,eligible,payable,choices,announced⟩ := InteractionCastSelection.targeted _ _ _ _ _ i payment targets selected
   obtain ⟨next,paid⟩ := InteractionCastSelection.payment _ payment _ payable
   have cost : (InteractionActivation.seat g).hand.val[i.val]! = (InteractionActivation.seat g).hand.val[i.val]'hi := by
@@ -100,7 +100,7 @@ theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
   have hand : (InteractionActivation.seat g).hand.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
-  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 46 := by
+  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 52 := by
     apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
     refine List.mem_map.mpr ⟨_,?_,rfl⟩
     simpa [activation_seat,seat_at] using List.getElem_mem hi

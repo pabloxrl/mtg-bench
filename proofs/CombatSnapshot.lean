@@ -15,7 +15,7 @@ def powerAt (g : Game) (p : Player) (id : U8) : Nat :=
 structure Domain (g : Game) extends CombatPending.Domain g : Prop where
   boards : ∀ p, (seatAt g p).board.length ≤ 40
   graves : ∀ p, (seatAt g p).graveyard.length ≤ 40
-  cards : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.card.val < 46
+  cards : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.card.val < 52
   temporary : SpellTemporaryBounds.Bounded 18 g
   ids : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.id.val < 80
   marked_bound : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.damage.val ≤ 240

@@ -1,4 +1,5 @@
 import ManaTransport
+import ActivatedCoreHistory
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaDeployment
@@ -6,7 +7,7 @@ open ManaView ManaObservation
 
 /-- Alternative legal sources are actual explicit mana actions, not synthetic
 post-cast states produced by an automatic payment abstraction. -/
-theorem same {decks g left right ga gb} (h : DeploymentInvariant.Inv decks g)
+theorem same {decks g left right ga gb} (h : InterfaceSafety.Domain decks g)
     (matching : ManaSourceTransport.SourceMatch g left g right)
     (a : InteractionManaInvariant.Effect g left ga)
     (b : InteractionManaInvariant.Effect g right gb) : Same ga gb :=
@@ -19,7 +20,7 @@ theorem exists_effect {decks g} (h : InterfaceSafety.Domain decks g)
     (id : U8) (member : Action.ActivateMana id ∈ actions.val) :
     ∃ after, Game.apply g g.actor (.ActivateMana id) = .ok (.Ok (),after) ∧
       InteractionManaInvariant.Effect g id after ∧ InterfaceSafety.Domain decks after := by
-  have specified := InterfaceMenu.total h.state.toInv
+  have specified := ActivatedGlobalMenu.total _ _ h
   rw [menu,WP.spec_ok] at specified
   have live : g.outcome = none := by
     cases outcome : g.outcome with
@@ -47,9 +48,9 @@ theorem source_choices {decks g} (h : InterfaceSafety.Domain decks g)
   obtain ⟨a,actual,a_effect,a_domain⟩ := exists_effect h actions menu left lm
   obtain ⟨b,actual',b_effect,b_domain⟩ := exists_effect h actions menu right rm
   simp only [actual,actual',bind_ok,WP.spec_ok]
-  have equivalent := same h.state.toInv matching a_effect b_effect
+  have equivalent := same h matching a_effect b_effect
   exact ⟨True.intro,True.intro,equivalent,a_domain,b_domain,
-    actual_menus equivalent a_domain.state.toInv b_domain.state.toInv,
+    actual_menus equivalent a_domain b_domain,
     observations equivalent a_domain b_domain⟩
 
 /-- Actual paid casting after corresponding source choices has the same result
@@ -67,7 +68,7 @@ theorem cast_choices {decks g} (h : InterfaceSafety.Domain decks g)
   obtain ⟨a,actual,a_effect,a_domain⟩ := exists_effect h actions menu left lm
   obtain ⟨b,actual',b_effect,b_domain⟩ := exists_effect h actions menu right rm
   simp only [actual,actual',bind_ok]
-  exact ManaTransport.cast (same h.state.toInv matching a_effect b_effect) a_domain b_domain g.actor i payment
+  exact ManaTransport.cast (same h matching a_effect b_effect) a_domain b_domain g.actor i payment
 
 /-- Same-color source alternatives are concrete runtime calls after real initialization
 and arbitrary typed histories. No alternative-state validity premise is supplied. -/
@@ -115,11 +116,9 @@ theorem initialized_monochrome (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ left right, ManaSourceTransport.SourceMatch g left g right ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,init,history,domain⟩ left right
-  apply ManaSourceTransport.monochrome domain.state.toInv
-  cases actor : g.actor
-  · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 0
-  · simpa [Opening.deckWhite,OpeningInvariant.finPlayer,TwoDeck.player,actor] using mono 1
+  apply WP.spec_mono (ActivatedCoreHistory.initialized seed decks xs)
+  rintro g ⟨domain,physical⟩ left right
+  apply ManaSourceTransport.physical_monochrome physical
+  exact mono (OpeningTransition.actorFin g.actor)
 
 end ManaDeployment

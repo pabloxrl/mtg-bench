@@ -18,7 +18,7 @@ theorem activates_catalog (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
     (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.ActivateMana id ∈ actions.val)
     (hb : (seat g).board.length ≤ 40)
-    (hc : ∀ p ∈ (seat g).board.val, p.card.val < 46)
+    (hc : ∀ p ∈ (seat g).board.val, p.card.val < 52)
     (hu : ∀ p ∈ (seat g).board.val, ∀ q ∈ (seat g).board.val, p.id = q.id → p = q)
     (hsource : Action.ActivateMana id ∈ menu (pool g) (seat g).board.val) :
     Game.apply g g.actor (.ActivateMana id) ⦃ r =>
@@ -47,22 +47,12 @@ theorem activates_catalog (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
   step as ⟨q, hq⟩
   have hqp : q = p := hq.trans (List.getElem?_eq_some_iff.mp hp).2
   rw [hqp]
-  have hcard := hc p (List.mem_of_getElem? hp)
-  rw [kind_catalog_refines p.card hcard]
-  simp only [bind_ok]
   step as ⟨mp, hmp⟩
   have hpool : mp = pool g := by
     cases hact : g.actor <;> simpa [pool, actorIndex, TwoDeck.atPlayer, TwoDeck.player, hact] using hmp
   rw [hpool]
-  step with InteractionMana.add_refines (pool g) (kind p.card) 1#u16 as ⟨added, hadd⟩
-  have hk : (kind p.card).val < 6 := by
-    unfold kind; cases (Mana.facts p.card).color <;> decide +kernel
-  have hroom : (InteractionMana.amounts (pool g))[(kind p.card).val]! + (1#u16).val ≤ 65535 := by
-    have := hav.2.2
-    change _ + 1 ≤ 65535
-    omega
-  rw [if_pos ⟨hk, hroom⟩] at hadd
-  obtain ⟨next, rfl, hnext⟩ := hadd
+  step with basic_source_paid p (pool g) hav as ⟨paid, next, hpaid, hnext⟩
+  rw [hpaid]
   simp only [core.option.Option.unwrap, Result.ofOption, bind_ok]
   step as ⟨mana, hmval⟩
   step as ⟨s, back, hsback, hback⟩

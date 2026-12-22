@@ -6782,6 +6782,57 @@
           }
         }
       }
+    },
+    {
+      "scenario": "activated_internal-activated_internal-seed-42-activation-probes",
+      "kind": "complete-game",
+      "actions": 964,
+      "coverage": [
+        "ability-announcement",
+        "ability-mana-cost-before-effect",
+        "ability-response",
+        "ability-source-independent",
+        "ability-tap-cost-before-effect",
+        "activated-Archivist",
+        "activated-Azure Mage",
+        "activated-Elvish Mystic",
+        "activated-Llanowar Elves",
+        "activated-Prodigal Pyromancer",
+        "activated-Prodigal Sorcerer",
+        "activation-payment-rejection",
+        "activation-rejection",
+        "activation-sickness-rejection",
+        "activation-tapped-rejection",
+        "creature-mana-immediate",
+        "distributed-combat-damage",
+        "draw-1",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "spell-announcement",
+        "summoning-eligibility",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "matched",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 920,
+          "outcome_differences": []
+        },
+        "forge": {
+          "status": "matched",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 920,
+          "outcome_differences": []
+        }
+      }
     }
   ]
 }

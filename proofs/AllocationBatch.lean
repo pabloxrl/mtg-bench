@@ -1,4 +1,4 @@
-import DecisionTrace
+import Composition
 import AdvancedAllocationAudit
 
 open Aeneas Aeneas.Std mtg_engine
@@ -6,7 +6,7 @@ namespace AllocationBatch
 open AdvancedAllocationTargets AdvancedAllocationAudit AdvancedAllocationLegality AdvancedAllocationContext
 
 /-- Allocation choices are offered only in a closed damage decision. -/
-theorem menu_action_closed {decks g actions i j} (h : CombatInvariant.Inv decks g)
+theorem menu_action_closed {decks g actions i j} (h : ActivatedGlobal.Inv decks g)
     (hm : InterfaceMenu.Menu g actions) (ha : action i j ∈ actions) :
     g.priority_point = none ∧ g.phase = .Damage := by
   cases j with
@@ -29,7 +29,7 @@ theorem stopped {decks g xs last} (hg : InterfaceSafety.Domain decks g)
     rw [hr] at hs
     simp only [WP.spec_ok] at hs
     obtain ⟨_,_,actions,hm,ha⟩ := hs.1.1.mp rfl
-    obtain ⟨point,phase⟩ := menu_action_closed hg.state.toInv hm ha
+    obtain ⟨point,phase⟩ := menu_action_closed hg hm ha
     rcases hp with hp | hp <;> simp_all
 
 /-- Each actual damage allocation batch ends at its next response window,
@@ -70,12 +70,12 @@ theorem sound {decks g xs last} (hg : InterfaceSafety.Domain decks g)
       simpa [InterfaceMenu.Menu,hp,ho,point] using hm
     have effect := hs.1.2.2 rfl
     obtain ⟨mid,hcontext,hsnap,hback,hsafe,hpoint,hphase,hout,he⟩ :=
-      AdvancedAllocationAudit.effect hg.state.toInv hp point ho hlegal hm' ha effect
+      AdvancedAllocationAudit.effect (hg ho) hp point ho hlegal hm' ha effect
     have midpoint : mid.priority_point = none := hpoint.trans point
     have he' := he
     have complete (hn : AdvancedPending.Next mid none) (stop : Stopped middle) : Resolved g last := by
       obtain ⟨_,rfl⟩ := stopped hs.2 stop tail
-      exact completed hcontext.matrix hsnap hback hsafe hn he' stop
+      exact completed hcontext hsnap hback hsafe hn he' stop
     cases he with
     | pending i hn => exact prepend hsnap hback (ih hs.2 hsafe (hphase.trans hp) midpoint hlast)
     | terminal first hn effect over => exact complete hn (Or.inl rfl)

@@ -1,3 +1,4 @@
+import ActivatedOuter
 import InteractionGameOrder
 import InteractionInventory
 
@@ -9,11 +10,11 @@ open InteractionActivation InteractionGameCastMenu OpeningTransition OpeningActi
     choices that violate their typed target filters in the current state. -/
 @[step] theorem actions_order (g : Game) (actions : alloc.vec.Vec Action)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
     (unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q)
     (hh : (seat g).hand.length ≤ 40)
-    (hhand : ∀ c ∈ (seat g).hand.val, c.val < 46)
+    (hhand : ∀ c ∈ (seat g).hand.val, c.val < 52)
     (hcap : actions.length + 40 * 435584 < Usize.max)
     (hsafe : ∀ a ∈ actions.val, SpellActionFilter.Safe g a) :
     Game.add_spell_actions g actions ⦃ r =>
@@ -66,16 +67,17 @@ open InteractionActivation InteractionGameCastMenu OpeningTransition OpeningActi
 
 noncomputable def priority (g : Game) : List Action :=
   ((InteractionManaMenu.menu (pool g) (seat g).board.val ++ InteractionGameOrder.casts g).filter
-    (SpellActionFilter.legal g)) ++ [.Pass,.Concede]
+    (SpellActionFilter.legal g)) ++
+    (seat g).board.val.flatMap (ActivatedOuter.sourceActions g (pool g) (InteractionTargetPool.targets g)) ++ [.Pass,.Concede]
 
 @[step] theorem priority_order (g : Game)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
     (unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q)
-    (ha : (seat g).board.length ≤ 40) (hac : ∀ p ∈ (seat g).board.val, p.card.val < 46)
-    (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 46) :
-    Game.priority_actions g ⦃ r => r.length ≤ 17423402 ∧ r.val = priority g ⦄ := by
+    (ha : (seat g).board.length ≤ 40) (hac : ∀ p ∈ (seat g).board.val, p.card.val < 52)
+    (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 52) :
+    Game.priority_actions g ⦃ r => r.length ≤ 417423402 ∧ r.val = priority g ⦄ := by
   unfold Game.priority_actions
   step with InteractionManaMenu.game_catalog_refines g
     (by simpa only [InteractionInventory.actor_seat] using ha)
@@ -89,20 +91,22 @@ noncomputable def priority (g : Game) : List Action :=
   step with actions_order g mana hb hc unique hh hhand (by scalar_tac)
     (fun a ha => SpellMenuSafety.mana g _ _ a (by simpa only [order] using ha))
     as ⟨casts,hbound,hcasts⟩
+  step with ActivatedOuter.game_refines g casts hb hc ⟨hb,hc,unique⟩ (by scalar_tac)
+    as ⟨activated,hactivatedBound,hactivated⟩
   step as ⟨passed,hpassed⟩
-  have pb : passed.length ≤ 17423401 := by
-    change passed.val.length ≤ 17423401
+  have pb : passed.length ≤ 417423401 := by
+    change passed.val.length ≤ 417423401
     rw [hpassed,List.length_append,List.length_singleton]
-    change casts.val.length + 1 ≤ 17423401
-    simp only [alloc.vec.Vec.length] at hbound mb hh
+    change activated.val.length + 1 ≤ 417423401
+    simp only [alloc.vec.Vec.length] at hbound mb hh hactivatedBound
     omega
   step as ⟨result,hresult⟩
   refine ⟨?_,?_⟩
-  · change result.val.length ≤ 17423402
+  · change result.val.length ≤ 417423402
     rw [hresult,List.length_append,List.length_singleton]
-    change passed.val.length + 1 ≤ 17423402
+    change passed.val.length + 1 ≤ 417423402
     exact Nat.add_le_add_right pb 1
-  · simp [priority,hresult,hpassed,hcasts,order,List.append_assoc]
+  · simp [priority,hresult,hpassed,hactivated,hcasts,order,List.append_assoc]
 
 #print axioms priority_order
 #print axioms actions_order

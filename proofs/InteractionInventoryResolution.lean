@@ -57,7 +57,7 @@ theorem effects_conserve (g r : Game) (targets : Targets) (first second : U16)
     seat inventory even when several creatures die simultaneously. -/
 @[step] theorem removal_conserves (s : Seat) (dt : Array Bool 80#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52)
     (hi : ∀ p ∈ s.board.val, p.id.val < 80)
     (ht : ∀ p ∈ s.board.val,
       (Mana.facts p.card).toughness.val ≤ 32767 ∧
@@ -90,7 +90,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
   all_goals exact moved
 
 @[step] theorem creature_resolution_preserves (decks : Player → cards.Deck) (g : Game)
-    (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hstack : g.stack.val = rest.val ++ [spell])
     (hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second)
     (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program)
@@ -102,7 +102,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max := by omega
-  have checked := InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hprogram hb hi
+  have checked := InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb hi
   apply WP.spec_mono checked
   intro r hr
   obtain ⟨board, next, hn, hboard, he⟩ := hr

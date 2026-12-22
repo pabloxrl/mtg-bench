@@ -2,9 +2,10 @@
 
 The shared Rust instruction interpreter handles the selected instant/sorcery
 programs. Definitions remain immutable; each permanent holds its temporary
-changes separately. The reviewed registry contains 46 definitions and eleven
-fixed forty-card constructors, including the internal `stack_internal` and
-`spells_internal` fixtures. Neither internal fixture is a public CLI deck.
+changes separately. GH-35 introduced 46 definitions and eleven fixed forty-card constructors.
+GH-36 extends the registry to 52 definitions and twelve constructors, including
+`stack_internal`, `spells_internal` and `activated_internal`. Internal fixtures
+are not public CLI decks.
 
 | Shared instruction | Selected definitions and parameters |
 | --- | --- |
@@ -41,8 +42,9 @@ not approximated.
 
 `SpellTargets`, `SpellDraw`, `SpellDestroy`, `SpellModify`, `SpellInstruction` and
 `SpellProgram` refine genuine extracted runtime functions. `SpellProgramInvariant`
-and `SpellProgramFrame` connect the resolver to initialized and preserved game
-conditions. `SpellResourceHistory` derives effective combat bounds from the retained spell
+and `SpellProgramFrame` retain explicit ordinary-spell component conditions.
+The initialized mixed-stack path uses `ActivatedResolveEffect` and the preserved
+physical/resource domains described in [activated refinement](proof-activated.md). `SpellResourceHistory` derives effective combat bounds from the retained spell
 inventory and actual temporary fields after every initialized typed history. `ManaColorResources` and `ManaColorOrder` retain per-color
 source budgets for the mixed-color fixture; same-color offered-source witnesses
 support the source-choice histories. Original monochrome guarantees remain

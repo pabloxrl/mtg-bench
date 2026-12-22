@@ -63,6 +63,7 @@ def finish (g : Game) : Game :=
 /-- Exact composition of the extracted spell resolver. Effect, lethal-removal
     and combat-pruning contracts are explicit premises, not reachability claims. -/
 theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U16)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (he : effects g spell.targets first second = .ok after)
@@ -80,6 +81,7 @@ theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U1
         Game.surviving_combat {after with seats := both} = .ok pruned) :
     Game.resolve_spell g spell ⦃ r => r = finish pruned ⦄ := by
   unfold Game.resolve_spell
+  simp only [ordinary]
   rw [player_index_exact, InteractionCasting.catalog_facts spell.card (by omega)]
   simp only [bind_ok, hab]
   rw [instructions g spell first second]

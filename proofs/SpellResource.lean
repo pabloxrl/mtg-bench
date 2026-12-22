@@ -35,9 +35,9 @@ theorem board_nonlands (decks : Player → cards.Deck) (g : Game)
     Function.comp_def] at bound
   omega
 
-theorem catalog_base_power (card : cards.Card) (hc : card.val < 46) :
+theorem catalog_base_power (card : cards.Card) (hc : card.val < 52) :
     (Mana.facts card).power.val = TwoDeck.power card.val := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
         f.power.val = TwoDeck.power i.val := by
     intro i f hf

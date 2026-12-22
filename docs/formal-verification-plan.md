@@ -60,6 +60,9 @@ The foundation task must turn this inventory into a machine-readable registry li
 | Typed spell program composition | `resolve_program` | Ordered shared instructions, immutable definitions, state-based actions after execution, simultaneous outcomes and preserved whole-game conditions |
 | Typed spell action filtering | `program_action_legal`, `filter_spell_actions` | Actual offered actions respect typed filters; filtering preserves exact order, complete legal choices and rejection atomicity |
 | Typed spell payment menu loop | `add_card_casts` spell loop | Complete ordered paid/targeted spell menu with actual explicit colored/generic pool payment and timing conditions |
+| Typed activated costs and restrictions | typed preparation, validity, source restrictions | Pay costs before effects; tap/sickness/haste, affordability and immediate mana production |
+| Activated source menus and payment choices | source lookup, targets, explicit mana payments | Complete reusable activation menus with atomic rejection and timing restrictions |
+| Captured ability and mixed stack resolution | typed captured payload and mixed resolver | LIFO priority/response behavior; source independence; frozen targets rechecked at resolution |
 
 Card identity is conserved as a multiset even when identical copies are represented by one card enum; permanent IDs must remain unique. Validity must include combat references, assignment lengths, phase-specific action preconditions, mulligan bookkeeping and outcome consistency, not only the current runtime `check_invariants` checks.
 

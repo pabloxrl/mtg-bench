@@ -1,4 +1,5 @@
 import InteractionResourceResolution
+import ActivatedStackTyping
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionResourceBoundary
@@ -52,10 +53,11 @@ theorem waiting (g : Game) (p : Player) :
       priority := {g.priority with holder := InteractionPriority.other g.actor,passed := true}} p = Projection g p := rfl
 
 /-- Pools and tapped sources survive a pass that resolves the top object. -/
-theorem resolving {decks g r} (h : DeploymentInvariant.Inv decks g)
-    (effect : InteractionPassEffect.Resolved g r) (p : Player) :
+theorem resolving {decks g r} (h : ActivatedInvariant.Domain decks g)
+    (typing : ActivatedStackTyping.Valid g)
+    (effect : ActivatedPassEffect.Resolved g r) (p : Player) :
     Projection r p = Projection g p := by
-  have resources := InteractionResourceResolution.resolved h effect
+  have resources := InteractionResourceResolution.resolved h typing effect
   have board := resources.1 p
   unfold Projection boardAt InteractionResources.pool
   rw [board.1,board.2,resources.2]

@@ -13,10 +13,10 @@ def Selected : spells.Instruction → Prop
   | .Modify .First change => change.grant.vigilance = false ∧ change.grant.haste = false
   | _ => False
 
-theorem selected (card : cards.Card) (hc : card.val < 46) (program : spells.Program)
+theorem selected (card : cards.Card) (hc : card.val < 52) (program : spells.Program)
     (ability : (Mana.facts card).ability = .Spell program) :
     program.second = none ∧ Selected program.first := by
-  have all : ∀ i : Fin 46, ∀ program,
+  have all : ∀ i : Fin 52, ∀ program,
       (cards.CATALOG.val[i.val]!).ability = .Spell program →
         program.second = none ∧ Selected program.first := by
     intro i p
@@ -145,7 +145,7 @@ theorem instruction (g r : Game) (spell : StackSpell) (instruction : spells.Inst
           (by simpa only [chosen] using effect) supported.1 supported.2
 
 theorem executed (g r : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (hc : spell.card.val < 46)
+    (first second failed : Bool) (hc : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (h : SpellProgram.Executed g r spell program first second failed) : Facts g r spell.controller failed := by
   have selected := selected spell.card hc program ability

@@ -235,7 +235,7 @@ theorem land_deployed {g i after} (h : DeploymentAPI.Effect g i true [] after)
 /-- Casting pays the pool and announces a stack object; no land is tapped
     and no permanent enters until resolution. -/
 theorem cast_deployed {g i payment targets after}
-    (h : InteractionActionEffect.Cast g i payment targets after) : Counts g after := by
+    (h : ActivatedPriorityEffect.Cast g i payment targets after) : Counts g after := by
   intro p
   rw [(InteractionResources.cast_resources h).1 p]
   exact ⟨rfl,rfl⟩
@@ -245,7 +245,7 @@ def Projection (g : Game) (p : Player) : ManaTrace.Resources :=
 
 /-- Actual casts spend the explicitly selected payment from floating mana. -/
 theorem cast_trace {g i payment targets after}
-    (h : InteractionActionEffect.Cast g i payment targets after) (p : Player) :
+    (h : ActivatedPriorityEffect.Cast g i payment targets after) (p : Player) :
     ManaTrace.Expanded (Projection g p)
       (if p = g.actor then [.spend (InteractionResources.total (InteractionMana.amounts payment) 6)] else [])
       (Projection after p) := by
@@ -298,24 +298,28 @@ theorem land_step {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player
   rw [actual,WP.spec_ok] at timing
   have sorcery := (timing accepted).1
   obtain ⟨live,owner,actions,menu,member⟩ := step.1.1.mp accepted
-  have domain := DeploymentInvariant.domain h.state.toInv sorcery.2.1 sorcery.2.2.1 live
-  obtain ⟨offered,legal,ordered⟩ := InterfaceClone.returns (DeploymentAPI.domain_menu g domain)
-  have specified := InterfaceMenu.total h.state.toInv
+  have core := (h live).state.live.combat.turn.state.core
+  have priority : InteractionInvariant.HasPriority g := InteractionTiming.choice_priority (by trivial) menu member
+  obtain ⟨offered,legal,ordered⟩ := InterfaceClone.returns (SpellLegalMenu.from_physical_inventory
+    (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+  have specified := ActivatedGlobalMenu.total decks g h
   rw [legal,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
-  have in_menu : Action.PlayLand i ∈ DeploymentMenus.menu g := by rw [← ordered,← same]; exact member
-  obtain ⟨_,card,lookup,land,unused⟩ := (DeploymentMenus.play_mem g i
-    (by simpa [DeploymentAPI.seat_at] using domain.hand_bound) (DeploymentAPI.domain_membership g domain)).mp in_menu
+  have in_menu : Action.PlayLand i ∈ SpellLegalMenu.menu g := by rw [← ordered.2,← same]; exact member
+  have total := ActivatedInventory.seat_total (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor
+  rw [InteractionInventory.actor_seat] at total
+  obtain ⟨_,_,card,lookup,land⟩ := SpellLandSelection.selected g i (by omega)
+    (by simpa [SpellLegalMenu.menu,sorcery.2.2.1] using in_menu)
   have selected : (DeploymentAPI.seat g).hand.val[i.val]! = card := by
     apply List.getElem!_of_getElem?
-    simpa [DeploymentAPI.seat_at] using lookup
-  have supported : card.val < 46 := domain.hand_cards card (List.mem_of_getElem? lookup)
-  have is_land : card.val = 0 ∨ card.val = 7 ∨ card.val = 19 ∨ card.val = 37 := by
-    have finite : ∃ n : Fin 46, card = Usize.ofNat n.val (by scalar_tac) := by
-      exact ⟨⟨card.val,supported⟩,by scalar_tac⟩
-    obtain ⟨n,equal⟩ := finite
-    rw [equal] at land ⊢
-    fin_cases n <;> simp_all [InteractionLandMenu.land,Mana.facts,Mana.catalog,cards.CATALOG]
+    simpa only [DeploymentAPI.activation_seat] using lookup
+  have supported : card.val < 52 := by
+    apply ActivatedInventory.supported (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor card
+    simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
+    apply Or.inl; apply Or.inl; apply Or.inl; apply Or.inl
+    simpa only [InteractionInventory.actor_seat] using List.mem_of_getElem? lookup
+  have is_land : card.val = 0 ∨ card.val = 7 ∨ card.val = 19 ∨ card.val = 37 :=
+    (InteractionLandMenu.land_iff card supported).mp land
   have effect : DeploymentAPI.Effect g i true [] r.2 := step.1.2.2 accepted
   have counts := land_deployed effect (by simpa only [selected] using is_land) p
   have mana : InteractionResources.pool r.2 p = InteractionResources.pool g p := by
@@ -331,15 +335,15 @@ theorem land_step {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player
     exact .nil _
 
 /-- Tapping an eligible attacker never spends a land resource. -/
-theorem attacked {decks g id after} (h : CombatInvariant.Inv decks g)
+theorem attacked {decks g id after} (h : ActivatedInvariant.Domain decks g)
     (hm : Action.Attack id ∈ CombatAPI.attackMenu g)
     (he : Composition.Effect g (.Attack id) after) : Counts g after := by
   have hm' : Action.Attack id ∈ CombatMenus.attacks g.combat.val (DeploymentAPI.seat g).board.val := by
     simpa [CombatAPI.attackMenu] using hm
   obtain ⟨a,ham,haid,hal,hat,has⟩ := (CombatMenus.attack_mem _ _ _).mp hm'
   obtain ⟨n,q,board,combat,hn,hnq,hqid,hboard,hcombat,rfl⟩ := he
-  have hqa : q = a := CombatInvariant.board_id_unique h g.actor q a
-    (by simpa using List.mem_of_getElem? hnq) (by simpa using ham) (hqid.trans haid.symm)
+  have hqa : q = a := InteractionIdentity.board_unique g h.structural.identities g.actor q
+    (by simpa only [DeploymentAPI.seat_at] using List.mem_of_getElem? hnq) a (by simpa only [DeploymentAPI.seat_at] using ham) (hqid.trans haid.symm)
   have hf : available {q with tapped := !(SpellCharacteristics.grants (Keywords.characteristics q.card.val) q.temporary.grants).vigilance} = available q := by
     subst q
     have hl : (a.card.val == 0 || a.card.val == 7 || a.card.val == 19 || a.card.val == 37) = false := by

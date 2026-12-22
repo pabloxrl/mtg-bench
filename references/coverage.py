@@ -21,7 +21,33 @@ def coverage(scenario):
     states = scenario['checkpoints']
     for index, action in enumerate(scenario['actions']):
         before, after = states[index:index+2]
-        if scenario.get('version') == 2:
+        if scenario.get('version', 1) >= 2:
+            if action['kind'] == 'Activate':
+                operation = _OPERATIONS[scenario['cards'][action['card']]]
+                source = next(c for c in before['boards'][action['player']] if c['id'] == action['card'])
+                if action.get('expect') == 'rejected':
+                    if before != after:
+                        raise ValueError('Rejected activation changed a checkpoint')
+                    if operation.startswith('activate:tap|') and source['summoning_sick']:
+                        seen.add('activation-sickness-rejection')
+                    elif operation.startswith('activate:tap|') and source['tapped']:
+                        seen.add('activation-tapped-rejection')
+                    elif operation.startswith('activate:none|') and not any(action['payment']):
+                        seen.add('activation-payment-rejection')
+                else:
+                    seen.add('activated-' + scenario['cards'][action['card']])
+                    if operation.split('|')[-1].startswith('mana:'):
+                        if before['stack'] == after['stack'] and before['actor'] == after['actor']:
+                            seen.add('creature-mana-immediate')
+                    else:
+                        seen.add('ability-announcement')
+                        if before['stack']:
+                            seen.add('ability-response')
+                        new = next(c for c in after['boards'][action['player']] if c['id'] == action['card'])
+                        if new['tapped'] and not source['tapped']:
+                            seen.add('ability-tap-cost-before-effect')
+                        if sum(before['mana'][action['player']]) > sum(after['mana'][action['player']]):
+                            seen.add('ability-mana-cost-before-effect')
             if action['kind'] == 'ActivateMana':
                 seen.add('explicit-mana-activation')
             if action['kind'] in ('CastPaid', 'CastTargeted') and action.get('expect') != 'rejected':
@@ -34,6 +60,10 @@ def coverage(scenario):
                 seen.add('lifo-resolution')
                 resolved = before['stack'][-1]
                 operation = _OPERATIONS[scenario['cards'][resolved['card']]]
+                if resolved.get('ability'):
+                    if not any(resolved['card'] in z['board'] for z in before['zones']):
+                        seen.add('ability-source-independent')
+                    operation = operation.split('|')[-1]
                 targets = resolved['targets']
                 live = {c['id'] for board in before['boards'] for c in board}
                 prior = {c['id']: c for board in before['boards'] for c in board}
@@ -158,7 +188,8 @@ def coverage(scenario):
         if action.get('expect') == 'rejected':
             seen.add({'PlayLand': 'land-limit-rejection', 'Cast': 'unaffordable-cast-rejection', 'CastPaid': 'unaffordable-cast-rejection',
                       'CastTargeted': 'unaffordable-cast-rejection',
-                      'Attack': 'sick-attack-rejection', 'Block': 'flying-block-rejection'}[action['kind']])
+                      'Attack': 'sick-attack-rejection', 'Block': 'flying-block-rejection',
+                      'Activate': 'activation-rejection', 'ActivateMana': 'mana-activation-rejection'}[action['kind']])
         if action['kind'] == 'Discard':
             seen.add('cleanup-discard')
         if any(len(c['blockers']) > 1 for c in before['combat']):

@@ -10,17 +10,17 @@ open Mana
     (ha : actor.val < 2) (id : U8)
     (hb : (seats.val[actor.val]'(by scalar_tac)).board.length ≤ 40)
     (hm : ∃ p ∈ (seats.val[actor.val]'(by scalar_tac)).board.val, p.id = id) :
-    Game.apply_loop3 seats actor id 0#usize ⦃ r =>
+    Game.apply_loop4 seats actor id 0#usize ⦃ r =>
       r.val < (seats.val[actor.val]'(by scalar_tac)).board.val.length ∧
       ((seats.val[actor.val]'(by scalar_tac)).board.val[r.val]?).map Permanent.id = some id ⦄ := by
   obtain ⟨p, hp, hid⟩ := hm
   obtain ⟨n, hn, he⟩ := List.getElem_of_mem hp
-  unfold Game.apply_loop3
+  unfold Game.apply_loop4
   apply loop.spec_decr_nat
     (fun i => (seats.val[actor.val]'(by scalar_tac)).board.val.length - i.val)
     (fun i => i.val ≤ n)
   · intro i hi
-    unfold Game.apply_loop3.body
+    unfold Game.apply_loop4.body
     step as ⟨seat, hs⟩
     have hidx : i.val < seat.board.val.length := by simp only [hs]; omega
     step as ⟨q, hq⟩

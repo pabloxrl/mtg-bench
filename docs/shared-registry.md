@@ -168,3 +168,19 @@ newly selected temporary changes. The research bridge labels both internal
 recipes' exclusive definitions `supported_internal_fixture`; CLI parsing still
 rejects their names. Exact source records, per-card gameplay hashes, the registry
 fingerprint and replay identity bind the expanded definitions.
+
+## Reusable activated fixture (GH-36)
+
+The approved overlay now contains 52 definitions and twelve forty-card recipes.
+`activated_internal` contains eight Forest, eight Island, eight Mountain, four
+Llanowar Elves, four Elvish Mystic, and two each Prodigal Sorcerer, Prodigal
+Pyromancer, Archivist and Azure Mage. It is an internal test/reference recipe,
+not a CLI deck name. All earlier recipes retain their order.
+
+Definitions encode typed tap and fixed mana costs, priority/sorcery timing,
+zero/one-target programs and immediate mana production. The reviewed selected
+pool uses priority timing. The compiler validates exact reviewed Oracle forms;
+unknown, sacrifice, life, discard and variable costs fail closed. Runtime
+transitions dispatch by typed operations, never these card names. See
+[activated refinement](proof-activated.md) for source independence, cost/effect
+separation, initialized resource conditions and release evidence boundaries.

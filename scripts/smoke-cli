@@ -172,3 +172,10 @@ picked = run('play', '1', input='strike\nvenom\n')
 assert picked.returncode == 0 and ' 1 strike venom' in picked.stdout
 assert 'Brawn' in run('decks', 'venom').stdout
 print('Advanced fixture picker, two-step display, complete replays and old-revision rejection passed')
+
+# Complete v3 recording captured from integrated GH-35 revision 3408707.
+priority_legacy = root / 'tests/fixtures/priority-v3-replay.txt'
+priority_replayed = run('replay', str(priority_legacy))
+priority_count = sum(line.startswith('CHOICE ') for line in priority_legacy.read_text().splitlines())
+assert priority_replayed.returncode == 0, priority_replayed.stderr
+assert priority_replayed.stdout == f'Replayed {priority_count} actions; outcome Some(Outcome {{ winner: Some(Two), reason: Life }}); finished\n'

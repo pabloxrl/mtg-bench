@@ -118,7 +118,7 @@ theorem domain {decks g} (h : Inv decks g)
   have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
     intro p
     simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
-  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 46 := by
+  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
   refine ⟨hp,point,ho,holder,?_,?_,?_,?_,?_,?_,?_,?_⟩
@@ -163,7 +163,7 @@ theorem sorcery_owner {decks g} (h : Inv decks g)
 theorem preserves {decks g} (h : Inv decks g) (d : Domain g)
     (i : Usize) (land : Bool) (ids : List Nat) (g' : Game)
     (ha : g.actor = g.active) (empty : g.stack.val = [])
-    (hi : i.val < (seat g).hand.length) (card : (seat g).hand.val[i.val]!.val < 46)
+    (hi : i.val < (seat g).hand.length) (card : (seat g).hand.val[i.val]!.val < 52)
     (land_card : TwoDeck.land (seat g).hand.val[i.val]!.val)
     (he : Effect g i land ids g') : Inv decks g' := by
   have hab := abstract_effect g i land ids g' ha hi he
@@ -223,7 +223,7 @@ theorem abstract_cast (g : Game) (i : Usize) (payment : interaction.ManaPool)
         OpeningRound.get, actorFin, actorIndex, hp, Array.set_val_eq, hh,
         DeploymentCastState.castSeat, List.eraseIdx_map, InteractionMana.amounts]
 
-theorem eligible_nonland (c : cards.Card) (timing : Bool) (hc : c.val < 46)
+theorem eligible_nonland (c : cards.Card) (timing : Bool) (hc : c.val < 52)
     (he : InteractionCastTiming.eligible c timing = true) : ¬TwoDeck.land c.val := by
   intro hl
   have land := (InteractionLandMenu.land_iff c hc).mpr hl
@@ -236,7 +236,7 @@ theorem cast_preserves {decks g} (h : Inv decks g) (d : Domain g)
     (eligible : InteractionCastTiming.eligible (seat g).hand.val[i.val]! (InteractionGameCastMenu.sorcery g) = true)
     (he : CastEffect g i payment targets r) : Inv decks r := by
   obtain ⟨next,frame⟩ := abstract_cast g i payment targets r he
-  have card : (seat g).hand.val[i.val]!.val < 46 :=
+  have card : (seat g).hand.val[i.val]!.val < 52 :=
     d.hand_cards _ (by simpa [hi] using List.getElem_mem hi)
   have nonland := eligible_nonland _ _ card eligible
   constructor
@@ -271,7 +271,7 @@ theorem priority_cast_preserves {decks g} (h : Inv decks g)
     (eligible : InteractionCastTiming.eligible (seat g).hand.val[i.val]! (InteractionGameCastMenu.sorcery g) = true)
     (he : CastEffect g i payment targets r) : Inv decks r := by
   obtain ⟨next,frame⟩ := abstract_cast g i payment targets r he
-  have card : (seat g).hand.val[i.val]!.val < 46 := by
+  have card : (seat g).hand.val[i.val]!.val < 52 := by
     apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
     exact List.mem_map.mpr ⟨_, by simpa [hi] using List.getElem_mem hi, rfl⟩
   have nonland := eligible_nonland _ _ card eligible
@@ -326,20 +326,20 @@ theorem targeted_valid {decks g} (h : Inv decks g)
   exact ⟨ok, cast_preserves h d i payment targets r (by simpa using hi) (by simpa using eligible) he, he⟩
 
 /-- The legacy scalar-mana abstraction is confined to the original monochrome
-    decks. The mixed-color spell fixture uses explicit pool/payment semantics. -/
-def Monochrome (deck : cards.Deck) : Prop := deck ≠ .SpellFixture
+    decks. Mixed-color fixtures use explicit pool/payment semantics. -/
+def Monochrome (deck : cards.Deck) : Prop := deck ≠ .SpellFixture ∧ deck ≠ .ActivatedFixture
 
 set_option maxHeartbeats 3000000 in
 theorem deck_color (white : mtg_engine.cards.Deck) (mono : Monochrome white)
     (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
     (Mana.facts c).color = TwoDeck.deckColor white := by
   have hbound := DeploymentState.deck_supported white c.val hc
-  have hfinite : ∀ deck : cards.Deck, Monochrome deck → ∀ i : Fin 46,
+  have hfinite : ∀ deck : cards.Deck, Monochrome deck → ∀ i : Fin 52,
       i.val ∈ TwoDeck.deck deck → ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
         f.color = TwoDeck.deckColor deck := by
     intro deck mono i member f facts
-    cases deck <;> try contradiction
+    cases deck <;> simp only [Monochrome,ne_eq,not_true_eq_false,false_and,and_false] at mono <;> try contradiction
     all_goals fin_cases i <;>
       simp [TwoDeck.deck,TwoDeck.deckColor,cards.Card.facts,cards.CATALOG,Array.index_usize] at member facts ⊢
     all_goals subst f; decide +kernel
@@ -369,7 +369,7 @@ theorem choices_valid {decks g} (h : Inv decks g)
     Game.legacy_payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
       (TwoDeck.deckColor (decks (TwoDeck.player g.active))) r ⦄ := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  have card : c.val < 46 := DeploymentState.hand_supported sv
+  have card : c.val < 52 := DeploymentState.hand_supported sv
     (List.mem_map.mpr ⟨c, by simpa using hc, rfl⟩)
   apply ManaChoices.payment_choice_refines g c card
   · simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1

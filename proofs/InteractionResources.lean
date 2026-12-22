@@ -76,7 +76,7 @@ theorem activation_pool {g id r} (h : InteractionManaInvariant.Effect g id r) :
 /-- Casting removes exactly the announced payment from the actor's existing
 pool. It leaves every board unchanged and retains the other player's pool. -/
 theorem cast_resources {g i payment targets r}
-    (h : InteractionActionEffect.Cast g i payment targets r) :
+    (h : ActivatedPriorityEffect.Cast g i payment targets r) :
     (∀ p, (TurnCleanup.seatAt r p).board = (TurnCleanup.seatAt g p).board) ∧
     (∀ p, p ≠ g.actor → pool r p = pool g p) ∧
     total (pool r g.actor) 6 + total (InteractionMana.amounts payment) 6 = total (pool g g.actor) 6 ∧
@@ -108,7 +108,7 @@ in the independent stack effect. -/
 @[step] theorem paid {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player)
     (i : Usize) (payment : interaction.ManaPool) :
     Game.apply g actor (.CastPaid i payment) ⦃ r => r.1 = .Ok () →
-      InteractionActionEffect.Cast g i payment .None r.2 ∧
+      ActivatedPriorityEffect.Cast g i payment .None r.2 ∧
       total (pool r.2 g.actor) 6 + total (InteractionMana.amounts payment) 6 = total (pool g g.actor) 6 ⦄ := by
   apply WP.spec_mono (Composition.step_refines h actor (.CastPaid i payment))
   intro r step accepted
@@ -118,7 +118,7 @@ in the independent stack effect. -/
 @[step] theorem targeted {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player)
     (i : Usize) (payment : interaction.ManaPool) (targets : Targets) :
     Game.apply g actor (.CastTargeted i payment targets) ⦃ r => r.1 = .Ok () →
-      InteractionActionEffect.Cast g i payment targets r.2 ∧
+      ActivatedPriorityEffect.Cast g i payment targets r.2 ∧
       total (pool r.2 g.actor) 6 + total (InteractionMana.amounts payment) 6 = total (pool g g.actor) 6 ⦄ := by
   apply WP.spec_mono (Composition.step_refines h actor (.CastTargeted i payment targets))
   intro r step accepted

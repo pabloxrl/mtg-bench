@@ -120,5 +120,25 @@ class RegistryCompiler(unittest.TestCase):
                 self.source['cards'][1]['gameplay'] = original
 
 
+    def test_activation_overlay_rejects_extra_rules_and_changed_costs(self):
+        for text in ['{T}: Add {G}.\nWhen this creature dies, draw a card.',
+                     '{T}, Sacrifice this creature: Add {G}.',
+                     '{T}: Add {G}{G}.', '{1}, {T}: Add {G}.']:
+            with self.subTest(text=text):
+                game = self.source['cards'][46]['gameplay']
+                game['oracle_text'] = text
+                revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+                    separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+                self.source['cards'][46]['card_version'] = revision
+                self.review['cards'][46]['card_revision'] = revision
+                self.rejected()
+
+    def test_activation_fixture_is_exactly_forty_cards(self):
+        recipe = self.review['decks']['activated_internal']
+        self.assertEqual(sum(row['count'] for row in recipe), 40)
+        recipe[-1]['count'] += 1
+        self.rejected()
+
+
 if __name__ == '__main__':
     unittest.main()

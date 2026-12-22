@@ -435,9 +435,11 @@ impl crate::Game {
                     self.execute_instruction(spell, instruction, first, second) || failed_draw;
             }
         }
-        self.seats[spell.controller.index()]
-            .graveyard
-            .push(spell.card);
+        if spell.ability.is_none() {
+            self.seats[spell.controller.index()]
+                .graveyard
+                .push(spell.card);
+        }
         self.seats[0].remove_lethal(&[false; 80]);
         self.seats[1].remove_lethal(&[false; 80]);
         self.surviving_combat();

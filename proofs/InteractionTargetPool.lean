@@ -26,7 +26,7 @@ theorem creatures_step (board : List Permanent) (i : Nat) (hi : i < board.length
 
 @[step] theorem append_refines (board : Slice Permanent) (targets : alloc.vec.Vec Target)
     (hb : board.length ≤ 40) (ht : targets.length + board.length < Usize.max)
-    (hc : ∀ p ∈ board.val, p.card.val < 46) :
+    (hc : ∀ p ∈ board.val, p.card.val < 52) :
     append_creature_targets board targets ⦃ r => r.val = targets.val ++ creatures board.val ⦄ := by
   unfold append_creature_targets append_creature_targets_loop
   apply loop.spec_decr_nat
@@ -70,7 +70,7 @@ def targets (g : Game) : List Target :=
 
 @[step] theorem game_catalog_refines (g : Game)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46) :
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52) :
     Game.damage_targets g ⦃ r => r.val = targets g ⦄ := by
   unfold Game.damage_targets
   step as ⟨r0, hr0⟩
@@ -133,7 +133,7 @@ theorem creature_member (board : List Permanent) (target : Target) :
     menu. Global object identity prevents a different permanent from masking it. -/
 @[step] theorem offered_creature_legal (g : Game) (p : Permanent)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : p.card.val < 46)
+    (hc : p.card.val < 52)
     (hp : p ∈ g.seats[0].board.val ++ g.seats[1].board.val)
     (hu : ∀ p ∈ g.seats[0].board.val ++ g.seats[1].board.val,
       ∀ q ∈ g.seats[0].board.val ++ g.seats[1].board.val, p.id = q.id → p = q)
@@ -172,7 +172,7 @@ theorem creature_member (board : List Permanent) (target : Target) :
 
 @[step] theorem offered_target_legal (g : Game) (target : Target)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
     (hu : ∀ p ∈ g.seats[0].board.val ++ g.seats[1].board.val,
       ∀ q ∈ g.seats[0].board.val ++ g.seats[1].board.val, p.id = q.id → p = q)
     (hm : target ∈ targets g) :

@@ -1,11 +1,10 @@
+import InteractionEndCombatSpec
 import AdvancedTransitionInvariant
 import InteractionEndCombat
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionResumeCombat
 open AdvancedResolve AdvancedClock AdvancedCombatData
-
-def closed (g : Game) : Game := {g with priority_point := none}
 
 theorem domain {decks g} (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase = .Damage) (point : g.priority_point = some .AfterFirstDamage) :

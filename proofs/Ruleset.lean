@@ -27,9 +27,18 @@ theorem checked (seed : U64) (decks : Array cards.Deck 2#usize)
       (∀ p a, Game.apply r.1 p a ⦃ next => Composition.Step r.1 p a next.1 next.2 ∧
         InterfaceSafety.Domain (OpeningRound.get decks) next.2 ⦄) ∧
       (Game.check_invariants r.1 ⦃ result => result = .Ok () ⦄) ⦄ := by
-  apply WP.spec_mono (Composition.initialized_observation seed decks past viewer)
-  rintro r ⟨history,domain,observation⟩
-  exact ⟨history,domain,observation,InterfaceMenu.total domain.state.toInv,
-    Composition.step_refines domain,Diagnostics.game_checked domain⟩
+  step with WP.spec_and (Composition.initial_refines seed decks)
+    (WP.spec_and (ActivatedInvariant.initialized seed decks)
+      (WP.spec_and (ActivatedHealthyHistory.initialized_health seed decks) (ActivatedDiagnosticHistory.initialized_health seed decks)))
+    as ⟨initial,initialSpec,domain,physical,healthy,bounds⟩
+  step with WP.spec_and (Composition.history_refines domain past)
+    (WP.spec_and (ActivatedCoreHistory.history (OpeningRound.get decks) initial domain physical past)
+      (WP.spec_and (ActivatedHealthyHistory.history (OpeningRound.get decks) initial domain healthy past)
+        (ActivatedDiagnosticHistory.history (OpeningRound.get decks) initial domain bounds past)))
+    as ⟨g,history,domain,_,physical,_,healthy,_,bounds⟩
+  step with Composition.observation_refines domain viewer as ⟨observation,specified⟩
+  exact ⟨⟨initial,initialSpec,history⟩,domain,specified,ActivatedGlobalMenu.total _ _ domain,
+    Composition.step_refines domain,Diagnostics.game_checked ⟨physical,healthy,bounds⟩⟩
 
+#print axioms checked
 end Ruleset

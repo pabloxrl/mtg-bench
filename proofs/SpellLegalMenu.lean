@@ -1,3 +1,4 @@
+import ActivatedInventory
 import SpellMainMenu
 import SpellDomain
 
@@ -13,12 +14,12 @@ noncomputable def menu (g : Game) : List Action :=
 @[step] theorem legal (g : Game) (live : g.outcome = none)
     (priority : InteractionInvariant.HasPriority g)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
     (unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q)
-    (ha : (seat g).board.length ≤ 40) (hac : ∀ p ∈ (seat g).board.val, p.card.val < 46)
-    (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 46) :
-    Game.legal_actions g ⦃ r => r.length ≤ 17423442 ∧ r.val = menu g ⦄ := by
+    (ha : (seat g).board.length ≤ 40) (hac : ∀ p ∈ (seat g).board.val, p.card.val < 52)
+    (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 52) :
+    Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = menu g ⦄ := by
   cases point : g.priority_point with
   | none =>
     have phase : g.phase = .Main1 ∨ g.phase = .Main2 := by
@@ -39,13 +40,13 @@ noncomputable def menu (g : Game) : List Action :=
 @[step] theorem from_inventory (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g) (fresh : InteractionIdentity.Fresh g)
     (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g) :
-    Game.legal_actions g ⦃ r => r.length ≤ 17423442 ∧ r.val = menu g ⦄ := by
+    Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = menu g ⦄ := by
   have boards : ∀ p, (TwoDeck.atPlayer g.seats (TwoDeck.player p)).board.length ≤ 40 := by
     intro p
     have count := InteractionInventory.seat_total decks g inventory p
     omega
   have supported : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val,
-      p.card.val < 46 := by
+      p.card.val < 52 := by
     intro player p hp
     apply InteractionInventory.supported decks g inventory player
     simp only [InteractionInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
@@ -54,7 +55,7 @@ noncomputable def menu (g : Game) : List Action :=
     intro i; fin_cases i
     · exact boards .One
     · exact boards .Two
-  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46 := by
+  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52 := by
     intro i; fin_cases i
     · exact supported .One
     · exact supported .Two
@@ -66,6 +67,37 @@ noncomputable def menu (g : Game) : List Action :=
   intro c hc
   apply InteractionInventory.supported decks g inventory g.actor
   simp [InteractionInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]
+
+@[step] theorem from_physical_inventory (decks : Player → cards.Deck) (g : Game)
+    (inventory : ActivatedInventory.Conserved decks g) (fresh : InteractionIdentity.Fresh g)
+    (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g) :
+    Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = menu g ⦄ := by
+  have boards : ∀ p, (TwoDeck.atPlayer g.seats (TwoDeck.player p)).board.length ≤ 40 := by
+    intro p
+    have count := ActivatedInventory.seat_total decks g inventory p
+    omega
+  have supported : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val,
+      p.card.val < 52 := by
+    intro player p hp
+    apply ActivatedInventory.supported decks g inventory player
+    simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
+    exact Or.inl (Or.inr ⟨p,hp,rfl⟩)
+  have hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40 := by
+    intro i; fin_cases i
+    · exact boards .One
+    · exact boards .Two
+  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52 := by
+    intro i; fin_cases i
+    · exact supported .One
+    · exact supported .Two
+  have count := ActivatedInventory.seat_total decks g inventory g.actor
+  rw [InteractionInventory.actor_seat] at count
+  apply legal g live priority hb hc (SpellDomain.unique g fresh)
+    (by simpa only [InteractionInventory.actor_seat] using boards g.actor)
+    (by simpa only [InteractionInventory.actor_seat] using supported g.actor) (by omega)
+  intro c hc
+  apply ActivatedInventory.supported decks g inventory g.actor
+  simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]
 
 #print axioms from_inventory
 #print axioms legal

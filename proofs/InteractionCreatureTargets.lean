@@ -82,7 +82,7 @@ def Effect (g : Game) (target : Target) (amount : U16) (r : Game) : Prop :=
     illegal-target no-op and player life truncation. -/
 @[step] theorem damage (g : Game) (target : Target) (amount : U16)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
-    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
     (hu : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q)
     (hadd : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
@@ -114,11 +114,11 @@ theorem seat_origin (before after : Seat) (id : U8) (amount : U16)
     next target; damage does not perform intervening lethal removal. -/
 theorem seat_preserves (before after : Seat) (id : U8) (amount : U16)
     (h : SeatEffect before after id amount)
-    (hc : ∀ p ∈ before.board.val, p.card.val < 46)
+    (hc : ∀ p ∈ before.board.val, p.card.val < 52)
     (hi : ∀ p ∈ before.board.val, p.id.val < 80)
     (hu : ∀ p ∈ before.board.val, ∀ q ∈ before.board.val, p.id = q.id → p = q) :
     after.board.length = before.board.length ∧
-      (∀ p ∈ after.board.val, p.card.val < 46) ∧
+      (∀ p ∈ after.board.val, p.card.val < 52) ∧
       (∀ p ∈ after.board.val, p.id.val < 80) ∧
       (∀ p ∈ after.board.val, ∀ q ∈ after.board.val, p.id = q.id → p = q) := by
   have length := congrArg List.length h.2.2.2.2

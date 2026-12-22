@@ -17,7 +17,7 @@ theorem eligible {g id r} (h : InteractionManaInvariant.Effect g id r) :
 IDs. Both are actual legal-source effects and preserve the complete comparison
 relation, including the exact resulting colored pools and priority state. -/
 theorem activation {decks g h ga hb left right}
-    (domain : DeploymentInvariant.Inv decks g) (e : State g h)
+    (domain : InterfaceSafety.Domain decks g) (e : State g h)
     (matching : ManaSourceTransport.SourceMatch g left h right)
     (a : InteractionManaInvariant.Effect g left ga)
     (b : InteractionManaInvariant.Effect h right hb) : State ga hb := by

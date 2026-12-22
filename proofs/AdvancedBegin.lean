@@ -28,7 +28,7 @@ theorem early_list_length (g : Game) (player : Player) (ids : List U8) :
     (hb : (board g (Foundation.other g.active)).length ≤ 40)
     (hu : ∀ p ∈ (board g (Foundation.other g.active)).val,
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
-    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 46) :
+    (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 52) :
     Game.begin_damage_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step start g.kept g.declarations
       g.mulligans g.bottom g.outcome ids 0#usize
@@ -111,7 +111,7 @@ theorem combat_list_length (g : Game) (cs : List Combat)
     (hb : ∀ p, (board g p).length ≤ 40)
     (hu : ∀ player, ∀ p ∈ (board g player).val,
       ∀ q ∈ (board g player).val, p.id = q.id → p = q)
-    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 46)
+    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 52)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.begin_damage_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
       g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step (alloc.vec.Vec.new U8) g.kept
@@ -183,7 +183,7 @@ theorem combat_list_length (g : Game) (cs : List Combat)
     (hb : ∀ p, (board g p).length ≤ 40)
     (hu : ∀ player, ∀ p ∈ (board g player).val,
       ∀ q ∈ (board g player).val, p.id = q.id → p = q)
-    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 46)
+    (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 52)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.begin_damage g ⦃ r =>
       r.early_participants.val = g.combat.val.flatMap (combatEarly g) ∧

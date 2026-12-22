@@ -126,8 +126,14 @@ theorem first_upkeep_skips_draw (g : Game) (h : g.turn = 1#u16) :
 
 @[simp] theorem clone_spell (spell : StackSpell) :
     StackSpell.Insts.CoreCloneClone.clone spell = .ok spell := by
-  simp [StackSpell.Insts.CoreCloneClone.clone, cards.Card.Insts.CoreCloneClone.clone,
-    Player.Insts.CoreCloneClone.clone, Targets.Insts.CoreCloneClone.clone]
+  rcases spell with ⟨ability, targets, card, controller⟩
+  cases ability <;>
+    simp [StackSpell.Insts.CoreCloneClone.clone, cards.Card.Insts.CoreCloneClone.clone,
+      Player.Insts.CoreCloneClone.clone, Targets.Insts.CoreCloneClone.clone,
+      core.option.Option.Insts.CoreCloneClone.clone, core.clone.CloneTuple2,
+      core.clone.CloneTuple2.clone, spells.Program.Insts.CoreCloneClone,
+      spells.Program.Insts.CoreCloneClone.clone, core.clone.CloneU8,
+      core.clone.impls.CloneU8.clone, lift]
 
 /-- Popping an empty runtime stack returns no object and leaves it unchanged. -/
 theorem stack_pop_empty (stack : alloc.vec.Vec StackSpell) (h : stack.val = []) :

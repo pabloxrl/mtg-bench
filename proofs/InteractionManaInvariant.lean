@@ -69,11 +69,11 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
 
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
-  have offered := source (menu _ member)
+  have offered := source (SpellMenuMembership.ordinary g (.ActivateMana id) (menu _ member) (by intros; simp))
   have bound : (InteractionActivation.seat g).board.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.1
-  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 46 := by
+  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 52 := by
     intro p hp
     apply ((h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.2 (TwoDeck.permanent p) ?_).1
     exact List.mem_map.mpr ⟨p,by simpa [activation_seat,seat_at] using hp,rfl⟩
@@ -112,11 +112,11 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
         priority := {g.priority with passed := false}} ⦄ := by
   have menu := InteractionCastInvariant.menu h.toInv live priority
   rw [actual,WP.spec_ok] at menu
-  have offered := source (menu _ member)
+  have offered := source (SpellMenuMembership.ordinary g (.ActivateMana id) (menu _ member) (by intros; simp))
   have bound : (InteractionActivation.seat g).board.length ≤ 40 := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.1
-  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 46 := by
+  have cards : ∀ p ∈ (InteractionActivation.seat g).board.val, p.card.val < 52 := by
     intro p hp
     apply ((h.valid.1 (TwoDeck.player g.actor)).2.2.2.2.2.2 (TwoDeck.permanent p) ?_).1
     exact List.mem_map.mpr ⟨p,by simpa [activation_seat,seat_at] using hp,rfl⟩

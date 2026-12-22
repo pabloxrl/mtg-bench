@@ -61,7 +61,7 @@ open AdvancedLedger AdvancedEvents AdvancedAccumulate in
     step-specific participation. The pure contribution arithmetic above is the
     ordinary single-step special case, not this runtime specification. -/
 @[step] theorem blockers_loop (g : Game) (h : AdvancedAccumulate.Domain g) (c : Combat) (a : Permanent)
-    (ha : a.card.val < 46) (hid : a.id.val < 80)
+    (ha : a.card.val < 52) (hid : a.id.val < 80)
     (hl : c.blockers.length ≤ 40) (he : c.assigned.length = c.blockers.length)
     (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 45000) :

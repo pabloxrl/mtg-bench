@@ -1,5 +1,6 @@
 import Composition
 import AdvancedAllocationZeros
+import InteractionDecisionPhase
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedAllocationLegality
@@ -97,22 +98,18 @@ theorem non_damage_zero_pure {decks s} (h : TwoDeck.Valid decks s)
   | block => have hz := (h19 c hc).2.2.2.2.2 hs; omega
   | damage => exact False.elim (hp hs)
 
-theorem non_damage {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase ≠ .Damage) : PlayerSafe g := by
+theorem non_damage {decks g} (h : ActivatedGlobal.Live decks g) (hp : g.phase ≠ .Damage) : PlayerSafe g := by
   apply zero
   intro c hc
-  have hpure : (TwoDeck.abstract g).phase ≠ .damage := by
-    cases hs : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
-  exact non_damage_zero_pure h.valid hpure (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
+  exact (h.zero (Or.inl hp) (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)).1
 
 abbrev ZeroFace := AdvancedAllocationZeros.ZeroFace
 
 def Invariant (g : Game) : Prop := PlayerSafe g ∧ (InteractionInvariant.HasPriority g → ZeroFace g)
 
-theorem non_damage_zero {decks g} (h : CombatInvariant.Inv decks g) (hp : g.phase ≠ .Damage) : ZeroFace g := by
+theorem non_damage_zero {decks g} (h : ActivatedGlobal.Live decks g) (hp : g.phase ≠ .Damage) : ZeroFace g := by
   intro c hc
-  have hpure : (TwoDeck.abstract g).phase ≠ .damage := by
-    cases hs : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
-  exact non_damage_zero_pure h.valid hpure (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
+  exact (h.zero (Or.inl hp) (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)).1
 
 abbrev Ordinary := AdvancedAllocationZeros.Ordinary
 
@@ -144,9 +141,13 @@ theorem point_mono (xs : alloc.vec.Vec U16) (k : Usize) (v : U16)
     simpa only [getElem!_def,hset,Option.getD_some] using hv
   · simp [List.getElem?_set,hj,Ne.symm hj]
 
-theorem effects {decks g a r actions} (h : CombatInvariant.Inv decks g) (hs : Invariant g)
+theorem effects {decks g a r actions} (h : ActivatedGlobal.Inv decks g) (hs : Invariant g)
     (hm : InterfaceMenu.Menu g actions) (ha : a ∈ actions)
     (he : Composition.Effect g a r) : Invariant r := by
+  have live : g.outcome = none := by
+    cases outcome : g.outcome with
+    | none => rfl
+    | some result => simp [InterfaceMenu.Menu,outcome] at hm; subst actions; simp at ha
   cases a with
   | Assign attacker blocker =>
     obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed h (a := .Assign attacker blocker) trivial hm ha
@@ -168,7 +169,7 @@ theorem effects {decks g a r actions} (h : CombatInvariant.Inv decks g) (hs : In
   | Concede =>
     rw [he]
     exact hs
-  | Keep | Mulligan | Bottom _ | PlayLand _ | CastPaid _ _ | CastTargeted _ _ _ | ActivateMana _ |
+  | Keep | Mulligan | Bottom _ | PlayLand _ | CastPaid _ _ | CastTargeted _ _ _ | ActivateMana _ | Activate _ _ _ |
       Pass | Attack _ | FinishAttacks | Block _ _ | FinishBlocks | Discard _ =>
     have before : ZeroFace g := by
       by_cases priority : InteractionInvariant.HasPriority g
@@ -177,7 +178,7 @@ theorem effects {decks g a r actions} (h : CombatInvariant.Inv decks g) (hs : In
           cases hp : g.priority_point with
           | none => rfl
           | some w => exact False.elim (priority (by simp [InteractionInvariant.HasPriority,hp]))
-        exact non_damage_zero h (fun phase => damage_not_ordinary hm phase point ha True.intro)
+        exact non_damage_zero (h live) (fun phase => damage_not_ordinary hm phase point ha True.intro)
     have after := AdvancedAllocationZeros.ordinary before (by trivial) he
     exact ⟨zero after,fun _ => after⟩
 
@@ -190,7 +191,7 @@ theorem step {decks g} (h : InterfaceSafety.Domain decks g) (hs : Invariant g)
   cases result with
   | Ok unit =>
     obtain ⟨ho,hp,actions,hm,ha⟩ := he.1.mp rfl
-    exact effects h.state.toInv hs hm ha (he.2.2 rfl)
+    exact effects h hs hm ha (he.2.2 rfl)
   | Err err => rw [he.2.1 err rfl]; exact hs
 
 theorem history {decks g} (h : InterfaceSafety.Domain decks g) (hs : Invariant g)
@@ -221,4 +222,5 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
       InterfaceSafety.Domain (OpeningRound.get decks) r ∧ PlayerSafe r ⦄ :=
   WP.spec_mono (initialized_safe seed decks past) (fun _ h => ⟨h.1,h.2.1⟩)
 
+#print axioms initialized_safe
 end AdvancedAllocationLegality

@@ -9,7 +9,7 @@ def action (attacker : U8) : Option U8 → Action
   | some blocker => .Assign attacker blocker
 
 theorem source_pending {decks g actions attacker target c}
-    (h : CombatInvariant.Inv decks g) (hm : CombatAssignMenu.Menu g actions)
+    (h : ActivatedGlobal.Live decks g) (hm : CombatAssignMenu.Menu g actions)
     (ha : action attacker target ∈ actions) (hc : c ∈ g.combat.val) (hatt : c.attacker = attacker) :
     CombatPending.Pending g c := by
   rcases hm with ⟨_,rfl⟩ | ⟨i,d,hn,hd,rfl⟩
@@ -18,7 +18,7 @@ theorem source_pending {decks g actions attacker target c}
       cases target with
       | none => exact (CombatAssignMenu.player_mem g d attacker).mp ha |>.1
       | some b => exact (CombatAssignMenu.assign_mem g d attacker b).mp ha |>.1
-    have hcd := CombatIncrement.combat_unique h c hc d (List.mem_of_getElem? hd) (hatt.trans hda.symm)
+    have hcd := ActivatedAssignmentDomain.unique g h.state.live.combat.combat c d hc (List.mem_of_getElem? hd) (hatt.trans hda.symm)
     obtain ⟨_,d',hd',hpend,_⟩ := hn
     have he : d = d' := Option.some.inj (hd.symm.trans hd')
     simpa [hcd,he] using hpend
@@ -37,13 +37,13 @@ theorem set_mono (xs : List U16) (k : Nat) (v : U16) (hk : k < xs.length)
 
 /-- A real point allocation has a checked pre-resolution matrix. Every target
     fitting that matrix also fits the prior partial allocation. -/
-def Audit (decks : TwoDeck.Player → cards.Deck) (g r : Game) : Prop := ∃ mid,
-  Context decks g mid ∧ snapshot mid = snapshot g ∧
+def Audit (decks : Fin 2 → cards.Deck) (g r : Game) : Prop := ∃ mid,
+  MatrixDomain mid ∧ snapshot mid = snapshot g ∧
   (∀ t, Fits mid t → Fits g t) ∧ PlayerSafe mid ∧
   mid.priority_point = g.priority_point ∧ mid.phase = g.phase ∧ mid.outcome = g.outcome ∧ AdvancedAdvance.Transition mid r
 
 theorem effect {decks g r actions attacker target}
-    (h : CombatInvariant.Inv decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) (ho : g.outcome = none)
+    (h : ActivatedGlobal.Live decks g) (hp : g.phase = .Damage) (point : g.priority_point = none) (ho : g.outcome = none)
     (hs : PlayerSafe g) (hm : CombatAssignMenu.Menu g actions)
     (ha : action attacker target ∈ actions)
     (he : Composition.Effect g (action attacker target) r) : Audit decks g r := by
@@ -56,7 +56,7 @@ theorem effect {decks g r actions attacker target}
     have hinc : total (c.assigned.set k v).val = total c.assigned.val + 1 := by
       rw [alloc.vec.Vec.set_val_eq]
       exact CombatIncrement.total_increment c.assigned.val k.val v hk
-        (by simpa [List.getElem?_eq_getElem hk] using hv)
+        (by simpa [getElem!_pos c.assigned.val k.val hk] using hv)
     have hsum : c.assigned_player.val + total (c.assigned.set k v).val ≤ CombatPending.attackPower g c.attacker := by
       have hb := hpend.2.1
       rw [hinc]
@@ -68,7 +68,7 @@ theorem effect {decks g r actions attacker target}
       rw [alloc.vec.Vec.set_val_eq]
       exact set_mono c.assigned.val k.val v hk (by omega)
     refine ⟨allocate g i c (c.assigned.set k v) c.assigned_player,
-      allocation h hp point ho i c hc _ _ hlen hsum,snapshot_update g i c hc _ _,?_,?_,rfl,rfl,rfl,had⟩
+      allocated_matrix h hp point ho i c hc _ _ hlen hsum,snapshot_update g i c hc _ _,?_,?_,rfl,rfl,rfl,had⟩
     · intro t ht
       exact AdvancedAllocationMatrix.fits_backward i c hc hne _ _ hmono (Nat.le_refl _) ht
     · exact blocker_update hs i c hcm _ (point_mono c.assigned k v hk (by omega))
@@ -80,7 +80,7 @@ theorem effect {decks g r actions attacker target}
     have hsum : v.val + total c.assigned.val ≤ CombatPending.attackPower g c.attacker := by
       have hb := hpend.2.1
       omega
-    refine ⟨allocate g i c c.assigned v,allocation h hp point ho i c hc _ _ rfl hsum,
+    refine ⟨allocate g i c c.assigned v,allocated_matrix h hp point ho i c hc _ _ rfl hsum,
       snapshot_update g i c hc _ _,?_,player_update hs i c v hpermit,rfl,rfl,rfl,had⟩
     intro t ht
     exact AdvancedAllocationMatrix.fits_backward i c hc hne _ _

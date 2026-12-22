@@ -1,6 +1,7 @@
 import Mana
 import InteractionMana
 import OpeningAPI
+import ActivatedMana
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -15,7 +16,7 @@ def kind (c : cards.Card) : Usize :=
   | .Red => 3#usize
   | .Green => 4#usize
 
-@[simp] theorem kind_catalog_refines (c : cards.Card) (hc : c.val < 46) :
+@[simp] theorem kind_catalog_refines (c : cards.Card) (hc : c.val < 52) :
     mana_kind c = .ok (kind c) := by
   simp only [mana_kind, Mana.catalog_facts_refines c hc, bind_ok, kind]
   cases (Mana.facts c).color <;> rfl
@@ -30,6 +31,75 @@ def available (pool : interaction.ManaPool) (p : Permanent) : Prop :=
 
 instance (pool : interaction.ManaPool) (p : Permanent) : Decidable (available pool p) :=
   inferInstanceAs (Decidable ((_ ∨ _ ∨ _ ∨ _) ∧ _ ∧ _))
+
+set_option maxHeartbeats 400000 in
+/-- The legacy action is the same typed transaction as other activations. -/
+@[step] theorem basic_source_payment (p : Permanent) (pool : interaction.ManaPool)
+    (hc : p.card.val < 52) :
+    activated.Permanent.basic_mana_payment p pool ⦃ r =>
+      r.isSome = true ↔ available pool p ⦄ := by
+  have all : ∀ (c : Fin 52) (id : U8) (tapped sick : Bool) (damage : U16)
+      (temporary : spells.Temporary),
+      activated.Permanent.basic_mana_payment
+        { id, card := Usize.ofNat c.val (by scalar_tac), tapped, sick, damage, temporary } pool
+        ⦃ r => r.isSome = true ↔ available pool
+          { id, card := Usize.ofNat c.val (by scalar_tac), tapped, sick, damage, temporary } ⦄ := by
+    intro c id tapped sick damage temporary
+    fin_cases c <;>
+      simp [activated.Permanent.basic_mana_payment, activated.Card.activation,
+        cards.Card.facts, cards.CATALOG, Array.index_usize, Permanent.activation_source,
+        Permanent.keywords, cards.Card.keywords, keywords.Keywords.NONE, spells.union,
+        interaction.ManaPool.empty, available, kind, Mana.facts, Mana.catalog, WP.spec_ok]
+    · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+          ActivatedMana.prepare_basic ⟨4, by decide⟩
+            { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl
+    · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+          ActivatedMana.prepare_basic ⟨0, by decide⟩
+            { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl
+    · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+          ActivatedMana.prepare_basic ⟨3, by decide⟩
+            { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl
+    · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+          ActivatedMana.prepare_basic ⟨1, by decide⟩
+            { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl
+  rcases p with ⟨id, card, tapped, sick, damage, temporary⟩
+  exact all ⟨card.val, hc⟩ id tapped sick damage temporary
+
+/-- A menu-selected basic land pays its tap cost and produces the specified mana. -/
+@[step] theorem basic_source_paid (p : Permanent) (pool : interaction.ManaPool)
+    (hav : available pool p) :
+    activated.Permanent.basic_mana_payment p pool ⦃ r =>
+      ∃ next, r = some { pool := next, tapped := true } ∧
+        InteractionMana.amounts next = (InteractionMana.amounts pool).set
+          (kind p.card).val ((InteractionMana.amounts pool)[(kind p.card).val]! + 1) ⦄ := by
+  rcases p with ⟨id, card, tapped, sick, damage, temporary⟩
+  obtain ⟨hcard, ht, hr⟩ := hav
+  rcases hcard with hc | hc | hc | hc
+  all_goals
+    have he : card = Usize.ofNat card.val (by scalar_tac) := by simp
+    simp only [hc] at he
+    rw [he] at hr ⊢
+    simp only [kind, Mana.facts, Mana.catalog, cards.CATALOG] at hr ⊢
+    simp [activated.Permanent.basic_mana_payment, activated.Card.activation,
+      cards.Card.facts, cards.CATALOG, Array.index_usize, Permanent.activation_source,
+      Permanent.keywords, cards.Card.keywords, keywords.Keywords.NONE, spells.union,
+      interaction.ManaPool.empty] at *
+  · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool,
+      List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+      ActivatedMana.prepare_basic_paid ⟨4, by decide⟩
+        { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl ht (by simpa [List.getElem!_eq_getElem?_getD] using hr)
+  · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool,
+      List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+      ActivatedMana.prepare_basic_paid ⟨0, by decide⟩
+        { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl ht (by simpa [List.getElem!_eq_getElem?_getD] using hr)
+  · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool,
+      List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+      ActivatedMana.prepare_basic_paid ⟨3, by decide⟩
+        { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl ht (by simpa [List.getElem!_eq_getElem?_getD] using hr)
+  · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool,
+      List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
+      ActivatedMana.prepare_basic_paid ⟨1, by decide⟩
+        { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl ht (by simpa [List.getElem!_eq_getElem?_getD] using hr)
 
 def menu (pool : interaction.ManaPool) (board : List Permanent) : List Action :=
   board.flatMap (fun p => if available pool p then [.ActivateMana p.id] else [])
@@ -52,7 +122,7 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
 
 @[step] theorem loop_catalog_refines (actor : Player) (pools : Array interaction.ManaPool 2#usize)
     (seat : Seat) (hb : seat.board.length ≤ 40)
-    (hc : ∀ p ∈ seat.board.val, p.card.val < 46) :
+    (hc : ∀ p ∈ seat.board.val, p.card.val < 52) :
     Game.mana_actions_loop actor pools seat (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = menu (TwoDeck.atPlayer pools (TwoDeck.player actor)) seat.board.val ⦄ := by
   let pool := TwoDeck.atPlayer pools (TwoDeck.player actor)
@@ -72,58 +142,33 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
     · have hidx : i.val < seat.board.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
-      have hcard : p.card.val < 46 := hc p (by rw [hp]; exact List.getElem_mem _)
-      rw [Mana.catalog_land_refines p.card hcard]
+      have hcard : p.card.val < 52 := hc p (by rw [hp]; exact List.getElem_mem _)
+      have hindex : Player.index actor = .ok (OpeningTransition.actorIndex actor) := by
+        cases actor <;> simp [Player.index, OpeningTransition.actorIndex,
+          Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
+      rw [hindex]
       simp only [bind_ok]
-      by_cases land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37
-      · simp only [land, decide_true, ↓reduceIte]
-        by_cases tap : p.tapped = true
-        · simp only [tap, ↓reduceIte]
-          simp only [bind_ok]
-          step
-          refine ⟨by scalar_tac, ?_, by scalar_tac⟩
-          rw [i2_post, menu_step pool _ _ hidx, ← hp, ← ha]
-          simp [available, tap]
-        · simp only [tap, Bool.false_eq_true, ↓reduceIte]
-          have hindex : Player.index actor = .ok (OpeningTransition.actorIndex actor) := by
-            cases actor <;> simp [Player.index, OpeningTransition.actorIndex,
-              Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
-          rw [hindex]
-          simp only [bind_ok]
-          have hpool : Array.index_usize pools (OpeningTransition.actorIndex actor) = .ok pool := by
-            cases actor <;> simp [Array.index_usize, pool, TwoDeck.atPlayer, TwoDeck.player, OpeningTransition.actorIndex]
-          simp only [hpool, bind_ok]
-          rw [kind_catalog_refines p.card hcard]
-          simp only [bind_ok]
-          step with InteractionMana.add_one_accepts_iff pool (kind p.card) as ⟨added, hadd⟩
-          have hk : (kind p.card).val < 6 := by
-            unfold kind; cases (Mana.facts p.card).color <;> decide +kernel
-          simp only [hk, true_and] at hadd
-          cases added with
-          | none =>
-            have hnot : ¬available pool p := by
-              intro hav
-              have h := hadd.mpr hav.2.2
-              contradiction
-            simp only [core.option.Option.is_some, Option.isSome_none,
-              Bool.false_eq_true, ↓reduceIte, bind_ok]
-            step
-            refine ⟨by scalar_tac, ?_, by scalar_tac⟩
-            rw [i2_post, menu_step pool _ _ hidx, ← hp]
-            simp [hnot, ha]
-          | some nextPool =>
-            have hav : available pool p := ⟨land, by simpa using tap, hadd.mp rfl⟩
-            simp only [core.option.Option.is_some, Option.isSome_some, ↓reduceIte]
-            step as ⟨next, hn⟩
-            step
-            refine ⟨by scalar_tac, ?_, by scalar_tac⟩
-            rw [i2_post, menu_step pool _ _ hidx, ← hp, if_pos hav, ← ha]
-            exact hn
-      · simp only [land, decide_false, Bool.false_eq_true, ↓reduceIte, bind_ok]
-        step
+      have hpool : Array.index_usize pools (OpeningTransition.actorIndex actor) = .ok pool := by
+        cases actor <;> simp [Array.index_usize, pool, TwoDeck.atPlayer, TwoDeck.player, OpeningTransition.actorIndex]
+      simp only [hpool, bind_ok]
+      step with basic_source_payment p pool (by omega) as ⟨paid, hpaid⟩
+      cases paid with
+      | none =>
+        have hnot : ¬available pool p := by simpa using hpaid.symm
+        simp only [core.option.Option.is_some, Option.isSome_none,
+          Bool.false_eq_true, ↓reduceIte, bind_ok]
+        step as ⟨increment, increment_post⟩
         refine ⟨by scalar_tac, ?_, by scalar_tac⟩
-        rw [i2_post, menu_step pool _ _ hidx, ← hp, ← ha]
-        simp [available, land]
+        rw [increment_post, menu_step pool _ _ hidx, ← hp]
+        simp [hnot, ha]
+      | some payment =>
+        have hav : available pool p := hpaid.mp rfl
+        simp only [core.option.Option.is_some, Option.isSome_some, ↓reduceIte]
+        step as ⟨next, hn⟩
+        step as ⟨increment, increment_post⟩
+        refine ⟨by scalar_tac, ?_, by scalar_tac⟩
+        rw [increment_post, menu_step pool _ _ hidx, ← hp, if_pos hav, ← ha]
+        exact hn
     · simp only [hlt, ↓reduceIte, WP.spec_ok]
       have he : i.val = seat.board.length := by scalar_tac
       simpa [he] using ha
@@ -133,7 +178,7 @@ theorem menu_step (pool : interaction.ManaPool) (board : List Permanent)
 @[step] theorem game_catalog_refines (g : Game)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-      p.card.val < 46) :
+      p.card.val < 52) :
     Game.mana_actions g ⦃ r => r.val =
       menu (TwoDeck.atPlayer g.mana (TwoDeck.player g.actor))
         (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ⦄ := by

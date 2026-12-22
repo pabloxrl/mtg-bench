@@ -38,6 +38,13 @@ def parse_debug(text):
             return int(token)
         if token in ('true', 'false', 'None'):
             return {'true': True, 'false': False, 'None': None}[token]
+        if token == '(':
+            values = [value()]
+            while peek() == ',':
+                take(',')
+                values.append(value())
+            take(')')
+            return tuple(values)
         if token == '[':
             values = []
             while peek() != ']':

@@ -8,7 +8,7 @@ open AdvancedLedger AdvancedEvents AdvancedSurvivors
 structure Domain (g : Game) : Prop where
   boards : ∀ p, (board g p).length ≤ 40
   unique : ∀ p, ∀ a ∈ (board g p).val, ∀ b ∈ (board g p).val, a.id = b.id → a = b
-  cards : ∀ p, ∀ a ∈ (board g p).val, a.card.val < 46
+  cards : ∀ p, ∀ a ∈ (board g p).val, a.card.val < 52
   powerBudget : ∀ p, ∀ a ∈ (board g p).val,
     -32768 ≤ ((Mana.facts a.card).power.val : Int) + a.temporary.power.val ∧
     ((Mana.facts a.card).power.val : Int) + a.temporary.power.val ≤ 23
@@ -21,8 +21,8 @@ theorem events_succ (g : Game) (c : Combat) (a : Permanent) (n : Nat) :
     events g c a (n+1) = events g c a n ++ blockerEvents g c a n := by
   simp [events, List.range_succ]
 
-theorem power_bound (c : cards.Card) (hc : c.val < 46) : (Mana.facts c).power.val ≤ 5 := by
-  have h : ∀ i : Fin 46, ∀ f : cards.Facts,
+theorem power_bound (c : cards.Card) (hc : c.val < 52) : (Mana.facts c).power.val ≤ 5 := by
+  have h : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f → f.power.val ≤ 5 := by
     intro i f hf
     fin_cases i <;> simp [cards.Card.facts, cards.CATALOG, Array.index_usize] at hf <;>
@@ -30,7 +30,7 @@ theorem power_bound (c : cards.Card) (hc : c.val < 46) : (Mana.facts c).power.va
   exact h ⟨c.val,hc⟩ (Mana.facts c) (Mana.catalog_facts_refines c hc)
 
 @[step] theorem blockers (g : Game) (h : Domain g) (c : Combat) (a : Permanent)
-    (ha : a.card.val < 46) (hid : a.id.val < 80)
+    (ha : a.card.val < 52) (hid : a.id.val < 80)
     (hl : c.blockers.length ≤ 40) (he : c.assigned.length = c.blockers.length)
     (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 45000) :
@@ -183,15 +183,15 @@ theorem allEvents_succ (g : Game) (n : Nat) (hn : n < g.combat.val.length) :
     cases ht : (a.temporary.grants.trample || AdvancedGrant.available g a.card) <;>
     simp_all [playerAmount]
 
-theorem playerAmount_bound (g : Game) (c : Combat) (a : Permanent) (ha : a.card.val < 46)
+theorem playerAmount_bound (g : Game) (c : Combat) (a : Permanent) (ha : a.card.val < 52)
     (budget : ((Mana.facts a.card).power.val : Int) + a.temporary.power.val ≤ 23)
     (hc : c.assigned_player.val ≤ 23) : playerAmount g c a ≤ 23 := by
   rw [AdvancedPending.power_facts a.card ha] at budget
   unfold playerAmount
   split <;> (try split_ifs) <;> omega
 
-@[step] theorem effective_trample (g : Game) (a : Permanent) (ha : a.card.val < 46)
-    (hc : ∀ p ∈ (board g g.active).val, p.card.val < 46) :
+@[step] theorem effective_trample (g : Game) (a : Permanent) (ha : a.card.val < 52)
+    (hc : ∀ p ∈ (board g g.active).val, p.card.val < 52) :
     (if (SpellCharacteristics.grants (Keywords.characteristics a.card.val) a.temporary.grants).trample then
        .ok (a, true)
      else do

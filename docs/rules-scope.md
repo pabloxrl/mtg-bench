@@ -9,7 +9,7 @@ Flying, reach, vigilance, haste, first strike, double strike, trample, deathtouc
 and lifelink are supported, together with the Forest-conditioned graveyard trample
 grant. Internal stack scenarios also support Shock, Lightning Strike and Arc Trail.
 There are no sideboards, tokens, other keywords,
-non-mana activated abilities, triggers, planeswalkers, or multiplayer.
+sacrifice costs, triggers, planeswalkers, or multiplayer.
 
 ## Sources
 
@@ -45,8 +45,9 @@ The Rust catalog has the same facts; `scripts/check-catalog` checks their parity
   require flying or reach blockers; reach itself does not restrict blockers.
   Attack and block declarations are optional. Multiple blockers are allowed.
   A creature blocks only one attacker. Except for the typed Brawn graveyard trample
-  program, keyword grants/removal and control-changing effects are unsupported. Shared tap-symbol eligibility is tested, but no creature
-  activated action is exposed in this stage.
+  program and the selected temporary flying grants, other keyword grants/removal
+  and control-changing effects are unsupported. Creature tap-symbol costs use
+  the same sickness/haste eligibility rules.
 - Combat damage (510.1–510.4): first strike or double strike requires an early
   step. The early eligibility snapshot, surviving participants and double strike
   determine normal-step participation. Each step applies simultaneous damage,
@@ -86,6 +87,16 @@ Targets must be legal when chosen and are rechecked at resolution. A spell with
 all targets illegal has no effects; a spell with some legal targets applies its
 corresponding effects only to those targets. State-based removals happen before
 priority returns, including removal of dead combat participants.
+
+The internal activation fixture adds Llanowar Elves and Elvish Mystic (tap for
+one green mana), Prodigal Sorcerer and Prodigal Pyromancer (tap to deal one damage
+to any target), Archivist (tap to draw one), and Azure Mage (pay three generic
+and one blue to draw one). Non-mana activations capture their program, controller,
+source identity and chosen targets on the stack. Removing the source does not
+remove its ability. Costs are paid at announcement and never refunded because
+a target becomes illegal. The selected mana abilities resolve immediately;
+no response window occurs between their payment and production. Unsupported
+sacrifice, life, discard, variable and composite costs are rejected.
 
 The internal 40-card spell fixture adds Island, Divination, Concentrate, Plummet,
 Vengeance, Giant Growth, Titanic Growth, Jump and Mighty Leap. Divination and
@@ -131,11 +142,16 @@ life. The kernel's executable Lean model uses natural truncated subtraction.
 There are exactly 80 card objects and no ways to create, return, steal, or
 reanimate cards. A card enters the battlefield at most once: IDs 0–79 fit in
 `u8`; the next ID may be 80 after the final entry. Combat uses an 80-entry damage
-array; a player can have at most 24 creatures and 16 lands. Damage assigned by either player is at most 120 (at most 240 combined), so
-`u16` safely represents all damage and life calculations.
+array; each player has at most 40 physical cards across zones. The largest initial
+creature count is 24; the spell and activation fixtures contain 24 basic lands.
+Temporary-effect resource bounds limit each side’s total effective creature
+power to 200, hence simultaneous combat damage to 400. The initialized turn/life
+bounds ensure `u16` represents the selected calculations.
 Vectors grow only to deck-derived bounds (hand/library/graveyard ≤40 per player,
-board ≤40 per player, attackers/blockers ≤24 per player). Legal menus are at
-most 24×24 block pairs plus Finish and Concede, not exponential full assignments.
+board ≤40 per player, attackers/blockers ≤24 per player). Combat declaration menus enumerate individual pairs rather than exponential full
+assignments. Spell and activation menus additionally enumerate finite source,
+payment and target choices. Captured abilities are not physical cards: their
+stack capacity follows the preserved resource potential, not card conservation.
 A game must end by a failed draw within 83 turns; there is no library replenishing
 after mulligans. The engine retains no action log; caller-owned replay storage
 is separate. These bounds apply to reachable states, not fabricated unit fixtures.

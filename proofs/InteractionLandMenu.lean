@@ -8,12 +8,12 @@ noncomputable def land (c : cards.Card) : Bool := match (Mana.facts c).card_type
   | .BasicLand => true
   | _ => false
 
-theorem land_catalog_refines (c : cards.Card) (hc : c.val < 46) : cards.Card.is_land c = .ok (land c) := by
+theorem land_catalog_refines (c : cards.Card) (hc : c.val < 52) : cards.Card.is_land c = .ok (land c) := by
   unfold cards.Card.is_land
   rw [InteractionCasting.catalog_facts c (by omega)]
   cases ht : (Mana.facts c).card_type <;> simp [land, ht, registry.CardType.Insts.CoreCmpPartialEqCardType.eq, registry.CardType.read_discriminant]
 
-theorem land_iff (c : cards.Card) (hc : c.val < 46) : land c = true ↔ TwoDeck.land c.val := by
+theorem land_iff (c : cards.Card) (hc : c.val < 52) : land c = true ↔ TwoDeck.land c.val := by
   have eq := (land_catalog_refines c hc).symm.trans (Mana.catalog_land_refines c hc)
   have value : land c = decide (c.val = 0 ∨ c.val = 7 ∨ c.val = 19 ∨ c.val = 37) := by simpa using eq
   rw [value]
@@ -43,7 +43,7 @@ theorem menu_bound (played : Bool) (hand : List cards.Card) (n : Nat) : (menu pl
 /-- Actual main-phase land scan, with no collapsed creature-casting or payment
     choices. Card bounds cover the complete internal spell fixture. -/
 @[step] theorem scan_catalog (played : Bool) (s : Seat)
-    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 46) :
+    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 52) :
     Game.decision_actions_loop1 played s (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = menu played s.hand.val s.hand.length ⦄ := by
   unfold Game.decision_actions_loop1
@@ -61,7 +61,7 @@ theorem menu_bound (played : Bool) (hand : List cards.Card) (n : Nat) : (menu pl
     · have hidx : i.val < s.hand.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨c, he⟩
-      have hcard : c.val < 46 := hc c (by rw [he]; exact List.getElem_mem _)
+      have hcard : c.val < 52 := hc c (by rw [he]; exact List.getElem_mem _)
       rw [land_catalog_refines c hcard]
       simp only [bind_ok]
       cases hlnd : land c <;> cases hp : played <;> simp only [Bool.false_eq_true, ↓reduceIte]
@@ -76,7 +76,7 @@ theorem menu_bound (played : Bool) (hand : List cards.Card) (n : Nat) : (menu pl
   · simp [menu]
 
 @[step] theorem scan_second_catalog (played : Bool) (s : Seat)
-    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 46) :
+    (hh : s.hand.length ≤ 40) (hc : ∀ c ∈ s.hand.val, c.val < 52) :
     Game.decision_actions_loop7 played s (alloc.vec.Vec.new Action) 0#usize ⦃ r =>
       r.val = menu played s.hand.val s.hand.length ⦄ := by
   simpa only [Game.decision_actions_loop7, Game.decision_actions_loop1,

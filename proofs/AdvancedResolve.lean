@@ -29,8 +29,8 @@ theorem Marked.bound {initial after damage} (h : Marked initial after damage)
   omega
 
 theorem Marked.cards {initial after damage} (h : Marked initial after damage)
-    (hc : ∀ p ∈ initial.board.val, p.card.val < 46) :
-    ∀ p ∈ after.board.val, p.card.val < 46 := by
+    (hc : ∀ p ∈ initial.board.val, p.card.val < 52) :
+    ∀ p ∈ after.board.val, p.card.val < 52 := by
   intro p hp
   have hm : TwoDeck.permanent p ∈ initial.board.val.map (marked damage) := by
     rw [← h.board]; exact List.mem_map.mpr ⟨p,hp,rfl⟩

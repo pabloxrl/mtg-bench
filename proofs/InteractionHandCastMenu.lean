@@ -29,7 +29,7 @@ theorem hand_step (cards : List cards.Card) (pool : interaction.ManaPool) (sorce
 
 @[step] theorem hand_casts_refines (hand : Slice cards.Card) (pool : interaction.ManaPool)
     (sorcery : Bool) (targets : Slice Target) (actions : alloc.vec.Vec Action)
-    (hh : hand.length ≤ 40) (hc : ∀ c ∈ hand.val, c.val < 46)
+    (hh : hand.length ≤ 40) (hc : ∀ c ∈ hand.val, c.val < 52)
     (ht : targets.length ≤ 82)
     (hcap : actions.length + 40 * 435584 < Usize.max) :
     add_hand_casts hand pool sorcery targets actions ⦃ r =>
@@ -49,7 +49,7 @@ theorem hand_step (cards : List cards.Card) (pool : interaction.ManaPool) (sorce
     · have hidx : i.val < hand.val.length := by scalar_tac
       simp only [hlt, ↓reduceIte]
       step as ⟨card, hcard⟩
-      have hcvalid : card.val < 46 := hc card (by rw [hcard]; exact List.getElem_mem _)
+      have hcvalid : card.val < 52 := hc card (by rw [hcard]; exact List.getElem_mem _)
       have hd := dispatch_spec cur pool card i targets sorcery hcvalid ht (by scalar_tac)
       unfold cards.Card.is_land at hd ⊢
       rw [InteractionCasting.catalog_facts card (by omega)] at hd ⊢

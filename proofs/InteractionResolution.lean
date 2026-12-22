@@ -8,7 +8,8 @@ open OpeningTransition OpeningActions
 /-- Resolving a creature creates its battlefield object under its controller,
     with fresh identity and summoning sickness; it does not transfer priority. -/
 theorem creature_resolves (g : Game) (spell : StackSpell)
-    (hc : spell.card.val < 46)
+    (ordinary : spell.ability = none)
+    (hc : spell.card.val < 52)
     (hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second)
     (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max)
@@ -23,6 +24,7 @@ theorem creature_resolves (g : Game) (spell : StackSpell)
             {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board := board}
           next_id := next} ⦄ := by
   unfold Game.resolve_spell
+  simp only [ordinary]
   rw [player_index_exact, InteractionCasting.catalog_facts spell.card (by omega)]
   simp only [bind_ok]
   cases hab : (Mana.facts spell.card).ability

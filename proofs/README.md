@@ -1,5 +1,11 @@
 # Formal evidence and its boundary
 
+Current expansion scope: 52 reviewed definitions, twelve fixed forty-card
+constructors and all 144 ordered compositions. [Activated abilities](../docs/proof-activated.md)
+and [composition status](../docs/proof-composition.md) describe the new initialized
+invariants and mixed-stack consumers. The milestone sections below retain their
+historical scope; exact-candidate verification and review remain mandatory.
+
 `MtgSpec.lean` is a hand-written executable specification. Lean 4.36.0 checks
 universal theorems for nonincreasing remaining life, zero-life exactly when damage
 is sufficient, sequential damage composition, lethal damage, and nonlethal

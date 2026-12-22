@@ -36,7 +36,7 @@ theorem deaths_length (dt : Array Bool 80#usize) (ps : List Permanent) : (deaths
   simp only [deaths, List.length_map]; exact List.length_filter_le _ _
 
 @[step] theorem remove_loop (s : Seat) (dt : Array Bool 80#usize) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52)
     (hids : ∀ p ∈ s.board.val, p.id.val < 80)
     (ht : ∀ p ∈ s.board.val,
       (facts p.card).toughness.val ≤ 32767 ∧
@@ -75,7 +75,7 @@ theorem deaths_length (dt : Array Bool 80#usize) (ps : List Permanent) : (deaths
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
       have hp' : p = s.board.val[i.val] := by simpa [hboard] using hp
-      have hcard : p.card.val < 46 := hc p (by rw [hp']; exact List.getElem_mem _)
+      have hcard : p.card.val < 52 := hc p (by rw [hp']; exact List.getElem_mem _)
       have hid : p.id.val < 80 := hids p (by rw [hp']; exact List.getElem_mem _)
       have htough := ht p (by rw [hp']; exact List.getElem_mem _)
       simp only [clone_permanent, bind_ok]
@@ -106,7 +106,7 @@ theorem deaths_length (dt : Array Bool 80#usize) (ps : List Permanent) : (deaths
   · simp [survivors, deaths]
 
 @[step] theorem remove_checked (s : Seat) (dt : Array Bool 80#usize) (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52)
     (hids : ∀ p ∈ s.board.val, p.id.val < 80)
     (ht : ∀ p ∈ s.board.val,
       (facts p.card).toughness.val ≤ 32767 ∧

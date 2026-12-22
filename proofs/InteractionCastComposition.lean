@@ -13,7 +13,7 @@ theorem preserves (decks : Player → cards.Deck) (g : Game) (h : Domain decks g
     (i : Usize) (targets : Targets) (hi : i.val < (seat g).hand.length)
     (hand : alloc.vec.Vec cards.Card) (stack : alloc.vec.Vec StackSpell) (next : interaction.ManaPool)
     (hh : hand.val = (seat g).hand.val.eraseIdx i.val)
-    (hs : stack.val = g.stack.val ++ [{card := (seat g).hand.val[i.val]'hi, controller := g.actor, targets := targets}]) :
+    (hs : stack.val = g.stack.val ++ [{ability := none, card := (seat g).hand.val[i.val]'hi, controller := g.actor, targets := targets}]) :
     Domain decks (committed g hand stack next) := by
   constructor
   · intro player

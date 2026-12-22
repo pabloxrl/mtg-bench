@@ -255,6 +255,11 @@
       "pairing": "spells_internal-spells_internal",
       "seed": 1,
       "strategy": "spell-effects"
+    },
+    {
+      "pairing": "activated_internal-activated_internal",
+      "seed": 42,
+      "strategy": "activation-probes"
     }
   ],
   "required_coverage": [
@@ -310,6 +315,21 @@
     "temporary-power-toughness-3",
     "temporary-power-toughness-4",
     "temporary-flying",
-    "temporary-effect-expiration"
+    "temporary-effect-expiration",
+    "activation-sickness-rejection",
+    "activation-tapped-rejection",
+    "activation-payment-rejection",
+    "creature-mana-immediate",
+    "ability-announcement",
+    "ability-response",
+    "ability-tap-cost-before-effect",
+    "ability-mana-cost-before-effect",
+    "ability-source-independent",
+    "activated-Llanowar Elves",
+    "activated-Elvish Mystic",
+    "activated-Prodigal Sorcerer",
+    "activated-Prodigal Pyromancer",
+    "activated-Archivist",
+    "activated-Azure Mage"
   ]
 }

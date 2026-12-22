@@ -27,14 +27,14 @@ theorem boards {decks g rest spell targets first second after pruned}
     (stable : ∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
       AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) :
     ∀ player, ∀ p ∈ (TwoDeck.atPlayer pruned.seats (TwoDeck.player player)).board.val,
-      p.card.val < 46 ∧ p.damage.val ≤ 240 ∧
+      p.card.val < 52 ∧ p.damage.val ≤ 240 ∧
         (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent p)) := by
   have landmarks := InteractionLandDamage.effects effect (unique (g := g) h) (lands (g := g) h)
   have domain := CombatSnapshot.domain h
   intro player p member
   obtain ⟨old,origin,shape⟩ := InteractionResolutionFrames.origin effect post player p member
   have card : old.card.val = p.card.val := congrArg TwoDeck.Permanent.card shape
-  have supported : p.card.val < 46 := by
+  have supported : p.card.val < 52 := by
     rw [← card]
     exact domain.cards player old origin
   have alive := stable p (by

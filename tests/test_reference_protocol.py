@@ -45,13 +45,14 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.scenario)
 
-    def spell_fixture(self):
+    def spell_fixture(self, recipe_name="spells_internal"):
+
         import json
         from references.scenario import REVIEW, SOURCE
         reviewed = json.loads(REVIEW.read_text())
         names = {r['oracle_id']: r['gameplay']['name']
                  for r in json.loads(SOURCE.read_text())['cards']}
-        recipe = reviewed['decks']['spells_internal']
+        recipe = reviewed['decks'][recipe_name]
         pile = [names[r['oracle_id']] for r in recipe for _ in range(r['count'])]
         for player in range(2):
             for cid, name in zip(self.scenario['libraries'][player], pile):
@@ -85,3 +86,27 @@ class ProtocolTests(unittest.TestCase):
             self.scenario['actions'][0]['targets'] = [dict(player=0)]
             with self.assertRaisesRegex(ValueError, 'Target arity'):
                 validate(self.scenario)
+
+    def test_activated_fixture_version_and_targets(self):
+        ids = self.spell_fixture('activated_internal')
+        with self.assertRaisesRegex(ValueError, 'Unsupported deck'):
+            validate(self.scenario)
+        self.scenario['version'] = 3
+        for name in ('Llanowar Elves', 'Elvish Mystic', 'Archivist', 'Azure Mage'):
+            self.scenario['actions'] = [dict(kind='Activate', player=0,
+                card=ids[name], payment=[0]*6, targets=[])]
+            validate(self.scenario)
+            self.scenario['actions'][0]['targets'] = [dict(player=1)]
+            with self.assertRaisesRegex(ValueError, 'Target arity'):
+                validate(self.scenario)
+        for name in ('Prodigal Sorcerer', 'Prodigal Pyromancer'):
+            self.scenario['actions'] = [dict(kind='Activate', player=0,
+                card=ids[name], payment=[0]*6, targets=[dict(player=1)])]
+            validate(self.scenario)
+            self.scenario['actions'][0]['targets'] = []
+            with self.assertRaisesRegex(ValueError, 'Target arity'):
+                validate(self.scenario)
+        self.scenario['actions'] = [dict(kind='Activate', player=0,
+            card=ids['Forest'], payment=[0]*6, targets=[])]
+        with self.assertRaisesRegex(ValueError, 'no reviewed activated ability'):
+            validate(self.scenario)

@@ -11,7 +11,7 @@ structure Boundary (g : Game) (spell : StackSpell) : Prop where
     g.seats.val[i.val].graveyard.length + g.seats.val[i.val].board.length ≤ 40
   reserved : let s := TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)
     s.hand.length + s.library.length + s.graveyard.length + s.board.length < 40
-  cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 46
+  cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52
   identities : InteractionIdentity.Fresh g
   capacity : g.next_id.val ≤ 80
   temporary : SpellTemporaryBounds.Bounded 320 g
@@ -61,7 +61,7 @@ theorem post (g after : Game) (spell : StackSpell) (program : spells.Program)
   refine ⟨?_,?_,?_,?_⟩
   · intro i
     have bounds := SpellConservation.zone_bounds g after conserved i (h.zones i)
-    have cards : ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 46 := by
+    have cards : ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 52 := by
       intro p hp
       have mem := (objects i).subset (List.mem_map.mpr ⟨p,hp,rfl⟩)
       obtain ⟨old,hold,key⟩ := List.mem_map.mp mem
@@ -97,7 +97,7 @@ theorem post (g after : Game) (spell : StackSpell) (program : spells.Program)
 /-- The selected catalog discharges next-instruction and post-effect premises
     from concrete state conditions, not assumed successful helper results. -/
 theorem composition (g : Game) (spell : StackSpell) (program : spells.Program)
-    (hc : spell.card.val < 46) (hab : (Mana.facts spell.card).ability = .Spell program)
+    (hc : spell.card.val < 52) (hab : (Mana.facts spell.card).ability = .Spell program)
     (h : Boundary g spell) : SpellPost.Composition g spell program := by
   have shape := SpellRegistry.program_shape spell.card hc program hab
   refine ⟨targets g spell h,?_,?_,?_⟩

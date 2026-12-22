@@ -25,7 +25,7 @@ public final class ForgeAdapter {
     static JsonObject scenario;
     static Game game;
     static int cursor, callbacks;
-    static boolean explicitPriority() { return scenario.get("version").getAsInt()==2; }
+    static boolean explicitPriority() { return (scenario.get("version").getAsInt()==2 || scenario.get("version").getAsInt()==3); }
     static final byte[] MANA_COLORS = {MagicColor.WHITE,MagicColor.BLUE,MagicColor.BLACK,
         MagicColor.RED,MagicColor.GREEN,MagicColor.COLORLESS};
     static List<Integer> manaPool(Player player) {
@@ -147,7 +147,9 @@ public final class ForgeAdapter {
                 List<Object> targets=new ArrayList<>();
                 for (SpellAbility part=sa;part!=null;part=part.getSubAbility())
                     for (GameObject t:part.getTargets()) targets.add(target(t));
-                stack.add(Map.of("card",stable(sa.getHostCard()),"controller",sa.getActivatingPlayer().getId(),"targets",targets));
+                Map<String,Object> entry=new LinkedHashMap<>(Map.of("card",stable(sa.getHostCard()),"controller",sa.getActivatingPlayer().getId(),"targets",targets));
+                if (!sa.isSpell()) entry.put("ability",true);
+                stack.add(entry);
             }
             Collections.reverse(stack); // Native stack iteration starts at the top.
             state.put("stack",stack);
@@ -238,6 +240,11 @@ public final class ForgeAdapter {
             else if (kind().equals("ActivateMana")) {
                 if (c.getManaAbilities().size()!=1) throw new UnsupportedOperationException("Ambiguous mana ability");
                 chosen=c.getManaAbilities().get(0);
+            } else if (kind().equals("Activate")) {
+                for (SpellAbility sa:c.getSpellAbilities()) if (sa.isActivatedAbility()) {
+                    if (chosen!=null) throw new UnsupportedOperationException("Ambiguous activated ability");
+                    chosen=sa;
+                }
             } else if (kind().equals("CastPaid") || kind().equals("CastTargeted")) {
                 for (SpellAbility sa:c.getSpellAbilities()) if (sa.isSpell()) {
                     if (chosen!=null) throw new UnsupportedOperationException("Ambiguous spell mode");
@@ -256,7 +263,7 @@ public final class ForgeAdapter {
             return List.of(chosen);
         }
         @Override public boolean chooseTargetsFor(SpellAbility sa) {
-            if (!explicitPriority() || !kind().equals("CastTargeted"))
+            if (!explicitPriority() || !(kind().equals("CastTargeted") || kind().equals("Activate")))
                 throw new UnsupportedOperationException("Unscripted target choice");
             JsonArray targets=next().getAsJsonArray("targets");
             if (targetIndex>=targets.size()) throw new IllegalStateException("Missing target choice");

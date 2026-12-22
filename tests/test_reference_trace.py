@@ -8,6 +8,10 @@ class RustTraceTests(unittest.TestCase):
                          {'type': 'Game', 'hand': [{'type': 'Card', 'value': 0}],
                           'outcome': {'type': 'Outcome', 'winner': 'One'}})
 
+    def test_ability_payload_tuple(self):
+        self.assertEqual(parse_debug('Some((17, Program { second: None }))'),
+                         (17, {'type': 'Program', 'second': None}))
+
     def test_corruption_rejected(self):
         for text in ['Game { x: 1, x: 2 }', 'Game { x: 1', 'Card(1) trailing', '[]!']:
             with self.subTest(text=text), self.assertRaises(ValueError):

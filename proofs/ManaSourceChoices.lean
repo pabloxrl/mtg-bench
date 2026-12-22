@@ -14,7 +14,7 @@ theorem offered {g actions id} (live : g.outcome = none) (priority : Interaction
     simp only [InterfaceMenu.Menu,live,point,Option.isSome_some,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at menu
     rw [menu]
     simp only [SpellGameMenu.priority,List.filter_append,ManaView.filter_mana,List.mem_append]
-    exact Or.inl (Or.inl source)
+    exact Or.inl (Or.inl (Or.inl source))
   | none =>
     have phase : g.phase = .Main1 ∨ g.phase = .Main2 := by
       simpa [InteractionInvariant.HasPriority,point] using priority
@@ -27,25 +27,25 @@ theorem offered {g actions id} (live : g.outcome = none) (priority : Interaction
       simp only [DeploymentMenus.menu,SpellMainMenu.menu,List.mem_append]
       exact Or.inl (Or.inr source')
 
-theorem matching {decks decks' g h} (domain : DeploymentInvariant.Inv decks g)
-    (domain' : DeploymentInvariant.Inv decks' h) (p q : Permanent)
+theorem matching {decks decks' g h} (domain : ActivatedInvariant.Domain decks g)
+    (domain' : ActivatedInvariant.Domain decks' h) (p q : Permanent)
     (member : p ∈ (InteractionActivation.seat g).board.val)
     (member' : q ∈ (InteractionActivation.seat h).board.val)
     (color : (Mana.facts p.card).color = (Mana.facts q.card).color) :
     ManaSourceTransport.SourceMatch g p.id h q.id := by
   intro a ha identity available b hb identity' available'
-  have same : a = p := CombatInvariant.board_id_unique domain g.actor a p
-    (by simpa only [InteractionInventory.actor_seat] using ha)
+  have same : a = p := InteractionIdentity.board_unique g domain.structural.identities g.actor a
+    (by simpa only [InteractionInventory.actor_seat] using ha) p
     (by simpa only [InteractionInventory.actor_seat] using member) identity
-  have same' : b = q := CombatInvariant.board_id_unique domain' h.actor b q
-    (by simpa only [InteractionInventory.actor_seat] using hb)
+  have same' : b = q := InteractionIdentity.board_unique h domain'.structural.identities h.actor b
+    (by simpa only [InteractionInventory.actor_seat] using hb) q
     (by simpa only [InteractionInventory.actor_seat] using member') identity'
   simpa only [same,same'] using color
 
 /-- The selected witness is both an actual offered action and a matching-color
     source. The initialized domains supply identity uniqueness. -/
 theorem corresponding {decks decks' g h id r actions} (same : Same g h)
-    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
+    (domain : ActivatedInvariant.Domain decks g) (domain' : ActivatedInvariant.Domain decks' h)
     (live : h.outcome = none) (priority : InteractionInvariant.HasPriority h)
     (menu : InterfaceMenu.Menu h actions) (effect : InteractionManaInvariant.Effect g id r) :
     ∃ other, Action.ActivateMana other ∈ actions ∧ ManaSourceTransport.SourceMatch g id h other := by

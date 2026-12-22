@@ -9,7 +9,7 @@ open OpeningTransition OpeningActions InteractionEffects
 structure SeatDomain (s : Seat) : Prop where
   board : s.board.length ≤ 40
   grave : s.graveyard.length ≤ 40
-  cards : ∀ p ∈ s.board.val, p.card.val < 46
+  cards : ∀ p ∈ s.board.val, p.card.val < 52
   ids : ∀ p ∈ s.board.val, p.id.val < 80
   toughness : ∀ p ∈ s.board.val,
     (Mana.facts p.card).toughness.val ≤ 32767 ∧
@@ -135,6 +135,7 @@ structure Composition (g : Game) (spell : StackSpell) (program : spells.Program)
 /-- The complete extracted resolver from semantic composition conditions.
     Initial whole-game invariants must still establish these resource domains. -/
 @[step] theorem resolve (g : Game) (spell : StackSpell) (program : spells.Program)
+    (ordinary : spell.ability = none)
     (targets : SpellTargets.Ready g)
     (head : SpellInstruction.Ready g spell program.first)
     (next : ∀ middle failedHead,
@@ -160,7 +161,7 @@ structure Composition (g : Game) (spell : StackSpell) (program : spells.Program)
   obtain ⟨grave,s0,s1,pruned,hgrave,h0,h1,hprune,hpost⟩ := cleanup after spell domain
   have big : 40 ≤ Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
-  step with SpellProgram.resolves g after spell program targets failed he
+  step with SpellProgram.resolves g after spell program ordinary targets failed he
     (lt_of_lt_of_le domain.room big) grave hgrave s0 s1 pruned
     (show Seat.remove_lethal (seated after spell grave).val[0] (Array.repeat 80#usize false) = .ok s0 ∧
       Seat.remove_lethal ((seated after spell grave).set 0#usize s0).val[1] (Array.repeat 80#usize false) = .ok s1 ∧

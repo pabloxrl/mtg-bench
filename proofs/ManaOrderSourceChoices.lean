@@ -8,7 +8,7 @@ open ManaOrder ManaSourceChoices
 /-- The selected witness is both an actual offered action and a matching-color
     source. The initialized domains supply identity uniqueness. -/
 theorem corresponding {decks decks' g h id r actions} (same : State g h)
-    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
+    (domain : ActivatedInvariant.Domain decks g) (domain' : ActivatedInvariant.Domain decks' h)
     (live : h.outcome = none) (priority : InteractionInvariant.HasPriority h)
     (menu : InterfaceMenu.Menu h actions) (effect : InteractionManaInvariant.Effect g id r) :
     ∃ other, Action.ActivateMana other ∈ actions ∧ ManaSourceTransport.SourceMatch g id h other := by

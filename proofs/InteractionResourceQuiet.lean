@@ -1,4 +1,7 @@
 import InteractionResourceWindows
+import ActivatedResolveFrames
+import InteractionTiming
+import ActivatedStackHistory
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionResourceQuiet
@@ -42,41 +45,25 @@ theorem advanced {g r} (q : Quiet g) (h : AdvancedAdvance.Transition g r) : Quie
   rw [mana]
   exact q original p
 
-theorem resolved_phase {g r} (h : InteractionPassEffect.Resolved g r) : r.phase = g.phase := by
+theorem resolved_phase {g r} (h : ActivatedPassEffect.Resolved g r) : r.phase = g.phase := by
   obtain ⟨rest,spell,result,stack,resolution,frame⟩ := h
-  have same := congrArg Game.phase frame
-  change r.phase = result.phase at same
-  apply same.trans
-  rcases resolution with ⟨ability,noProgram,creature⟩ | ⟨first,second,after,pruned,ability,damage,removed,finished⟩ | ⟨program,after,failed,pruned,ability,effect,removed,finished⟩
-  · obtain ⟨board,next,number,cards,frame⟩ := creature
-    have projected := congrArg Game.phase frame
-    exact projected
-  · have effects := congrArg Game.phase (InteractionEffectFrames.effects damage).1.1
-    change after.phase = g.phase at effects
-    have post := congrArg Game.phase (InteractionResolutionFrames.post removed).1
-    change pruned.phase = after.phase at post
-    have finish : result.phase = pruned.phase := by
-      rw [finished]
-      unfold InteractionDamageResolution.finish
-      split_ifs <;> rfl
-    exact finish.trans (post.trans effects)
-  · have effects := (SpellConservation.executed (InteractionStack.popped g rest) after spell program _ _ failed effect).1
-    have post := (SpellPostFacts.post after pruned spell removed).frame
-    rw [finished]
-    unfold SpellProgram.finish
-    dsimp only
-    split <;> rw [post,effects] <;> rfl
+  have same := ActivatedResolveFrames.effect _ _ spell resolution
+  have phase : result.phase = g.phase := by
+    simp only [ActivatedResolveFrames.shape,Prod.mk.injEq] at same
+    tauto
+  rw [frame]
+  exact phase
 
-theorem boundary_empty {g r} (h : InteractionPassEffect.Boundary g r) : Empty r := by
+theorem boundary_empty {g r} (h : ActivatedPassEffect.Boundary g r) : Empty r := by
   by_cases end_step : g.priority_point = some .EndStep
-  · simp only [InteractionPassEffect.Boundary,end_step] at h
-    obtain ⟨pool,zero,cleanup⟩ := h
+  · obtain ⟨pool,zero,cleanup⟩ := h
+    simp only [ActivatedBoundaryEffect.Effect,ActivatedWindowFrames.cleared,end_step] at cleanup
     exact InteractionResourceWindows.empty_of_mana pool zero (cleanup_mana cleanup)
   · exact (InteractionResourceWindows.ordinary end_step h).2
 
 theorem pass {g r} (not_cleanup : g.phase ≠ .Cleanup)
-    (h : InteractionPassEffect.Effect g r) : Quiet r := by
-  unfold InteractionPassEffect.Effect at h
+    (h : ActivatedPassEffect.Effect g r) : Quiet r := by
+  unfold ActivatedPassEffect.Effect at h
   split at h
   · split at h
     · exact fun _ => boundary_empty h
@@ -102,7 +89,7 @@ theorem opening (g : Game) : Quiet (Mulligan.advanceGame g) := by
     have effect := step.1.2.2 result
     obtain ⟨live,owner,actions,menu,member⟩ := step.1.1.mp result
     have priority (choice : InteractionTiming.IndexedPriority action) : g.phase ≠ .Cleanup :=
-      (InteractionControl.priority_phase domain.control.window
+      (InteractionControl.priority_phase (domain live).flow.compatible.window
         (InteractionTiming.choice_priority choice menu member)).2.2
     cases action with
     | CastPaid i payment =>
@@ -113,6 +100,11 @@ theorem opening (g : Game) : Quiet (Mulligan.advanceGame g) := by
     | CastTargeted i payment targets =>
       have no := priority trivial
       obtain ⟨hand,stack,next,a,b,c,d,frame⟩ := effect
+      rw [frame]
+      exact fun phase => False.elim (no phase)
+    | Activate id payment targets =>
+      have no := priority trivial
+      obtain ⟨p,ability,paid,index,stack,_,_,_,_,_,_,_,frame⟩ := effect
       rw [frame]
       exact fun phase => False.elim (no phase)
     | ActivateMana id =>
@@ -186,4 +178,23 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
   apply WP.spec_mono (history domain (initial init) xs)
   exact fun _ h => h.2
 
+/-- Resource-history conditions include empty cleanup pools and ordinary
+    nonland stack typing. Both are established by the actual constructor. -/
+def Ready (g : Game) : Prop := Quiet g ∧ ActivatedStackTyping.Valid g
+
+theorem initial_ready {seed decks g} (h : Composition.Initial seed decks g) : Ready g := by
+  refine ⟨initial h,?_⟩
+  have fields := h.2.1
+  have empty : g.stack.val = [] := by unfold Composition.InitialFields at fields; tauto
+  simp [ActivatedStackTyping.Valid,empty]
+
+@[step] theorem preserves_ready {decks g} (domain : InterfaceSafety.Domain decks g) (ready : Ready g)
+    (actor : Player) (action : Action) : Game.apply g actor action ⦃ r => Ready r.2 ⦄ := by
+  apply WP.spec_mono (WP.spec_and (preserves domain ready.1 actor action)
+    (ActivatedStackHistory.applies decks g domain ready.2 actor action))
+  exact fun _ h => ⟨h.1,h.2.2⟩
+
+#print axioms initial_ready
+#print axioms preserves_ready
+#print axioms initialized
 end InteractionResourceQuiet

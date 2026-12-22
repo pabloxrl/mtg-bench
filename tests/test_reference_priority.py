@@ -115,3 +115,35 @@ class PriorityTraceTests(unittest.TestCase):
                       if a['kind'] in ('CastPaid', 'CastTargeted')}
         self.assertTrue(cast_names & {'Divination', 'Concentrate'})
         self.assertTrue(cast_names & {'Giant Growth', 'Titanic Growth', 'Jump', 'Mighty Leap'})
+
+    def test_activated_fixture_tracks_abilities_without_moving_source_cards(self):
+        run = subprocess.run(['cargo', 'run', '--quiet', '--locked', '-p', 'mtg-engine',
+                              '--example', 'reference_trace', '--', '42', 'activated_internal',
+                              'activated_internal', 'activation-probes'],
+                             cwd=ROOT, text=True, capture_output=True, check=True)
+        states, actions = read_trace(run.stdout)
+        scenario = compile_trace('activated-mirror', states, actions)
+        validate(scenario)
+        self.assertEqual(scenario['version'], 3)
+        self.assertIsNotNone(scenario['checkpoints'][-1]['outcome'])
+        activated = {scenario['cards'][a['card']] for a in scenario['actions'] if a['kind'] == 'Activate'}
+        self.assertEqual(activated, {'Llanowar Elves', 'Elvish Mystic', 'Prodigal Sorcerer',
+                                    'Prodigal Pyromancer', 'Archivist', 'Azure Mage'})
+        probes = [i for i, action in enumerate(scenario['actions']) if action.get('expect') == 'rejected']
+        self.assertEqual(len(probes), 3)
+        for i in probes:
+            self.assertEqual(scenario['checkpoints'][i], scenario['checkpoints'][i + 1])
+        independent = False
+        for i, action in enumerate(scenario['actions']):
+            before, after = scenario['checkpoints'][i:i+2]
+            if action['kind'] == 'Activate' and not action.get('expect'):
+                self.assertEqual(after['actor'], before['actor'])
+                self.assertEqual(before['zones'], after['zones'])
+                if scenario['cards'][action['card']] in ('Llanowar Elves', 'Elvish Mystic'):
+                    self.assertEqual(before['stack'], after['stack'])
+                else:
+                    self.assertTrue(after['stack'][-1]['ability'])
+                    self.assertEqual(after['stack'][-1]['card'], action['card'])
+            independent |= any(entry.get('ability') and not any(entry['card'] in z['board'] for z in after['zones'])
+                               for entry in after['stack'])
+        self.assertTrue(independent)

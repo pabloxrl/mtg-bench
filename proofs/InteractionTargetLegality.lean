@@ -72,7 +72,7 @@ theorem listed (g : Game) (fresh : InteractionIdentity.Fresh g) (target : Target
     intro i; fin_cases i
     · exact bounds .One
     · exact bounds .Two
-  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46 := by
+  have hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52 := by
     intro i; fin_cases i
     · exact h.supported .One
     · exact h.supported .Two

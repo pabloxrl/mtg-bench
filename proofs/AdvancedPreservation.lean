@@ -90,7 +90,7 @@ theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedResol
 def SeatSafe (s : Seat) : Prop :=
   s.board.length ≤ 40 ∧
   (∀ a ∈ s.board.val, ∀ b ∈ s.board.val, a.id = b.id → a = b) ∧
-  (∀ p ∈ s.board.val, p.card.val < 46) ∧
+  (∀ p ∈ s.board.val, p.card.val < 52) ∧
   (∀ p ∈ s.board.val, p.id.val < 80)
 
 theorem marked_safe {s r : Seat} {damage : Array U16 80#usize}

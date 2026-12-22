@@ -19,6 +19,7 @@ pub enum Layout {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ability {
     Vanilla,
+    Activated(crate::activated::Ability),
     Spell(crate::spells::Program),
     /// Damage to one target, or to two distinct targets when second is nonzero.
     Damage {
@@ -518,6 +519,11 @@ pub(crate) const fn compiled_matches<const N: usize>(
         }
         match (a.ability, b.ability) {
             (Ability::Vanilla, Ability::Vanilla) => {}
+            (Ability::Activated(a), Ability::Activated(b)) => {
+                if !a.same(b) {
+                    return false;
+                }
+            }
             (Ability::Spell(a), Ability::Spell(b)) => {
                 if !a.same(b) {
                     return false;
@@ -574,7 +580,7 @@ pub(crate) const fn compiled_matches<const N: usize>(
 /// Validate every generated constructor against the portable reviewed recipes.
 pub(crate) const fn valid_decks(
     text: &str,
-    decks: &[[crate::cards::Card; 40]; 11],
+    decks: &[[crate::cards::Card; 40]; 12],
     definitions: usize,
 ) -> bool {
     if text.len() > 4096 {
@@ -592,6 +598,7 @@ pub(crate) const fn valid_decks(
         "raptor",
         "stack_internal",
         "spells_internal",
+        "activated_internal",
     ];
     let mut rest = text;
     let mut d = 0;
@@ -638,6 +645,13 @@ mod tests;
 /// the optional graveyard_trample_if_forest static program. Unknown, repeated,
 /// empty and reordered operations fail closed.
 pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
+    let (prefix, body, found) = split(text, b':');
+    if found && same(prefix, "activate") {
+        return match parse_activation(body) {
+            Ok(ability) => Ok(Ability::Activated(ability)),
+            Err(e) => Err(e),
+        };
+    }
     if same(text, "vanilla") {
         return Ok(Ability::Vanilla);
     }
@@ -728,5 +742,101 @@ const fn parse_spell(s: &str) -> Option<crate::spells::Program> {
         Some(program)
     } else {
         None
+    }
+}
+
+/// Parse a bounded activation overlay: `tap|{1}{R}|priority|damage:1`.
+/// This parses semantics only; registry/deck admission still requires a reviewed
+/// definition and its composition proof. Unsupported costs never become callbacks.
+pub const fn parse_activation(s: &str) -> Result<crate::activated::Ability, RegistryError> {
+    use crate::activated::{Ability, Cost, Effect, Timing};
+    use crate::spells::{
+        Condition, Instruction, Program, Quantity, SourceBinding, TargetChoices, TargetFilter,
+        TargetSlot,
+    };
+    let (tap, rest, found) = split(s, b'|');
+    if !found {
+        return Err(RegistryError::Operation);
+    }
+    let tap = if same(tap, "tap") {
+        true
+    } else if same(tap, "none") {
+        false
+    } else {
+        return Err(RegistryError::Cost);
+    };
+    let (mana, rest, found) = split(rest, b'|');
+    if !found {
+        return Err(RegistryError::Operation);
+    }
+    let mana = match parse_cost(mana) {
+        Ok(c) => c,
+        Err(e) => return Err(e),
+    };
+    let (timing, effect, found) = split(rest, b'|');
+    if !found {
+        return Err(RegistryError::Operation);
+    }
+    let timing = if same(timing, "priority") {
+        Timing::Priority
+    } else if same(timing, "sorcery") {
+        Timing::Sorcery
+    } else {
+        return Err(RegistryError::Operation);
+    };
+    let (operation, parameter, found) = split(effect, b':');
+    if !found {
+        return Err(RegistryError::Operation);
+    }
+    let effect = if same(operation, "mana") {
+        let kind = if same(parameter, "W") {
+            0
+        } else if same(parameter, "U") {
+            1
+        } else if same(parameter, "B") {
+            2
+        } else if same(parameter, "R") {
+            3
+        } else if same(parameter, "G") {
+            4
+        } else if same(parameter, "C") {
+            5
+        } else {
+            return Err(RegistryError::Operation);
+        };
+        Effect::Mana { kind, amount: 1 }
+    } else if same(operation, "draw") {
+        let amount = match number(parameter, 4) {
+            Ok(n) => n,
+            Err(_) => return Err(RegistryError::Operation),
+        };
+        Effect::Program(Program::draw(amount))
+    } else if same(operation, "damage") {
+        let amount = match number(parameter, 4) {
+            Ok(n) => n,
+            Err(_) => return Err(RegistryError::Operation),
+        };
+        Effect::Program(Program {
+            targets: TargetChoices::One(TargetFilter::AnyTarget),
+            condition: Condition::Always,
+            first: Instruction::Damage {
+                source: SourceBinding::ThisSpell,
+                target: TargetSlot::First,
+                amount: Quantity::Fixed(amount),
+            },
+            second: None,
+        })
+    } else {
+        return Err(RegistryError::Operation);
+    };
+    let ability = Ability {
+        cost: Cost { tap, mana },
+        timing,
+        effect,
+    };
+    if ability.valid() {
+        Ok(ability)
+    } else {
+        Err(RegistryError::Operation)
     }
 }

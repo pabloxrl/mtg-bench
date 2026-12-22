@@ -144,6 +144,7 @@ theorem resolver_control (g r : Game) (spell : StackSpell)
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hp : g.priority.passed = true)
     (hs : 0 < g.stack.length)
+    (ordinary : ∀ spell ∈ g.stack.val, spell.ability = none)
     (hc : ∀ spell ∈ g.stack.val, spell.card.val < 37)
     (hd : ∀ spell ∈ g.stack.val, ∀ first second,
       (Mana.facts spell.card).ability = .Damage first second →
@@ -154,7 +155,7 @@ theorem resolver_control (g r : Game) (spell : StackSpell)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Protocol r.2 ⦄ := by
   have checked := InteractionStack.resolves g actions ho hmenu hm (h.owner point)
-    hp hs hc hd hg hb hi hcs hblocks
+    hp hs ordinary hc hd hg hb hi hcs hblocks
   apply WP.spec_mono checked
   intro r hr
   obtain ⟨hok, resolved, rest, spell, hrest, hspec, he⟩ := hr

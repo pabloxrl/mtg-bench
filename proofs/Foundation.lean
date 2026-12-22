@@ -44,6 +44,7 @@ def deckList (d : cards.Deck) : List cards.Card :=
       ([20#usize,21#usize,25#usize,34#usize,35#usize,36#usize].flatMap (List.replicate 4))
 
   | .SpellFixture => [0#usize,0#usize,0#usize,0#usize,0#usize,0#usize,7#usize,7#usize,7#usize,7#usize,7#usize,7#usize,37#usize,37#usize,37#usize,37#usize,37#usize,37#usize,19#usize,19#usize,19#usize,19#usize,19#usize,19#usize,1#usize,1#usize,8#usize,8#usize,34#usize,34#usize,35#usize,35#usize,38#usize,39#usize,40#usize,41#usize,42#usize,43#usize,44#usize,45#usize]
+  | .ActivatedFixture => ([0#usize,37#usize,19#usize].flatMap (List.replicate 8)) ++ ([46#usize,47#usize].flatMap (List.replicate 4)) ++ ([48#usize,49#usize,50#usize,51#usize].flatMap (List.replicate 2))
 
 /-- Finite closed catalog, independently specified as natural-number facts. -/
 def numericFacts : List (Nat × Nat × Nat × Nat) :=
@@ -107,7 +108,7 @@ set_option maxRecDepth 4096 in
 theorem deck_refines (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val = deckList d := by
   cases d <;> rcases System.Platform.numBits_eq with hbits | hbits <;>
-    simp [cards.Deck.cards, cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, cards.STRIKE_FIXTURE_DECK, cards.VENOM_FIXTURE_DECK, cards.RAPTOR_FIXTURE_DECK, cards.STACK_FIXTURE_DECK, cards.SPELL_FIXTURE_DECK, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
+    simp [cards.Deck.cards, cards.GREEN_DECK, cards.WHITE_DECK, cards.REGISTRY_FIXTURE_DECK, cards.REACH_FIXTURE_DECK, cards.FLYING_FIXTURE_DECK, cards.HASTE_FIXTURE_DECK, cards.STRIKE_FIXTURE_DECK, cards.VENOM_FIXTURE_DECK, cards.RAPTOR_FIXTURE_DECK, cards.STACK_FIXTURE_DECK, cards.SPELL_FIXTURE_DECK, cards.ACTIVATED_FIXTURE_DECK, cards.Deck.Insts.CoreCmpPartialEqDeck.eq,
       cards.Deck.read_discriminant, alloc.vec.FromVecArray.from, deckList,
       add_eval, UScalar.tryMk, UScalar.tryMkOpt, UScalar.check_bounds,
       Result.ofOption, hbits]
@@ -129,9 +130,9 @@ theorem land_refines (id : Fin 34) :
 theorem deck_size_and_lands (d : cards.Deck) :
     ∃ v, cards.Deck.cards d = .ok v ∧ v.val.length = 40 ∧
       (v.val.filter (fun c => c.val = 0 || c.val = 7 || c.val = 19 || c.val = 37)).length =
-        (if d = .SpellFixture then 24 else 16) ∧
+        (if d = .SpellFixture ∨ d = .ActivatedFixture then 24 else 16) ∧
       (v.val.filter (fun c => !(c.val = 0 || c.val = 7 || c.val = 19 || c.val = 37))).length =
-        (if d = .SpellFixture then 16 else 24) := by
+        (if d = .SpellFixture ∨ d = .ActivatedFixture then 16 else 24) := by
   obtain ⟨v, hv, hl⟩ := deck_refines d
   refine ⟨v, hv, ?_⟩
   rw [hl]

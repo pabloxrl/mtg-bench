@@ -27,17 +27,35 @@ theorem no_land_casts (g : Game) (i : Usize) : Action.PlayLand i ∉ Interaction
     · exact no_land_choices _ _ _ _ _
     · simp
 
+theorem no_land_activations (g : Game) (pool : interaction.ManaPool) (targets : List Target)
+    (board : List Permanent) (i : Usize) :
+    Action.PlayLand i ∉ board.flatMap (ActivatedOuter.sourceActions g pool targets) := by
+  simp only [List.mem_flatMap,not_exists,not_and]
+  intro p hp
+  unfold ActivatedOuter.sourceActions
+  cases definition : (Mana.facts p.card).ability <;> try simp
+  case Activated ability =>
+    simp only [ActivatedPerSource.menu,List.mem_flatMap,not_exists,not_and]
+    intro payment listed
+    unfold ActivatedPerSource.perPayment
+    cases effect : ability.effect
+    · simp only
+      split <;> simp
+    · simp only [ActivatedPayments.programActions]
+      split <;> simp [ActivatedMenu.choices]
+
 theorem selected (g : Game) (i : Usize) (hh : (seat g).hand.length ≤ 40)
     (hm : Action.PlayLand i ∈ SpellMainMenu.menu g) :
     InteractionGameCastMenu.sorcery g = true ∧ g.land_played = false ∧
       ∃ c, (seat g).hand.val[i.val]? = some c ∧ InteractionLandMenu.land c = true := by
   simp only [SpellMainMenu.menu,List.mem_append,List.mem_filter] at hm
-  rcases hm with (⟨lands | cast,_⟩ | mana) | control
+  rcases hm with ((⟨lands | cast,_⟩ | activation) | mana) | control
   · split at lands
     · obtain ⟨c,selected,land,unused⟩ := InteractionLandMenu.selected g.land_played (seat g).hand.val i hh lands
       exact ⟨by assumption,unused,c,selected,land⟩
     · simp at lands
   · exact False.elim (no_land_casts g i cast)
+  · exact False.elim (no_land_activations _ _ _ _ i activation)
   · exact False.elim (InteractionMainMenu.no_land_mana _ _ i mana)
   · simp at control
 
@@ -48,7 +66,7 @@ theorem from_inventory (decks : Player → cards.Deck) (g : Game)
     (point : g.priority_point = none) (actions : alloc.vec.Vec Action)
     (menu : Game.legal_actions g = .ok actions) (i : Usize) (hm : Action.PlayLand i ∈ actions.val) :
     InteractionGameCastMenu.sorcery g = true ∧ g.land_played = false ∧
-      ∃ c, (seat g).hand.val[i.val]? = some c ∧ c.val < 46 := by
+      ∃ c, (seat g).hand.val[i.val]? = some c ∧ c.val < 52 := by
   have checked := SpellLegalMenu.from_inventory decks g inventory fresh live (Or.inr phase)
   rw [menu,WP.spec_ok] at checked
   have count := InteractionInventory.seat_total decks g inventory g.actor

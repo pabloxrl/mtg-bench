@@ -5,7 +5,7 @@ namespace SpellResourceResolution
 open SpellResource SpellResourcePost SpellResourceInstruction
 
 theorem executed (g after : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (hc : spell.card.val < 46)
+    (first second failed : Bool) (hc : spell.card.val < 52)
     (hab : (Mana.facts spell.card).ability = .Spell program)
     (h : SpellProgram.Executed g after spell program first second failed)
     (fresh : InteractionIdentity.Fresh g) (positive : Nonnegative g) :
@@ -22,7 +22,7 @@ theorem executed (g after : Game) (spell : StackSpell) (program : spells.Program
     exact weaken g g 0 _ (unchanged g positive) (Nat.zero_le _)
 
 theorem complete (g after pruned r : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (hc : spell.card.val < 46)
+    (first second failed : Bool) (hc : spell.card.val < 52)
     (hab : (Mana.facts spell.card).ability = .Spell program)
     (he : SpellProgram.Executed g after spell program first second failed)
     (hp : SpellPost.Post after spell pruned) (hr : r = SpellProgram.finish pruned spell.controller failed)
@@ -48,7 +48,7 @@ theorem complete (g after pruned r : Game) (spell : StackSpell) (program : spell
 @[step] theorem program (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g)
     (allocation : InteractionObjectBudget.Budget g) (fresh : InteractionIdentity.Fresh g)
-    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
     (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program) :
@@ -63,8 +63,8 @@ theorem complete (g after pruned r : Game) (spell : StackSpell) (program : spell
     omega
   have domain := SpellDomain.popped_composition decks g inventory allocation fresh rest spell stack
     wide combat blockers program hab
-  rw [SpellProgram.dispatch _ spell program hc hab]
-  apply WP.spec_mono (SpellPost.resolve _ spell program domain.targets domain.head domain.next domain.post)
+  rw [SpellProgram.dispatch _ spell program ordinary hc hab]
+  apply WP.spec_mono (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post)
   rintro r ⟨after,failed,pruned,he,hp,hr⟩
   exact complete (InteractionStack.popped g rest) after pruned r spell program _ _ failed hc hab he hp hr
     ⟨fresh.below,fresh.unique⟩ ⟨budget.nonnegative,budget.power,budget.toughness⟩

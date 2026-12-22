@@ -21,6 +21,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
     are checked, rather than supplied as result assumptions. Reachability of
     the initial conditions remains a separate whole-game obligation. -/
 @[step] theorem resolves_detailed (g : Game) (spell : StackSpell) (first second : U16)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (hd : Ready g (first.val + second.val))
@@ -87,7 +88,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
   have priority : after.priority = g.priority := by
     have h := congrArg Game.priority frame.1
     exact h
-  step with InteractionResolutionState.resolves_detailed g after spell first second hc hab he capacity postdomains
+  step with InteractionResolutionState.resolves_detailed g after spell first second ordinary hc hab he capacity postdomains
     (by simpa [combat] using hcs) (by simpa [combat] using hblocks)
     as ⟨r, pruned, hr, ha, hs, hm, hp, stable, post⟩
   exact ⟨pruned, hr, ha.trans active, hs.trans stack, hm.trans mana, hp.trans priority, stable, after, effect, post⟩
@@ -95,6 +96,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
 
 /-- Controller-specific capacity permits the other player to have a full graveyard. -/
 @[step] theorem resolves_controlled (g : Game) (spell : StackSpell) (first second : U16)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (hd : Ready g (first.val + second.val))
@@ -108,12 +110,13 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
       pruned.mana = g.mana ∧ pruned.priority = g.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
         AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
-  apply WP.spec_mono (resolves_detailed g spell first second hc hab hd hg controller hcs hblocks)
+  apply WP.spec_mono (resolves_detailed g spell first second ordinary hc hab hd hg controller hcs hblocks)
   rintro r ⟨pruned,result,active,stack,mana,priority,stable,details⟩
   exact ⟨pruned,result,active,stack,mana,priority,stable⟩
 
 /-- The earlier stronger contract remains available; controlled capacity is sufficient. -/
 @[step] theorem resolves (g : Game) (spell : StackSpell) (first second : U16)
+    (ordinary : spell.ability = none)
     (hc : spell.card.val < 37)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (hd : Ready g (first.val + second.val))
@@ -126,7 +129,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
       pruned.mana = g.mana ∧ pruned.priority = g.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
         AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
-  apply resolves_controlled g spell first second hc hab hd (fun i => Nat.le_of_lt (hg i)) ?_ hcs hblocks
+  apply resolves_controlled g spell first second ordinary hc hab hd (fun i => Nat.le_of_lt (hg i)) ?_ hcs hblocks
   cases spell.controller
   · exact hg 0
   · exact hg 1

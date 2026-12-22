@@ -8,9 +8,9 @@ def charge : spells.Instruction → Nat
   | .Modify _ change => (max change.power.val change.toughness.val).toNat
   | _ => 0
 
-theorem registry_charge (card : cards.Card) (hc : card.val < 46) :
+theorem registry_charge (card : cards.Card) (hc : card.val < 52) :
     ∀ program, (Mana.facts card).ability = .Spell program → charge program.first = credit card := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
       ∀ program, f.ability = .Spell program → charge program.first = credit (Usize.ofNat i.val (by scalar_tac)) := by
     intro i f hf

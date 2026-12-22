@@ -82,7 +82,7 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
 /-- Creature resolution allocates only after the LIFO pop. A card on that stack
     supplies the strict fresh-ID bound before allocation. -/
 @[step] theorem creature (decks : Player → cards.Deck) (g : Game)
-    (h : Conserved decks g) (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (h : Conserved decks g) (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hstack : g.stack.val = rest.val ++ [spell])
     (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
     (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program) :
@@ -94,7 +94,7 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max := by omega
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hprogram hb (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
+  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
   intro r hr
   obtain ⟨board, next, hn, hboard, he⟩ := hr
   rw [he]

@@ -1,6 +1,5 @@
 import Composition
 import AdvancedAllocationComplete
-import InteractionDecisionPhase
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedAllocationZeros
@@ -43,66 +42,79 @@ theorem cleanup {g r} (zero : ZeroFace g) (effect : TurnCleanup.Effect g r) : Ze
   · obtain ⟨s0,s1,next,turn,_,_,_,_,frame⟩ := effect
     rw [frame]; exact zero
 
-theorem resolution {g r spell} (zero : ZeroFace g)
-    (effect : InteractionPassEffect.Resolution g spell r) : ZeroFace r := by
-  rcases effect with ⟨_,_,creature⟩ | ⟨first,second,after,pruned,ability,damage,post,frame⟩ | ⟨program,after,failed,pruned,ability,effect,post,frame⟩
-  · obtain ⟨board,next,number,cards,frame⟩ := creature
-    rw [frame]; exact zero
-  · obtain ⟨grave,s0,s1,cards,zero',one',frame',retained⟩ := post
-    have cleared : ZeroFace pruned := entries retained
-    rw [frame]
-    unfold InteractionDamageResolution.finish
-    split_ifs <;> exact cleared
-  · have cleared : ZeroFace pruned := entries (SpellPostFacts.post after pruned spell post).combat
-    rw [frame]
-    unfold SpellProgram.finish
-    dsimp only
-    split <;> exact cleared
+theorem program_finish {g spell failed} (zero : ZeroFace g) : ZeroFace (SpellProgram.finish g spell failed) := by
+  unfold SpellProgram.finish
+  dsimp only
+  split_ifs <;> exact zero
 
-theorem resolved {g r} (zero : ZeroFace g) (effect : InteractionPassEffect.Resolved g r) : ZeroFace r := by
+theorem resolution {g r spell} (zero : ZeroFace g)
+    (effect : ActivatedResolveEffect.Effect g spell r) : ZeroFace r := by
+  cases payload : spell.ability with
+  | some captured =>
+    obtain ⟨source,program⟩ := captured
+    simp only [ActivatedResolveEffect.Effect,payload] at effect
+    obtain ⟨after,pruned,failed,_,post,rfl⟩ := effect
+    obtain ⟨_,_,_,_,_,retained⟩ := post
+    exact program_finish (entries retained)
+  | none =>
+    simp only [ActivatedResolveEffect.Effect,payload] at effect
+    rcases effect with ⟨_,_,creature⟩ | ⟨first,second,after,pruned,ability,damage,post,frame⟩ | ⟨program,after,pruned,failed,ability,effect,post,frame⟩
+    · obtain ⟨board,next,number,cards,frame⟩ := creature
+      rw [frame]; exact zero
+    · obtain ⟨grave,s0,s1,cards,zero',one',frame',retained⟩ := post
+      have cleared : ZeroFace pruned := entries retained
+      rw [frame]
+      unfold InteractionDamageResolution.finish
+      split_ifs <;> exact cleared
+    · have cleared : ZeroFace pruned := entries (SpellPostFacts.post after pruned spell post).combat
+      rw [frame]
+      exact program_finish cleared
+
+theorem resolved {g r} (zero : ZeroFace g) (effect : ActivatedPassEffect.Resolved g r) : ZeroFace r := by
   obtain ⟨rest,spell,after,stack,resolves,frame⟩ := effect
   rw [frame]
   change ZeroFace after
   apply resolution _ resolves
   exact zero
 
-theorem boundary {g r} (zero : ZeroFace g) (effect : InteractionPassEffect.Boundary g r) : ZeroFace r := by
-  unfold InteractionPassEffect.Boundary at effect
+theorem raw_boundary {g r} (zero : ZeroFace g) (effect : ActivatedBoundaryEffect.Effect g r) : ZeroFace r := by
   cases point : g.priority_point with
   | none =>
-    simp only [point] at effect
-    split at effect <;> obtain ⟨pool,_,rfl⟩ := effect <;> exact zero
+    simp only [ActivatedBoundaryEffect.Effect,point] at effect
+    split at effect <;> rw [effect] <;> exact zero
   | some p =>
-    cases p <;> simp only [point] at effect
+    cases p <;> simp only [ActivatedBoundaryEffect.Effect,point] at effect
     case Upkeep =>
       split at effect
-      · obtain ⟨pool,_,rfl⟩ := effect; exact zero
-      · obtain ⟨pool,_,effect⟩ := effect
-        rcases effect with ⟨_,rfl⟩ | ⟨lib,hand,c,_,_,rfl⟩ <;> exact zero
-    case Draw | BeginningCombat | AfterDamage =>
-      obtain ⟨pool,_,rfl⟩ := effect; exact zero
-    case AfterAttackers =>
-      obtain ⟨pool,_,effect⟩ := effect
-      rcases effect with ⟨_,rfl⟩ | ⟨_,rfl⟩ <;> exact zero
+      · rw [effect]; exact zero
+      · obtain ⟨drawn,draw,rfl⟩ := effect
+        have cleared : ZeroFace drawn := by
+          rcases draw with ⟨_,rfl⟩ | ⟨_,_,_,_,_,rfl⟩ <;> exact zero
+        split <;> exact cleared
+    case Draw | BeginningCombat | AfterDamage => rw [effect]; exact zero
+    case AfterAttackers => split at effect <;> rw [effect] <;> exact zero
     case AfterBlockers =>
-      obtain ⟨pool,initial,_,_,frame,transition⟩ := effect
+      obtain ⟨initial,_,frame,transition⟩ := effect
       apply advance _ transition
       rw [frame]; exact zero
     case AfterFirstDamage =>
-      obtain ⟨pool,_,transition⟩ := effect
-      apply advance _ transition
+      apply advance _ effect
       exact zero
     case EndCombat =>
-      obtain ⟨pool,_,rfl⟩ := effect
+      rw [effect]
       intro c member
-      simp [InteractionEndCombat.finished,alloc.vec.Vec.new] at member
+      simp [alloc.vec.Vec.new] at member
     case EndStep =>
-      obtain ⟨pool,_,effect⟩ := effect
       apply cleanup _ effect
       exact zero
 
-theorem pass {g r} (zero : ZeroFace g) (effect : InteractionPassEffect.Effect g r) : ZeroFace r := by
-  unfold InteractionPassEffect.Effect at effect
+theorem boundary {g r} (zero : ZeroFace g) (effect : ActivatedPassEffect.Boundary g r) : ZeroFace r := by
+  obtain ⟨pool,_,effect⟩ := effect
+  apply raw_boundary _ effect
+  exact zero
+
+theorem pass {g r} (zero : ZeroFace g) (effect : ActivatedPassEffect.Effect g r) : ZeroFace r := by
+  unfold ActivatedPassEffect.Effect at effect
   split at effect
   · split at effect
     · exact boundary zero effect
@@ -138,6 +150,9 @@ theorem ordinary {g a r} (zero : ZeroFace g) (kind : Ordinary a)
     exact zero
   | CastPaid i payment | CastTargeted i payment targets =>
     obtain ⟨hand,stack,next,_,_,_,_,rfl⟩ := effect
+    exact zero
+  | Activate id payment targets =>
+    obtain ⟨p,ability,paid,index,stack,_,_,_,_,_,_,_,rfl⟩ := effect
     exact zero
   | ActivateMana id =>
     obtain ⟨n,source,next,_,_,_,_,rfl⟩ := effect

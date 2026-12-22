@@ -248,19 +248,22 @@ def Payment (g : Game) (c : cards.Card) (result : Option (alloc.vec.Vec Usize)) 
 
 /-- Actual selected payments preserve all projected permanent fields and all
 combat choices compared with any explicit eligible equal-cost payment. -/
-theorem payment {decks g} (h : DeploymentInvariant.Inv decks g)
+theorem payment {decks g} (h : ActivatedInvariant.Domain decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (ho : g.outcome = none)
     (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
     Game.legacy_payment g c ⦃ result => Payment g c result ⦄ := by
-  have sv := h.valid.1 (TwoDeck.player g.actor)
-  have card : c.val < 46 := DeploymentState.hand_supported sv
-    (List.mem_map.mpr ⟨c, by simpa using hc, rfl⟩)
+  have card : c.val < 52 := by
+    apply ActivatedInventory.supported decks g h.structural.inventory g.actor c
+    simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
+    exact Or.inl (Or.inl (Or.inl (Or.inl (by simpa only [DeploymentAPI.seat_at] using hc))))
   have boards : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40 := by
-    simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1
-  have cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 46 := by
+    have total := ActivatedInventory.seat_total decks g h.structural.inventory g.active
+    omega
+  have cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 52 := by
     intro p member
-    exact ((h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.2 _
-      (List.mem_map.mpr ⟨p,member,rfl⟩)).1
+    apply ActivatedInventory.supported decks g h.structural.inventory g.active p.card
+    simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
+    exact Or.inl (Or.inr (List.mem_map.mpr ⟨p,member,rfl⟩))
   apply WP.spec_mono (Mana.payment_checked g c card boards cards)
   rintro result ⟨_,_,hs⟩ selected hsel explicit hn hlen hel
   have hs := hs selected hsel
@@ -282,6 +285,6 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
         Game.legacy_payment g c ⦃ result => Payment g c result ⦄ ⦄ := by
   apply WP.spec_mono (Composition.initialized_history seed decks xs)
   rintro g ⟨initial,hi,history,h⟩ c hc hp ho
-  exact payment h.state.toInv hp ho c hc
+  exact payment (h ho).state.live.combat.turn.state.core hp ho c hc
 
 end ManaObservation

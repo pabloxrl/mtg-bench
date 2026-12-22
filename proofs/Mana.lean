@@ -11,7 +11,7 @@ noncomputable section
 -- These theorems do not establish the new Game casting transition.
 
 deriving instance DecidableEq, Inhabited for cards.Color
-def catalog : Array cards.Facts 46#usize := cards.CATALOG
+def catalog : Array cards.Facts 52#usize := cards.CATALOG
 
 theorem catalog_ok : cards.CATALOG = catalog := rfl
 
@@ -31,7 +31,7 @@ noncomputable instance : Inhabited cards.Facts := ⟨catalog.val[0]⟩
 /-- Read-only card facts, for precisely the closed catalog. -/
 noncomputable def facts (c : cards.Card) : cards.Facts := catalog.val[c.val]!
 
-theorem catalog_facts_refines (c : cards.Card) (hc : c.val < 46) :
+theorem catalog_facts_refines (c : cards.Card) (hc : c.val < 52) :
     cards.Card.facts c = .ok (facts c) := by
   have hidx : c.val < catalog.val.length := by
     rw [Array.property]
@@ -45,9 +45,9 @@ theorem facts_refines (c : cards.Card) (hc : c.val < 34) :
     cards.Card.facts c = .ok (facts c) := facts_all_refines c (by omega)
 
 /-- Exact land classification for the complete selected registry, including Island. -/
-theorem catalog_land_refines (c : cards.Card) (hc : c.val < 46) :
+theorem catalog_land_refines (c : cards.Card) (hc : c.val < 52) :
     cards.Card.is_land c = .ok (decide (c.val = 0 ∨ c.val = 7 ∨ c.val = 19 ∨ c.val = 37)) := by
-  have all : ∀ i : Fin 46,
+  have all : ∀ i : Fin 52,
       cards.Card.is_land (Usize.ofNat i.val (by scalar_tac)) =
         .ok (decide (i.val = 0 ∨ i.val = 7 ∨ i.val = 19 ∨ i.val = 37)) := by
     intro i
@@ -105,7 +105,7 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
 
 @[step] theorem colored_scan (board : alloc.vec.Vec Permanent) (colored : U16)
     (color : cards.Color) (hb : board.length ≤ 40)
-    (hc : ∀ p ∈ board.val, p.card.val < 46) :
+    (hc : ∀ p ∈ board.val, p.card.val < 52) :
     Game.legacy_payment_loop0 colored color board (alloc.vec.Vec.new Usize) 0#usize ⦃ r =>
       ∃ n, n ≤ board.length ∧ r.val.map UScalar.val = scanned (matchingAt board.val color) n ∧
         r.length ≤ colored.val ∧ (n = board.length ∨ r.length = colored.val) ⦄ := by
@@ -125,7 +125,7 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
       by_cases hcost : alloc.vec.Vec.len r < cost
       · simp only [hcost, ↓reduceIte]
         step
-        have hp : p.card.val < 46 := hc p (by rw [p_post]; exact List.getElem_mem _)
+        have hp : p.card.val < 52 := hc p (by rw [p_post]; exact List.getElem_mem _)
         simp only [clone_permanent, bind_ok, catalog_land_refines p.card hp]
         split_ifs with hland htapped
         all_goals try (rw [catalog_facts_refines p.card hp]; simp only [bind_ok, color_eq]; split_ifs)
@@ -142,7 +142,7 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
 
 @[step] theorem colored_selection (board : alloc.vec.Vec Permanent) (colored : U16)
     (color : cards.Color) (hb : board.length ≤ 40)
-    (hc : ∀ p ∈ board.val, p.card.val < 46) :
+    (hc : ∀ p ∈ board.val, p.card.val < 52) :
     Game.legacy_payment_loop0 colored color board (alloc.vec.Vec.new Usize) 0#usize ⦃ r =>
       r.val.map UScalar.val = (scanned (matchingAt board.val color) board.length).take colored.val ⦄ := by
   apply WP.spec_mono (colored_scan board colored color hb hc)
@@ -177,7 +177,7 @@ theorem mem_values (xs : List Usize) (i : Usize) :
 
 @[step] theorem generic_scan (board : alloc.vec.Vec Permanent) (colored generic : U16)
     (prior : alloc.vec.Vec Usize) (hb : board.length ≤ 40)
-    (hc : ∀ p ∈ board.val, p.card.val < 46)
+    (hc : ∀ p ∈ board.val, p.card.val < 52)
     (ht : colored.val + generic.val ≤ 6)
     (hlen : prior.length ≤ colored.val + generic.val) :
     Game.legacy_payment_loop1 colored generic board prior 0#usize ⦃ r =>
@@ -207,7 +207,7 @@ theorem mem_values (xs : List Usize) (i : Usize) :
       by_cases hcost : alloc.vec.Vec.len r < cost
       · simp only [hcost, ↓reduceIte]
         step
-        have hp : p.card.val < 46 := hc p (by rw [p_post]; exact List.getElem_mem _)
+        have hp : p.card.val < 52 := hc p (by rw [p_post]; exact List.getElem_mem _)
         simp only [clone_permanent, bind_ok, catalog_land_refines p.card hp]
         split_ifs with hland htapped
         all_goals try (rw [contains_indices]; simp only [bind_ok, alloc.vec.Vec.deref]; split_ifs)
@@ -224,7 +224,7 @@ theorem mem_values (xs : List Usize) (i : Usize) :
 
 @[step] theorem generic_selection (board : alloc.vec.Vec Permanent) (colored generic : U16)
     (prior : alloc.vec.Vec Usize) (hb : board.length ≤ 40)
-    (hc : ∀ p ∈ board.val, p.card.val < 46)
+    (hc : ∀ p ∈ board.val, p.card.val < 52)
     (ht : colored.val + generic.val ≤ 6)
     (hlen : prior.length ≤ colored.val + generic.val) :
     Game.legacy_payment_loop1 colored generic board prior 0#usize ⦃ r =>
@@ -251,9 +251,9 @@ noncomputable def paymentSpec (board : List Permanent) (c : cards.Card) : Option
     let all := first ++ (scanned (remainingAt board first) board.length).take f.generic.val
     if all.length = f.colored.val + f.generic.val then some all else none
 
-theorem cost_bound (c : cards.Card) (hc : c.val < 46) :
+theorem cost_bound (c : cards.Card) (hc : c.val < 52) :
     (facts c).colored.val + (facts c).generic.val ≤ 6 := by
-  have all : ∀ i : Fin 46, ∀ f : cards.Facts,
+  have all : ∀ i : Fin 52, ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
         f.colored.val + f.generic.val ≤ 6 := by
     intro i f hf
@@ -261,10 +261,10 @@ theorem cost_bound (c : cards.Card) (hc : c.val < 46) :
       subst f <;> decide +kernel
   exact all ⟨c.val,hc⟩ (facts c) (catalog_facts_refines c hc)
 
-@[step] theorem payment_refines (g : Game) (c : cards.Card) (hc : c.val < 46)
+@[step] theorem payment_refines (g : Game) (c : cards.Card) (hc : c.val < 52)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
-      p.card.val < 46) :
+      p.card.val < 52) :
     Game.legacy_payment g c ⦃ r => r.map (fun v => v.val.map UScalar.val) =
       paymentSpec (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val c ⦄ := by
   have hcost := cost_bound c hc
@@ -389,10 +389,10 @@ theorem payment_sound (board : List Permanent) (c : cards.Card) (ids : List Nat)
     omega
 
 /-- Total correctness, including insufficient colored or total mana. -/
-@[step] theorem payment_checked (g : Game) (c : cards.Card) (hc : c.val < 46)
+@[step] theorem payment_checked (g : Game) (c : cards.Card) (hc : c.val < 52)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
-      p.card.val < 46) :
+      p.card.val < 52) :
     Game.legacy_payment g c ⦃ r =>
       (r.isSome = true ↔ Payable (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val c) ∧
       (r.map (fun v => v.val.map UScalar.val) = paymentSpec

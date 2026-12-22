@@ -93,7 +93,7 @@ set_option maxHeartbeats 800000 in
 /-- The non-program creature branch also allocates a fresh empty layer. -/
 @[step] theorem creature (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g) (allocation : InteractionObjectBudget.Budget g)
-    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (damage : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
     (program : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p) :
@@ -104,7 +104,7 @@ set_option maxHeartbeats 800000 in
   have total := InteractionInventory.seat_total decks g inventory spell.controller
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc damage program
+  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc damage program
     (by simpa only [InteractionStack.popped] using
       (show (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max by omega))
     (by simpa only [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))

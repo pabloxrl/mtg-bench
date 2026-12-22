@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "eleven fixed forty-card constructors including internal StackFixture and SpellFixture; all 121 ordered compositions; 46 approved definitions; supported combat keywords, explicit priority, LIFO stack, typed damage/draw/destruction/temporary-effect programs and six-color mana payment",
+  "scope": "twelve fixed forty-card constructors including internal StackFixture, SpellFixture and ActivatedFixture; all 144 ordered compositions; 52 approved definitions; supported combat keywords, explicit priority, LIFO mixed spell/ability stack, typed damage/draw/destruction/temporary-effect programs, reusable tap/mana costs and six-color mana payment",
   "trust": [
     "Lean kernel",
     "pinned Charon/Aeneas translation",
@@ -69,205 +69,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::cards::Color",
-      "generated": [
-        "mtg_engine.cards.Color"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Color> for mtg_engine::cards::Color}::eq",
-      "generated": [
-        "mtg_engine.cards.Color.Insts.CoreCmpPartialEqColor.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::Deck",
-      "generated": [
-        "mtg_engine.cards.Deck"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Deck> for mtg_engine::cards::Deck}::eq",
-      "generated": [
-        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::Card",
-      "generated": [
-        "mtg_engine.cards.Card"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::SPELL_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.SPELL_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::STACK_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.STACK_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::RAPTOR_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.RAPTOR_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::VENOM_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.VENOM_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::STRIKE_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.STRIKE_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::HASTE_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.HASTE_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::FLYING_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.FLYING_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::REACH_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.REACH_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::REGISTRY_FIXTURE_DECK",
-      "generated": [
-        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList"
-      ],
-      "theorems": [
-        "Catalog.deck_data"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::WHITE_DECK",
-      "generated": [
-        "mtg_engine.cards.WHITE_DECK"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList"
-      ],
-      "theorems": [
-        "Catalog.deck_data"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::GREEN_DECK",
-      "generated": [
-        "mtg_engine.cards.GREEN_DECK"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList"
-      ],
-      "theorems": [
-        "Catalog.deck_data"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::{mtg_engine::cards::Deck}::cards",
-      "generated": [
-        "mtg_engine.cards.Deck.cards"
-      ],
-      "status": "extracted",
-      "specs": [
-        "Foundation.deckList",
-        "TwoDeck.deck"
-      ],
-      "theorems": [
-        "Foundation.deck_refines",
-        "Foundation.deck_size_and_lands",
-        "Foundation.deck_composition"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::cards::{impl core::clone::Clone for mtg_engine::cards::Card}::clone",
-      "generated": [
-        "mtg_engine.cards.Card.Insts.CoreCloneClone.clone"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::registry::ManaCost",
       "generated": [
         "mtg_engine.registry.ManaCost"
@@ -279,6 +80,56 @@
       "theorems": [
         "Catalog.registry_well_formed"
       ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::Cost",
+      "generated": [
+        "mtg_engine.activated.Cost"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{mtg_engine::activated::Cost}::bounded",
+      "generated": [
+        "mtg_engine.activated.Cost.bounded"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{mtg_engine::activated::Cost}::has_mana_cost",
+      "generated": [
+        "mtg_engine.activated.Cost.has_mana_cost"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::Timing",
+      "generated": [
+        "mtg_engine.activated.Timing"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{impl core::cmp::PartialEq<mtg_engine::activated::Timing> for mtg_engine::activated::Timing}::eq",
+      "generated": [
+        "mtg_engine.activated.Timing.Insts.CoreCmpPartialEqTiming.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
       "assumptions": []
     },
     {
@@ -372,6 +223,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::cards::Color",
+      "generated": [
+        "mtg_engine.cards.Color"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::spells::CreatureFilter",
       "generated": [
         "mtg_engine.spells.CreatureFilter"
@@ -405,6 +266,168 @@
       "rust": "mtg_engine::spells::Program",
       "generated": [
         "mtg_engine.spells.Program"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::Effect",
+      "generated": [
+        "mtg_engine.activated.Effect"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::Ability",
+      "generated": [
+        "mtg_engine.activated.Ability"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::Source",
+      "generated": [
+        "mtg_engine.activated.Source"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::ManaPool",
+      "generated": [
+        "mtg_engine.interaction.ManaPool"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::Paid",
+      "generated": [
+        "mtg_engine.activated.Paid"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Program}::filter",
+      "generated": [
+        "mtg_engine.spells.Program.filter"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.filterFor"
+      ],
+      "theorems": [
+        "SpellTargets.filter_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Quantity}::value",
+      "generated": [
+        "mtg_engine.spells.Quantity.value"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Program}::valid_instruction",
+      "generated": [
+        "mtg_engine.spells.Program.valid_instruction"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Instruction}::uses",
+      "generated": [
+        "mtg_engine.spells.Instruction.uses"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Program}::uses",
+      "generated": [
+        "mtg_engine.spells.Program.uses"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::spells::Program}::valid",
+      "generated": [
+        "mtg_engine.spells.Program.valid"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{mtg_engine::activated::Ability}::valid",
+      "generated": [
+        "mtg_engine.activated.Ability.valid"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::pay",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.pay_loop.body",
+        "mtg_engine.interaction.ManaPool.pay_loop",
+        "mtg_engine.interaction.ManaPool.pay"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionMana.pay_total",
+        "InteractionMana.pay_refines",
+        "InteractionMana.pay_accepts_iff"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::add",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.add"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionMana.add_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{mtg_engine::activated::Ability}::prepare",
+      "generated": [
+        "mtg_engine.activated.Ability.prepare"
       ],
       "status": "extracted",
       "specs": [],
@@ -457,6 +480,66 @@
       "rust": "mtg_engine::cards::Facts",
       "generated": [
         "mtg_engine.cards.Facts"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_51",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_51"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_50",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_50"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_49",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_49"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_48",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_48"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_47",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_47"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_46",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_46"
       ],
       "status": "extracted",
       "specs": [],
@@ -944,6 +1027,16 @@
       "assumptions": []
     },
     {
+      "rust": "mtg_engine::cards::Card",
+      "generated": [
+        "mtg_engine.cards.Card"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
       "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::facts",
       "generated": [
         "mtg_engine.cards.Card.facts"
@@ -960,9 +1053,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::keywords",
+      "rust": "mtg_engine::activated::{mtg_engine::cards::Card}::activation",
       "generated": [
-        "mtg_engine.cards.Card.keywords"
+        "mtg_engine.activated.Card.activation"
       ],
       "status": "extracted",
       "specs": [],
@@ -970,9 +1063,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::cards::DEFINITION_BOUND",
+      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetFilter}::accepts_player",
       "generated": [
-        "mtg_engine.cards.DEFINITION_BOUND"
+        "mtg_engine.spells.TargetFilter.accepts_player"
       ],
       "status": "extracted",
       "specs": [],
@@ -980,9 +1073,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::grants_graveyard_trample",
+      "rust": "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Color> for mtg_engine::cards::Color}::eq",
       "generated": [
-        "mtg_engine.cards.Card.grants_graveyard_trample"
+        "mtg_engine.cards.Color.Insts.CoreCmpPartialEqColor.eq"
       ],
       "status": "extracted",
       "specs": [],
@@ -990,17 +1083,13 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::is_land",
+      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetFilter}::accepts_creature",
       "generated": [
-        "mtg_engine.cards.Card.is_land"
+        "mtg_engine.spells.TargetFilter.accepts_creature"
       ],
       "status": "extracted",
-      "specs": [
-        "TwoDeck.land"
-      ],
-      "theorems": [
-        "Foundation.land_refines"
-      ],
+      "specs": [],
+      "theorems": [],
       "assumptions": []
     },
     {
@@ -1034,9 +1123,294 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::interaction::ManaPool",
+      "rust": "mtg_engine::StackSpell",
       "generated": [
-        "mtg_engine.interaction.ManaPool"
+        "mtg_engine.StackSpell"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::PriorityPoint",
+      "generated": [
+        "mtg_engine.PriorityPoint"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::MulliganDeclaration",
+      "generated": [
+        "mtg_engine.MulliganDeclaration"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Combat",
+      "generated": [
+        "mtg_engine.Combat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::Temporary",
+      "generated": [
+        "mtg_engine.spells.Temporary"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Permanent",
+      "generated": [
+        "mtg_engine.Permanent"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Seat",
+      "generated": [
+        "mtg_engine.Seat"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Loss",
+      "generated": [
+        "mtg_engine.Loss"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Outcome",
+      "generated": [
+        "mtg_engine.Outcome"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Phase",
+      "generated": [
+        "mtg_engine.Phase"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::PriorityWindow",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::Game",
+      "generated": [
+        "mtg_engine.Game"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{impl core::clone::Clone for mtg_engine::spells::Temporary}::clone",
+      "generated": [
+        "mtg_engine.spells.Temporary.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{impl core::clone::Clone for mtg_engine::cards::Card}::clone",
+      "generated": [
+        "mtg_engine.cards.Card.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Permanent}::clone",
+      "generated": [
+        "mtg_engine.Permanent.Insts.CoreCloneClone.clone"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Player> for mtg_engine::Player}::eq",
+      "generated": [
+        "mtg_engine.Player.Insts.CoreCmpPartialEqPlayer.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Player}::index",
+      "generated": [
+        "mtg_engine.Player.index"
+      ],
+      "status": "extracted",
+      "specs": [
+        "TwoDeck.player"
+      ],
+      "theorems": [
+        "Foundation.player_index_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::permanent",
+      "generated": [
+        "mtg_engine.Game.permanent_loop.body",
+        "mtg_engine.Game.permanent_loop",
+        "mtg_engine.Game.permanent"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::union",
+      "generated": [
+        "mtg_engine.spells.union"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::keywords",
+      "generated": [
+        "mtg_engine.cards.Card.keywords"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Permanent}::keywords",
+      "generated": [
+        "mtg_engine.Permanent.keywords"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::is_land",
+      "generated": [
+        "mtg_engine.cards.Card.is_land"
+      ],
+      "status": "extracted",
+      "specs": [
+        "TwoDeck.land"
+      ],
+      "theorems": [
+        "Foundation.land_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::filtered_target",
+      "generated": [
+        "mtg_engine.spells.Game.filtered_target"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.legal",
+        "SpellTargets.Ready"
+      ],
+      "theorems": [
+        "SpellTargets.filtered_refines"
+      ],
+      "assumptions": [
+        "Each board at most 40, registered definitions below 46, object identity unique within each seat."
+      ]
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Target> for mtg_engine::Target}::eq",
+      "generated": [
+        "mtg_engine.Target.Insts.CoreCmpPartialEqTarget.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::spells::{mtg_engine::Game}::program_targets_legal",
+      "generated": [
+        "mtg_engine.spells.Game.program_targets_legal"
+      ],
+      "status": "extracted",
+      "specs": [
+        "SpellTargets.choicesLegal"
+      ],
+      "theorems": [
+        "SpellTargets.choices_refines"
+      ],
+      "assumptions": [
+        "SpellTargets.Ready on the casting state."
+      ]
+    },
+    {
+      "rust": "mtg_engine::append_creature_targets",
+      "generated": [
+        "mtg_engine.append_creature_targets_loop.body",
+        "mtg_engine.append_creature_targets_loop",
+        "mtg_engine.append_creature_targets"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{mtg_engine::Game}::damage_targets",
+      "generated": [
+        "mtg_engine.Game.damage_targets"
       ],
       "status": "extracted",
       "specs": [],
@@ -1054,9 +1428,328 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::Phase",
+      "rust": "mtg_engine::{mtg_engine::Permanent}::activation_source",
       "generated": [
-        "mtg_engine.Phase"
+        "mtg_engine.Permanent.activation_source"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::PartialPayment",
+      "generated": [
+        "mtg_engine.interaction.PartialPayment"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::append_allocations",
+      "generated": [
+        "mtg_engine.interaction.append_allocations_loop.body",
+        "mtg_engine.interaction.append_allocations_loop",
+        "mtg_engine.interaction.append_allocations"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::expand_kind",
+      "generated": [
+        "mtg_engine.interaction.expand_kind_loop.body",
+        "mtg_engine.interaction.expand_kind_loop",
+        "mtg_engine.interaction.expand_kind"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::empty",
+      "generated": [
+        "mtg_engine.interaction.ManaPool.empty"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionMana.empty_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::payments",
+      "generated": [
+        "mtg_engine.interaction.payments_loop0_loop0.body",
+        "mtg_engine.interaction.payments_loop0_loop0",
+        "mtg_engine.interaction.payments_loop0_loop1.body",
+        "mtg_engine.interaction.payments_loop0_loop1",
+        "mtg_engine.interaction.payments_loop0.body",
+        "mtg_engine.interaction.payments_loop0",
+        "mtg_engine.interaction.payments"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Phase> for mtg_engine::Phase}::eq",
+      "generated": [
+        "mtg_engine.Phase.Insts.CoreCmpPartialEqPhase.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::sorcery_timing",
+      "generated": [
+        "mtg_engine.interaction.PriorityWindow.sorcery_timing"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [
+        "InteractionPriority.timing_refines"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::target_selections",
+      "generated": [
+        "mtg_engine.activated.target_selections_loop0.body",
+        "mtg_engine.activated.target_selections_loop0",
+        "mtg_engine.activated.target_selections_loop1_loop0.body",
+        "mtg_engine.activated.target_selections_loop1_loop0",
+        "mtg_engine.activated.target_selections_loop1.body",
+        "mtg_engine.activated.target_selections_loop1",
+        "mtg_engine.activated.target_selections"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{mtg_engine::Game}::add_activation_actions",
+      "generated": [
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1",
+        "mtg_engine.activated.Game.add_activation_actions_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0",
+        "mtg_engine.activated.Game.add_activation_actions"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::activated::{mtg_engine::Permanent}::basic_mana_payment",
+      "generated": [
+        "mtg_engine.activated.Permanent.basic_mana_payment"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::Deck",
+      "generated": [
+        "mtg_engine.cards.Deck"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{impl core::cmp::PartialEq<mtg_engine::cards::Deck> for mtg_engine::cards::Deck}::eq",
+      "generated": [
+        "mtg_engine.cards.Deck.Insts.CoreCmpPartialEqDeck.eq"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::ACTIVATED_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.ACTIVATED_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::SPELL_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.SPELL_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::STACK_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.STACK_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::RAPTOR_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.RAPTOR_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::VENOM_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.VENOM_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::STRIKE_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.STRIKE_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::HASTE_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.HASTE_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::FLYING_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.FLYING_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::REACH_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.REACH_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::REGISTRY_FIXTURE_DECK",
+      "generated": [
+        "mtg_engine.cards.REGISTRY_FIXTURE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::WHITE_DECK",
+      "generated": [
+        "mtg_engine.cards.WHITE_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::GREEN_DECK",
+      "generated": [
+        "mtg_engine.cards.GREEN_DECK"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList"
+      ],
+      "theorems": [
+        "Catalog.deck_data"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Deck}::cards",
+      "generated": [
+        "mtg_engine.cards.Deck.cards"
+      ],
+      "status": "extracted",
+      "specs": [
+        "Foundation.deckList",
+        "TwoDeck.deck"
+      ],
+      "theorems": [
+        "Foundation.deck_refines",
+        "Foundation.deck_size_and_lands",
+        "Foundation.deck_composition"
+      ],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::DEFINITION_BOUND",
+      "generated": [
+        "mtg_engine.cards.DEFINITION_BOUND"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::cards::{mtg_engine::cards::Card}::grants_graveyard_trample",
+      "generated": [
+        "mtg_engine.cards.Card.grants_graveyard_trample"
       ],
       "status": "extracted",
       "specs": [],
@@ -1087,16 +1780,6 @@
       "rust": "mtg_engine::interaction::PassResult",
       "generated": [
         "mtg_engine.interaction.PassResult"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::PriorityWindow",
-      "generated": [
-        "mtg_engine.interaction.PriorityWindow"
       ],
       "status": "extracted",
       "specs": [],
@@ -1135,16 +1818,6 @@
       "theorems": [
         "InteractionPriority.holder_refines"
       ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Player> for mtg_engine::Player}::eq",
-      "generated": [
-        "mtg_engine.Player.Insts.CoreCmpPartialEqPlayer.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
       "assumptions": []
     },
     {
@@ -1189,28 +1862,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Phase> for mtg_engine::Phase}::eq",
-      "generated": [
-        "mtg_engine.Phase.Insts.CoreCmpPartialEqPhase.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::{mtg_engine::interaction::PriorityWindow}::sorcery_timing",
-      "generated": [
-        "mtg_engine.interaction.PriorityWindow.sorcery_timing"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [
-        "InteractionPriority.timing_refines"
-      ],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::interaction::{impl core::clone::Clone for mtg_engine::interaction::ManaPool}::clone",
       "generated": [
         "mtg_engine.interaction.ManaPool.Insts.CoreCloneClone.clone"
@@ -1224,96 +1875,6 @@
       "rust": "mtg_engine::interaction::{impl core::cmp::PartialEq<mtg_engine::interaction::ManaPool> for mtg_engine::interaction::ManaPool}::eq",
       "generated": [
         "mtg_engine.interaction.ManaPool.Insts.CoreCmpPartialEqManaPool.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::empty",
-      "generated": [
-        "mtg_engine.interaction.ManaPool.empty"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [
-        "InteractionMana.empty_refines"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::add",
-      "generated": [
-        "mtg_engine.interaction.ManaPool.add"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [
-        "InteractionMana.add_refines"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::{mtg_engine::interaction::ManaPool}::pay",
-      "generated": [
-        "mtg_engine.interaction.ManaPool.pay_loop.body",
-        "mtg_engine.interaction.ManaPool.pay_loop",
-        "mtg_engine.interaction.ManaPool.pay"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [
-        "InteractionMana.pay_total",
-        "InteractionMana.pay_refines",
-        "InteractionMana.pay_accepts_iff"
-      ],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::PartialPayment",
-      "generated": [
-        "mtg_engine.interaction.PartialPayment"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::append_allocations",
-      "generated": [
-        "mtg_engine.interaction.append_allocations_loop.body",
-        "mtg_engine.interaction.append_allocations_loop",
-        "mtg_engine.interaction.append_allocations"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::expand_kind",
-      "generated": [
-        "mtg_engine.interaction.expand_kind_loop.body",
-        "mtg_engine.interaction.expand_kind_loop",
-        "mtg_engine.interaction.expand_kind"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::interaction::payments",
-      "generated": [
-        "mtg_engine.interaction.payments_loop0_loop0.body",
-        "mtg_engine.interaction.payments_loop0_loop0",
-        "mtg_engine.interaction.payments_loop0_loop1.body",
-        "mtg_engine.interaction.payments_loop0_loop1",
-        "mtg_engine.interaction.payments_loop0.body",
-        "mtg_engine.interaction.payments_loop0",
-        "mtg_engine.interaction.payments"
       ],
       "status": "extracted",
       "specs": [],
@@ -1421,20 +1982,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{mtg_engine::Player}::index",
-      "generated": [
-        "mtg_engine.Player.index"
-      ],
-      "status": "extracted",
-      "specs": [
-        "TwoDeck.player"
-      ],
-      "theorems": [
-        "Foundation.player_index_refines"
-      ],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Phase}::clone",
       "generated": [
         "mtg_engine.Phase.Insts.CoreCloneClone.clone"
@@ -1445,69 +1992,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::Loss",
-      "generated": [
-        "mtg_engine.Loss"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::Outcome",
-      "generated": [
-        "mtg_engine.Outcome"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Outcome}::clone",
       "generated": [
         "mtg_engine.Outcome.Insts.CoreCloneClone.clone"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::spells::Temporary",
-      "generated": [
-        "mtg_engine.spells.Temporary"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::Permanent",
-      "generated": [
-        "mtg_engine.Permanent"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::spells::{impl core::clone::Clone for mtg_engine::spells::Temporary}::clone",
-      "generated": [
-        "mtg_engine.spells.Temporary.Insts.CoreCloneClone.clone"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Permanent}::clone",
-      "generated": [
-        "mtg_engine.Permanent.Insts.CoreCloneClone.clone"
       ],
       "status": "extracted",
       "specs": [],
@@ -1555,49 +2042,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::spells::union",
-      "generated": [
-        "mtg_engine.spells.union"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{mtg_engine::Permanent}::keywords",
-      "generated": [
-        "mtg_engine.Permanent.keywords"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::Seat",
-      "generated": [
-        "mtg_engine.Seat"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::Seat}::clone",
       "generated": [
         "mtg_engine.Seat.Insts.CoreCloneClone.clone"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::Combat",
-      "generated": [
-        "mtg_engine.Combat"
       ],
       "status": "extracted",
       "specs": [],
@@ -1635,16 +2082,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Target> for mtg_engine::Target}::eq",
-      "generated": [
-        "mtg_engine.Target.Insts.CoreCmpPartialEqTarget.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Targets> for mtg_engine::Targets}::eq",
       "generated": [
         "mtg_engine.Targets.Insts.CoreCmpPartialEqTargets.eq"
@@ -1658,16 +2095,6 @@
       "rust": "mtg_engine::{impl core::cmp::PartialEq<mtg_engine::Action> for mtg_engine::Action}::eq",
       "generated": [
         "mtg_engine.Action.Insts.CoreCmpPartialEqAction.eq"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::MulliganDeclaration",
-      "generated": [
-        "mtg_engine.MulliganDeclaration"
       ],
       "status": "extracted",
       "specs": [],
@@ -1695,16 +2122,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::PriorityPoint",
-      "generated": [
-        "mtg_engine.PriorityPoint"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{impl core::clone::Clone for mtg_engine::PriorityPoint}::clone",
       "generated": [
         "mtg_engine.PriorityPoint.Insts.CoreCloneClone.clone"
@@ -1715,9 +2132,9 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::StackSpell",
+      "rust": "mtg_engine::spells::{impl core::clone::Clone for mtg_engine::spells::Program}::clone",
       "generated": [
-        "mtg_engine.StackSpell"
+        "mtg_engine.spells.Program.Insts.CoreCloneClone.clone"
       ],
       "status": "extracted",
       "specs": [],
@@ -1738,16 +2155,6 @@
       "rust": "mtg_engine::Observation",
       "generated": [
         "mtg_engine.Observation"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::Game",
-      "generated": [
-        "mtg_engine.Game"
       ],
       "status": "extracted",
       "specs": [],
@@ -2080,16 +2487,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::mana_kind",
-      "generated": [
-        "mtg_engine.mana_kind"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::{mtg_engine::Game}::mana_actions",
       "generated": [
         "mtg_engine.Game.mana_actions_loop.body",
@@ -2184,71 +2581,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetFilter}::accepts_player",
-      "generated": [
-        "mtg_engine.spells.TargetFilter.accepts_player"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::spells::{mtg_engine::spells::TargetFilter}::accepts_creature",
-      "generated": [
-        "mtg_engine.spells.TargetFilter.accepts_creature"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{mtg_engine::Game}::permanent",
-      "generated": [
-        "mtg_engine.Game.permanent_loop.body",
-        "mtg_engine.Game.permanent_loop",
-        "mtg_engine.Game.permanent"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::spells::{mtg_engine::Game}::filtered_target",
-      "generated": [
-        "mtg_engine.spells.Game.filtered_target"
-      ],
-      "status": "extracted",
-      "specs": [
-        "SpellTargets.legal",
-        "SpellTargets.Ready"
-      ],
-      "theorems": [
-        "SpellTargets.filtered_refines"
-      ],
-      "assumptions": [
-        "Each board at most 40, registered definitions below 46, object identity unique within each seat."
-      ]
-    },
-    {
-      "rust": "mtg_engine::spells::{mtg_engine::Game}::program_targets_legal",
-      "generated": [
-        "mtg_engine.spells.Game.program_targets_legal"
-      ],
-      "status": "extracted",
-      "specs": [
-        "SpellTargets.choicesLegal"
-      ],
-      "theorems": [
-        "SpellTargets.choices_refines"
-      ],
-      "assumptions": [
-        "SpellTargets.Ready on the casting state."
-      ]
-    },
-    {
       "rust": "mtg_engine::{mtg_engine::Game}::program_action_legal",
       "generated": [
         "mtg_engine.Game.program_action_legal"
@@ -2285,28 +2617,6 @@
       "assumptions": [
         "Action vector length below Usize maximum. Full typed theorem discharges per-action checks from hand-index safety and target lookup domain; generated legacy hand actions establish index safety. Expanded complete menu composition remains outstanding."
       ]
-    },
-    {
-      "rust": "mtg_engine::append_creature_targets",
-      "generated": [
-        "mtg_engine.append_creature_targets_loop.body",
-        "mtg_engine.append_creature_targets_loop",
-        "mtg_engine.append_creature_targets"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
-      "rust": "mtg_engine::{mtg_engine::Game}::damage_targets",
-      "generated": [
-        "mtg_engine.Game.damage_targets"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
     },
     {
       "rust": "mtg_engine::{mtg_engine::Game}::add_spell_actions",
@@ -2603,16 +2913,6 @@
       "assumptions": []
     },
     {
-      "rust": "mtg_engine::spells::{mtg_engine::spells::Quantity}::value",
-      "generated": [
-        "mtg_engine.spells.Quantity.value"
-      ],
-      "status": "extracted",
-      "specs": [],
-      "theorems": [],
-      "assumptions": []
-    },
-    {
       "rust": "mtg_engine::spells::{mtg_engine::Game}::execute_instruction",
       "generated": [
         "mtg_engine.spells.Game.execute_instruction_loop0.body",
@@ -2668,20 +2968,6 @@
         "Modification: both initial boards at most 40, signed power/toughness sums within i16 bounds for matching IDs; untouched suffix establishes bounds at each mutation. Reachable composition must initialize/preserve those premises.",
         "Damage: full-catalog target lookup domain, at most 40 permanents per seat, unique object IDs within each seat, and damage addition within u16. All-catalog target interpretation includes Island."
       ]
-    },
-    {
-      "rust": "mtg_engine::spells::{mtg_engine::spells::Program}::filter",
-      "generated": [
-        "mtg_engine.spells.Program.filter"
-      ],
-      "status": "extracted",
-      "specs": [
-        "SpellTargets.filterFor"
-      ],
-      "theorems": [
-        "SpellTargets.filter_refines"
-      ],
-      "assumptions": []
     },
     {
       "rust": "mtg_engine::spells::{mtg_engine::Game}::slot_legal",
@@ -2932,6 +3218,8 @@
         "mtg_engine.Game.apply_loop3",
         "mtg_engine.Game.apply_loop4.body",
         "mtg_engine.Game.apply_loop4",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5",
         "mtg_engine.Game.apply"
       ],
       "status": "extracted",
@@ -3014,6 +3302,16 @@
         "mtg_engine.Game.check_invariants_loop.body",
         "mtg_engine.Game.check_invariants_loop",
         "mtg_engine.Game.check_invariants"
+      ],
+      "status": "extracted",
+      "specs": [],
+      "theorems": [],
+      "assumptions": []
+    },
+    {
+      "rust": "mtg_engine::mana_kind",
+      "generated": [
+        "mtg_engine.mana_kind"
       ],
       "status": "extracted",
       "specs": [],
@@ -3108,7 +3406,24 @@
         "mtg_engine.cards.DEFINITION_BOUND",
         "mtg_engine.cards.DEFINITION_34",
         "mtg_engine.cards.DEFINITION_35",
-        "mtg_engine.cards.DEFINITION_36"
+        "mtg_engine.cards.DEFINITION_36",
+        "mtg_engine.cards.DEFINITION_37",
+        "mtg_engine.cards.DEFINITION_38",
+        "mtg_engine.cards.DEFINITION_39",
+        "mtg_engine.cards.DEFINITION_40",
+        "mtg_engine.cards.DEFINITION_41",
+        "mtg_engine.cards.DEFINITION_42",
+        "mtg_engine.cards.DEFINITION_43",
+        "mtg_engine.cards.DEFINITION_44",
+        "mtg_engine.cards.DEFINITION_45",
+        "mtg_engine.cards.DEFINITION_46",
+        "mtg_engine.cards.DEFINITION_47",
+        "mtg_engine.cards.DEFINITION_48",
+        "mtg_engine.cards.DEFINITION_49",
+        "mtg_engine.cards.DEFINITION_50",
+        "mtg_engine.cards.DEFINITION_51",
+        "mtg_engine.cards.SPELL_FIXTURE_DECK",
+        "mtg_engine.cards.ACTIVATED_FIXTURE_DECK"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3133,7 +3448,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "remaining": "Exact thirty-seven-definition registry and all ten forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
+      "remaining": "Exact 52-definition registry and all twelve forty-card constructors checked; ingestion is tested and compile-time validated, not proved for arbitrary registries."
     },
     {
       "rule": "Players and representation",
@@ -3233,7 +3548,9 @@
         "mtg_engine.interaction.ManaPool.pay_loop",
         "mtg_engine.interaction.ManaPool.pay",
         "mtg_engine.PriorityPoint",
-        "mtg_engine.StackSpell"
+        "mtg_engine.StackSpell",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3262,7 +3579,8 @@
         "Representation.player_clone",
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
-        "Representation.redraw_round_body"
+        "Representation.redraw_round_body",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3371,7 +3689,9 @@
         "mtg_engine.Game.apply_loop3",
         "mtg_engine.Game.apply_loop4.body",
         "mtg_engine.Game.apply_loop4",
-        "mtg_engine.Game.apply"
+        "mtg_engine.Game.apply",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3412,7 +3732,8 @@
         "Composition.initialized_api",
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
-        "Representation.redraw_round_body"
+        "Representation.redraw_round_body",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3530,7 +3851,9 @@
         "mtg_engine.add_card_casts",
         "mtg_engine.add_hand_casts_loop.body",
         "mtg_engine.add_hand_casts_loop",
-        "mtg_engine.add_hand_casts"
+        "mtg_engine.add_hand_casts",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3574,7 +3897,9 @@
         "Representation.redraw_copy",
         "Representation.redraw_round_body",
         "ManaObservation.initialized",
-        "Composition.initialized_isolation"
+        "Composition.initialized_isolation",
+        "ActivatedRepresentation.source_body",
+        "ActivatedRepresentation.kind"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3646,7 +3971,9 @@
         "mtg_engine.Game.attacker_used_loop.body",
         "mtg_engine.Game.attacker_used_loop",
         "mtg_engine.Game.attacker_used",
-        "mtg_engine.Game.flying_block_legal"
+        "mtg_engine.Game.flying_block_legal",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3721,7 +4048,8 @@
         "Representation.menu_body_3",
         "Representation.menu_body_7",
         "Representation.menu_body_8",
-        "Representation.menu_body_9"
+        "Representation.menu_body_9",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3809,7 +4137,9 @@
         "mtg_engine.Game.begin_damage_loop0.body",
         "mtg_engine.Game.begin_damage_loop0",
         "mtg_engine.Game.begin_damage",
-        "mtg_engine.cards.Card.grants_graveyard_trample"
+        "mtg_engine.cards.Card.grants_graveyard_trample",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3883,7 +4213,8 @@
         "AdvancedKeywords.lifelink_refines",
         "AdvancedGrant.grant_card",
         "AdvancedLedger.new_refines",
-        "AdvancedAllocationLegality.initialized"
+        "AdvancedAllocationLegality.initialized",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -3927,7 +4258,9 @@
         "mtg_engine.Game.apply",
         "mtg_engine.Game.open_priority",
         "mtg_engine.Game.advance_priority_window",
-        "mtg_engine.Game.finish_combat"
+        "mtg_engine.Game.finish_combat",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -3962,7 +4295,8 @@
         "Composition.initialized_api",
         "Representation.redraw_copy_body",
         "Representation.redraw_copy",
-        "Representation.redraw_round_body"
+        "Representation.redraw_round_body",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -4002,7 +4336,9 @@
         "mtg_engine.Game.resolve_damage_step_loop0_loop0.body",
         "mtg_engine.Game.resolve_damage_step_loop0_loop0",
         "mtg_engine.Game.resolve_damage_step_loop0.body",
-        "mtg_engine.Game.resolve_damage_step_loop0"
+        "mtg_engine.Game.resolve_damage_step_loop0",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -4039,7 +4375,8 @@
         "Representation.redraw_copy",
         "Representation.redraw_round_body",
         "TurnOutcomes.signed_life",
-        "Foundation.engine_lethal_refines"
+        "Foundation.engine_lethal_refines",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -4103,7 +4440,9 @@
         "mtg_engine.Game.mana_actions_loop.body",
         "mtg_engine.Game.mana_actions_loop",
         "mtg_engine.Game.mana_actions",
-        "mtg_engine.Game.add_spell_actions"
+        "mtg_engine.Game.add_spell_actions",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -4146,7 +4485,8 @@
         "Representation.menu_body_3",
         "Representation.menu_body_7",
         "Representation.menu_body_8",
-        "Representation.menu_body_9"
+        "Representation.menu_body_9",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -4208,7 +4548,9 @@
         "mtg_engine.Game.apply",
         "mtg_engine.Game.check_invariants_loop.body",
         "mtg_engine.Game.check_invariants_loop",
-        "mtg_engine.Game.check_invariants"
+        "mtg_engine.Game.check_invariants",
+        "mtg_engine.Game.apply_loop5.body",
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [
         "TwoDeck.Valid",
@@ -4279,7 +4621,9 @@
         "Representation.redraw_copy",
         "Representation.redraw_round_body",
         "InteractionResourceQuiet.initialized",
-        "AdvancedAllocationLegality.initialized_safe"
+        "AdvancedAllocationLegality.initialized_safe",
+        "Composition.initialized_api",
+        "ActivatedRepresentation.source_body"
       ],
       "assumptions": [],
       "status": "proved-refinement",
@@ -4451,6 +4795,133 @@
       ],
       "assumptions": [],
       "status": "proved-refinement"
+    },
+    {
+      "rule": "Typed activated costs and restrictions",
+      "rust": [
+        "mtg_engine::activated::Cost",
+        "mtg_engine::activated::{mtg_engine::activated::Cost}::bounded",
+        "mtg_engine::activated::{mtg_engine::activated::Cost}::has_mana_cost",
+        "mtg_engine::activated::Timing",
+        "mtg_engine::activated::{impl core::cmp::PartialEq<mtg_engine::activated::Timing> for mtg_engine::activated::Timing}::eq",
+        "mtg_engine::activated::Effect",
+        "mtg_engine::activated::Ability",
+        "mtg_engine::activated::Source",
+        "mtg_engine::activated::Paid",
+        "mtg_engine::activated::{mtg_engine::activated::Ability}::valid",
+        "mtg_engine::activated::{mtg_engine::activated::Ability}::prepare"
+      ],
+      "generated": [
+        "mtg_engine.activated.Ability",
+        "mtg_engine.activated.Ability.prepare",
+        "mtg_engine.activated.Ability.valid",
+        "mtg_engine.activated.Cost",
+        "mtg_engine.activated.Cost.bounded",
+        "mtg_engine.activated.Cost.has_mana_cost",
+        "mtg_engine.activated.Effect",
+        "mtg_engine.activated.Paid",
+        "mtg_engine.activated.Source",
+        "mtg_engine.activated.Timing",
+        "mtg_engine.activated.Timing.Insts.CoreCmpPartialEqTiming.eq"
+      ],
+      "specs": [
+        "ActivatedAnnounceEffect.Effect",
+        "ActivatedResolveEffect.Effect",
+        "ActivatedGlobal.Inv"
+      ],
+      "theorems": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Catalog.registry_well_formed",
+        "ActivatedMana.basic_valid",
+        "ActivatedMana.registry_valid",
+        "ActivatedCosts.timing_eq"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "remaining": "Closed registry and initialized compositions only; unsupported cost and program forms remain rejected."
+    },
+    {
+      "rule": "Activated source menus and payment choices",
+      "rust": [
+        "mtg_engine::activated::{mtg_engine::cards::Card}::activation",
+        "mtg_engine::{mtg_engine::Permanent}::activation_source",
+        "mtg_engine::activated::target_selections",
+        "mtg_engine::activated::{mtg_engine::Game}::add_activation_actions",
+        "mtg_engine::activated::{mtg_engine::Permanent}::basic_mana_payment"
+      ],
+      "generated": [
+        "mtg_engine.Permanent.activation_source",
+        "mtg_engine.activated.Card.activation",
+        "mtg_engine.activated.Game.add_activation_actions",
+        "mtg_engine.activated.Game.add_activation_actions_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0.body",
+        "mtg_engine.activated.Permanent.basic_mana_payment",
+        "mtg_engine.activated.target_selections",
+        "mtg_engine.activated.target_selections_loop0",
+        "mtg_engine.activated.target_selections_loop0.body",
+        "mtg_engine.activated.target_selections_loop1",
+        "mtg_engine.activated.target_selections_loop1.body",
+        "mtg_engine.activated.target_selections_loop1_loop0",
+        "mtg_engine.activated.target_selections_loop1_loop0.body"
+      ],
+      "specs": [
+        "ActivatedAnnounceEffect.Effect",
+        "ActivatedResolveEffect.Effect",
+        "ActivatedGlobal.Inv"
+      ],
+      "theorems": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Catalog.registry_well_formed",
+        "ActivatedMana.basic_valid",
+        "ActivatedMana.registry_valid",
+        "ActivatedCosts.timing_eq",
+        "ActivatedRepresentation.payment_body",
+        "ActivatedRepresentation.targets_loop",
+        "ActivatedRepresentation.targets_body",
+        "ActivatedTargetPairs.bounded"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "remaining": "Closed registry and initialized compositions only; unsupported cost and program forms remain rejected."
+    },
+    {
+      "rule": "Captured ability and mixed stack resolution",
+      "rust": [
+        "mtg_engine::StackSpell",
+        "mtg_engine::{impl core::clone::Clone for mtg_engine::StackSpell}::clone",
+        "mtg_engine::{mtg_engine::Game}::resolve_spell"
+      ],
+      "generated": [
+        "mtg_engine.Game.resolve_spell",
+        "mtg_engine.StackSpell",
+        "mtg_engine.StackSpell.Insts.CoreCloneClone.clone"
+      ],
+      "specs": [
+        "ActivatedAnnounceEffect.Effect",
+        "ActivatedResolveEffect.Effect",
+        "ActivatedGlobal.Inv"
+      ],
+      "theorems": [
+        "Composition.initialized_api",
+        "Composition.initialized_history",
+        "Catalog.registry_well_formed",
+        "ActivatedMana.basic_valid",
+        "ActivatedMana.registry_valid",
+        "ActivatedCosts.timing_eq"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "remaining": "Closed registry and initialized compositions only; unsupported cost and program forms remain rejected."
     }
   ],
   "proofs": [
@@ -5421,7 +5892,7 @@
     {
       "theorem": "CombatLookup.attack_index",
       "rust_declarations": [
-        "mtg_engine.Game.apply_loop3"
+        "mtg_engine.Game.apply_loop4"
       ],
       "specs": [
         "List.Mem"
@@ -5766,7 +6237,7 @@
     {
       "theorem": "CombatAssignMenu.blocker_index",
       "rust_declarations": [
-        "mtg_engine.Game.apply_loop4"
+        "mtg_engine.Game.apply_loop5"
       ],
       "specs": [],
       "assumptions": [
@@ -6051,7 +6522,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All seeds and all 81 ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
+      "scope": "All seeds and all 144 ordered supported deck pairings initialize validity, ID capacity and library/turn potential."
     },
     {
       "theorem": "TurnOpening.first_draw_skip",
@@ -6677,7 +7148,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Exact comparison for all eleven fixed forty-card constructors."
+      "scope": "Exact comparison for all twelve fixed forty-card constructors."
     },
     {
       "theorem": "Catalog.card_clone",
@@ -6732,7 +7203,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All eleven constructors return exact ordered forty-card recipes: the spell fixture has 24 lands/16 nonlands; earlier recipes retain 16/24."
+      "scope": "All twelve constructors return exact ordered forty-card recipes: the spell and activated fixtures have 24 lands/16 nonlands; earlier recipes retain 16/24."
     },
     {
       "theorem": "Diagnostics.loop_checked",
@@ -7271,7 +7742,7 @@
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "Final composition over every finite typed history, all seeds and all 81 ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
+      "scope": "Final composition over every finite typed history, all seeds and all 144 ordered deck pairings: initialized independent history, exact authorized observation and menus, total diagnostic, and every next-call effect/rejection with preserved preconditions. Abstraction projections are specified by the separately registered roots."
     },
     {
       "theorem": "Catalog.registry_well_formed",
@@ -7303,14 +7774,15 @@
         "mtg_engine.cards.VENOM_FIXTURE_DECK",
         "mtg_engine.cards.RAPTOR_FIXTURE_DECK",
         "mtg_engine.cards.STACK_FIXTURE_DECK",
-        "mtg_engine.cards.SPELL_FIXTURE_DECK"
+        "mtg_engine.cards.SPELL_FIXTURE_DECK",
+        "mtg_engine.cards.ACTIVATED_FIXTURE_DECK"
       ],
       "specs": [
         "Foundation.deckList"
       ],
       "assumptions": [],
       "status": "proved-refinement",
-      "scope": "All eleven actual arrays equal independently specified ordered forty-card recipes."
+      "scope": "All twelve actual arrays equal independently specified ordered forty-card recipes."
     },
     {
       "theorem": "Keywords.characteristics_refines",
@@ -7451,7 +7923,13 @@
         "mtg_engine.cards.DEFINITION_42",
         "mtg_engine.cards.DEFINITION_43",
         "mtg_engine.cards.DEFINITION_44",
-        "mtg_engine.cards.DEFINITION_45"
+        "mtg_engine.cards.DEFINITION_45",
+        "mtg_engine.cards.DEFINITION_46",
+        "mtg_engine.cards.DEFINITION_47",
+        "mtg_engine.cards.DEFINITION_48",
+        "mtg_engine.cards.DEFINITION_49",
+        "mtg_engine.cards.DEFINITION_50",
+        "mtg_engine.cards.DEFINITION_51"
       ],
       "specs": [],
       "assumptions": [],
@@ -9881,19 +10359,20 @@
       "scope": "Actual second Pass closes Draw or skips the first-turn draw, empties both pools and restores active-player Main1 priority, preserving the full turn invariant. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
     },
     {
-      "theorem": "InteractionPriorityActions.accepted_nonpass",
+      "theorem": "ActivatedPriorityEffect.accepted",
       "rust_declarations": [
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "TurnPreserve.Inv",
-        "InteractionMainMenu.Member"
+        "ActivatedGlobal.Live",
+        "ActivatedPriorityEffect.Cast",
+        "ActivatedAnnounceEffect.Effect"
       ],
       "assumptions": [
-        "Established turn invariant, live priority outside opening/cleanup, actual legal-menu membership and action other than Pass."
+        "Live initialized composition invariant and actual nonpass priority menu membership."
       ],
       "status": "proved-refinement",
-      "scope": "Exhausts the actual priority menu and composes safe legal lands, explicit paid/targeted casts, immediate mana activation and concession. Legacy Cast and declaration actions are excluded by the checked menu. Global reachability and all-boundary compatibility remain separate unfinished composition obligations."
+      "scope": "Actual accepted nonpass choices retain exact typed mana/tap payment, captured program and target data; creature tap restrictions are checked before payment."
     },
     {
       "theorem": "InteractionEndStep.accepted",
@@ -9949,7 +10428,8 @@
         "TurnPreserve.Inv"
       ],
       "assumptions": [
-        "Turn invariant, live priority outside opening/cleanup, actual last stack object and nondamage ability."
+        "Turn invariant, live priority outside opening/cleanup, actual last stack object and nondamage ability.",
+        "This legacy component is conditional on the selected stack object (or every object for a stack-level result) being an ordinary spell, with ability = none. Initialized mixed-stack composition is supplied by the Activated* proofs."
       ],
       "status": "proved-refinement",
       "scope": "Actual supported creature resolution allocates one fresh permanent under its controller and transfers the popped stack card, preserving the complete turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
@@ -9963,7 +10443,8 @@
         "TurnPreserve.Inv"
       ],
       "assumptions": [
-        "Turn invariant, live priority outside opening/cleanup, actual last stack object and supported damage ability."
+        "Turn invariant, live priority outside opening/cleanup, actual last stack object and supported damage ability.",
+        "This legacy component is conditional on the selected stack object (or every object for a stack-level result) being an ordinary spell, with ability = none. Initialized mixed-stack composition is supplied by the Activated* proofs."
       ],
       "status": "proved-refinement",
       "scope": "Actual supported damage resolution preserves inventory, survivor bounds and identities, pruned combat entries, simultaneous life-loss result, life clock and draw budget. Noncontroller graveyard may contain all forty cards. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
@@ -9977,7 +10458,8 @@
         "TurnPreserve.Inv"
       ],
       "assumptions": [
-        "Turn invariant, live priority outside opening/cleanup, prior pass and nonempty stack."
+        "Turn invariant, live priority outside opening/cleanup, prior pass and nonempty stack.",
+        "This legacy component is conditional on the selected stack object (or every object for a stack-level result) being an ordinary spell, with ability = none. Initialized mixed-stack composition is supplied by the Activated* proofs."
       ],
       "status": "proved-refinement",
       "scope": "Actual second Pass resolves the last supported stack object and restores active-player priority, preserving the full turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
@@ -10039,61 +10521,61 @@
       "scope": "Actual second Pass at EndCombat clears combat and enters Main2 while preserving the full turn invariant. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
     },
     {
-      "theorem": "InteractionPriorityInvariant.accepted",
+      "theorem": "ActivatedGlobalAccepted.accepted",
       "rust_declarations": [
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "TurnPreserve.Inv"
+        "ActivatedGlobal.Inv"
       ],
       "assumptions": [
-        "Turn invariant, compatible window/phase, live priority and actual legal-menu membership."
+        "Live initialized composition invariant and actual menu membership."
       ],
       "status": "proved-refinement",
-      "scope": "Exhaustive actual priority menu composes nonpass actions, first passes, resolving passes and every empty-stack second-pass boundary. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+      "scope": "Every actual accepted action preserves the full physical, resource, timing, combat and opening composition conditions, including reusable abilities."
     },
     {
-      "theorem": "InteractionControlPriority.accepted",
+      "theorem": "ActivatedGlobalAPI.applies",
       "rust_declarations": [
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "TurnPreserve.Inv",
-        "InteractionControl.Compatible"
+        "ActivatedGlobal.Inv",
+        "ActivatedGlobalAPI.Legal"
       ],
       "assumptions": [
-        "Turn invariant, compatible window/phase, live priority and actual legal-menu membership."
+        "Initialized and preserved global composition invariant."
       ],
       "status": "proved-refinement",
-      "scope": "Every actual priority action preserves window/phase compatibility, normal-damage eligibility and closed-decision protocol ownership, and cannot return to opening. Downstream whole-engine effect consumers and exact-candidate release verification remain separate gates."
+      "scope": "Actual API calls are total; legality is exact, rejection atomic and successful resulting global conditions preserved. Terminal calls retain the terminal boundary."
     },
     {
-      "theorem": "InteractionPassEffect.accepted",
+      "theorem": "ActivatedPassEffect.passes",
       "rust_declarations": [
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "InteractionPassEffect.Effect"
+        "ActivatedPassEffect.Effect"
       ],
       "assumptions": [
-        "Initialized turn invariant, compatible live priority window."
+        "Live initialized composition invariant and priority Pass membership."
       ],
       "status": "proved-refinement",
-      "scope": "Actual priority passes independently distinguish waiting, LIFO creature/damage resolution and each empty-stack turn/combat boundary."
+      "scope": "Actual passes distinguish waiting, mixed captured-ability/physical-spell resolution and all empty-stack phase boundaries."
     },
     {
-      "theorem": "InteractionActionEffect.accepted",
+      "theorem": "ActivatedAcceptedEffect.accepted",
       "rust_declarations": [
         "mtg_engine.Game.apply"
       ],
       "specs": [
-        "InteractionActionEffect.Effect"
+        "ActivatedActionSpec.Effect"
       ],
       "assumptions": [
-        "Initialized turn invariant, compatible live priority window, actual menu membership."
+        "Live initialized composition invariant and actual menu membership."
       ],
       "status": "proved-refinement",
-      "scope": "Exact independent nonpass effects retain announced targets, six-coordinate payment constraints and eligible mana source identity."
+      "scope": "Every actual accepted action refines its independent typed effect relation, including announcement costs and source-independent ability resolution."
     },
     {
       "theorem": "InteractionResources.paid",
@@ -11052,7 +11534,8 @@
         "TurnPreserve.Inv"
       ],
       "assumptions": [
-        "Initialized and preserved turn invariant; live priority outside opening/cleanup; actual last stack object with selected catalog Spell program."
+        "Initialized and preserved turn invariant; live priority outside opening/cleanup; actual last stack object with selected catalog Spell program.",
+        "This legacy component is conditional on the selected stack object (or every object for a stack-level result) being an ordinary spell, with ability = none. Initialized mixed-stack composition is supplied by the Activated* proofs."
       ],
       "status": "proved-refinement",
       "scope": "Actual selected draw, destruction and temporary-effect resolution preserves inventory, allocation, immutable battlefield definitions, resource credit, life clock and draw budget, including controller deck-out. Full interface/history composition and exact-candidate verification remain separate gates."
@@ -11066,7 +11549,8 @@
         "SpellProgram.finish"
       ],
       "assumptions": [
-        "Initialized and preserved structural/resource invariant, actual last stack object and selected catalog program."
+        "Initialized and preserved structural/resource invariant, actual last stack object and selected catalog program.",
+        "This legacy component is conditional on the selected stack object (or every object for a stack-level result) being an ordinary spell, with ability = none. Initialized mixed-stack composition is supplied by the Activated* proofs."
       ],
       "status": "proved-refinement",
       "scope": "Actual selected program resolution preserves turn/control fields through typed instruction execution, postprocessing and possible deck-out."
@@ -11081,7 +11565,8 @@
         "SpellPost.Post"
       ],
       "assumptions": [
-        "Initialized and preserved structural/resource invariant, actual last stack object and selected catalog program."
+        "Initialized and preserved structural/resource invariant, actual last stack object and selected catalog program.",
+        "This legacy component is conditional on the selected stack object (or every object for a stack-level result) being an ordinary spell, with ability = none. Initialized mixed-stack composition is supplied by the Activated* proofs."
       ],
       "status": "proved-refinement",
       "scope": "Actual selected program resolution supplies ordered typed instruction effects, frozen target legality, postprocessing and finish outcome for independent history consumers."
@@ -11111,6 +11596,292 @@
       "assumptions": [],
       "status": "proved-refinement",
       "scope": "After actual initialization and any finite typed replay, conserved physical spell inventory bounds temporary additions and aggregate effective power. All resource premises are initialized and preserved by the real composition domain."
+    },
+    {
+      "theorem": "ActivatedCosts.timing_eq",
+      "rust_declarations": [
+        "mtg_engine.activated.Timing.Insts.CoreCmpPartialEqTiming.eq"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact derived equality on the two supported timing forms."
+    },
+    {
+      "theorem": "ActivatedCosts.invalid_rejected",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedCosts.tapped_rejected",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedCosts.sick_rejected",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedCosts.unpaid_rejected",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedCosts.program_paid",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedCosts.mana_paid",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedCosts.program_available",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedCosts.eligible"
+      ],
+      "assumptions": [
+        "Explicit component validity, source, effect and payment hypotheses as stated; registry validity and initialized game resource bounds are proved separately."
+      ],
+      "status": "proved-refinement",
+      "scope": "Typed preparation enforces tap/sickness restrictions and pays mana before producing mana or capturing a deferred shared program; rejection has no state mutation."
+    },
+    {
+      "theorem": "ActivatedMana.basic_valid",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.valid"
+      ],
+      "specs": [
+        "ActivatedMana.basic"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Checked selected activation definitions and exact mana-source eligibility/payment; source sickness and haste are interpreted by the typed preparation operation."
+    },
+    {
+      "theorem": "ActivatedMana.registry_valid",
+      "rust_declarations": [
+        "mtg_engine.activated.Card.activation"
+      ],
+      "specs": [
+        "ActivatedMana.basic"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Checked selected activation definitions and exact mana-source eligibility/payment; source sickness and haste are interpreted by the typed preparation operation."
+    },
+    {
+      "theorem": "ActivatedMana.prepare_basic",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedMana.basic"
+      ],
+      "assumptions": [
+        "Noncreature source for basic-land component."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked selected activation definitions and exact mana-source eligibility/payment; source sickness and haste are interpreted by the typed preparation operation."
+    },
+    {
+      "theorem": "ActivatedMana.prepare_basic_paid",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedMana.basic"
+      ],
+      "assumptions": [
+        "Noncreature source for basic-land component."
+      ],
+      "status": "proved-refinement",
+      "scope": "Checked selected activation definitions and exact mana-source eligibility/payment; source sickness and haste are interpreted by the typed preparation operation."
+    },
+    {
+      "theorem": "ActivatedMana.prepare_source",
+      "rust_declarations": [
+        "mtg_engine.activated.Ability.prepare"
+      ],
+      "specs": [
+        "ActivatedMana.basic"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Checked selected activation definitions and exact mana-source eligibility/payment; source sickness and haste are interpreted by the typed preparation operation."
+    },
+    {
+      "theorem": "ActivatedCoreHistory.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ActivatedInvariant.Domain"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialization and every actual finite replay preserve the stated unconditional invariant, including rejected actions and terminal outcomes."
+    },
+    {
+      "theorem": "ActivatedStackHistory.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ActivatedStackTyping.Valid"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialization and every actual finite replay preserve the stated unconditional invariant, including rejected actions and terminal outcomes."
+    },
+    {
+      "theorem": "ActivatedHealthyHistory.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ActivatedHealthy.Valid"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialization and every actual finite replay preserve the stated unconditional invariant, including rejected actions and terminal outcomes."
+    },
+    {
+      "theorem": "ActivatedDiagnosticHistory.initialized",
+      "rust_declarations": [
+        "mtg_engine.Game.new"
+      ],
+      "specs": [
+        "ActivatedDiagnosticBounds.Valid"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Initialization and every actual finite replay preserve the stated unconditional invariant, including rejected actions and terminal outcomes."
+    },
+    {
+      "theorem": "ActivatedRepresentation.source_body",
+      "rust_declarations": [
+        "mtg_engine.Game.apply_loop3.body",
+        "mtg_engine.Game.apply_loop2.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Kernel-checked equality of compiler-duplicated generated helpers to the canonical checked implementation."
+    },
+    {
+      "theorem": "ActivatedRepresentation.payment_body",
+      "rust_declarations": [
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Kernel-checked equality of compiler-duplicated generated helpers to the canonical checked implementation."
+    },
+    {
+      "theorem": "ActivatedRepresentation.targets_loop",
+      "rust_declarations": [
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Kernel-checked equality of compiler-duplicated generated helpers to the canonical checked implementation."
+    },
+    {
+      "theorem": "ActivatedRepresentation.targets_body",
+      "rust_declarations": [
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop1_loop0.body",
+        "mtg_engine.activated.Game.add_activation_actions_loop0_loop0_loop0.body"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Kernel-checked equality of compiler-duplicated generated helpers to the canonical checked implementation."
+    },
+    {
+      "theorem": "ActivatedRepresentation.kind",
+      "rust_declarations": [
+        "mtg_engine.mana_kind"
+      ],
+      "specs": [],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Exact closed-catalog mana kind."
+    },
+    {
+      "theorem": "ActivatedTargetPairs.bounded",
+      "rust_declarations": [
+        "mtg_engine.activated.target_selections_loop1"
+      ],
+      "specs": [
+        "ActivatedTargetPairs.pairs"
+      ],
+      "assumptions": [],
+      "status": "proved-refinement",
+      "scope": "Complete bounded pair-target helper enumeration, including both loop bodies. This helper result does not authorize two-target activations in the reviewed registry."
     }
   ],
   "upstream_identifiers": [
@@ -11138,6 +11909,7 @@
     "Aeneas.Std.core.array.equality.PartialEqArray.eq",
     "Aeneas.Std.core.clone.Clone",
     "Aeneas.Std.core.clone.CloneBool",
+    "Aeneas.Std.core.clone.CloneTuple2",
     "Aeneas.Std.core.clone.CloneU16",
     "Aeneas.Std.core.clone.CloneU8",
     "Aeneas.Std.core.clone.impls.CloneBool.clone",
@@ -11208,7 +11980,8 @@
     "InteractionResourceQuiet.initialized",
     "AdvancedAllocationLegality.initialized_safe",
     "SpellResourceHistory.bounded",
-    "SpellResourceHistory.board_effective_power"
+    "SpellResourceHistory.board_effective_power",
+    "ActivatedTargetPairs.bounded"
   ],
   "supporting_lemmas": [
     {

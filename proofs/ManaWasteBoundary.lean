@@ -6,14 +6,8 @@ open ManaOrder ManaObservation
 
 /-- Every empty-stack boundary overwrites both pools before advancing rules. -/
 theorem boundary_pool (g r : Game) (pools : Array interaction.ManaPool 2#usize) :
-    InteractionPassEffect.Boundary {g with mana := pools} r ↔ InteractionPassEffect.Boundary g r := by
-  cases point : g.priority_point with
-  | none =>
-    simp only [InteractionPassEffect.Boundary,point]
-    split <;> rfl
-  | some p =>
-    cases p <;> simp only [InteractionPassEffect.Boundary,point]
-    all_goals first | rfl | split <;> rfl
+    ActivatedPassEffect.Boundary {g with mana := pools} r ↔ ActivatedPassEffect.Boundary g r := by
+  rfl
 
 def waiting (g : Game) : Game :=
   {g with
@@ -32,21 +26,21 @@ theorem two_pass {decks g} (h : InterfaceSafety.Domain decks g)
     (fresh : g.priority.passed = false) (empty : g.stack.val = []) :
     ∃ after, Game.apply g g.actor .Pass = .ok (.Ok (),waiting g) ∧
       Game.apply (waiting g) (waiting g).actor .Pass = .ok (.Ok (),after) ∧
-      InterfaceSafety.Domain decks after ∧ InteractionPassEffect.Boundary (waiting g) after := by
-  obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (InterfaceMenu.total h.state.toInv)
+      InterfaceSafety.Domain decks after ∧ ActivatedPassEffect.Boundary (waiting g) after := by
+  obtain ⟨actions,actual,menu⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ h)
   obtain ⟨first,firstActual,firstSpec⟩ := InterfaceClone.returns (Composition.step_refines h g.actor .Pass)
   have firstOk := firstSpec.1.1.mpr ⟨live,rfl,actions.val,menu,
     InteractionWaitInvariant.pass_member g live priority actions.val menu⟩
   have firstFrame := firstSpec.1.2.2 firstOk
   have frame : first.2 = waiting g := by
-    simpa only [Composition.Effect,InteractionPassEffect.Effect,fresh,Bool.false_eq_true,↓reduceIte,waiting] using firstFrame
+    simpa only [Composition.Effect,ActivatedActionSpec.Effect,ActivatedPassEffect.Effect,fresh,Bool.false_eq_true,↓reduceIte,waiting] using firstFrame
   have domain : InterfaceSafety.Domain decks (waiting g) := frame ▸ firstSpec.2
   have firstCall : Game.apply g g.actor .Pass = .ok (.Ok (),waiting g) := by
     rw [firstActual,← frame]
     cases first; simp_all
   have waitingPriority : InteractionInvariant.HasPriority (waiting g) := priority
   have waitingLive : (waiting g).outcome = none := live
-  obtain ⟨actions',actual',menu'⟩ := InterfaceClone.returns (InterfaceMenu.total domain.state.toInv)
+  obtain ⟨actions',actual',menu'⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ domain)
   obtain ⟨second,secondActual,secondSpec⟩ := InterfaceClone.returns
     (Composition.step_refines domain (waiting g).actor .Pass)
   have secondOk := secondSpec.1.1.mpr ⟨waitingLive,rfl,actions'.val,menu',
@@ -54,7 +48,7 @@ theorem two_pass {decks g} (h : InterfaceSafety.Domain decks g)
   refine ⟨second.2,firstCall,?_,secondSpec.2,?_⟩
   · rw [secondActual]; cases second; simp_all
   · have effect := secondSpec.1.2.2 secondOk
-    simpa only [Composition.Effect,InteractionPassEffect.Effect,waiting,empty,↓reduceIte] using effect
+    simpa only [Composition.Effect,ActivatedActionSpec.Effect,ActivatedPassEffect.Effect,waiting,empty,↓reduceIte] using effect
 
 /-- A real activation consumes an eligible source. Once its floating mana is
 forgotten at the next boundary, the remaining ready budget is dominated by the

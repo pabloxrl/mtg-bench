@@ -1,5 +1,5 @@
 import ManaCompact
-import ManaWaste
+import DecisionTrace
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaExpanded
@@ -22,7 +22,7 @@ no ghost taps: its resource obligation is derived from the extracted call. -/
 inductive Step : Game → Pools → Move → Game → Pools → Prop where
   | act {g pools p a after} : Legal g pools p a →
       Game.apply g p a = .ok (.Ok (),after) →
-      (∀ q, ManaTrace.Expanded (pools q) (ManaHistory.events g a after q) (Projection after q)) →
+      (∀ q, ManaAbilityTrace.Expanded (pools q) (ManaHistory.events g a after q) (Projection after q)) →
       Step g pools (.act p a) after (Projection after)
 
 inductive Trace : Game → Pools → List Move → Game → Pools → Prop where
@@ -40,21 +40,21 @@ theorem legal {decks g pools p a} (_hg : InterfaceSafety.Domain decks g)
     (_hb : Budget g pools) (hl : Legal g pools p a) : InterfaceAPI.Legal g p a := hl
 
 theorem preserves {decks g pools move after next} (hg : InterfaceSafety.Domain decks g)
-    (quiet : InteractionResourceQuiet.Quiet g) (_hb : Budget g pools)
+    (quiet : InteractionResourceQuiet.Ready g) (_hb : Budget g pools)
     (h : Step g pools move after next) :
-    InterfaceSafety.Domain decks after ∧ InteractionResourceQuiet.Quiet after ∧ Budget after next := by
+    InterfaceSafety.Domain decks after ∧ InteractionResourceQuiet.Ready after ∧ Budget after next := by
   cases h with
   | act legal actual resources =>
     rename_i p a
     have checked := Composition.step_refines hg p a
-    have retained := InteractionResourceQuiet.preserves hg quiet p a
+    have retained := InteractionResourceQuiet.preserves_ready hg quiet p a
     rw [actual,WP.spec_ok] at checked retained
     exact ⟨checked.2,retained,fun _ => rfl⟩
 
 theorem history {decks g pools moves last final} (hg : InterfaceSafety.Domain decks g)
-    (quiet : InteractionResourceQuiet.Quiet g) (hb : Budget g pools)
+    (quiet : InteractionResourceQuiet.Ready g) (hb : Budget g pools)
     (h : Trace g pools moves last final) :
-    InterfaceSafety.Domain decks last ∧ InteractionResourceQuiet.Quiet last ∧ Budget last final ∧
+    InterfaceSafety.Domain decks last ∧ InteractionResourceQuiet.Ready last ∧ Budget last final ∧
       InterfaceReplay.replay g (erase moves) = .ok last := by
   induction h with
   | nil g pools => exact ⟨hg,quiet,hb,rfl⟩
@@ -90,7 +90,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
         (∀ viewer, Game.observe last viewer ⦃ o => Composition.ObservationSpec last viewer o ⦄) ⦄ := by
   apply WP.spec_mono (Composition.initial_refines seed decks)
   rintro initial ⟨hi,hg⟩ moves last pools trace
-  obtain ⟨domain,quiet,budget,replay⟩ := history hg (InteractionResourceQuiet.initial hi) (initial_budget hi) trace
+  obtain ⟨domain,quiet,budget,replay⟩ := history hg (InteractionResourceQuiet.initial_ready hi) (initial_budget hi) trace
   have specified := Composition.history_refines hg (erase moves)
   rw [replay,WP.spec_ok] at specified
   refine ⟨budget,replay,specified.1,?_,fun viewer => Composition.observation_refines domain viewer⟩
@@ -101,7 +101,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
 /-- Every independently legal choice has a concrete actual call and the exact
 physical resource continuation. This includes arbitrary legal activation timing. -/
 theorem step_total {decks g pools p a} (hg : InterfaceSafety.Domain decks g)
-    (quiet : InteractionResourceQuiet.Quiet g) (budget : Budget g pools)
+    (quiet : InteractionResourceQuiet.Ready g) (budget : Budget g pools)
     (legal : Legal g pools p a) : ∃ after next, Step g pools (.act p a) after next := by
   obtain ⟨⟨result,after⟩,actual,spec⟩ := InterfaceClone.returns (Composition.step_refines hg p a)
   have accepted : result = .Ok () := spec.1.1.mpr legal
@@ -114,13 +114,13 @@ theorem step_total {decks g pools p a} (hg : InterfaceSafety.Domain decks g)
   exact resources.1 rfl q
 
 theorem expand_execution {decks g xs last} (hg : InterfaceSafety.Domain decks g)
-    (quiet : InteractionResourceQuiet.Quiet g) (run : DecisionTrace.Execution g xs last) :
+    (quiet : InteractionResourceQuiet.Ready g) (run : DecisionTrace.Execution g xs last) :
     ∃ moves, erase moves = xs ∧ Trace g (Projection g) moves last (Projection last) := by
   induction run with
   | nil g => exact ⟨[],rfl,.nil g _⟩
   | @cons g a middle xs last actual tail ih =>
     have checked := Composition.step_refines hg g.actor a
-    have retained := InteractionResourceQuiet.preserves hg quiet g.actor a
+    have retained := InteractionResourceQuiet.preserves_ready hg quiet g.actor a
     have resources := ManaHistory.transition hg quiet g.actor a
     rw [actual,WP.spec_ok] at checked retained resources
     obtain ⟨moves,labels,trace⟩ := ih checked.2 retained
@@ -132,7 +132,7 @@ theorem initialized_complete (seed : U64) (decks : Array cards.Deck 2#usize) :
       ∃ moves, erase moves = xs ∧ Trace initial (fun _ => ⟨0,0,0⟩) moves last (Projection last) ⦄ := by
   apply WP.spec_mono (Composition.initial_refines seed decks)
   rintro initial ⟨hi,hg⟩ xs last run
-  obtain ⟨moves,labels,trace⟩ := expand_execution hg (InteractionResourceQuiet.initial hi) run
+  obtain ⟨moves,labels,trace⟩ := expand_execution hg (InteractionResourceQuiet.initial_ready hi) run
   have zero : Projection initial = fun _ => ⟨0,0,0⟩ := funext (fun p => (initial_budget hi p).symm)
   rw [zero] at trace
   exact ⟨moves,labels,trace⟩
@@ -143,7 +143,7 @@ theorem initialized_available (seed : U64) (decks : Array cards.Deck 2#usize) :
         ∀ p a, Legal last pools p a → ∃ after next, Step last pools (.act p a) after next ⦄ := by
   apply WP.spec_mono (Composition.initial_refines seed decks)
   rintro initial ⟨hi,hg⟩ moves last pools trace p a legal
-  obtain ⟨domain,quiet,budget,replay⟩ := history hg (InteractionResourceQuiet.initial hi) (initial_budget hi) trace
+  obtain ⟨domain,quiet,budget,replay⟩ := history hg (InteractionResourceQuiet.initial_ready hi) (initial_budget hi) trace
   exact step_total domain quiet budget legal
 
 end ManaExpanded

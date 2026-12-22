@@ -1,4 +1,5 @@
-import DecisionTrace
+import Composition
+import CombatBlockComplete
 
 open Aeneas Aeneas.Std mtg_engine
 namespace BlockBatch
@@ -84,10 +85,9 @@ theorem sound {decks g choices last} (hg : InterfaceSafety.Domain decks g)
 theorem distinct {decks g choices last} (hg : InterfaceSafety.Domain decks g)
     (hp : g.phase = .Block) (point : g.priority_point = none) (ho : g.outcome = none) (h : Prefix g choices last) :
     (choices.map Prod.fst).Nodup := by
-  obtain ⟨hl,_,_,he,_⟩ := sound hg hp point ho h
+  obtain ⟨hl,_,hlo,he,_⟩ := sound hg hp point ho h
   have hn : (last.combat.val.flatMap (fun c => c.blockers.val.map UScalar.val)).Nodup := by
-    rcases hl.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h18,_,_,_⟩
-    simpa [TwoDeck.abstract,TwoDeck.combat,List.flatMap_map,Function.comp_def] using h18
+    simpa [TwoDeck.combat,List.flatMap_map,Function.comp_def] using (hl hlo).state.live.combat.combat.blockers
   have hn' : ((pairs last.combat.val).map Prod.fst).Nodup := by
     apply List.Nodup.of_map (f := fun x : U8 => x.val)
     simpa [pairs,List.map_flatMap,List.map_map,Function.comp_def] using hn
@@ -104,7 +104,7 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
     have hx := hl.2 x (by simp)
     have hnd := List.nodup_cons.mp hl.1
     obtain ⟨⟨result,middle⟩,hr,hok,hinv⟩ := InterfaceClone.returns
-      (CombatInvariant.block_valid hg.state.toInv hp point ho x.1 x.2 hx)
+      (ActivatedGlobalDeclarations.block decks g (hg ho) ho hp point x.1 x.2 hx)
     dsimp only at hok
     rw [hok] at hr
     have hs := Composition.step_refines hg g.actor (.Block x.1 x.2)

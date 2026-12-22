@@ -36,7 +36,7 @@ theorem card (g : Game) (ability : registry.Ability) (hand : Usize) (targets : L
         exact hi
       · subst a
         exact hi
-  | Vanilla | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+  | Vanilla | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
     simp only [cardChoices,List.mem_map] at h
     obtain ⟨payment,hpayment,rfl⟩ := h
     trivial

@@ -7,7 +7,7 @@ def seat (s : Seat) (id card : Nat) : Seat :=
   {s with board := s.board ++ [{id,card,tapped := false,sick := true,damage := 0,temporaryPower := 0,temporaryToughness := 0,temporaryGrants := ⟨false,false,false,false,false,false,false,false,false⟩}]}
 
 theorem seat_valid {deck s rest card} (h : seatValid deck s (rest ++ [card]))
-    (id : Nat) (supported : card < 34) : seatValid deck (seat s id card) rest := by
+    (id : Nat) (supported : card < 52) (permanent : land card ∨ 0 < toughness card) : seatValid deck (seat s id card) rest := by
   have total := seat_total_with_stack h
   have perm : (allCards (seat s id card) ++ rest).Perm (allCards s ++ (rest ++ [card])) := by
     simp only [allCards,seat,List.map_append,List.map_cons,List.map_nil,List.append_assoc]
@@ -23,8 +23,8 @@ theorem seat_valid {deck s rest card} (h : seatValid deck s (rest ++ [card]))
     simp only [seat,List.mem_append,List.mem_singleton] at member
     rcases member with member | rfl
     · exact h.2.2.2.2.2.2 p member
-    · refine ⟨by change card < 46; omega,by simp,?_⟩
-      rcases positive_toughness ⟨card,supported⟩ with land | tough
+    · refine ⟨by change card < 52; omega,by simp,?_⟩
+      rcases permanent with land | tough
       · exact Or.inl land
       · right
         change (0 : Int) < (toughness card : Int) + 0
@@ -33,7 +33,7 @@ theorem seat_valid {deck s rest card} (h : seatValid deck s (rest ++ [card]))
 def resolve (s : State) (rest : List (Nat × Player)) (controller : Player) (card : Nat) : State :=
   {s with
     seats := fun p => if p = controller then seat (s.seats p) s.nextId card else s.seats p,
-    nextId := s.nextId + 1, stack := rest, stackTargets := s.stackTargets.dropLast,
+    nextId := s.nextId + 1, stack := rest, stackTargets := s.stackTargets.dropLast, stackAbilities := s.stackAbilities.dropLast,
     actor := s.active, priorityActive := s.active, priorityHolder := s.active, priorityPassed := false}
 
 theorem capacity {decks s} (h : Valid decks s) (budget : Budget s)
@@ -58,7 +58,7 @@ theorem valid {decks s} (h : Valid decks s) (budget : Budget s)
     (phase : s.phase ≠ .mulligan ∧ s.phase ≠ .bottom ∧ s.phase ≠ .cleanup)
     (priority : s.priorityPoint.isSome = true ∨ s.phase = .main1 ∨ s.phase = .main2)
     (live : s.outcome = none) (rest : List (Nat × Player)) (controller : Player) (card : Nat)
-    (stack : s.stack = rest ++ [(card,controller)]) (supported : card < 34) :
+    (stack : s.stack = rest ++ [(card,controller)]) (supported : card < 52) (permanent : land card ∨ 0 < toughness card) :
     Valid decks (resolve s rest controller card) := by
   have cap := capacity h budget stack
   have seats : ∀ p, seatValid (decks p) ((resolve s rest controller card).seats p)
@@ -67,7 +67,7 @@ theorem valid {decks s} (h : Valid decks s) (budget : Budget s)
     by_cases same : p = controller
     · subst p
       simp only [resolve,if_pos rfl]
-      apply seat_valid (id := s.nextId) ?_ supported
+      apply seat_valid (id := s.nextId) ?_ supported permanent
       simpa [stack] using h.1 controller
     · simpa [resolve,same,stack,beq_iff_eq,Ne.symm same] using h.1 p
   have identity := ids s rest controller card

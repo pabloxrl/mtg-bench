@@ -37,7 +37,8 @@ def compile_trace(name, states, actions):
             cards[cid] = NAMES[number(card)]
             ids.append(cid)
         zones.append({'hand': ids[:7], 'library': ids[7:], 'graveyard': [], 'board': []})
-    scenario = {'version': 2 if explicit_priority else 1, 'name': name, 'kind': 'complete-game', 'cards': cards,
+    has_activations = any(operations[name].startswith('activate:') for name in cards.values())
+    scenario = {'version': (3 if has_activations else 2) if explicit_priority else 1, 'name': name, 'kind': 'complete-game', 'cards': cards,
                 'initial_player': 0, 'life': [s['life'] for s in states[0]['seats']],
                 'libraries': [z['hand'] + z['library'] for z in zones],
                 'actions': [], 'checkpoints': []}
@@ -96,7 +97,8 @@ def compile_trace(name, states, actions):
             for entry, observed in zip(stack, state['stack']):
                 if (cards[entry['card']] != NAMES[number(observed['card'])] or
                     entry['controller'] != ['One', 'Two'].index(observed['controller']) or
-                    entry['targets'] != targets(observed['targets'])):
+                    entry['targets'] != targets(observed['targets']) or
+                    entry.get('ability', False) != (observed.get('ability') is not None)):
                     raise ValueError('Stack identity ledger disagrees with Rust')
             result.update(stack=deepcopy(stack), mana=[pool['amounts'] for pool in state['mana']],
                           priority_point=state['priority_point'], priority={
@@ -117,7 +119,7 @@ def compile_trace(name, states, actions):
         kind = raw if isinstance(raw, str) else raw['type']
         action = {'kind': kind, 'player': player}
         if rejected:
-            if kind not in ('PlayLand', 'Cast', 'CastPaid', 'CastTargeted', 'Attack', 'Block') or before != after:
+            if kind not in ('PlayLand', 'Cast', 'CastPaid', 'CastTargeted', 'Activate', 'ActivateMana', 'Attack', 'Block') or before != after:
                 raise ValueError('Invalid rejection probe')
             action['expect'] = 'rejected'
             if kind in ('PlayLand', 'Cast'):
@@ -126,6 +128,11 @@ def compile_trace(name, states, actions):
                 action.update(card=zones[player]['hand'][raw['hand']], payment=raw['payment']['amounts'])
                 if kind == 'CastTargeted':
                     action['targets'] = targets(raw['targets'])
+            elif kind == 'Activate':
+                action.update(card=permanent_ids[raw['source']], payment=raw['payment']['amounts'],
+                              targets=targets(raw['targets']))
+            elif kind == 'ActivateMana':
+                action['card'] = permanent_ids[raw['value']]
             elif kind == 'Attack':
                 action['card'] = permanent_ids[raw['value']]
             else:
@@ -139,6 +146,12 @@ def compile_trace(name, states, actions):
             chosen = targets(raw['targets']) if kind == 'CastTargeted' else []
             action['targets'] = chosen
             stack.append({'card': cid, 'controller': player, 'targets': chosen})
+        elif kind == 'Activate':
+            cid = permanent_ids[raw['source']]
+            chosen = targets(raw['targets'])
+            action.update(card=cid, payment=raw['payment']['amounts'], targets=chosen)
+            if not operations[cards[cid]].split('|')[-1].startswith('mana:'):
+                stack.append({'card': cid, 'controller': player, 'targets': chosen, 'ability': True})
         elif kind == 'ActivateMana':
             action['card'] = permanent_ids[raw['value']]
         elif kind in ('PlayLand', 'Cast', 'Discard', 'Bottom'):
@@ -175,7 +188,10 @@ def compile_trace(name, states, actions):
             resolved = stack.pop()
             owner = resolved['controller']
             new = [p for p in after['seats'][owner]['board'] if p['id'] not in permanent_ids]
-            if new:
+            if resolved.get('ability'):
+                if new:
+                    raise ValueError('Unsupported permanent creation by activated ability')
+            elif new:
                 if len(new) != 1 or NAMES[number(new[0]['card'])] != cards[resolved['card']]:
                     raise ValueError('Resolved permanent identity disagrees with stack')
                 permanent_ids[new[0]['id']] = resolved['card']

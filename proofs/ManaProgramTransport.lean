@@ -8,7 +8,7 @@ open ManaView ManaObservation ManaCleanup
 
 /-- Derived from the initialized and preserved game invariant at resolution. -/
 structure Ready (g : Game) : Prop where
-  cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 46
+  cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52
   unique : (InteractionIdentity.ids g).Nodup
 
 theorem slot_equal {g h} (same : Same g h) (program : spells.Program) (targets : Targets) (slot : spells.TargetSlot) :
@@ -90,7 +90,7 @@ theorem instruction {g h a b : Game} {spell : StackSpell} {program : spells.Prog
       | Creature id => exact modify same (by simpa only [chosen] using left.2) (by simpa only [chosen] using right.2)
 
 theorem executed {g h a b : Game} {spell : StackSpell} {program : spells.Program} {fa fb : Bool}
-    (same : Same g h) (ready : Ready g) (ready' : Ready h) (supported : spell.card.val < 46)
+    (same : Same g h) (ready : Ready g) (ready' : Ready h) (supported : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (left : SpellProgram.Executed g a spell program
       (SpellTargets.slotLegal g program spell.targets .First)

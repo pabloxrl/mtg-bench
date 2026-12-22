@@ -19,12 +19,12 @@ def clear (deaths : List Bool) (s : TwoDeck.Seat) : TwoDeck.Seat :=
 def mark (damage : List Nat) (s : TwoDeck.Seat) : TwoDeck.Seat :=
   { s with board := s.board.map (fun p => {p with damage := p.damage + damage[p.id]!}) }
 
-theorem dead_refines (dt : Array Bool 80#usize) (p : Permanent) (hc : p.card.val < 46) :
+theorem dead_refines (dt : Array Bool 80#usize) (p : Permanent) (hc : p.card.val < 52) :
     AdvancedDeaths.dead dt p = dead dt.val (TwoDeck.permanent p) := by
   simp [AdvancedDeaths.dead, dead, TwoDeck.permanent, AdvancedTrample.toughness_facts p.card hc]
 
 theorem survivors_abstract (dt : Array Bool 80#usize) (ps : List Permanent)
-    (hc : ∀ p ∈ ps, p.card.val < 46) :
+    (hc : ∀ p ∈ ps, p.card.val < 52) :
     (AdvancedDeaths.survivors dt ps).map TwoDeck.permanent =
       (ps.map TwoDeck.permanent).filter (fun p => !(dead dt.val p)) := by
   induction ps with
@@ -36,7 +36,7 @@ theorem survivors_abstract (dt : Array Bool 80#usize) (ps : List Permanent)
       simp_all [AdvancedDeaths.survivors]
 
 theorem deaths_abstract (dt : Array Bool 80#usize) (ps : List Permanent)
-    (hc : ∀ p ∈ ps, p.card.val < 46) :
+    (hc : ∀ p ∈ ps, p.card.val < 52) :
     (AdvancedDeaths.deaths dt ps).map UScalar.val =
       (((ps.map TwoDeck.permanent).filter (dead dt.val)).map (·.card)) := by
   induction ps with
@@ -49,7 +49,7 @@ theorem deaths_abstract (dt : Array Bool 80#usize) (ps : List Permanent)
 
 @[step] theorem remove_abstract (s : Seat) (dt : Array Bool 80#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
     (ht : ∀ p ∈ s.board.val,
       (Mana.facts p.card).toughness.val ≤ 32767 ∧
       -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
@@ -76,7 +76,7 @@ theorem mark_abstract (s r : Seat) (damage : Array U16 80#usize)
     still include all creatures that dealt simultaneous damage. -/
 @[step] theorem mark_then_remove (s : Seat) (damage : Array U16 80#usize) (dt : Array Bool 80#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
-    (hc : ∀ p ∈ s.board.val, p.card.val < 46) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 52) (hi : ∀ p ∈ s.board.val, p.id.val < 80)
     (hs : ∀ p ∈ s.board.val, p.damage.val + CombatMark.amount damage p.id.val ≤ 65535)
     (ht : ∀ p ∈ s.board.val,
       (Mana.facts p.card).toughness.val ≤ 32767 ∧
@@ -98,7 +98,7 @@ theorem mark_abstract (s r : Seat) (damage : Array U16 80#usize)
     change marked.board.val.length ≤ 40
     change s.board.val.length ≤ 40 at hb
     omega
-  have hmc : ∀ p ∈ marked.board.val, p.card.val < 46 := by
+  have hmc : ∀ p ∈ marked.board.val, p.card.val < 52 := by
     intro p hp
     obtain ⟨q,hq,he⟩ := horigin p hp
     have hec := congrArg TwoDeck.Permanent.card he

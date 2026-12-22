@@ -94,8 +94,17 @@ for index, choice in enumerate(review['cards']):
     if has_grant:
         oracle = oracle.replace(grant, '')
         operation = (operation + ',' if operation != 'vanilla' else '') + 'graveyard_trample_if_forest'
+    activation = {
+        '{T}: Add {G}.': 'activate:tap|-|priority|mana:G',
+        '{T}: This creature deals 1 damage to any target.': 'activate:tap|-|priority|damage:1',
+        '{T}: '+game['name']+' deals 1 damage to any target.': 'activate:tap|-|priority|damage:1',
+        '{T}: Draw a card.': 'activate:tap|-|priority|draw:1',
+        '{3}{U}: Draw a card.': 'activate:none|{3}{U}|priority|draw:1',
+    }.get(game.get('oracle_text')) if not land and not spell and not keywords and not has_grant else None
+    if activation is not None:
+        operation = activation
     words = [w.strip().lower() for w in re.split(r'[,\n]', oracle) if w.strip()]
-    if not land and not spell and (len(words) != len(keywords) or set(words) != {k.lower() for k in keywords}):
+    if not land and not spell and activation is None and (len(words) != len(keywords) or set(words) != {k.lower() for k in keywords}):
         raise SystemExit('unsupported creature Oracle instructions')
     if spell:
         instructions = {
@@ -155,12 +164,32 @@ for row in lines[1:]:
     has_grant = operation.endswith('graveyard_trample_if_forest')
     if has_grant:
         operation = operation.removesuffix('graveyard_trample_if_forest').removesuffix(',') or 'vanilla'
-    keyword_names = [] if operation == 'vanilla' or land or spell else operation.split(',')
-    if not land and not spell and operation != 'vanilla' and (not keyword_names or keyword_names != [k for k in ['flying', 'reach', 'vigilance', 'haste', 'first_strike', 'double_strike', 'trample', 'deathtouch', 'lifelink'] if k in keyword_names]):
+    activation = operation.startswith('activate:')
+    keyword_names = [] if operation == 'vanilla' or land or spell or activation else operation.split(',')
+    if not land and not spell and not activation and operation != 'vanilla' and (not keyword_names or keyword_names != [k for k in ['flying', 'reach', 'vigilance', 'haste', 'first_strike', 'double_strike', 'trample', 'deathtouch', 'lifelink'] if k in keyword_names]):
         raise SystemExit('unsupported operation')
     ability = 'Ability::Vanilla' if not keyword_names else 'Ability::Keywords(crate::keywords::Keywords { '+', '.join(k+': '+str(k in keyword_names).lower() for k in ['flying','reach','vigilance','haste','first_strike','double_strike','trample','deathtouch','lifelink'])+' })'
     if has_grant:
         ability = 'Ability::GraveyardTrample('+('crate::keywords::Keywords::NONE' if not keyword_names else ability.removeprefix('Ability::Keywords(').removesuffix(')'))+')'
+    if activation:
+        supported = ('activate:tap|-|priority|mana:G', 'activate:tap|-|priority|damage:1',
+                     'activate:tap|-|priority|draw:1', 'activate:none|{3}{U}|priority|draw:1')
+        if operation not in supported:
+            raise SystemExit('unsupported activation overlay')
+        tap = not operation.startswith('activate:none')
+        mana = 'ManaCost { generic: 0, symbols: [0; 5] }' if tap else 'ManaCost { generic: 3, symbols: [0, 1, 0, 0, 0] }'
+        ns = 'crate::spells::'
+        if operation.endswith('mana:G'):
+            effect = 'crate::activated::Effect::Mana { kind: 4, amount: 1 }'
+        else:
+            if operation.endswith('draw:1'):
+                targets = ns+'TargetChoices::None'
+                instruction = ns+'Instruction::Draw { player: '+ns+'PlayerBinding::Controller, amount: '+ns+'Quantity::Fixed(1) }'
+            else:
+                targets = ns+'TargetChoices::One('+ns+'TargetFilter::AnyTarget)'
+                instruction = ns+'Instruction::Damage { source: '+ns+'SourceBinding::ThisSpell, target: '+ns+'TargetSlot::First, amount: '+ns+'Quantity::Fixed(1) }'
+            effect = 'crate::activated::Effect::Program('+ns+'Program { targets: '+targets+', condition: '+ns+'Condition::Always, first: '+instruction+', second: None })'
+        ability = 'Ability::Activated(crate::activated::Ability { cost: crate::activated::Cost { tap: '+str(tap).lower()+', mana: '+mana+' }, timing: crate::activated::Timing::Priority, effect: '+effect+' })'
     if spell:
         if operation in ('damage:2','damage:3','damage:2,1'):
             first, second = {'damage:2': (2,0), 'damage:3': (3,0), 'damage:2,1': (2,1)}[operation]
@@ -211,11 +240,11 @@ for row in lines[1:]:
     # These are data only; identity and semantics still come from the overlay.
     out.append('pub const DEFINITION_'+ident+': Facts = Facts { '+', '.join(fields)+' };')
 out.append('pub const CATALOG: [Facts; DEFINITION_COUNT] = ['+', '.join('DEFINITION_'+str(i) for i in range(len(lines)-1))+'];')
-if set(review.get('decks', {})) != {'green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal','spells_internal'}:
+if set(review.get('decks', {})) != {'green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal','spells_internal','activated_internal'}:
     raise SystemExit('missing/unknown supported deck recipe')
 deck_lines=[]
 identity_to_index={row['oracle_id']:row['engine_id'] for row in review['cards']}
-for name, constant in [('green','GREEN_DECK'),('white','WHITE_DECK'),('fixture','REGISTRY_FIXTURE_DECK'),('reach','REACH_FIXTURE_DECK'),('flying','FLYING_FIXTURE_DECK'),('haste','HASTE_FIXTURE_DECK'),('strike','STRIKE_FIXTURE_DECK'),('venom','VENOM_FIXTURE_DECK'),('raptor','RAPTOR_FIXTURE_DECK'),('stack_internal','STACK_FIXTURE_DECK'),('spells_internal','SPELL_FIXTURE_DECK')]:
+for name, constant in [('green','GREEN_DECK'),('white','WHITE_DECK'),('fixture','REGISTRY_FIXTURE_DECK'),('reach','REACH_FIXTURE_DECK'),('flying','FLYING_FIXTURE_DECK'),('haste','HASTE_FIXTURE_DECK'),('strike','STRIKE_FIXTURE_DECK'),('venom','VENOM_FIXTURE_DECK'),('raptor','RAPTOR_FIXTURE_DECK'),('stack_internal','STACK_FIXTURE_DECK'),('spells_internal','SPELL_FIXTURE_DECK'),('activated_internal','ACTIVATED_FIXTURE_DECK')]:
     deck=[]
     for component in review['decks'][name]:
         if set(component) != {'oracle_id','count'} or component['oracle_id'] not in identity_to_index:

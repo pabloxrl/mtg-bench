@@ -32,7 +32,9 @@ fn run() -> Result<(), String> {
     // This privileged audit entry point includes the internal stack composition;
     // normal CLI deck selection deliberately does not.
     let deck = |name: &str| {
-        if name == "stack_internal" {
+        if name == "activated_internal" {
+            Ok(Deck::ActivatedFixture)
+        } else if name == "stack_internal" {
             Ok(Deck::StackFixture)
         } else if name == "spells_internal" {
             Ok(Deck::SpellFixture)
@@ -52,6 +54,8 @@ fn run() -> Result<(), String> {
         "combat-probes",
         "stack-targets",
         "spell-effects",
+        "activated-effects",
+        "activation-probes",
     ]
     .contains(&strategy)
     {
@@ -60,6 +64,7 @@ fn run() -> Result<(), String> {
     let mut game = Game::new(seed, decks);
     let mut probed = [false; 2];
     let mut combat_probed = [false; 2];
+    let mut activation_probed = [false; 3];
     println!("mtg-bench-debug-trace-v2");
     emit_state(&game);
     for _ in 0..10000 {
@@ -136,6 +141,47 @@ fn run() -> Result<(), String> {
                 println!("action\t{actor:?}\tRejected({rejected:?})");
                 emit_state(&game);
                 combat_probed[slot] = true;
+            }
+        }
+        if strategy == "activation-probes" && observation.actions.contains(&Action::Pass) {
+            for permanent in &observation.boards[actor.index()] {
+                if permanent.card.is_land() {
+                    continue;
+                }
+                let Some(ability) = permanent.card.activation() else {
+                    continue;
+                };
+                let slot = if ability.cost.tap && permanent.sick && !permanent.keywords().haste {
+                    0
+                } else if ability.cost.tap && permanent.tapped {
+                    1
+                } else if !ability.cost.tap {
+                    2
+                } else {
+                    continue;
+                };
+                let targets = match ability.effect {
+                    mtg_engine::activated::Effect::Program(program)
+                        if matches!(program.targets, mtg_engine::spells::TargetChoices::One(_)) =>
+                    {
+                        Targets::One(Target::Player(actor.other()))
+                    }
+                    _ => Targets::None,
+                };
+                let rejected = Action::Activate {
+                    source: permanent.id,
+                    payment: mtg_engine::interaction::ManaPool::empty(),
+                    targets,
+                };
+                if !activation_probed[slot] && !observation.actions.contains(&rejected) {
+                    let before = game.clone();
+                    if game.apply(actor, rejected.clone()).is_ok() || game != before {
+                        return Err("activation rejection probe accepted or changed state".into());
+                    }
+                    println!("action\t{actor:?}\tRejected({rejected:?})");
+                    emit_state(&game);
+                    activation_probed[slot] = true;
+                }
             }
         }
         let action = if strategy == "spread"
@@ -244,6 +290,43 @@ fn run() -> Result<(), String> {
                     )
                 })
                 .cloned()
+                .unwrap_or(action)
+        } else {
+            action
+        };
+        // Exercise real activation choices after available casts. Respond to a
+        // pending ability by targeting its source when possible.
+        let action = if matches!(strategy, "activated-effects" | "activation-probes")
+            && !matches!(
+                action,
+                Action::PlayLand(_) | Action::CastPaid { .. } | Action::CastTargeted { .. }
+            ) {
+            observation
+                .actions
+                .iter()
+                .filter_map(|candidate| {
+                    let Action::Activate { targets, .. } = candidate else {
+                        return None;
+                    };
+                    let rank =
+                        match targets {
+                            Targets::One(Target::Creature(id)) => {
+                                if observation.stack.iter().any(|entry| {
+                                    entry.ability.is_some_and(|(source, _)| source == *id)
+                                }) {
+                                    0
+                                } else {
+                                    return None;
+                                }
+                            }
+                            Targets::One(Target::Player(target)) if *target == actor.other() => 1,
+                            Targets::None => 2,
+                            _ => return None,
+                        };
+                    Some((rank, candidate))
+                })
+                .min_by_key(|(rank, _)| *rank)
+                .map(|(_, choice)| choice.clone())
                 .unwrap_or(action)
         } else {
             action

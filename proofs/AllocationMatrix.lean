@@ -7,7 +7,7 @@ open AdvancedAllocationTargets AdvancedAllocationLegality AdvancedAllocationCont
 abbrev Point := AdvancedAllocationMatrix.Point
 export AdvancedAllocationMatrix (point_unique target_exists)
 
-theorem snapshot_ids {decks before full} (hg : InterfaceSafety.Domain decks before)
+theorem snapshot_ids {decks before full} (hg : ActivatedGlobal.Live decks before)
     (hs : snapshot full = snapshot before) :
     (full.combat.val.map Combat.attacker).Nodup ∧
       ∀ c ∈ full.combat.val, c.blockers.val.Nodup := by
@@ -20,11 +20,9 @@ theorem snapshot_ids {decks before full} (hg : InterfaceSafety.Domain decks befo
   have hb := congrArg (List.flatMap (fun x => x.2.1.val)) hshape
   simp only [List.flatMap_map,Function.comp_def] at hb
   have hna : (before.combat.val.map (fun c => c.attacker.val)).Nodup := by
-    rcases hg.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_,_⟩
-    simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using hn
+    simpa [TwoDeck.combat,List.map_map,Function.comp_def] using hg.state.live.combat.combat.attackers
   have hnb : (before.combat.val.flatMap (fun c => c.blockers.val.map UScalar.val)).Nodup := by
-    rcases hg.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hn,_,_,_⟩
-    simpa [TwoDeck.abstract,TwoDeck.combat,List.flatMap_map,Function.comp_def] using hn
+    simpa [TwoDeck.combat,List.flatMap_map,Function.comp_def] using hg.state.live.combat.combat.blockers
   constructor
   · rw [ha]
     apply List.Nodup.of_map (f := fun x : U8 => x.val)
@@ -88,7 +86,7 @@ theorem initialized_finish (seed : U64) (decks : Array cards.Deck 2#usize)
   apply WP.spec_mono (AdvancedAllocationLegality.initialized_safe seed decks past)
   rintro g ⟨hg,safe⟩ hp point ho
   obtain ⟨⟨result,middle⟩,hr,hok,hd⟩ := InterfaceClone.returns
-    (CombatInvariant.finish_block_declarations_valid hg.state.toInv hp point ho)
+    (ActivatedGlobalDeclarations.blocks_done (OpeningRound.get decks) g (hg ho) ho hp point)
   dsimp only at hok
   rw [hok] at hr
   have preserved := AdvancedAllocationLegality.step hg safe g.actor .FinishBlocks
@@ -102,4 +100,6 @@ theorem initialized_finish (seed : U64) (decks : Array cards.Deck 2#usize)
   exact ⟨domain,invariant,fun phase closed xs last run stop =>
     resolved_target (AllocationBatch.sound domain invariant.1 phase closed run stop)⟩
 
+#print axioms initialized
+#print axioms initialized_finish
 end AllocationMatrix

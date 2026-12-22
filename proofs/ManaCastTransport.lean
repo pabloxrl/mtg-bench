@@ -19,8 +19,8 @@ theorem remaining_unique (pool payment left right : interaction.ManaPool)
 /-- The same announced payment and targets transport across source-tap choices.
 Casting does not tap sources or put a creature directly onto the battlefield. -/
 theorem cast {g h i payment targets ga hb} (e : Same g h)
-    (a : InteractionActionEffect.Cast g i payment targets ga)
-    (b : InteractionActionEffect.Cast h i payment targets hb) : Same ga hb := by
+    (a : ActivatedPriorityEffect.Cast g i payment targets ga)
+    (b : ActivatedPriorityEffect.Cast h i payment targets hb) : Same ga hb := by
   obtain ⟨hand,stack,next,generic,coordinates,cards,spells,frame⟩ := a
   obtain ⟨hand',stack',next',generic',coordinates',cards',spells',frame'⟩ := b
   have hands : hand = hand' := by

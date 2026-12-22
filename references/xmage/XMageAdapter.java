@@ -24,7 +24,7 @@ public final class XMageAdapter {
     static final List<Object> checkpoints = new ArrayList<>();
     static final List<String> engineErrors=new ArrayList<>();
     static int cursor;
-    static boolean explicitPriority() { return scenario.get("version").getAsInt()==2; }
+    static boolean explicitPriority() { return (scenario.get("version").getAsInt()==2 || scenario.get("version").getAsInt()==3); }
     static int seatOf(UUID id) {
         if (id==null) return 0;
         for (int p=0;p<2;p++) if (players[p].getId().equals(id)) return p;
@@ -82,7 +82,8 @@ public final class XMageAdapter {
         "y.YouthfulKnight", "t.TundraWolves", "f.FencingAce", "r.RidgetopRaptor",
         "s.StampedingRhino", "c.ChargingMonstrosaur", "s.SedgeScorpion", "m.MossViper",
         "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk", "s.Shock", "l.LightningStrike", "a.ArcTrail", "basiclands.Island", "d.Divination", "c.Concentrate",
-        "p.Plummet", "v.Vengeance", "g.GiantGrowth", "t.TitanicGrowth", "j.Jump", "m.MightyLeap"};
+        "p.Plummet", "v.Vengeance", "g.GiantGrowth", "t.TitanicGrowth", "j.Jump", "m.MightyLeap", "l.LlanowarElves", "e.ElvishMystic",
+        "p.ProdigalSorcerer", "p.ProdigalPyromancer", "a.Archivist", "a.AzureMage"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
         "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider",
@@ -90,7 +91,8 @@ public final class XMageAdapter {
         "Youthful Knight", "Tundra Wolves", "Fencing Ace", "Ridgetop Raptor",
         "Stampeding Rhino", "Charging Monstrosaur", "Sedge Scorpion", "Moss Viper",
         "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk", "Shock", "Lightning Strike", "Arc Trail", "Island", "Divination", "Concentrate", "Plummet", "Vengeance",
-        "Giant Growth", "Titanic Growth", "Jump", "Mighty Leap"};
+        "Giant Growth", "Titanic Growth", "Jump", "Mighty Leap", "Llanowar Elves", "Elvish Mystic",
+        "Prodigal Sorcerer", "Prodigal Pyromancer", "Archivist", "Azure Mage"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");
@@ -161,7 +163,9 @@ public final class XMageAdapter {
                     if (game.getPlayer(id)!=null) targets.add(Map.of("player",seatOf(id)));
                     else targets.add(Map.of("card",stable(id)));
                 }
-                stack.add(Map.of("card",stable(item.getSourceId()),"controller",seatOf(item.getControllerId()),"targets",targets));
+                Map<String,Object> entry=new LinkedHashMap<>(Map.of("card",stable(item.getSourceId()),"controller",seatOf(item.getControllerId()),"targets",targets));
+                if (!(item instanceof mage.game.stack.Spell)) entry.put("ability",true);
+                stack.add(entry);
             }
             Collections.reverse(stack);
             state.put("stack",stack);
@@ -219,7 +223,7 @@ public final class XMageAdapter {
                 if (!getHand().contains(card) || !target.canTarget(getId(),card,source,game)) throw new IllegalStateException("Illegal bottom choice");
                 target.add(card,game); consume(index); return true;
             }
-            if (explicitPriority() && kind().equals("CastTargeted")) {
+            if (explicitPriority() && (kind().equals("CastTargeted") || kind().equals("Activate"))) {
                 JsonArray targets=next().getAsJsonArray("targets");
                 if (targetIndex>=targets.size()) throw new IllegalStateException("Missing target choice");
                 JsonObject chosen=targets.get(targetIndex++).getAsJsonObject();
@@ -263,6 +267,22 @@ public final class XMageAdapter {
                     var abilities=land.getAbilities().getActivatedManaAbilities(Zone.BATTLEFIELD);
                     if (abilities.size()!=1) throw new UnsupportedOperationException("Ambiguous mana ability");
                     accepted=activateAbility(abilities.get(0),game); break;
+                case "Activate":
+                    Permanent source=game.getPermanent(card.getId());
+                    var activated=source.getAbilities().getActivatedAbilities(Zone.BATTLEFIELD);
+                    if (activated.size()!=1) throw new UnsupportedOperationException("Ambiguous activated ability");
+                    explicitPoolBefore=pool;
+                    getManaPool().setAutoPayment(false);
+                    getManaPool().lockManaType();
+                    accepted=activateAbility(activated.get(0),game);
+                    if (accepted && !activated.get(0).isManaAbility()) {
+                        List<Integer> remaining=manaPool(game.getPlayer(getId()));
+                        JsonArray payment=next().getAsJsonArray("payment");
+                        for (int color=0;color<6;color++)
+                            if (pool.get(color)-remaining.get(color)!=payment.get(color).getAsInt())
+                                throw new IllegalStateException("Native activation payment differs from explicit choice");
+                    }
+                    break;
                 case "CastPaid": case "CastTargeted":
                     explicitPoolBefore=pool;
                     getManaPool().setAutoPayment(false);

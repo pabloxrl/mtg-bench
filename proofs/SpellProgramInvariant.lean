@@ -21,7 +21,7 @@ theorem preserves {decks g rest spell after pruned program first second failed}
     (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
-    (stack : g.stack.val = rest.val ++ [spell]) (hc : spell.card.val < 46)
+    (stack : g.stack.val = rest.val ++ [spell]) (hc : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed (InteractionStack.popped g rest) after spell program first second failed)
     (post : SpellPost.Post after spell pruned)
@@ -71,7 +71,7 @@ theorem preserves {decks g rest spell after pruned program first second failed}
 @[step] theorem resolves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (stack : g.stack.val = rest.val ++ [spell])
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none) (stack : g.stack.val = rest.val ++ [spell])
     (program : spells.Program) (ability : (Mana.facts spell.card).ability = .Spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => TurnPreserve.Inv decks (closed r) ⦄ := by
   have inventory := SpellInventoryBridge.conserved h.valid
@@ -89,11 +89,11 @@ theorem preserves {decks g rest spell after pruned program first second failed}
     exact ((CombatSnapshot.domain h.toInv).references c hc).2.1
   have domain := SpellDomain.popped_composition _ g inventory (allocation h.toInv) (fresh h.toInv)
     rest spell stack wide combat blockers program ability
-  have raw := SpellPost.resolve (InteractionStack.popped g rest) spell program domain.targets domain.head domain.next domain.post
-  rw [← SpellProgram.dispatch _ spell program hc ability] at raw
+  have raw := SpellPost.resolve (InteractionStack.popped g rest) spell program ordinary domain.targets domain.head domain.next domain.post
+  rw [← SpellProgram.dispatch _ spell program ordinary hc ability] at raw
   apply WP.spec_mono (WP.spec_and raw (WP.spec_and
-    (SpellResolutionInventory.preserves _ g inventory rest spell stack program ability domain)
-    (SpellAllocation.preserves _ g inventory (allocation h.toInv) rest spell stack program ability domain)))
+    (SpellResolutionInventory.preserves _ g inventory rest spell ordinary stack program ability domain)
+    (SpellAllocation.preserves _ g inventory (allocation h.toInv) rest spell ordinary stack program ability domain)))
   rintro r ⟨⟨after,failed,pruned,effect,post,result⟩,conserved,budget⟩
   have before : InteractionInventory.Conserved (fun p => decks (TwoDeck.player p)) pruned := by
     intro p

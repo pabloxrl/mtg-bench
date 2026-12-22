@@ -1,4 +1,5 @@
-import DecisionTrace
+import Composition
+import CombatAttackComplete
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AttackBatch
@@ -67,10 +68,9 @@ theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
 
 theorem distinct {decks g ids last} (hg : InterfaceSafety.Domain decks g)
     (hp : g.phase = .Attack) (point : g.priority_point = none) (ho : g.outcome = none) (h : Prefix g ids last) : ids.Nodup := by
-  obtain ⟨hl,_,_,he,_⟩ := sound hg hp point ho h
+  obtain ⟨hl,_,hlo,he,_⟩ := sound hg hp point ho h
   have hn : (last.combat.val.map (fun x => x.attacker.val)).Nodup := by
-    rcases hl.state.toInv.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
-    simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using h17
+    simpa [TwoDeck.combat,List.map_map,Function.comp_def] using (hl hlo).state.live.combat.combat.attackers
   have hn' : (last.combat.val.map Combat.attacker).Nodup := by
     apply List.Nodup.of_map (f := fun x : U8 => x.val)
     simpa [List.map_map,Function.comp_def] using hn
@@ -90,7 +90,7 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
       apply List.mem_append_left
       exact (CombatMenus.attack_mem _ _ _).mpr (by simpa using hel)
     obtain ⟨⟨result,middle⟩,hr,hok,hinv⟩ := InterfaceClone.returns
-      (CombatInvariant.attack_valid hg.state.toInv hp point ho id hlegal)
+      (ActivatedGlobalDeclarations.attack decks g (hg ho) ho hp point id hlegal)
     dsimp only at hok
     rw [hok] at hr
     have hs := Composition.step_refines hg g.actor (.Attack id)

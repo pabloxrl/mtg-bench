@@ -70,15 +70,15 @@ theorem resolution (g after pruned r : Game) (spell : StackSpell) (program : spe
 /-- Complete program resolution preserves the forty-card inventory after
     popping exactly the top stack object. -/
 @[step] theorem preserves (decks : Player → cards.Deck) (g : Game)
-    (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (h : Conserved decks g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hstack : g.stack.val = rest.val ++ [spell]) (program : spells.Program)
     (hab : (Mana.facts spell.card).ability = .Spell program)
     (domain : Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Conserved decks r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hstack]; simp
   have hc := stack_supported decks g h spell mem
-  rw [SpellProgram.dispatch _ spell program hc hab]
-  apply WP.spec_mono (SpellPost.resolve _ spell program domain.targets domain.head domain.next domain.post)
+  rw [SpellProgram.dispatch _ spell program ordinary hc hab]
+  apply WP.spec_mono (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post)
   rintro r ⟨after,failed,pruned,he,hp,hr⟩ p
   have perm := resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he hp hr p
   have popped : inventory (InteractionStack.popped g rest) p ++

@@ -23,7 +23,7 @@ noncomputable def legal (g : Game) : Action → Bool
 /-- The extra filter checks the selected card's typed program against its
     current targets, without changing payment, order, or game state. -/
 @[step] theorem action (g : Game) (a : Action) (hs : Safe g a)
-    (hc : ∀ c ∈ (seat g).hand.val, c.val < 46) (ht : SpellTargets.Ready g) :
+    (hc : ∀ c ∈ (seat g).hand.val, c.val < 52) (ht : SpellTargets.Ready g) :
     Game.program_action_legal g a ⦃ r => r = legal g a ⦄ := by
   cases a <;> try simp [Game.program_action_legal,legal]
   case CastTargeted hand payment targets =>
@@ -35,7 +35,7 @@ noncomputable def legal (g : Game) : Action → Bool
     rw [he]
     have index : hand.val < (seat g).hand.val.length := hs
     step as ⟨c,hcard⟩
-    have bound : c.val < 46 := hc c (by rw [hcard]; exact List.getElem_mem _)
+    have bound : c.val < 52 := hc c (by rw [hcard]; exact List.getElem_mem _)
     rw [Mana.catalog_facts_refines c bound]
     simp only [bind_ok]
     cases hab : (Mana.facts c).ability <;>
@@ -121,7 +121,7 @@ theorem filter_step (actions : List Action) (accept : Action → Bool) (n : Nat)
 @[step] theorem filters (g : Game) (actions : Slice Action)
     (bound : actions.length < Usize.max)
     (safe : ∀ a ∈ actions.val, Safe g a)
-    (cards : ∀ c ∈ (seat g).hand.val, c.val < 46) (targets : SpellTargets.Ready g) :
+    (cards : ∀ c ∈ (seat g).hand.val, c.val < 52) (targets : SpellTargets.Ready g) :
     Game.filter_spell_actions g actions ⦃ r => r.val = actions.val.filter (legal g) ⦄ := by
   apply filter g actions (legal g) bound
   intro a ha

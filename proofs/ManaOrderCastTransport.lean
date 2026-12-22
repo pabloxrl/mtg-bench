@@ -7,8 +7,8 @@ open ManaOrder ManaObservation
 /-- The same announced payment and targets transport across source-tap choices.
 Casting does not tap sources or put a creature directly onto the battlefield. -/
 theorem cast {g h i payment targets ga hb} (e : State g h)
-    (a : InteractionActionEffect.Cast g i payment targets ga)
-    (b : InteractionActionEffect.Cast h i payment targets hb) : State ga hb := by
+    (a : ActivatedPriorityEffect.Cast g i payment targets ga)
+    (b : ActivatedPriorityEffect.Cast h i payment targets hb) : State ga hb := by
   obtain ⟨hand,stack,next,generic,coordinates,cards,spells,frame⟩ := a
   obtain ⟨hand',stack',next',generic',coordinates',cards',spells',frame'⟩ := b
   have hands : hand = hand' := by

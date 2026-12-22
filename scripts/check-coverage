@@ -16,7 +16,7 @@ args = parser.parse_args()
 
 registry = json.loads(Path('proofs/coverage.json').read_text())
 assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
-assert registry['scope'] == 'eleven fixed forty-card constructors including internal StackFixture and SpellFixture; all 121 ordered compositions; 46 approved definitions; supported combat keywords, explicit priority, LIFO stack, typed damage/draw/destruction/temporary-effect programs and six-color mana payment'
+assert registry['scope'] == 'twelve fixed forty-card constructors including internal StackFixture, SpellFixture and ActivatedFixture; all 144 ordered compositions; 52 approved definitions; supported combat keywords, explicit priority, LIFO mixed spell/ability stack, typed damage/draw/destruction/temporary-effect programs, reusable tap/mana costs and six-color mana payment'
 assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
 assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
 actual = {x['rust']: x['generated'] for x in inventory()}
@@ -77,7 +77,7 @@ excluded = {('crates/engine/src/lib.rs', 'bot'),
 # Explicit ingestion/compiler boundary: these functions cannot construct game handles.
 excluded.update(('crates/engine/src/registry.rs', name) for name in (
     'same', 'split', 'number', 'color', 'parse_cost', 'hex_revision', 'oracle_id',
-    'valid_date', 'valid_decks', 'row_count', 'definitions', 'load', 'load_reviewed', 'compiled_matches', 'parse_ability', 'parse_spell'))
+    'valid_date', 'valid_decks', 'row_count', 'definitions', 'load', 'load_reviewed', 'compiled_matches', 'parse_ability', 'parse_spell', 'parse_activation'))
 # Typed spell ingestion and compiled-overlay comparison remain in the explicit
 # tested loader boundary. Execution, target checks, constructors and arithmetic
 # are extracted. These named cfg(test) helpers are not runtime entry points.
@@ -86,8 +86,18 @@ excluded.update(('crates/engine/src/spells.rs', name) for name in (
     'keyword_bits', 'instruction_same', 'damage', 'draw', 'destroy', 'modify',
     'validates_slots_quantities_and_creature_only_operations',
     'filters_and_bindings_do_not_confuse_player_and_creature_targets'))
+# Typed activation execution and cost validation are extracted. These named
+# unit-test helpers and compiler-only equality remain tested boundaries.
+excluded.update(('crates/engine/src/activated.rs', name) for name in (
+    'same', 'ability', 'source', 'validates_total_cost_bound_without_overflow',
+    'creature_tap_cost_checks_sickness_and_effective_haste',
+    'production_cannot_pay_its_own_cost_and_overflow_is_atomic',
+    'non_tap_costs_ignore_sickness_and_effects_are_not_paid_early',
+    'parses_reusable_costs_and_distinguishes_mana_from_targeted_effects',
+    'rejects_unsupported_forms_instead_of_defaulting',
+    'basic_land_definitions_share_the_typed_mana_activation'))
 for path in ['crates/engine/src/lib.rs', 'crates/engine/src/cards.rs', 'crates/engine/src/registry.rs',
-             'crates/engine/src/registry_data.rs', 'crates/engine/src/spells.rs', 'crates/engine/src/interaction.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
+             'crates/engine/src/registry_data.rs', 'crates/engine/src/activated.rs', 'crates/engine/src/spells.rs', 'crates/engine/src/interaction.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
     for number, line in enumerate(Path(path).read_text().splitlines(), 1):
         match = re.match(r'\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s+(\w+)', line)
         if match and match[1] != 'exhaustive_small_domain':

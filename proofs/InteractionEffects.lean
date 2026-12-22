@@ -8,7 +8,7 @@ open InteractionCreatureTargets InteractionCreatureDamage
 
 structure BoardReady (board : alloc.vec.Vec Permanent) (budget : Nat) : Prop where
   bound : board.length ≤ 40
-  cards : ∀ p ∈ board.val, p.card.val < 46
+  cards : ∀ p ∈ board.val, p.card.val < 52
   ids : ∀ p ∈ board.val, p.id.val < 80
   unique : ∀ p ∈ board.val, ∀ q ∈ board.val, p.id = q.id → p = q
   toughness : ∀ p ∈ board.val,

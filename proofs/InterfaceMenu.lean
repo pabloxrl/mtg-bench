@@ -1,24 +1,10 @@
+import InterfaceMenuSpec
 import InterfaceClone
 import TurnAPI
 import CombatAssignInvariant
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InterfaceMenu
-
-/-- The phase rules, independently specified by the opening, deployment,
-    combat and cleanup models. List order is part of the interface contract. -/
-noncomputable def Menu (g : Game) (actions : List Action) : Prop :=
-  if g.outcome.isSome then actions = [] else
-  if g.priority_point.isSome then actions = SpellGameMenu.priority g else
-  match g.phase with
-  | .Mulligan => actions = if (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7
-      then [.Keep, .Mulligan, .Concede] else [.Keep, .Concede]
-  | .Bottom => actions = OpeningActions.bottoms (DeploymentAPI.seat g).hand.length ++ [.Concede]
-  | .Main1 | .Main2 => actions = DeploymentMenus.menu g
-  | .Attack => actions = CombatAPI.attackMenu g
-  | .Block => actions = CombatAPI.blockMenu g
-  | .Damage => CombatAssignMenu.Menu g actions
-  | .Cleanup => actions = TurnMenus.discards (DeploymentAPI.seat g).hand.length ++ [.Concede]
 
 theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
@@ -32,7 +18,7 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
     have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
       intro p
       simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
-    have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 46 := by
+    have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
       intro player p hp
       exact ((h.valid.1 player).2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
     cases point : g.priority_point with
@@ -89,13 +75,6 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
      | Cleanup =>
        apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh)
        intro r hr; simpa [Menu,ho,hp,point,DeploymentAPI.seat_at] using hr
-
-/-- The independent ordered menu specifies one list in every state. -/
-theorem unique {g a b} (ha : Menu g a) (hb : Menu g b) : a = b := by
-  cases outcome : g.outcome <;> cases point : g.priority_point <;> cases phase : g.phase <;>
-    simp only [Menu,outcome,point,phase,Option.isSome_none,Option.isSome_some,
-      Bool.false_eq_true,↓reduceIte] at ha hb
-  all_goals first | exact ha.trans hb.symm | exact CombatAssignMenu.unique ha hb
 
 /-- Rejection frames the actual complete Rust state, including RNG. -/
 theorem rejected {decks g} (h : DeploymentInvariant.Inv decks g)

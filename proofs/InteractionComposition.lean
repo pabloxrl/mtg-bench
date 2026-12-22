@@ -61,7 +61,7 @@ theorem ready (decks : Player → cards.Deck) (g : Game) (h : Domain decks g) :
 
 @[step] theorem legal_menu (decks : Player → cards.Deck) (g : Game) (h : Domain decks g)
     (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g) :
-    Game.legal_actions g ⦃ r => r.length ≤ 17423442 ∧ r.val = SpellLegalMenu.menu g ⦄ :=
+    Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = SpellLegalMenu.menu g ⦄ :=
   SpellLegalMenu.from_inventory decks g h.conserved h.identities live priority
 
 /-- The first priority pass changes only decision ownership and pass history.

@@ -25,10 +25,10 @@ def menu_view (g : Game) : Result (List Decision) := do
 /-- Actual source-ID menus may differ. The comparison retains all non-mana
 choices exactly, and all activation occurrences with real choice witnesses. -/
 theorem actual_menus {decks decks' g h} (e : Same g h)
-    (hg : DeploymentInvariant.Inv decks g) (hh : DeploymentInvariant.Inv decks' h) :
+    (hg : InterfaceSafety.Domain decks g) (hh : InterfaceSafety.Domain decks' h) :
     menu_view g = menu_view h := by
-  obtain ⟨a,ha,hma⟩ := InterfaceClone.returns (InterfaceMenu.total hg)
-  obtain ⟨b,hb,hmb⟩ := InterfaceClone.returns (InterfaceMenu.total hh)
+  obtain ⟨a,ha,hma⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ hg)
+  obtain ⟨b,hb,hmb⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ hh)
   simp only [menu_view,ha,hb,bind_ok]
   rw [menu_transport e hg hma hmb]
 
@@ -38,11 +38,11 @@ theorem corresponding {decks decks' g h} (e : Same g h)
     (rm : Game.legal_actions h = .ok right) (action : Action) (member : action ∈ left.val) :
     ∃ other ∈ right.val, decision action = decision other ∧
       Game.apply h h.actor other ⦃ r => r.1 = .Ok () ⦄ := by
-  have ml := InterfaceMenu.total hg.state.toInv
-  have mr := InterfaceMenu.total hh.state.toInv
+  have ml := ActivatedGlobalMenu.total _ _ hg
+  have mr := ActivatedGlobalMenu.total _ _ hh
   rw [lm,WP.spec_ok] at ml
   rw [rm,WP.spec_ok] at mr
-  obtain ⟨other,member',same⟩ := offered (menu_transport e hg.state.toInv ml mr) member
+  obtain ⟨other,member',same⟩ := offered (menu_transport e hg ml mr) member
   refine ⟨other,member',same,?_⟩
   have live : h.outcome = none := by
     cases outcome : h.outcome with
@@ -89,7 +89,7 @@ theorem observations {decks decks' g h} (e : Same g h)
     · have hv' : viewer = h.actor := hv.trans e.actor
       simp only [hv,↓reduceIte] at hmenu
       simp only [hv',↓reduceIte] at hmenu'
-      exact menu_transport e hg.state.toInv hmenu hmenu'
+      exact menu_transport e hg hmenu hmenu'
     · have hv' : viewer ≠ h.actor := by simpa only [e.actor] using hv
       simp only [hv,↓reduceIte] at hmenu
       simp only [hv',↓reduceIte] at hmenu'
@@ -115,6 +115,6 @@ theorem initialized (seed seed' : U64) (decks decks' : Array cards.Deck 2#usize)
   step with Composition.initial_refines seed' decks' as ⟨initial',hi',hinit'⟩
   step with Composition.history_refines hinit' ys as ⟨h,hh,hvalid'⟩
   intro he
-  exact ⟨actual_menus he hvalid.state.toInv hvalid'.state.toInv,observations he hvalid hvalid'⟩
+  exact ⟨actual_menus he hvalid hvalid',observations he hvalid hvalid'⟩
 
 end ManaView

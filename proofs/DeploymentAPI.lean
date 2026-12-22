@@ -22,11 +22,11 @@ structure Domain (g : Game) : Prop where
   outcome : g.outcome = none
   holder : g.priority.holder = g.actor
   hand_bound : (seat g).hand.length ≤ 40
-  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 46
+  hand_cards : ∀ c ∈ (seat g).hand.val, c.val < 52
   board_bound : (seat g).board.length ≤ 40
-  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 46
+  board_cards : ∀ p ∈ (seat g).board.val, p.card.val < 52
   boards : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40
-  cards : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46
+  cards : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52
   stack_bound : g.stack.length ≤ 80
   unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
     ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q
@@ -40,7 +40,7 @@ structure Domain (g : Game) : Prop where
   · simpa using h.hand_cards
 
 theorem domain_membership (g : Game) (h : Domain g) :
-    ∀ a, a ∈ menu g ↔ InteractionMainMenu.Member g a ∧ SpellActionFilter.legal g a = true := by
+    ∀ a, a ∈ menu g ↔ SpellMenuMembership.Member g a ∧ SpellActionFilter.legal g a = true := by
   apply DeploymentMenus.membership g h.outcome h.phase h.point h.boards h.cards h.unique
   · simpa using h.board_bound
   · simpa using h.board_cards
@@ -64,7 +64,7 @@ def CastEffect (g : Game) (i : Usize) (payment : interaction.ManaPool) (targets 
   ∃ (remaining : alloc.vec.Vec cards.Card) (stack : alloc.vec.Vec StackSpell) (next : interaction.ManaPool),
     interaction.ManaPool.pay (InteractionActivation.pool g) (facts (seat g).hand.val[i.val]!).cost payment = .ok (some next) ∧
     remaining.val = (seat g).hand.val.eraseIdx i.val ∧
-    stack.val = g.stack.val ++ [{card := (seat g).hand.val[i.val]!, controller := g.actor, targets}] ∧
+    stack.val = g.stack.val ++ [{ability := none, card := (seat g).hand.val[i.val]!, controller := g.actor, targets}] ∧
     r = {g with
       seats := g.seats.set (actorIndex g.actor) {seat g with hand := remaining},
       mana := g.mana.set (actorIndex g.actor) next, stack, priority := {g.priority with passed := false}}
@@ -97,7 +97,7 @@ theorem cast_creature (g : Game) (h : Domain g) (i : Usize) (payment : interacti
   have cost : (InteractionActivation.seat g).hand.val[i.val]! = (InteractionActivation.seat g).hand.val[i.val]'hi := by
     simp only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g h)
-  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 46 := by
+  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 52 := by
     apply h.hand_cards
     simpa using List.getElem_mem hi
   apply WP.spec_mono (InteractionCasting.creature_cast g i payment next actions h.outcome h.holder actual
@@ -119,7 +119,7 @@ theorem cast_targeted (g : Game) (h : Domain g) (i : Usize) (payment : interacti
   have cost : (InteractionActivation.seat g).hand.val[i.val]! = (InteractionActivation.seat g).hand.val[i.val]'hi := by
     simp only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g h)
-  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 46 := by
+  have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 52 := by
     apply h.hand_cards
     simpa using List.getElem_mem hi
   apply WP.spec_mono (InteractionCasting.targeted_cast g i payment next targets actions h.outcome h.holder actual

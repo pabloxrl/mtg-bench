@@ -22,6 +22,8 @@ pub enum Deck {
     StackFixture,
     /// Internal spell-composition fixture, pending formal release gates.
     SpellFixture,
+    /// Internal activated-ability composition, not exposed by CLI parsing.
+    ActivatedFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
@@ -51,6 +53,7 @@ impl Deck {
             Self::RaptorFixture => RAPTOR_FIXTURE_DECK,
             Self::StackFixture => STACK_FIXTURE_DECK,
             Self::SpellFixture => SPELL_FIXTURE_DECK,
+            Self::ActivatedFixture => ACTIVATED_FIXTURE_DECK,
         };
         Vec::from(definitions)
     }
@@ -158,7 +161,8 @@ const _: () = assert!(crate::registry::valid_decks(
         VENOM_FIXTURE_DECK,
         RAPTOR_FIXTURE_DECK,
         STACK_FIXTURE_DECK,
-        SPELL_FIXTURE_DECK
+        SPELL_FIXTURE_DECK,
+        ACTIVATED_FIXTURE_DECK
     ],
     DEFINITION_COUNT,
 ));

@@ -15,12 +15,12 @@ def baseKeywords (ability : registry.Ability) : keywords.Keywords :=
 def land (kind : registry.CardType) : Bool :=
   match kind with | .BasicLand => true | _ => false
 
-theorem keywords_refines (c : cards.Card) (hc : c.val < 46) :
+theorem keywords_refines (c : cards.Card) (hc : c.val < 52) :
     cards.Card.keywords c = .ok (baseKeywords (Mana.facts c).ability) := by
   simp only [cards.Card.keywords,Mana.catalog_facts_refines c hc,bind_ok]
   cases (Mana.facts c).ability <;> rfl
 
-theorem land_refines (c : cards.Card) (hc : c.val < 46) :
+theorem land_refines (c : cards.Card) (hc : c.val < 52) :
     cards.Card.is_land c = .ok (land (Mana.facts c).card_type) := by
   simp only [cards.Card.is_land,Mana.catalog_facts_refines c hc,bind_ok]
   cases (Mana.facts c).card_type <;> rfl
@@ -40,7 +40,7 @@ def legal (g : Game) (filter : spells.TargetFilter) : Target → Bool
 
 structure Ready (g : Game) : Prop where
   bound : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40
-  cards : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 46
+  cards : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52
   unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
     ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q
 

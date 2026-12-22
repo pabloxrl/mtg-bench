@@ -11,7 +11,7 @@ theorem priority_concede {decks g} (h : Inv decks g) (ho : g.outcome = none)
   have boards : ∀ p, (TwoDeck.atPlayer g.seats p).board.length ≤ 40 := by
     intro p
     simpa [TwoDeck.abstract,TwoDeck.seat] using (h.valid.1 p).2.2.2.2.2.1
-  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 46 := by
+  have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
   apply WP.spec_mono (SpellLegalMenu.legal g ho priority

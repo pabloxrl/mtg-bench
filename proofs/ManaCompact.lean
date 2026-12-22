@@ -4,63 +4,55 @@ open Aeneas Aeneas.Std mtg_engine
 namespace ManaCompact
 open ManaGame ManaHistory
 
-/-- The legacy collapsed resource language is an upper-budget abstraction only.
-It is not the runtime transition: explicit activation and pool expiration can
-leave the actual game with fewer resources. Full typed calls remain in Labeled. -/
-def Compact (s : ManaTrace.Resources) (es : List ManaTrace.Event) (t : ManaTrace.Resources) : Prop :=
-  ManaTrace.Collapsed s.lands s.ready es t.lands t.ready
+/-- The upper-budget abstraction defers basic-land activation while retaining
+    a separate expiring balance for produced mana. It is not a runtime state. -/
+abbrev Compact := ManaAbilityTrace.Collapsed
 
-theorem unique {l r es l1 r1 l2 r2}
-    (a : ManaTrace.Collapsed l r es l1 r1) (b : ManaTrace.Collapsed l r es l2 r2) :
-    l1 = l2 ∧ r1 = r2 := by
-  induction a generalizing l2 r2 with
-  | nil => cases b; exact ⟨rfl,rfl⟩
-  | spend hn ha ih => cases b with | spend hn hb => exact ih hb
-  | boundary ha ih => cases b with | boundary hb => exact ih hb
-  | land ha ih => cases b with | land hb => exact ih hb
-  | untap ha ih => cases b with | untap hb => exact ih hb
+export ManaAbilityTrace (unique)
 
-theorem append {l r es lm rm fs lt rt}
-    (h : ManaTrace.Collapsed l r es lm rm) (k : ManaTrace.Collapsed lm rm fs lt rt) :
-    ManaTrace.Collapsed l r (es ++ fs) lt rt := by
+theorem append {s es mid fs last} (h : Compact s es mid) (k : Compact mid fs last) :
+    Compact s (es ++ fs) last := by
   induction h with
   | nil => exact k
   | spend hn h ih => exact .spend hn (ih k)
   | boundary h ih => exact .boundary (ih k)
   | land h ih => exact .land (ih k)
   | untap h ih => exact .untap (ih k)
+  | produce h ih => exact .produce (ih k)
 
-/-- Canonical endpoints dominate every explicit activation/spending realization
-of the same events, including floating mana carried between casts and wasted at
-arbitrary phase boundaries. -/
+/-- Canonical endpoints dominate each expanded realization of the same events,
+    including produced credit, payments, waste and expiration boundaries. -/
 theorem dominates {s canonical es t last}
     (hl : s.lands = canonical.lands) (hb : s.ready + s.floating ≤ canonical.ready)
-    (expanded : ManaTrace.Expanded s es t) (compact : Compact canonical es last) :
-    t.lands = last.lands ∧ t.ready + t.floating ≤ last.ready := by
-  obtain ⟨rt,hr,hbudget⟩ := ManaTrace.erase expanded canonical.ready hb
-  rw [hl] at hr
-  have he := unique hr compact
-  exact ⟨he.1,he.2 ▸ hbudget⟩
+    (expanded : ManaAbilityTrace.Expanded s es t) (compact : Compact canonical es last) :
+    t.lands = last.lands ∧ t.ready + t.floating ≤ last.ready + last.floating := by
+  have initial : ManaAbilityTrace.Dominates s canonical := ⟨hl,by omega,by omega⟩
+  obtain ⟨bound,run,domination⟩ := ManaAbilityTrace.erase expanded canonical initial
+  have equal := unique run compact
+  rw [equal] at domination
+  exact ⟨domination.1,domination.2.2⟩
 
-/-- Every actual finite history has the exact physical resource trace and a
-collapsed upper budget. Source IDs, payments and target choices stay in xs. -/
+/-- Actual finite histories have an exact resource trace and a collapsed upper
+    budget. Source IDs, payments, targets and passes remain in the typed calls. -/
 theorem history {decks g} (h : InterfaceSafety.Domain decks g)
-    (quiet : InteractionResourceQuiet.Quiet g) (xs : List (Player × Action)) :
+    (ready : InteractionResourceQuiet.Ready g) (xs : List (Player × Action)) :
     InterfaceReplay.replay g xs ⦃ last => InterfaceSafety.Domain decks last ∧
       ∃ es, Labeled g xs es last ∧ ∀ p,
-        ManaTrace.Expanded (Projection g p) (es p) (Projection last p) ∧
+        ManaAbilityTrace.Expanded (Projection g p) (es p) (Projection last p) ∧
         ∃ budget, Compact ⟨(Projection g p).lands,(Projection g p).ready + (Projection g p).floating,0⟩
-          (es p) ⟨(Projection last p).lands,budget,0⟩ ∧
-          (Projection last p).ready + (Projection last p).floating ≤ budget ⦄ := by
-  apply WP.spec_mono (ManaHistory.history h quiet xs)
+          (es p) budget ∧ (Projection last p).lands = budget.lands ∧
+          (Projection last p).ready + (Projection last p).floating ≤ budget.ready + budget.floating ⦄ := by
+  apply WP.spec_mono (ManaHistory.history h ready xs)
   rintro last ⟨domain,es,labeled,physical⟩
   refine ⟨domain,es,labeled,?_⟩
   intro p
-  exact ⟨physical p,ManaTrace.erase (physical p) _ (Nat.le_refl _)⟩
+  obtain ⟨budget,run,bound⟩ := ManaAbilityTrace.erase (physical p)
+    ⟨(Projection g p).lands,(Projection g p).ready + (Projection g p).floating,0⟩
+    ⟨rfl,by dsimp; omega,by simp⟩
+  exact ⟨physical p,budget,run,bound.1,bound.2.2⟩
 
-/-- Actual initialized observations retain their physical pool. The collapsed
-endpoint is a separately named upper budget; it is never substituted for an
-observed state or used to hide a live reference decision. -/
+/-- Actual observations retain their physical pool; the canonical endpoint is
+    only an upper budget, with expiring credit kept separate from land capacity. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) (viewer : Player) :
     (do let initial ← Game.new seed decks
@@ -69,19 +61,20 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
         .ok (last,o)) ⦃ r =>
       ∃ initial es, Composition.Initial seed decks initial ∧ Labeled initial xs es r.1 ∧
         Composition.ObservationSpec r.1 viewer r.2 ∧
-        ∀ p, ManaTrace.Expanded ⟨0,0,0⟩ (es p) (ManaHistory.observed r.2 p) ∧
-          ∃ budget, Compact ⟨0,0,0⟩ (es p) ⟨(ManaHistory.observed r.2 p).lands,budget,0⟩ ∧
-            (ManaHistory.observed r.2 p).ready + (ManaHistory.observed r.2 p).floating ≤ budget ∧
-            ∀ physical, ManaTrace.Expanded ⟨0,0,0⟩ (es p) physical →
-              physical.lands = (ManaHistory.observed r.2 p).lands ∧
-              physical.ready + physical.floating ≤ budget ⦄ := by
+        ∀ p, ManaAbilityTrace.Expanded ⟨0,0,0⟩ (es p) (ManaHistory.observed r.2 p) ∧
+          ∃ budget, Compact ⟨0,0,0⟩ (es p) budget ∧
+            (ManaHistory.observed r.2 p).lands = budget.lands ∧
+            (ManaHistory.observed r.2 p).ready + (ManaHistory.observed r.2 p).floating ≤ budget.ready + budget.floating ∧
+            ∀ physical, ManaAbilityTrace.Expanded ⟨0,0,0⟩ (es p) physical →
+              physical.lands = budget.lands ∧ physical.ready + physical.floating ≤ budget.ready + budget.floating ⦄ := by
   apply WP.spec_mono (ManaHistory.initialized_observation seed decks xs viewer)
   rintro r ⟨initial,es,init,labeled,physical,observation⟩
   refine ⟨initial,es,init,labeled,observation,?_⟩
   intro p
-  obtain ⟨budget,collapsed,bound⟩ := ManaTrace.erase (physical p) 0 (by decide)
-  refine ⟨physical p,budget,collapsed,bound,?_⟩
+  obtain ⟨budget,collapsed,bound⟩ := ManaAbilityTrace.erase (physical p) ⟨0,0,0⟩ ⟨rfl,by decide,by decide⟩
+  refine ⟨physical p,budget,collapsed,bound.1,bound.2.2,?_⟩
   intro alternative trace
-  exact dominates (last := ⟨(ManaHistory.observed r.2 p).lands,budget,0⟩) rfl (by decide) trace collapsed
+  exact dominates rfl (by decide) trace collapsed
 
+#print axioms initialized
 end ManaCompact

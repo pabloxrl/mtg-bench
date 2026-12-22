@@ -4,12 +4,12 @@ Play a small game of Magic in your terminal, watch reproducible bot matches,
 or explore card data locally. Two teaching decks keep the choices readable:
 you can learn the turn sequence, try combat decisions and replay a match.
 
-The Rust rules core has an explicit supported boundary: eleven fixed forty-card
-constructors, including two internal spell fixtures, and their 121 ordered
+The Rust rules core has an explicit supported boundary: twelve fixed forty-card
+constructors, including three internal fixtures, and their 144 ordered
 pairings. Genuine Charon/Aeneas extraction connects the runtime to Lean
 specifications; [current proof and validation status](docs/proof-composition.md)
 distinguishes checked components from release evidence. The CLI and bot remain
-outside the proof. See the [spell scope](docs/proof-spells.md) and
+outside the proof. See the [spell scope](docs/proof-spells.md), [activation scope](docs/proof-activated.md), and
 [trust boundary and reproduction](proofs/README.md).
 
 ## Get to your first game
@@ -122,10 +122,11 @@ attacks/blocks, multiple blockers, attacker-chosen damage allocation, simultaneo
 deaths, cleanup, deck-out and terminal enforcement. Combat decisions are
 incremental. Rejected API actions are atomic.
 
-The reviewed registry contains 46 definitions and eleven fixed forty-card recipes.
-The original decks and seven public mechanic fixtures remain available. Two
+The reviewed registry contains 52 definitions and twelve fixed forty-card recipes.
+The original decks and seven public mechanic fixtures remain available. Three
 internal fixtures exercise actual priority, explicit mana payments, the LIFO
-stack, damage, drawing, destruction and temporary power/toughness or flying.
+stack, damage, drawing, destruction, temporary power/toughness or flying, and
+reusable tap/mana activated abilities.
 They are available to tests and reference adapters, not CLI deck selection.
 First/double strike, trample, deathtouch and lifelink use shared combat semantics;
 Brawn supplies a typed graveyard trample grant conditioned on a Forest.

@@ -1,5 +1,6 @@
 import ManaChoices
 import Composition
+import ActivatedCoreHistory
 
 -- Automatic source selection below is the extracted legacy replay adapter.
 -- Runtime pool-payment refinement is in InteractionMana; new casting composition remains separate.
@@ -121,10 +122,10 @@ theorem language (l r : Nat) (es : List Event) :
 
 /-- Connect the resource cost to the actual extracted payment decision for a
 monocolored supported board, without assuming that payment succeeds. -/
-theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 46)
+theorem payment_budget (g : Game) (c : cards.Card) (hc : c.val < 52)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40)
     (hcards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val,
-      p.card.val < 46)
+      p.card.val < 52)
     (hm : ManaChoices.Monocolor
       (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val (Mana.facts c).color) :
     Game.legacy_payment g c ⦃ result => result.isSome = true ↔
@@ -173,14 +174,16 @@ def Payment (g : Game) (c : cards.Card) (result : Option (alloc.vec.Vec Usize)) 
 
 /-- Actual extraction checks colored and total resources for every supported
     deck, including the mixed-color spell fixture. -/
-theorem payment_trace {decks g} (h : DeploymentInvariant.Inv decks g)
+theorem payment_trace {decks g} (h : ActivatedInvariant.Domain decks g)
     (c : cards.Card) (hc : c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).hand.val) :
     Game.legacy_payment g c ⦃ r => Payment g c r ⦄ := by
-  have seat := h.valid.1 (TwoDeck.player g.active)
-  have card : c.val < 46 := DeploymentState.hand_supported seat (List.mem_map.mpr ⟨c,hc,rfl⟩)
+  have card : c.val < 52 := by
+    apply ActivatedInventory.supported decks g h.structural.inventory g.active c
+    simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
+    exact Or.inl (Or.inl (Or.inl (Or.inl hc)))
   apply WP.spec_mono (Mana.payment_checked g c card
-    (by simpa [TwoDeck.abstract,TwoDeck.seat] using seat.2.2.2.2.2.1)
-    (by intro p member; exact (seat.2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,member,rfl⟩)).1))
+    (ActivatedAttack.board_bound decks g h.structural.inventory g.active)
+    (ActivatedAttack.board_cards decks g h.structural.inventory g.active))
   intro result hr
   unfold Payment
   rw [language,single_spend]
@@ -193,9 +196,9 @@ theorem initialized_payment (seed : U64) (decks : Array cards.Deck 2#usize)
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ c, c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).hand.val →
         Game.legacy_payment g c ⦃ r => Payment g c r ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
-  rintro g ⟨initial,hi,history,h⟩ c hc
-  exact payment_trace h.state.toInv c hc
+  apply WP.spec_mono (ActivatedCoreHistory.initialized seed decks xs)
+  rintro g ⟨_,h⟩ c hc
+  exact payment_trace h c hc
 
 end
 end ManaTrace

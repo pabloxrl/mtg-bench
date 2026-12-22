@@ -372,3 +372,25 @@ the positional board comparison is comparing different physical card IDs after
 the already recorded terminal removal difference. Every previous receipt field,
 checkpoint, action digest and outcome is unchanged. These additional differences
 remain in the receipts; the comparator does not suppress them.
+
+### Activated-ability fixture
+
+Protocol v3 adds an explicit `Activate` action with source copy, six-coordinate
+mana payment and announced targets. Ability stack entries carry `ability: true`;
+the source stays in its current zone when the ability resolves. Versions 1 and 2
+retain their prior action and deck boundaries. Unsupported costs remain rejected.
+
+The 40-card `activated_internal` seed-42 mirror uses all six real definitions:
+Llanowar Elves and Elvish Mystic produce mana immediately; Prodigal Sorcerer and
+Prodigal Pyromancer tap for damage; Archivist taps to draw; Azure Mage pays mana
+to draw. The `activation-probes` policy also submits rejected sickness, tapped
+source and missing-payment choices, checking that the Rust state is unchanged.
+The native adapters submit the same choices to Forge/XMage and check rejection
+atomicity against their own snapshots.
+
+The first live run completed 964 actions and matched both pinned engines,
+including source-independent resolution, responses and paid costs before effects.
+Its receipt is appended without changing earlier discrepancy receipts. Final
+candidate verification must reproduce the complete campaign twice and rerun the
+mutation check; this single scenario is not full-suite verification or a formal
+refinement claim.

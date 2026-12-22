@@ -1219,6 +1219,174 @@
         "observed_at": "2026-12-20T11:19:56.044386+00:00",
         "response_sha256": "e38da0a36f8f69327cd5bfb09be95f194229a6998353db184cf88f6156f749ba"
       }
+    },
+    {
+      "engine_id": 46,
+      "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+      "card_version": "6b7412176890a75ee5040fcc1acc0cd607166025047f4ee588422313196d3328",
+      "gameplay": {
+        "name": "Llanowar Elves",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature — Elf Druid",
+        "oracle_text": "{T}: Add {G}.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Llanowar%20Elves",
+        "printing_id": "6a0b230b-d391-4998-a3f7-7b158a0ec2cd",
+        "observed_at": "2026-12-21T22:24:46.027349+00:00",
+        "response_sha256": "35471d2d7f56ae035ffe5adc16612be77c6de6bc245bd87db10355534417e544"
+      }
+    },
+    {
+      "engine_id": 47,
+      "oracle_id": "3f3b2c10-21f8-4e13-be83-4ef3fa36e123",
+      "card_version": "133b27b3f5d77c3684f431c0541b5722fa417396747550c40039f9069cb81d11",
+      "gameplay": {
+        "name": "Elvish Mystic",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature — Elf Druid",
+        "oracle_text": "{T}: Add {G}.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Elvish%20Mystic",
+        "printing_id": "08b9a296-3b76-4f8f-9d71-7c9af92bb3b4",
+        "observed_at": "2026-12-21T22:24:46.281455+00:00",
+        "response_sha256": "bef5c6eefc87cf2238dc3d35fb257359b8f84eacc83582cc6946357defc4a6c2"
+      }
+    },
+    {
+      "engine_id": 48,
+      "oracle_id": "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe",
+      "card_version": "9c2182f1a69f3bba0ac57637219fce0d2d7585de2f9ad2c10c416decbc639fda",
+      "gameplay": {
+        "name": "Prodigal Sorcerer",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Wizard Sorcerer",
+        "oracle_text": "{T}: This creature deals 1 damage to any target.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Prodigal%20Sorcerer",
+        "printing_id": "50aef269-55f9-4d84-8bc5-29e794297f11",
+        "observed_at": "2026-12-21T22:24:46.635234+00:00",
+        "response_sha256": "e6c0752dcf4d369c6e77d72298817bdec3e4840d7c0f1aa7118fc4e0a785f146"
+      }
+    },
+    {
+      "engine_id": 49,
+      "oracle_id": "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd",
+      "card_version": "4468d03a1c09aba31b617b9c168e69f095bc3d0a1fb55a85f5c36cbedf1fdb6c",
+      "gameplay": {
+        "name": "Prodigal Pyromancer",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Wizard",
+        "oracle_text": "{T}: This creature deals 1 damage to any target.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Prodigal%20Pyromancer",
+        "printing_id": "cf16600a-c2a5-49e4-89e2-260cfaf58b52",
+        "observed_at": "2026-12-21T22:24:47.006117+00:00",
+        "response_sha256": "ab5404de4b15aa142fb4fa173020471c07dcab048bd344f1ca5ab1b6ff8a7004"
+      }
+    },
+    {
+      "engine_id": 50,
+      "oracle_id": "d137586f-83b0-40af-8100-443460b07ac0",
+      "card_version": "6e92c05e609cd8cbf01ee1f47f129d74c522816ee9a05ae7984ca0c2b50f9215",
+      "gameplay": {
+        "name": "Archivist",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Wizard",
+        "oracle_text": "{T}: Draw a card.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Archivist",
+        "printing_id": "2f025c11-feeb-429b-9518-f24d70596601",
+        "observed_at": "2026-12-21T22:24:47.383727+00:00",
+        "response_sha256": "2fb29d4f3ce8ef38850650b4c61dab0cab84c08d866d5535a9a6853950681a77"
+      }
+    },
+    {
+      "engine_id": 51,
+      "oracle_id": "bbf9fd47-10e1-4749-b06f-4fe72200afc7",
+      "card_version": "64cebd792d883b73258447a49e8f9da2c19f4fd09f739369b2713ab11a5fd25e",
+      "gameplay": {
+        "name": "Azure Mage",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Wizard",
+        "oracle_text": "{3}{U}: Draw a card.",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "power": "2",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Azure%20Mage",
+        "printing_id": "e5a7ed36-a552-4d46-929a-48f34ae9279a",
+        "observed_at": "2026-12-21T22:24:47.761078+00:00",
+        "response_sha256": "bb8910e5feb56c88dc77960014a53f15a34206ebb6c5703acf6d13ad84233bca"
+      }
     }
   ],
   "fixture_source": {

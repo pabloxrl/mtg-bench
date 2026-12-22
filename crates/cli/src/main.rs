@@ -18,6 +18,16 @@ fn describe(a: &Action, o: &Observation) -> String {
         Action::Mulligan => "Mulligan: shuffle, draw seven, then choose bottom cards".into(),
         Action::Bottom(i) => format!("Put {} on bottom (first choice goes deepest)", hand(*i)),
         Action::PlayLand(i) => format!("Play {}", hand(*i)),
+        Action::Activate {
+            source,
+            payment,
+            targets,
+        } => format!(
+            "Activate {} #{source}, pay {:?}, targets {:?}",
+            permanent(*source),
+            payment.amounts,
+            targets
+        ),
         Action::ActivateMana(id) => format!("Add mana from {} #{id}", permanent(*id)),
         Action::CastPaid { hand: i, payment } => format!(
             "Cast {} paying {:?} (W U B R G C)",
@@ -66,11 +76,19 @@ fn show(o: &Observation) {
     }
     println!("Mana pools (W U B R G C): {:?}", o.mana);
     for spell in o.stack.iter().rev() {
-        println!(
-            "Stack: {} (controller {:?})",
-            spell.card.facts().name,
-            spell.controller
-        );
+        if let Some((source, _)) = spell.ability {
+            println!(
+                "Stack: ability of {} #{source} (controller {:?})",
+                spell.card.facts().name,
+                spell.controller
+            );
+        } else {
+            println!(
+                "Stack: {} (controller {:?})",
+                spell.card.facts().name,
+                spell.controller
+            );
+        }
     }
     for i in 0..2 {
         if matches!(o.phase, Phase::Mulligan | Phase::Bottom) {
@@ -214,6 +232,7 @@ fn deck_name(deck: Deck) -> &'static str {
         Deck::RaptorFixture => "raptor",
         Deck::StackFixture => "stack_internal",
         Deck::SpellFixture => "spells_internal",
+        Deck::ActivatedFixture => "activated_internal",
     }
 }
 fn list_decks() {
@@ -348,7 +367,17 @@ fn run() -> Result<(), String> {
                 collapsed_priority = matches!(parts.first().copied(), Some("v1" | "v2"));
                 let offset = match parts.first().copied() {
                     Some("v3") if parts.len() == 5 => {
-                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT {
+                        // The activation expansion appends definitions; all
+                        // prior public decks retain their cards and menus.
+                        let prior_decks = [
+                            "green", "white", "fixture", "flying", "reach", "haste", "strike",
+                            "venom", "raptor",
+                        ];
+                        let prior_registry = parts[1]
+                            == "298051507ba0ebf613693cfc4bdfb74b382f4560ac3292b5003dd94e4deed5a9"
+                            && prior_decks.contains(&parts[3])
+                            && prior_decks.contains(&parts[4]);
+                        if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT && !prior_registry {
                             return Err(
                                 "replay registry revision differs from this executable".into()
                             );

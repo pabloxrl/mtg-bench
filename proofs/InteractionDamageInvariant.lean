@@ -88,7 +88,7 @@ theorem preserves {decks g rest spell first second after pruned}
 @[step] theorem resolves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (stack : g.stack.val = rest.val ++ [spell])
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none) (stack : g.stack.val = rest.val ++ [spell])
     (first second : U16) (ability : (Mana.facts spell.card).ability = .Damage first second) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r =>
       TurnPreserve.Inv decks {r with actor := r.active} ⦄ := by
@@ -97,8 +97,8 @@ theorem preserves {decks g rest spell first second after pruned}
   have member : spell ∈ g.stack.val := by rw [stack]; simp
   have supported := DeploymentResolveInvariant.stack_supported h.toInv spell member
   have ready := InteractionResolutionDomain.ready h.toInv _ (InteractionResolutionDomain.damage_bound spell.card supported first second ability)
-  apply WP.spec_mono (WP.spec_and (InteractionResolutionDomain.damage h.toInv rest spell stack first second ability)
-    (InteractionDamageInventory.preserves_full _ g conserved rest spell stack first second ability ready
+  apply WP.spec_mono (WP.spec_and (InteractionResolutionDomain.damage h.toInv rest spell ordinary stack first second ability)
+    (InteractionDamageInventory.preserves_full _ g conserved rest spell ordinary stack first second ability ready
       (CombatInvariant.combat_bound h.toInv) (fun c hc => (domain.references c hc).2.1)))
   rintro r ⟨⟨pruned,result,active,remaining,mana,protocol,stable,after,effect,post⟩,cards,frame⟩
   have budget := InteractionDamageBudget.resolution_budget _ g r conserved cards

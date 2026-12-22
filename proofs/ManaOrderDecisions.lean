@@ -1,5 +1,5 @@
 import ManaOrderCombatState
-import CombatAllocationProgress
+import ActivatedAllocationPlan
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaOrderDecisions
@@ -15,19 +15,23 @@ theorem index_unique {α β} {xs : List α} {i j : Nat} {a b : α} (key : α →
   exact he
   all_goals first | simpa using hib | simpa using hjb
 
-theorem combat_index {decks g} (h : CombatInvariant.Inv decks g) {i j : Nat} {c d : Combat}
+theorem combat_index {decks g} (h : ActivatedGlobal.Live decks g) {i j : Nat} {c d : Combat}
     (hi : g.combat.val[i]? = some c) (hj : g.combat.val[j]? = some d)
     (he : c.attacker = d.attacker) : i = j := by
   have hn : (g.combat.val.map (fun x => x.attacker.val)).Nodup := by
-    rcases h.valid with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h17,_,_,_,_⟩
-    simpa [TwoDeck.abstract,TwoDeck.combat,List.map_map,Function.comp_def] using h17
+    simpa [TwoDeck.combat,List.map_map,Function.comp_def] using h.state.live.combat.combat.attackers
   exact index_unique (fun c : Combat => c.attacker.val) hn hi hj (congrArg UScalar.val he)
 
-theorem board_index {decks g h} (e : State g h) (hg : CombatInvariant.Inv decks g)
+theorem board_index {decks g h} (e : State g h) (hg : ActivatedGlobal.Live decks g)
     (p : Player) {i j : Nat} {a b : Permanent}
     (hi : (ManaGame.boardAt g p)[i]? = some a) (hj : (ManaGame.boardAt h p)[j]? = some b)
     (he : a.id = b.id) : i = j ∧ permanent a = permanent b := by
-  have hn := CombatState.board_nodup hg.valid (TwoDeck.player p)
+  have fresh := hg.state.live.combat.turn.state.core.structural.identities
+  have hn : ((TwoDeck.atPlayer g.seats (TwoDeck.player p)).board.val.map (fun q => q.id.val)).Nodup := by
+    have both := List.nodup_append.mp fresh.unique
+    cases p
+    · exact both.1
+    · exact both.2.1
   have hn' : ((board (ManaGame.boardAt g p)).map (fun q => q.id.val)).Nodup := by
     simpa only [board,List.map_map,Function.comp_def,ManaObservation.id,TwoDeck.abstract,TwoDeck.seat,TwoDeck.permanent,
       ManaGame.boardAt,TurnCleanup.seatAt,InteractionCleanup.seatAt] using hn
@@ -111,7 +115,7 @@ theorem finish_blocks {g h a b} (e : State g h)
   rw [ha,hb]
   exact ManaOrderBoundary.opened e .AfterBlockers
 
-theorem block {decks g h a b blocker attacker} (e : State g h) (hg : CombatInvariant.Inv decks g)
+theorem block {decks g h a b blocker attacker} (e : State g h) (hg : ActivatedGlobal.Live decks g)
     (ha : Composition.Effect g (.Block blocker attacker) a)
     (hb : Composition.Effect h (.Block blocker attacker) b) : State a b := by
   obtain ⟨i,c,bs,assigned,combat,hi,hic,hatt,hbs,has,hcombat,rfl⟩ := ha
@@ -129,7 +133,7 @@ theorem block {decks g h a b blocker attacker} (e : State g h) (hg : CombatInvar
     rw [hcombat,hcombat',hbe,hae,e.combat]
   exact {e with combat := hce}
 
-theorem assign {decks g h a b attacker blocker} (e : State g h) (hg : CombatInvariant.Inv decks g)
+theorem assign {decks g h a b attacker blocker} (e : State g h) (hg : ActivatedGlobal.Live decks g)
     (ha : Composition.Effect g (.Assign attacker blocker) a)
     (hb : Composition.Effect h (.Assign attacker blocker) b) : State a b := by
   obtain ⟨i,k,c,v,hic,hatt,hkc,hk,hv,ha⟩ := ha
@@ -141,7 +145,7 @@ theorem assign {decks g h a b attacker blocker} (e : State g h) (hg : CombatInva
   have hcd : c = d := Option.some.inj (hic.symm.trans hjd')
   subst d
   have hkl := index_unique (fun x : U8 => x) (by
-    simpa using CombatAllocationPlan.blockers_nodup hg c (List.mem_of_getElem? hic)) hkc hld rfl
+    simpa using ActivatedAllocationPlan.blockers_nodup g hg.state.live.combat.combat c (List.mem_of_getElem? hic)) hkc hld rfl
   have hekl : k = l := UScalar.eq_of_val_eq hkl
   subst l
   have hvw : v = w := UScalar.eq_of_val_eq (hv.trans hw.symm)
@@ -149,7 +153,7 @@ theorem assign {decks g h a b attacker blocker} (e : State g h) (hg : CombatInva
   apply advance _ ha hb
   exact {e with combat := by simp only [AdvancedAllocationDomain.allocate,e.combat]}
 
-theorem assign_player {decks g h a b attacker} (e : State g h) (hg : CombatInvariant.Inv decks g)
+theorem assign_player {decks g h a b attacker} (e : State g h) (hg : ActivatedGlobal.Live decks g)
     (ha : Composition.Effect g (.AssignPlayer attacker) a)
     (hb : Composition.Effect h (.AssignPlayer attacker) b) : State a b := by
   obtain ⟨i,c,v,hic,hatt,hpermit,hv,ha⟩ := ha
@@ -204,24 +208,24 @@ theorem board_update {g h} (e : State g h) (ba bb : alloc.vec.Vec Permanent)
         OpeningTransition.actorIndex,Array.set_val_eq,DeploymentAPI.seat,
         OpeningRound.get,OpeningTransition.actorFin,Covers]
 
-theorem attacking_nonland {decks g} {id : U8} {i : Nat} {p : Permanent} (domain : CombatInvariant.Inv decks g)
+theorem attacking_nonland {decks g} {id : U8} {i : Nat} {p : Permanent} (domain : ActivatedGlobal.Live decks g)
     (lookup : (DeploymentAPI.seat g).board.val[i]? = some p) (identity : p.id = id)
     (menu : Action.Attack id ∈ CombatAPI.attackMenu g) : ¬TwoDeck.land p.card.val := by
   have offered : Action.Attack id ∈ CombatMenus.attacks g.combat.val (DeploymentAPI.seat g).board.val := by
     simpa [CombatAPI.attackMenu] using menu
   obtain ⟨a,member,identity',nonland,_⟩ := (CombatMenus.attack_mem _ _ _).mp offered
-  have equal : p = a := CombatInvariant.board_id_unique domain g.actor p a
-    (by simpa using List.mem_of_getElem? lookup) (by simpa using member) (identity.trans identity'.symm)
+  have equal : p = a := InteractionIdentity.board_unique g domain.state.live.combat.turn.state.core.structural.identities g.actor p
+    (by simpa only [DeploymentAPI.seat_at] using List.mem_of_getElem? lookup) a (by simpa only [DeploymentAPI.seat_at] using member) (identity.trans identity'.symm)
   simpa only [equal,TwoDeck.land] using nonland
 
 theorem attack {decks decks' g h a b attacker} (e : State g h)
-    (hg : CombatInvariant.Inv decks g) (hh : CombatInvariant.Inv decks' h)
+    (hg : ActivatedGlobal.Live decks g) (hh : ActivatedGlobal.Live decks' h)
     (hmg : Action.Attack attacker ∈ CombatAPI.attackMenu g)
     (hmh : Action.Attack attacker ∈ CombatAPI.attackMenu h)
     (ha : Composition.Effect g (.Attack attacker) a)
     (hb : Composition.Effect h (.Attack attacker) b) : State a b := by
-  have hca := ManaGame.attacked hg hmg ha
-  have hcb := ManaGame.attacked hh hmh hb
+  have hca := ManaGame.attacked hg.state.live.combat.turn.state.core hmg ha
+  have hcb := ManaGame.attacked hh.state.live.combat.turn.state.core hmh hb
   obtain ⟨i,p,ba,ca,hi,hip,hpid,hba,hca',rfl⟩ := ha
   obtain ⟨j,q,bb,cb,hj,hjq,hqid,hbb,hcb',rfl⟩ := hb
   have hlookg : (ManaGame.boardAt g g.actor)[i.val]? = some p := by

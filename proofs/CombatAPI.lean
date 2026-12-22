@@ -14,7 +14,7 @@ structure AttackDomain (g : Game) : Prop where
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 46
+    p.card.val < 52
 
 def attackMenu (g : Game) :=
   attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
@@ -86,7 +86,7 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
   have hreadMem : readPermanent ∈ readSeat.board.val := by
     rw [hreadPermanent]
     exact List.getElem_mem _
-  have hcard : readPermanent.card.val < 46 := h.board_cards readPermanent (by
+  have hcard : readPermanent.card.val < 52 := h.board_cards readPermanent (by
     cases ha : g.actor <;>
       simpa [hreadSeat, ha, actorIndex, TwoDeck.player, TwoDeck.atPlayer] using hreadMem)
   rw [SpellCharacteristics.permanent_keywords_refines readPermanent _ (Keywords.catalog_characteristics_refines readPermanent.card hcard)]
@@ -110,7 +110,7 @@ structure BlockDomain (g : Game) : Prop where
   outcome : g.outcome = none
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
-    p.card.val < 46
+    p.card.val < 52
   combat_bound : g.combat.length ≤ 40
   blockers_bound : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length ≤ 40
 

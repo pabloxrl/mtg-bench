@@ -36,7 +36,7 @@ theorem enter_attack (g : Game) (d : DeploymentAPI.Domain g) (hp : g.phase = .Ma
   obtain ⟨actions,actual,order⟩ := InteractionEffects.exact_result _ _ (domain_menu g d)
   have member : Action.Pass ∈ actions.val := by
     rw [order]
-    exact (domain_membership g d _).mpr ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))),rfl⟩
+    exact (domain_membership g d _).mpr ⟨Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),rfl⟩
   apply InteractionPass.advances g actions (EnterEffect g) d.outcome actual member d.holder passed
     (by simp [alloc.vec.Vec.length,empty])
   intro pool zero

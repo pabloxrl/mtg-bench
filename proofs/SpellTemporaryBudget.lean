@@ -104,7 +104,7 @@ set_option maxHeartbeats 800000 in
 /-- The non-program creature branch also allocates a fresh empty layer. -/
 @[step] theorem creature (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g) (allocation : InteractionObjectBudget.Budget g)
-    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (damage : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
     (program : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p) :
@@ -115,7 +115,7 @@ set_option maxHeartbeats 800000 in
   have total := InteractionInventory.seat_total decks g inventory spell.controller
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc damage program
+  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc damage program
     (by simpa only [InteractionStack.popped] using
       (show (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max by omega))
     (by simpa only [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
@@ -182,7 +182,7 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (h : InteractionCleanup.
 @[step] theorem program (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g)
     (allocation : InteractionObjectBudget.Budget g) (fresh : InteractionIdentity.Fresh g)
-    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
     (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program) :
@@ -192,10 +192,10 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (h : InteractionCleanup.
   have shape := SpellRegistry.program_shape spell.card hc program hab
   have domain := SpellDomain.popped_composition decks g inventory allocation fresh rest spell stack
     (bounded decks g inventory budget) combat blockers program hab
-  have inv := SpellResolutionInventory.preserves decks g inventory rest spell stack program hab domain
-  rw [SpellProgram.dispatch _ spell program hc hab] at inv ⊢
+  have inv := SpellResolutionInventory.preserves decks g inventory rest spell ordinary stack program hab domain
+  rw [SpellProgram.dispatch _ spell program ordinary hc hab] at inv ⊢
   apply WP.spec_mono (WP.spec_and inv
-    (SpellPost.resolve _ spell program domain.targets domain.head domain.next domain.post))
+    (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post))
   rintro r ⟨conserved,after,failed,pruned,he,hp,hr⟩
   have afterbound := SpellDomain.temporary (4 * (InteractionObjectBudget.used g : Int))
     (InteractionStack.popped g rest) after spell program _ _ failed shape.1 shape.2 he budget

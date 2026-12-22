@@ -559,3 +559,329 @@ fn spell_fixture_complete_games_replay_and_rejection_atomicity() {
         }
     }
 }
+
+#[test]
+fn activated_stack_payload_survives_source_removal_without_moving_a_card() {
+    let mut g = ready();
+    let source = creature(&mut g, Player::One, "Grizzly Bears");
+    let Target::Creature(id) = source else {
+        unreachable!()
+    };
+    let ability = registry::parse_activation("tap|-|priority|damage:1").unwrap();
+    let activated::Effect::Program(program) = ability.effect else {
+        unreachable!()
+    };
+    g.stack.push(StackSpell {
+        ability: Some((id, program)),
+        card: card("Grizzly Bears"),
+        controller: Player::One,
+        targets: Targets::One(Target::Player(Player::Two)),
+    });
+    g.seats[0].board.retain(|p| p.id != id);
+    g.seats[0].graveyard.push(card("Grizzly Bears"));
+    let graveyard = g.seats[0].graveyard.clone();
+    resolve(&mut g);
+    assert_eq!(g.seats[1].life, 19);
+    assert_eq!(g.seats[0].graveyard, graveyard);
+    assert!(g.stack.is_empty());
+}
+
+#[test]
+fn activated_stack_payload_with_missing_target_has_no_effect() {
+    let mut g = ready();
+    let target = creature(&mut g, Player::Two, "Grizzly Bears");
+    let ability = registry::parse_activation("tap|-|priority|damage:1").unwrap();
+    let activated::Effect::Program(program) = ability.effect else {
+        unreachable!()
+    };
+    g.stack.push(StackSpell {
+        ability: Some((79, program)),
+        card: card("Grizzly Bears"),
+        controller: Player::One,
+        targets: Targets::One(target),
+    });
+    g.seats[1].board.clear();
+    let before = g.seats.clone();
+    resolve(&mut g);
+    assert_eq!(g.seats, before);
+}
+
+#[test]
+fn activation_of_a_definition_without_an_ability_rejects_atomically() {
+    let mut g = ready();
+    let Target::Creature(source) = creature(&mut g, Player::One, "Grizzly Bears") else {
+        unreachable!()
+    };
+    let before = g.clone();
+    assert!(g
+        .apply(
+            Player::One,
+            Action::Activate {
+                source,
+                payment: interaction::ManaPool::empty(),
+                targets: Targets::One(Target::Player(Player::Two)),
+            }
+        )
+        .is_err());
+    assert_eq!(g, before);
+}
+
+#[test]
+fn real_mana_creatures_pay_tap_cost_obey_sickness_and_skip_stack() {
+    for name in ["Llanowar Elves", "Elvish Mystic"] {
+        let mut g = ready();
+        let Target::Creature(id) = creature(&mut g, Player::One, name) else {
+            unreachable!()
+        };
+        let action = Action::Activate {
+            source: id,
+            payment: interaction::ManaPool::empty(),
+            targets: Targets::None,
+        };
+        g.seats[0].board.last_mut().unwrap().sick = true;
+        let before = g.clone();
+        assert!(g.apply(Player::One, action.clone()).is_err());
+        assert_eq!(g, before);
+        g.seats[0].board.last_mut().unwrap().temporary.grants.haste = true;
+        g.apply(Player::One, action.clone()).unwrap();
+        assert!(g.stack.is_empty());
+        assert_eq!(g.actor(), Player::One);
+        assert_eq!(g.mana[0].amounts[4], 1);
+        assert!(g.seats[0].board.last().unwrap().tapped);
+        let before = g.clone();
+        assert!(g.apply(Player::One, action).is_err());
+        assert_eq!(g, before);
+    }
+}
+
+#[test]
+fn real_damage_abilities_allow_responses_and_survive_source_destruction() {
+    for name in ["Prodigal Sorcerer", "Prodigal Pyromancer"] {
+        let mut g = ready();
+        let target = creature(&mut g, Player::One, name);
+        let Target::Creature(id) = target else {
+            unreachable!()
+        };
+        g.seats[1].hand = vec![card("Shock")];
+        g.mana[1] = pay(1);
+        g.apply(
+            Player::One,
+            Action::Activate {
+                source: id,
+                payment: interaction::ManaPool::empty(),
+                targets: Targets::One(Target::Player(Player::Two)),
+            },
+        )
+        .unwrap();
+        assert_eq!(g.seats[1].life, 20);
+        assert!(g.seats[0].board.last().unwrap().tapped);
+        g.apply(Player::One, Action::Pass).unwrap();
+        cast(&mut g, "Shock", Targets::One(target));
+        resolve(&mut g);
+        assert!(g.permanent(Player::One, id).is_none());
+        assert_eq!(g.stack.len(), 1);
+        resolve(&mut g);
+        assert_eq!(g.seats[1].life, 19);
+        assert_eq!(
+            g.seats[0]
+                .graveyard
+                .iter()
+                .filter(|c| **c == card(name))
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn real_draw_abilities_pay_costs_before_resolution_and_reject_bad_choices() {
+    for name in ["Archivist", "Azure Mage"] {
+        let mut g = ready();
+        let Target::Creature(id) = creature(&mut g, Player::One, name) else {
+            unreachable!()
+        };
+        let payment = if name == "Azure Mage" {
+            interaction::ManaPool {
+                amounts: [0, 1, 0, 0, 0, 3],
+            }
+        } else {
+            interaction::ManaPool::empty()
+        };
+        let action = Action::Activate {
+            source: id,
+            payment,
+            targets: Targets::None,
+        };
+        if name == "Azure Mage" {
+            let before = g.clone();
+            assert!(g.apply(Player::One, action.clone()).is_err());
+            assert_eq!(g, before);
+            g.mana[0] = payment;
+            // A non-tap ability is available even on a sick, tapped creature.
+            let p = g.seats[0].board.last_mut().unwrap();
+            p.sick = true;
+            p.tapped = true;
+        }
+        let before = g.clone();
+        assert!(g
+            .apply(
+                Player::One,
+                Action::Activate {
+                    source: id,
+                    payment,
+                    targets: Targets::One(Target::Player(Player::Two))
+                }
+            )
+            .is_err());
+        assert_eq!(g, before);
+        let hand = g.seats[0].hand.len();
+        g.apply(Player::One, action).unwrap();
+        assert_eq!(g.seats[0].hand.len(), hand);
+        assert_eq!(g.mana[0], interaction::ManaPool::empty());
+        resolve(&mut g);
+        assert_eq!(g.seats[0].hand.len(), hand + 1);
+    }
+}
+
+#[test]
+fn tapping_a_declared_blocker_for_an_ability_keeps_its_combat_damage() {
+    for name in [
+        "Llanowar Elves",
+        "Elvish Mystic",
+        "Prodigal Sorcerer",
+        "Prodigal Pyromancer",
+    ] {
+        let mut g = Game::new(1, [Deck::ActivatedFixture; 2]);
+        g.apply(Player::One, Action::Keep).unwrap();
+        g.apply(Player::Two, Action::Keep).unwrap();
+        resolve(&mut g);
+        // Move physical cards from the exact forty-card fixtures into the
+        // focused combat position, retaining all inventory and identities.
+        for (owner, name) in [(Player::One, "Azure Mage"), (Player::Two, name)] {
+            let seat = &mut g.seats[owner.index()];
+            if let Some(index) = seat.hand.iter().position(|c| *c == card(name)) {
+                seat.hand.remove(index);
+            } else {
+                let index = seat.library.iter().position(|c| *c == card(name)).unwrap();
+                seat.library.remove(index);
+            }
+            creature(&mut g, owner, name);
+        }
+        let attacker = g.seats[0].board[0].id;
+        let blocker = g.seats[1].board[0].id;
+        g.check_invariants().unwrap();
+        resolve(&mut g); // Main phase to beginning of combat.
+        resolve(&mut g); // Beginning of combat to declaration.
+        g.apply(Player::One, Action::Attack(attacker)).unwrap();
+        g.apply(Player::One, Action::FinishAttacks).unwrap();
+        resolve(&mut g);
+        g.apply(Player::Two, Action::Block { attacker, blocker })
+            .unwrap();
+        g.apply(Player::Two, Action::FinishBlocks).unwrap();
+        g.apply(Player::One, Action::Pass).unwrap();
+        let mana = matches!(name, "Llanowar Elves" | "Elvish Mystic");
+        g.apply(
+            Player::Two,
+            Action::Activate {
+                source: blocker,
+                payment: interaction::ManaPool::empty(),
+                targets: if mana {
+                    Targets::None
+                } else {
+                    Targets::One(Target::Player(Player::One))
+                },
+            },
+        )
+        .unwrap();
+        assert!(g.permanent(Player::Two, blocker).unwrap().tapped);
+        assert_eq!(g.combat[0].blockers, vec![blocker]);
+        assert!(g.combat[0].blocked);
+        if mana {
+            assert!(g.stack.is_empty());
+            assert_eq!(g.mana[1].amounts[4], 1);
+        } else {
+            resolve(&mut g);
+            assert_eq!(g.seats[0].life, 19);
+        }
+        g.check_invariants().unwrap();
+        resolve(&mut g); // Close the after-blockers window.
+        while g.phase == Phase::Damage && g.priority_point.is_none() {
+            g.apply(Player::One, Action::Assign { attacker, blocker })
+                .unwrap();
+        }
+        assert!(g.permanent(Player::One, attacker).is_none());
+        assert!(g.permanent(Player::Two, blocker).is_none());
+        assert!(g.seats[0].graveyard.contains(&card("Azure Mage")));
+        assert!(g.seats[1].graveyard.contains(&card(name)));
+        assert_eq!(g.seats[1].life, 20);
+        g.check_invariants().unwrap();
+    }
+}
+
+#[test]
+fn activated_fixture_complete_games_replay_information_and_atomicity() {
+    assert!(Deck::parse("activated_internal").is_err());
+    assert_eq!(Deck::ActivatedFixture.cards().len(), 40);
+    let mut activations = 0;
+    for other in [
+        Deck::Green,
+        Deck::White,
+        Deck::RegistryFixture,
+        Deck::ReachFixture,
+        Deck::FlyingFixture,
+        Deck::HasteFixture,
+        Deck::StrikeFixture,
+        Deck::VenomFixture,
+        Deck::RaptorFixture,
+        Deck::StackFixture,
+        Deck::SpellFixture,
+        Deck::ActivatedFixture,
+    ] {
+        for decks in [
+            [Deck::ActivatedFixture, other],
+            [other, Deck::ActivatedFixture],
+        ] {
+            for seed in 0..2 {
+                let mut g = Game::new(seed, decks);
+                let mut replay = g.clone();
+                for _ in 0..12000 {
+                    g.check_invariants().unwrap();
+                    if g.outcome().is_some() {
+                        break;
+                    }
+                    let actor = g.actor();
+                    let view = g.observe(actor);
+                    let action = view
+                        .actions
+                        .iter()
+                        .find(|action| match action {
+                            Action::Activate {
+                                targets: Targets::None,
+                                ..
+                            } => true,
+                            Action::Activate {
+                                targets: Targets::One(Target::Player(target)),
+                                ..
+                            } => *target == actor.other(),
+                            _ => false,
+                        })
+                        .cloned()
+                        .or_else(|| bot(&view))
+                        .unwrap();
+                    if matches!(action, Action::Activate { .. }) {
+                        activations += 1;
+                    }
+                    assert!(g.observe(actor.other()).actions.is_empty());
+                    let before = g.clone();
+                    assert!(g.apply(actor.other(), action.clone()).is_err());
+                    assert_eq!(g, before);
+                    g.apply(actor, action.clone()).unwrap();
+                    replay.apply(actor, action).unwrap();
+                    assert_eq!(g, replay);
+                }
+                assert!(g.outcome().is_some(), "incomplete game {seed} {decks:?}");
+            }
+        }
+    }
+    assert!(activations > 0);
+}

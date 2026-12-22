@@ -9,35 +9,17 @@ theorem zero_same {a b : interaction.ManaPool}
     (hb : InteractionMana.amounts b = List.replicate 6 0) : a = b :=
   InteractionPaymentComplete.amounts_injective a b (ha.trans hb.symm)
 
-theorem reset {g h} (e : Same g h) (pool : interaction.ManaPool) :
-    Same (InteractionResumeInvariant.reset g pool) (InteractionResumeInvariant.reset h pool) :=
-  {e with
-    actor := e.active, mana := rfl,
-    priority := by simp only [InteractionResumeInvariant.reset,e.active]}
-
-theorem entered {g h a b} (e : Same g h)
-    (ha : InteractionPassEffect.Entered g a) (hb : InteractionPassEffect.Entered h b) : Same a b := by
-  obtain ⟨pool,zero,rfl⟩ := ha
-  obtain ⟨pool',zero',rfl⟩ := hb
-  have same := zero_same zero zero'
-  subst pool'
-  exact {reset e pool with phase := rfl, priority_point := rfl}
-
-theorem upkeep {g h a b} (e : Same g h)
-    (ha : InteractionUpkeep.Effect g a) (hb : InteractionUpkeep.Effect h b) : Same a b := by
-  obtain ⟨pool,zero,ha⟩ := ha
-  obtain ⟨pool',zero',hb⟩ := hb
-  have same := zero_same zero zero'
-  subst pool'
+theorem draw {g h a b} (e : Same g h)
+    (ha : TurnDraw.Effect g a) (hb : TurnDraw.Effect h b) : Same a b := by
   have old : Seats (InteractionDraw.activeSeat g) (InteractionDraw.activeSeat h) := by
     change Seats (TurnCleanup.seatAt g g.active) (TurnCleanup.seatAt h h.active)
     rw [← e.active]
     exact seats e g.active
   rcases ha with ⟨empty,rfl⟩ | ⟨lib,hand,c,cards,handCards,rfl⟩ <;>
     rcases hb with ⟨empty',rfl⟩ | ⟨lib',hand',c',cards',handCards',rfl⟩
-  · exact {reset e pool with
-      phase := rfl,priority_point := rfl,
-      outcome := by simp only [InteractionUpkeep.failed,e.active]}
+  · exact {e with
+      phase := rfl,
+      outcome := by simp only [TurnDraw.Effect,e.active]}
   · have impossible := cards'
     rw [← old.library,empty] at impossible
     simp at impossible
@@ -54,126 +36,115 @@ theorem upkeep {g h a b} (e : Same g h)
       apply alloc.vec.Vec.ext
       rw [handCards,handCards',old.hand]
     subst lib' hand'
-    have base := reset e pool
+    have base := e
     have replaced := ManaSpellTransport.replaced base g.active
       (show Seats {InteractionDraw.activeSeat g with library := lib,hand}
         {InteractionDraw.activeSeat h with library := lib,hand} from
         {old with library := rfl,hand := rfl})
     have changed : Same
-        {InteractionResumeInvariant.reset g pool with
+        {g with
           seats := g.seats.set
             (OpeningTransition.actorIndex g.active) {InteractionDraw.activeSeat g with library := lib,hand}}
-        {InteractionResumeInvariant.reset h pool with
+        {h with
           seats := h.seats.set
             (OpeningTransition.actorIndex h.active) {InteractionDraw.activeSeat h with library := lib,hand}} := by
-      simpa only [InteractionResumeInvariant.reset,← e.active] using replaced
-    exact {changed with phase := rfl,priority_point := rfl}
+      simpa only [← e.active] using replaced
+    exact {changed with phase := rfl}
 
-theorem blockers {g h a b} (e : Same g h)
-    (ha : InteractionPassEffect.Blockers g a) (hb : InteractionPassEffect.Blockers h b) : Same a b := by
-  obtain ⟨pool,initial,zero,snapshot,frame,transition⟩ := ha
-  obtain ⟨pool',initial',zero',snapshot',frame',transition'⟩ := hb
-  have same := zero_same zero zero'
-  subst pool'
-  have early : initial.early_participants = initial'.early_participants := by
-    apply alloc.vec.Vec.ext
-    rw [snapshot,snapshot',ManaCombatState.combat_early e,e.combat]
-  apply ManaDecisions.advance _ transition transition'
-  rw [frame,frame']
-  exact {reset e pool with
-    actor := e.active,phase := rfl,priority_point := rfl,early := early,
-    first_step := by rw [early]}
+theorem opened {g h} (e : Same g h) (point : PriorityPoint) :
+    Same (ActivatedBoundaryEffect.opened g point) (ActivatedBoundaryEffect.opened h point) :=
+  {e with
+    actor := e.active,priority_point := rfl,
+    priority := by simp only [ActivatedBoundaryEffect.opened,e.active]}
 
-theorem resumed {g h a b} (e : Same g h)
-    (ha : InteractionPassEffect.Resumed g a) (hb : InteractionPassEffect.Resumed h b) : Same a b := by
-  obtain ⟨pool,zero,transition⟩ := ha
-  obtain ⟨pool',zero',transition'⟩ := hb
-  have same := zero_same zero zero'
-  subst pool'
-  apply ManaDecisions.advance _ transition transition'
-  exact {reset e pool with priority_point := rfl}
-
-theorem boundary {g h a b} (e : Same g h)
-    (ha : InteractionPassEffect.Boundary g a) (hb : InteractionPassEffect.Boundary h b) : Same a b := by
-  simp only [InteractionPassEffect.Boundary,← e.priority_point,← e.phase,← e.turn] at ha hb
+theorem raw_boundary {g h a b} (e : Same g h)
+    (ha : ActivatedBoundaryEffect.Effect g a) (hb : ActivatedBoundaryEffect.Effect h b) : Same a b := by
   cases point : g.priority_point with
   | none =>
-    simp only [point] at ha hb
-    by_cases main : g.phase = .Main1
-    · simp only [main,↓reduceIte] at ha hb
-      obtain ⟨pool,zero,rfl⟩ := ha
-      obtain ⟨pool',zero',rfl⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      exact {reset e pool with phase := rfl,priority_point := rfl}
-    · simp only [main,↓reduceIte] at ha hb
-      obtain ⟨pool,zero,rfl⟩ := ha
-      obtain ⟨pool',zero',rfl⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      exact {reset e pool with priority_point := rfl}
+    have other := e.priority_point.symm.trans point
+    simp only [ActivatedBoundaryEffect.Effect,point,other] at ha hb
+    by_cases cond : g.phase = .Main1
+    · rw [if_pos cond] at ha
+      rw [if_pos (e.phase.symm.trans cond)] at hb
+      rw [ha,hb]
+      have phased : Same {g with phase := .Attack} {h with phase := .Attack} := {e with phase := rfl}
+      exact opened phased _
+    · rw [if_neg cond] at ha
+      rw [if_neg (by simpa only [← e.phase] using cond)] at hb
+      rw [ha,hb]; exact opened e _
   | some p =>
-    cases p <;> simp only [point] at ha hb
+    have other := e.priority_point.symm.trans point
+    cases p <;> simp only [ActivatedBoundaryEffect.Effect,point,other] at ha hb
     case Upkeep =>
-      by_cases first : g.turn = 1#u16 <;> simp only [first,↓reduceIte] at ha hb
-      · exact entered e ha hb
-      · exact upkeep e ha hb
-    case Draw => exact entered e ha hb
-    case BeginningCombat =>
-      obtain ⟨pool,zero,rfl⟩ := ha
-      obtain ⟨pool',zero',rfl⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      exact {reset e pool with phase := rfl,priority_point := rfl}
+      by_cases first : g.turn = 1#u16
+      · rw [if_pos first] at ha
+        rw [if_pos (e.turn.symm.trans first)] at hb
+        rw [ha,hb]; exact {e with phase := rfl,priority_point := rfl}
+      · rw [if_neg first] at ha
+        rw [if_neg (by simpa only [← e.turn] using first)] at hb
+        obtain ⟨drawn,hd,rfl⟩ := ha
+        obtain ⟨drawn',hd',rfl⟩ := hb
+        have base : Same {g with priority_point := none} {h with priority_point := none} := {e with priority_point := rfl}
+        have related := draw base hd hd'
+        rw [related.outcome]
+        split <;> first | exact opened related _ | exact related
+    case Draw => rw [ha,hb]; exact {e with phase := rfl,priority_point := rfl}
+    case BeginningCombat => rw [ha,hb]; exact {e with phase := rfl,priority_point := rfl}
     case AfterAttackers =>
-      obtain ⟨pool,zero,ha⟩ := ha
-      obtain ⟨pool',zero',hb⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      rcases ha with ⟨empty,rfl⟩ | ⟨nonempty,rfl⟩ <;>
-        rcases hb with ⟨empty',rfl⟩ | ⟨nonempty',rfl⟩
-      · exact {reset e pool with priority_point := rfl}
-      · exact False.elim (nonempty' (by rw [← e.combat]; exact empty))
-      · exact False.elim (nonempty (by rw [e.combat]; exact empty'))
-      · exact {reset e pool with
-          actor := congrArg Foundation.other e.active,phase := rfl,priority_point := rfl}
-    case AfterBlockers => exact blockers e ha hb
-    case AfterFirstDamage => exact resumed e ha hb
-    case AfterDamage =>
-      obtain ⟨pool,zero,rfl⟩ := ha
-      obtain ⟨pool',zero',rfl⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      exact {reset e pool with priority_point := rfl}
+      by_cases empty : g.combat.val = []
+      · rw [if_pos empty] at ha
+        rw [if_pos (by simpa only [← e.combat] using empty)] at hb
+        rw [ha,hb]; exact opened e _
+      · rw [if_neg empty] at ha
+        rw [if_neg (by simpa only [← e.combat] using empty)] at hb
+        rw [ha,hb]; exact {e with actor := congrArg Foundation.other e.active,phase := rfl,priority_point := rfl}
+    case AfterBlockers =>
+      obtain ⟨initial,snapshot,frame,transition⟩ := ha
+      obtain ⟨initial',snapshot',frame',transition'⟩ := hb
+      have entering : Same (ActivatedDamageEntry.entering g) (ActivatedDamageEntry.entering h) :=
+        {e with phase := rfl,priority_point := rfl}
+      have early : initial.early_participants = initial'.early_participants := by
+        apply alloc.vec.Vec.ext
+        rw [snapshot,snapshot',ManaCombatState.combat_early entering,e.combat]
+      apply ManaDecisions.advance _ transition transition'
+      rw [frame,frame']
+      exact {entering with early := early,first_step := by rw [early]}
+    case AfterFirstDamage =>
+      have base : Same {g with priority_point := none} {h with priority_point := none} := {e with priority_point := rfl}
+      exact ManaDecisions.advance base ha hb
+    case AfterDamage => rw [ha,hb]; exact opened e _
     case EndCombat =>
-      obtain ⟨pool,zero,rfl⟩ := ha
-      obtain ⟨pool',zero',rfl⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      exact {reset e pool with
-        phase := rfl,priority_point := rfl,combat := rfl,early := rfl,first_step := rfl}
+      rw [ha,hb]
+      exact {e with actor := e.active,phase := rfl,priority_point := rfl,combat := rfl,first_step := rfl,early := rfl}
     case EndStep =>
-      obtain ⟨pool,zero,cleanup⟩ := ha
-      obtain ⟨pool',zero',cleanup'⟩ := hb
-      have same := zero_same zero zero'
-      subst pool'
-      apply ManaCleanup.cleanup _ cleanup cleanup'
-      exact {reset e pool with phase := rfl,priority_point := rfl}
+      have base : Same {g with phase := .Cleanup,priority_point := none} {h with phase := .Cleanup,priority_point := none} :=
+        {e with phase := rfl,priority_point := rfl}
+      exact ManaCleanup.cleanup base ha hb
+
+theorem boundary {g h a b} (e : Same g h)
+    (ha : ActivatedPassEffect.Boundary g a) (hb : ActivatedPassEffect.Boundary h b) : Same a b := by
+  obtain ⟨pool,zero,left⟩ := ha
+  obtain ⟨pool',zero',right⟩ := hb
+  have equal := zero_same zero zero'
+  subst pool'
+  apply raw_boundary _ left right
+  exact {e with
+    actor := e.active,mana := rfl,
+    priority := by simp only [ActivatedWindowFrames.cleared,e.priority]}
 
 end ManaPriorityTransport
 
 namespace ManaBoundary
 open ManaView
-/-- Actual Pass transport covers first-pass ownership, a single stack resolution,
-and every empty-stack boundary including draw, cleanup and combat windows. -/
+/-- Actual Pass transport covers waiting, mixed stack resolution and every boundary. -/
 theorem pass {decks decks' g h a b} (e : Same g h)
-    (domain : DeploymentInvariant.Inv decks g) (domain' : DeploymentInvariant.Inv decks' h)
+    (domain : ActivatedInvariant.Domain decks g) (domain' : ActivatedInvariant.Domain decks' h)
     (ha : Composition.Effect g .Pass a) (hb : Composition.Effect h .Pass b) : Same a b := by
-  change InteractionPassEffect.Effect g a at ha
-  change InteractionPassEffect.Effect h b at hb
+  change ActivatedPassEffect.Effect g a at ha
+  change ActivatedPassEffect.Effect h b at hb
   have passedSame := congrArg interaction.PriorityWindow.passed e.priority
   have stackSame := congrArg alloc.vec.Vec.val e.stack
-  simp only [InteractionPassEffect.Effect,← passedSame,← stackSame] at ha hb
+  simp only [ActivatedPassEffect.Effect,← passedSame,← stackSame] at ha hb
   cases passed : g.priority.passed <;> simp only [passed,Bool.false_eq_true,↓reduceIte] at ha hb
   · rw [ha,hb]
     exact {e with

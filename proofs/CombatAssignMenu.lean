@@ -28,15 +28,15 @@ def Menu (g : Game) (actions : List Action) : Prop :=
 
 @[step] theorem blocker_index (c : Combat) (id : U8) (hb : c.blockers.length ≤ 40)
     (hm : id ∈ c.blockers.val) :
-    Game.apply_loop4 id c 0#usize ⦃ r =>
+    Game.apply_loop5 id c 0#usize ⦃ r =>
       r.1 = c.attacker ∧ r.2.1 = c.blockers ∧ r.2.2.1 = c.blocked ∧ r.2.2.2.1 = c.assigned ∧
       r.2.2.2.2.1 = c.assigned_player ∧
       r.2.2.2.2.2.val < c.blockers.val.length ∧ c.blockers.val[r.2.2.2.2.2.val]? = some id ⦄ := by
   obtain ⟨n,hn,he⟩ := List.getElem_of_mem hm
-  unfold Game.apply_loop4
+  unfold Game.apply_loop5
   apply loop.spec_decr_nat (fun i => c.blockers.length - i.val) (fun i => i.val ≤ n)
   · intro i hi
-    unfold Game.apply_loop4.body
+    unfold Game.apply_loop5.body
     have hidx : i.val < c.blockers.val.length := by omega
     step as ⟨bid,hbid⟩
     by_cases hid : bid = id

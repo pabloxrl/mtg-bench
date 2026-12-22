@@ -5,7 +5,7 @@
     "power": null,
     "toughness": null,
     "oracle_text": "({T}: Add {G}.)",
-    "type_line": "Basic Land \u2014 Forest",
+    "type_line": "Basic Land — Forest",
     "scryfall_uri": "https://scryfall.com/card/mdd/301/forest?utm_source=api"
   },
   {
@@ -14,7 +14,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Bear",
+    "type_line": "Creature — Bear",
     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api"
   },
   {
@@ -23,7 +23,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Bear",
+    "type_line": "Creature — Bear",
     "scryfall_uri": "https://scryfall.com/card/m15/197/runeclaw-bear?utm_source=api"
   },
   {
@@ -32,7 +32,7 @@
     "power": "3",
     "toughness": "3",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Centaur Warrior",
+    "type_line": "Creature — Centaur Warrior",
     "scryfall_uri": "https://scryfall.com/card/m20/168/centaur-courser?utm_source=api"
   },
   {
@@ -41,7 +41,7 @@
     "power": "3",
     "toughness": "3",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Centaur Warrior",
+    "type_line": "Creature — Centaur Warrior",
     "scryfall_uri": "https://scryfall.com/card/ths/165/nessian-courser?utm_source=api"
   },
   {
@@ -50,7 +50,7 @@
     "power": "4",
     "toughness": "4",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Beast",
+    "type_line": "Creature — Beast",
     "scryfall_uri": "https://scryfall.com/card/jmp/426/rumbling-baloth?utm_source=api"
   },
   {
@@ -59,7 +59,7 @@
     "power": "5",
     "toughness": "6",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Wurm",
+    "type_line": "Creature — Wurm",
     "scryfall_uri": "https://scryfall.com/card/ori/204/vastwood-gorger?utm_source=api"
   },
   {
@@ -68,7 +68,7 @@
     "power": null,
     "toughness": null,
     "oracle_text": "({T}: Add {W}.)",
-    "type_line": "Basic Land \u2014 Plains",
+    "type_line": "Basic Land — Plains",
     "scryfall_uri": "https://scryfall.com/card/mdd/292/plains?utm_source=api"
   },
   {
@@ -77,7 +77,7 @@
     "power": "2",
     "toughness": "1",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Cat",
+    "type_line": "Creature — Cat",
     "scryfall_uri": "https://scryfall.com/card/fdn/146/savannah-lions?utm_source=api"
   },
   {
@@ -86,7 +86,7 @@
     "power": "2",
     "toughness": "1",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Human Soldier",
+    "type_line": "Creature — Human Soldier",
     "scryfall_uri": "https://scryfall.com/card/ema/8/elite-vanguard?utm_source=api"
   },
   {
@@ -95,7 +95,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Cat",
+    "type_line": "Creature — Cat",
     "scryfall_uri": "https://scryfall.com/card/m13/35/silvercoat-lion?utm_source=api"
   },
   {
@@ -104,7 +104,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Human Advisor",
+    "type_line": "Creature — Human Advisor",
     "scryfall_uri": "https://scryfall.com/card/ths/34/traveling-philosopher?utm_source=api"
   },
   {
@@ -113,7 +113,7 @@
     "power": "2",
     "toughness": "4",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Ox",
+    "type_line": "Creature — Ox",
     "scryfall_uri": "https://scryfall.com/card/cns/76/pillarfield-ox?utm_source=api"
   },
   {
@@ -122,7 +122,7 @@
     "power": "3",
     "toughness": "5",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Elephant",
+    "type_line": "Creature — Elephant",
     "scryfall_uri": "https://scryfall.com/card/m20/312/siege-mastodon?utm_source=api"
   },
   {
@@ -131,7 +131,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "",
-    "type_line": "Creature \u2014 Bear",
+    "type_line": "Creature — Bear",
     "scryfall_uri": "https://scryfall.com/card/fdn/552/bear-cub?utm_source=api"
   },
   {
@@ -140,7 +140,7 @@
     "power": "4",
     "toughness": "4",
     "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
-    "type_line": "Creature \u2014 Angel",
+    "type_line": "Creature — Angel",
     "scryfall_uri": "https://scryfall.com/card/fdn/740/serra-angel?utm_source=api"
   },
   {
@@ -149,7 +149,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "Flying, vigilance",
-    "type_line": "Creature \u2014 Griffin",
+    "type_line": "Creature — Griffin",
     "scryfall_uri": "https://scryfall.com/card/isd/1/abbey-griffin?utm_source=api"
   },
   {
@@ -158,7 +158,7 @@
     "power": "1",
     "toughness": "3",
     "oracle_text": "Reach (This creature can block creatures with flying.)",
-    "type_line": "Creature \u2014 Spider",
+    "type_line": "Creature — Spider",
     "scryfall_uri": "https://scryfall.com/card/m20/339/canopy-spider?utm_source=api"
   },
   {
@@ -167,7 +167,7 @@
     "power": "2",
     "toughness": "4",
     "oracle_text": "Reach (This creature can block creatures with flying.)",
-    "type_line": "Creature \u2014 Spider",
+    "type_line": "Creature — Spider",
     "scryfall_uri": "https://scryfall.com/card/dmr/163/giant-spider?utm_source=api"
   },
   {
@@ -176,7 +176,7 @@
     "power": null,
     "toughness": null,
     "oracle_text": "({T}: Add {R}.)",
-    "type_line": "Basic Land \u2014 Mountain",
+    "type_line": "Basic Land — Mountain",
     "scryfall_uri": "https://scryfall.com/card/mdd/298/mountain?utm_source=api"
   },
   {
@@ -185,7 +185,7 @@
     "power": "1",
     "toughness": "1",
     "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
-    "type_line": "Creature \u2014 Goblin Berserker",
+    "type_line": "Creature — Goblin Berserker",
     "scryfall_uri": "https://scryfall.com/card/oana/43/raging-goblin?utm_source=api"
   },
   {
@@ -194,7 +194,7 @@
     "power": "2",
     "toughness": "2",
     "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
-    "type_line": "Creature \u2014 Goblin Warrior",
+    "type_line": "Creature — Goblin Warrior",
     "scryfall_uri": "https://scryfall.com/card/9ed/191/goblin-chariot?utm_source=api"
   },
   {
@@ -203,7 +203,7 @@
     "power": "2",
     "toughness": "1",
     "oracle_text": "First strike",
-    "type_line": "Creature \u2014 Human Knight",
+    "type_line": "Creature — Human Knight",
     "scryfall_uri": "https://scryfall.com/card/eld/37/youthful-knight?utm_source=api"
   },
   {
@@ -212,7 +212,7 @@
     "power": "1",
     "toughness": "1",
     "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)",
-    "type_line": "Creature \u2014 Wolf",
+    "type_line": "Creature — Wolf",
     "scryfall_uri": "https://scryfall.com/card/10e/54/tundra-wolves?utm_source=api"
   },
   {
@@ -221,7 +221,7 @@
     "power": "1",
     "toughness": "1",
     "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
-    "type_line": "Creature \u2014 Human Soldier",
+    "type_line": "Creature — Human Soldier",
     "scryfall_uri": "https://scryfall.com/card/j25/199/fencing-ace?utm_source=api"
   },
   {
@@ -230,7 +230,7 @@
     "power": "2",
     "toughness": "1",
     "oracle_text": "Double strike (This creature deals both first-strike and regular combat damage.)",
-    "type_line": "Creature \u2014 Dinosaur Beast",
+    "type_line": "Creature — Dinosaur Beast",
     "scryfall_uri": "https://scryfall.com/card/dmr/134/ridgetop-raptor?utm_source=api"
   },
   {
@@ -239,7 +239,7 @@
     "power": "4",
     "toughness": "4",
     "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
-    "type_line": "Creature \u2014 Rhino",
+    "type_line": "Creature — Rhino",
     "scryfall_uri": "https://scryfall.com/card/w17/29/stampeding-rhino?utm_source=api"
   },
   {
@@ -248,7 +248,7 @@
     "power": "5",
     "toughness": "5",
     "oracle_text": "Trample, haste",
-    "type_line": "Creature \u2014 Dinosaur",
+    "type_line": "Creature — Dinosaur",
     "scryfall_uri": "https://scryfall.com/card/xln/138/charging-monstrosaur?utm_source=api"
   },
   {
@@ -257,7 +257,7 @@
     "power": "1",
     "toughness": "1",
     "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
-    "type_line": "Creature \u2014 Scorpion",
+    "type_line": "Creature — Scorpion",
     "scryfall_uri": "https://scryfall.com/card/m20/192/sedge-scorpion?utm_source=api"
   },
   {
@@ -266,7 +266,7 @@
     "power": "1",
     "toughness": "1",
     "oracle_text": "Deathtouch",
-    "type_line": "Creature \u2014 Snake",
+    "type_line": "Creature — Snake",
     "scryfall_uri": "https://scryfall.com/card/thb/179/moss-viper?utm_source=api"
   },
   {
@@ -275,7 +275,7 @@
     "power": "1",
     "toughness": "3",
     "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
-    "type_line": "Creature \u2014 Human Cleric",
+    "type_line": "Creature — Human Cleric",
     "scryfall_uri": "https://scryfall.com/card/j25/184/daybreak-chaplain?utm_source=api"
   },
   {
@@ -284,7 +284,7 @@
     "power": "1",
     "toughness": "1",
     "oracle_text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)",
-    "type_line": "Creature \u2014 Cat",
+    "type_line": "Creature — Cat",
     "scryfall_uri": "https://scryfall.com/card/rtr/27/trained-caracal?utm_source=api"
   },
   {
@@ -293,7 +293,7 @@
     "power": "3",
     "toughness": "3",
     "oracle_text": "Trample\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample.",
-    "type_line": "Creature \u2014 Incarnation",
+    "type_line": "Creature — Incarnation",
     "scryfall_uri": "https://scryfall.com/card/moc/292/brawn?utm_source=api"
   },
   {
@@ -302,7 +302,7 @@
     "power": "3",
     "toughness": "5",
     "oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
-    "type_line": "Creature \u2014 Basilisk",
+    "type_line": "Creature — Basilisk",
     "scryfall_uri": "https://scryfall.com/card/ima/165/greater-basilisk?utm_source=api"
   },
   {
@@ -338,7 +338,7 @@
     "power": null,
     "toughness": null,
     "oracle_text": "({T}: Add {U}.)",
-    "type_line": "Basic Land \u2014 Island",
+    "type_line": "Basic Land — Island",
     "scryfall_uri": "https://scryfall.com/card/mdd/294/island?utm_source=api"
   },
   {
@@ -412,5 +412,59 @@
     "oracle_text": "Target creature gets +2/+2 and gains flying until end of turn.",
     "type_line": "Instant",
     "scryfall_uri": "https://scryfall.com/card/clu/66/mighty-leap?utm_source=api"
+  },
+  {
+    "name": "Llanowar Elves",
+    "mana_cost": "{G}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "{T}: Add {G}.",
+    "type_line": "Creature — Elf Druid",
+    "scryfall_uri": "https://scryfall.com/card/fdn/227/llanowar-elves?utm_source=api"
+  },
+  {
+    "name": "Elvish Mystic",
+    "mana_cost": "{G}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "{T}: Add {G}.",
+    "type_line": "Creature — Elf Druid",
+    "scryfall_uri": "https://scryfall.com/card/hoc/205/elvish-mystic?utm_source=api"
+  },
+  {
+    "name": "Prodigal Sorcerer",
+    "mana_cost": "{2}{U}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "{T}: This creature deals 1 damage to any target.",
+    "type_line": "Creature — Human Wizard Sorcerer",
+    "scryfall_uri": "https://scryfall.com/card/ema/67/prodigal-sorcerer?utm_source=api"
+  },
+  {
+    "name": "Prodigal Pyromancer",
+    "mana_cost": "{2}{R}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "{T}: This creature deals 1 damage to any target.",
+    "type_line": "Creature — Human Wizard",
+    "scryfall_uri": "https://scryfall.com/card/tsr/180/prodigal-pyromancer?utm_source=api"
+  },
+  {
+    "name": "Archivist",
+    "mana_cost": "{2}{U}{U}",
+    "power": "1",
+    "toughness": "1",
+    "oracle_text": "{T}: Draw a card.",
+    "type_line": "Creature — Human Wizard",
+    "scryfall_uri": "https://scryfall.com/card/9ed/60/archivist?utm_source=api"
+  },
+  {
+    "name": "Azure Mage",
+    "mana_cost": "{1}{U}",
+    "power": "2",
+    "toughness": "1",
+    "oracle_text": "{3}{U}: Draw a card.",
+    "type_line": "Creature — Human Wizard",
+    "scryfall_uri": "https://scryfall.com/card/mm3/31/azure-mage?utm_source=api"
   }
 ]

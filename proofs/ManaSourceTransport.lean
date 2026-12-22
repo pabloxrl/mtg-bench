@@ -36,11 +36,30 @@ theorem monochrome {decks g} (domain : DeploymentInvariant.Inv decks g)
     InteractionCleanup.seatAt,InteractionInventory.actor_seat] using hq
   exact (sources p memp (land p available)).trans (sources q memq (land q available')).symm
 
+/-- Physical conservation gives monochrome source agreement even after terminal
+    actions and captured ability snapshots; snapshots are not additional cards. -/
+theorem physical_monochrome {decks g} (domain : ActivatedInvariant.Domain decks g)
+    (mono : DeploymentInvariant.Monochrome (decks g.actor)) (left right : U8) :
+    SourceMatch g left g right := by
+  have color : ∀ p ∈ (InteractionActivation.seat g).board.val,
+      (Mana.facts p.card).color = TwoDeck.deckColor (decks g.actor) := by
+    intro p member
+    apply DeploymentInvariant.deck_color _ mono
+    have deck_map : (Foundation.deckList (decks g.actor)).map (fun c => c.val) = TwoDeck.deck (decks g.actor) := by
+      cases decks g.actor <;> simp [Foundation.deckList,TwoDeck.deck,List.range_succ]
+    rw [← deck_map]
+    apply List.mem_map.mpr
+    refine ⟨p.card,(domain.structural.inventory g.actor).mem_iff.mp ?_,rfl⟩
+    simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
+    exact Or.inl (Or.inr (List.mem_map.mpr ⟨p,by simpa only [InteractionInventory.actor_seat] using member,rfl⟩))
+  intro p hp identity available q hq identity' available'
+  exact (color p hp).trans (color q hq).symm
+
 /-- Corresponding explicit activations may use different interchangeable source
 IDs. Both are actual legal-source effects and preserve the complete comparison
 relation, including the exact resulting colored pools and priority state. -/
 theorem activation {decks g h ga hb left right}
-    (domain : DeploymentInvariant.Inv decks g) (e : Same g h)
+    (domain : InterfaceSafety.Domain decks g) (e : Same g h)
     (matching : SourceMatch g left h right)
     (a : InteractionManaInvariant.Effect g left ga)
     (b : InteractionManaInvariant.Effect h right hb) : Same ga hb := by

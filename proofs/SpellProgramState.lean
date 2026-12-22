@@ -16,7 +16,7 @@ structure Data (g r : Game) (controller : Player) (failed : Bool) : Prop where
   combat : r.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries r g.combat.val
 
 theorem data (g after r : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (hc : spell.card.val < 46)
+    (first second failed : Bool) (hc : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed g after spell program first second failed)
     (post : SpellPost.Post after spell r) : Data g r spell.controller failed := by
@@ -70,12 +70,12 @@ theorem seats {decks g r controller failed rest} (h : DeploymentInvariant.Inv de
       (((TwoDeck.abstract r).stack.filter (fun spell => spell.2 == p)).map Prod.fst) := by
   have inv := inventory conserved
   have boards : ∀ player, ∀ q ∈ (TwoDeck.atPlayer r.seats (TwoDeck.player player)).board.val,
-      q.card.val < 46 ∧ q.damage.val ≤ 240 ∧
+      q.card.val < 52 ∧ q.damage.val ≤ 240 ∧
         (TwoDeck.land q.card.val ∨ (q.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent q)) := by
     intro player q hq
     obtain ⟨p,hp,attrs,damage⟩ := data.origin_player player q hq
     have old := (h.valid.1 (TwoDeck.player player)).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)
-    have hc : q.card.val < 46 := by rw [← attrs.2.1]; exact old.1
+    have hc : q.card.val < 52 := by rw [← attrs.2.1]; exact old.1
     have stable : SpellStateBased.dead (Array.repeat 80#usize false) q = false := by
       cases player
       · exact data.stable 0 q hq

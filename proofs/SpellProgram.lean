@@ -129,6 +129,7 @@ set_option maxHeartbeats 800000 in
     effects and postprocessing contracts; reachable-state composition must
     discharge them rather than assuming successful runtime execution. -/
 theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program)
+    (ordinary : spell.ability = none)
     (ready : SpellTargets.Ready g) (failed : Bool)
     (he : effects g spell program
       (SpellTargets.slotLegal g program spell.targets .First)
@@ -157,10 +158,14 @@ theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program
     simp only [effects,sequence,hchoices,bind_ok] at he'
     erw [he']
     simp only [bind_ok]
+    simp only [ordinary, core.option.Option.is_none, Option.isNone_none, ↓reduceIte]
     rw [player_index_exact]
     simp only [bind_ok]
     have ha := actor_index_bound spell.controller
-    step as ⟨seat,back,hs,hback⟩
+    simp only [bind_tc_eq, Std.bind_assoc]
+    step with Array.index_mut_usize_spec after.seats (actorIndex spell.controller) (by simpa using ha) as ⟨selected,hs,hback⟩
+    rcases selected with ⟨seat,back⟩
+    dsimp only at hs hback
     have hseat : seat = TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) := by
       cases hp : spell.controller <;> simpa [actorIndex,TwoDeck.atPlayer,TwoDeck.player,hp] using hs
     rw [hseat]
@@ -202,9 +207,10 @@ theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program
 
 /-- The catalog's typed spell branch dispatches to the checked program resolver. -/
 theorem dispatch (g : Game) (spell : StackSpell) (program : spells.Program)
-    (hc : spell.card.val < 46) (hab : (Mana.facts spell.card).ability = .Spell program) :
+    (ordinary : spell.ability = none)
+    (hc : spell.card.val < 52) (hab : (Mana.facts spell.card).ability = .Spell program) :
     Game.resolve_spell g spell = spells.Game.resolve_program g spell program := by
-  simp [Game.resolve_spell,player_index_exact,Mana.catalog_facts_refines spell.card hc,hab]
+  simp [Game.resolve_spell,ordinary,player_index_exact,Mana.catalog_facts_refines spell.card hc,hab]
 
 #print axioms dispatch
 #print axioms resolves

@@ -70,7 +70,7 @@ theorem valid {decks g rest spell after r program first second failed}
     (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
-    (stack : g.stack.val = rest.val ++ [spell]) (hc : spell.card.val < 46)
+    (stack : g.stack.val = rest.val ++ [spell]) (hc : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed (InteractionStack.popped g rest) after spell program first second failed)
     (post : SpellPost.Post after spell r)

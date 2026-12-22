@@ -60,7 +60,7 @@ theorem game_eq {g h} (e : Same g h)
 
 theorem opening_eq {decks g h} (e : Same g h) (hg : InterfaceSafety.Domain decks g)
     (hp : g.phase = .Mulligan ∨ g.phase = .Bottom) (ho : g.outcome = none) : g = h := by
-  have hi := hg.opening hp ho
+  have hi := (hg ho).opening hp
   apply game_eq e
   intro p
   have hb := (hi.seats (OpeningTransition.actorFin p)).board

@@ -4,9 +4,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionResolutionDomain
 
 /-- The selected internal real-card programs have at most three total damage. -/
-theorem damage_bound (card : cards.Card) (supported : card.val < 46) (first second : U16)
+theorem damage_bound (card : cards.Card) (supported : card.val < 52) (first second : U16)
     (ability : (Mana.facts card).ability = .Damage first second) : first.val + second.val ≤ 3 := by
-  have checked : ∀ i : Fin 46, ∀ a b : U16,
+  have checked : ∀ i : Fin 52, ∀ a b : U16,
       (Mana.facts (Usize.ofNat i.val (by scalar_tac))).ability = .Damage a b → a.val + b.val ≤ 3 := by
     intro i a b ability
     fin_cases i <;> simp [Mana.facts,Mana.catalog,cards.CATALOG] at ability
@@ -15,9 +15,9 @@ theorem damage_bound (card : cards.Card) (supported : card.val < 46) (first seco
 
 /-- The selected damage constructor occurs only in the three compact catalog
     definitions; full-program cards use the separate typed-program branch. -/
-theorem damage_supported (card : cards.Card) (supported : card.val < 46) (first second : U16)
+theorem damage_supported (card : cards.Card) (supported : card.val < 52) (first second : U16)
     (ability : (Mana.facts card).ability = .Damage first second) : card.val < 37 := by
-  have checked : ∀ i : Fin 46, ∀ a b : U16,
+  have checked : ∀ i : Fin 52, ∀ a b : U16,
       (Mana.facts (Usize.ofNat i.val (by scalar_tac))).ability = .Damage a b → i.val < 37 := by
     intro i a b
     fin_cases i <;> simp [Mana.facts,Mana.catalog,cards.CATALOG]
@@ -57,7 +57,7 @@ theorem grave_capacity {decks g} (h : DeploymentInvariant.Inv decks g)
 /-- All input conditions of actual damage resolution follow from the common
     structural invariant and the selected supported stack spell. -/
 @[step] theorem damage {decks g} (h : DeploymentInvariant.Inv decks g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (stack : g.stack.val = rest.val ++ [spell])
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none) (stack : g.stack.val = rest.val ++ [spell])
     (first second : U16) (ability : (Mana.facts spell.card).ability = .Damage first second) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => ∃ pruned,
       r = InteractionDamageResolution.finish pruned ∧
@@ -70,7 +70,7 @@ theorem grave_capacity {decks g} (h : DeploymentInvariant.Inv decks g)
   have member : spell ∈ g.stack.val := by rw [stack]; simp
   have supported := DeploymentResolveInvariant.stack_supported h spell member
   have domain := CombatSnapshot.domain h
-  apply InteractionDamageComplete.resolves_detailed (InteractionStack.popped g rest) spell first second
+  apply InteractionDamageComplete.resolves_detailed (InteractionStack.popped g rest) spell first second ordinary
     (damage_supported spell.card supported first second ability) ability
     (ready h _ (damage_bound spell.card supported first second ability)) ?_
     (grave_capacity h spell member) (CombatInvariant.combat_bound (g := g) h) ?_

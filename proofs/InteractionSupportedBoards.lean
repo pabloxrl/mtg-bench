@@ -7,7 +7,7 @@ namespace InteractionSupportedBoards
 open OpeningTransition OpeningActions InteractionInventory InteractionActivation
 
 def Supported (g : Game) : Prop :=
-  ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val, p.card.val < 46
+  ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val, p.card.val < 52
 
 theorem board_bounds (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g) :
     ∀ player, (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.length ≤ 40 := by
@@ -22,7 +22,7 @@ theorem hand_bound (decks : Player → cards.Deck) (g : Game) (h : Conserved dec
   omega
 
 theorem hand_supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g) :
-    ∀ c ∈ (seat g).hand.val, c.val < 46 := by
+    ∀ c ∈ (seat g).hand.val, c.val < 52 := by
   intro c hc
   apply supported decks g h g.actor
   simp [inventory, seatCards, actor_seat, hc]
@@ -44,7 +44,7 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     definitions. Its registry boundary follows from the actual catalog. -/
 @[step] theorem creature (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
     (hp : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program) :
@@ -56,13 +56,13 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
   have count := board_bounds decks g conserved spell.controller
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell hc hv hp
+  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc hv hp
     (by simpa [InteractionStack.popped] using (show (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max by omega))
     (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
   intro r hr
   obtain ⟨board, next, hn, hboard, he⟩ := hr
   rw [he]
-  have added : ∀ p ∈ board.val, p.card.val < 46 := by
+  have added : ∀ p ∈ board.val, p.card.val < 52 := by
     rw [hboard]
     intro p hp
     simp only [List.mem_append, List.mem_singleton] at hp
@@ -102,7 +102,7 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
   obtain ⟨hok, hand, board, next, hhand, hboard, hn, he⟩ := hr
   refine ⟨hok, ?_⟩
   rw [he]
-  have added : ∀ p ∈ board.val, p.card.val < 46 := by
+  have added : ∀ p ∈ board.val, p.card.val < 52 := by
     rw [hboard]
     intro p hp
     simp only [List.mem_append, List.mem_singleton] at hp
@@ -146,7 +146,7 @@ theorem ready (decks : Player → cards.Deck) (g : Game)
   · exact per_player .Two
 
 theorem supported_keys (g : Game) : Supported g ↔
-    ∀ key ∈ InteractionDamageInventory.objectKeys g, key.2 < 46 := by
+    ∀ key ∈ InteractionDamageInventory.objectKeys g, key.2 < 52 := by
   constructor
   · intro h key mem
     simp only [InteractionDamageInventory.objectKeys, List.mem_append, List.mem_map] at mem
@@ -161,13 +161,13 @@ theorem supported_keys (g : Game) : Supported g ↔
 
 @[step] theorem damage (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell]) (a b : U16)
     (hab : (Mana.facts spell.card).ability = .Damage a b)
     (hd : InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Supported r ⦄ := by
-  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved rest spell hs a b hab hd hcs hblocks)
+  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved rest spell ordinary hs a b hab hd hcs hblocks)
   intro r hr
   apply (supported_keys r).mpr
   intro key mem
@@ -175,7 +175,7 @@ theorem supported_keys (g : Game) : Supported g ↔
 
 @[step] theorem resolver (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
+    (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hd : ∀ a b, (Mana.facts spell.card).ability = .Damage a b → InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
@@ -185,15 +185,15 @@ theorem supported_keys (g : Game) : Supported g ↔
   classical
   by_cases damaging : ∃ a b, (Mana.facts spell.card).ability = .Damage a b
   · obtain ⟨a, b, hab⟩ := damaging
-    exact damage decks g h conserved rest spell hs a b hab (hd a b hab) hcs hblocks
+    exact damage decks g h conserved rest spell ordinary hs a b hab (hd a b hab) hcs hblocks
   · by_cases typed : ∃ program, (Mana.facts spell.card).ability = .Spell program
     · obtain ⟨program,hab⟩ := typed
-      apply WP.spec_mono (SpellResolutionInventory.preserves decks g conserved rest spell hs program hab (programs program hab))
+      apply WP.spec_mono (SpellResolutionInventory.preserves decks g conserved rest spell ordinary hs program hab (programs program hab))
       intro r inv player p hp
       apply InteractionInventory.supported decks r inv player
       simp only [InteractionInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
       exact Or.inl (Or.inr ⟨p,hp,rfl⟩)
-    · apply creature decks g h conserved budget rest spell hs
+    · apply creature decks g h conserved budget rest spell ordinary hs
       · intro a b hab
         exact damaging ⟨a,b,hab⟩
       · intro program hab

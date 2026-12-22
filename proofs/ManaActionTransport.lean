@@ -1,4 +1,5 @@
 import ManaOpeningPhase
+import ManaAbilityTransport
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ManaBisim
@@ -9,17 +10,23 @@ theorem effects {decks decks' g h a ga hb} (e : Same g h)
     (actions : List Action) (hm : InterfaceMenu.Menu g actions) (ham : a ∈ actions)
     (hno : ¬Opening a) (nonmana : ManaTransport.NonMana a)
     (ha : Composition.Effect g a ga) (hb' : Composition.Effect h a hb) : Same ga hb := by
+  have live : g.outcome = none := by
+    cases outcome : g.outcome with
+    | none => rfl
+    | some result => simp [InterfaceMenu.Menu,outcome] at hm; subst actions; simp at ham
+  have live' : h.outcome = none := e.outcome.symm.trans live
   cases a with
   | Keep | Mulligan | Bottom _ => exact False.elim (hno True.intro)
+  | Activate id payment targets => exact ManaAbilityTransport.announces e (hg live) ha hb'
   | ActivateMana id => exact False.elim (nonmana id rfl)
   | PlayLand i =>
     apply ManaTransport.deployment e ha hb'
     simpa only [Deployment.tapped_nil] using ManaTransport.seat_boards e
   | CastPaid i payment => exact ManaCastTransport.cast e ha hb'
   | CastTargeted i payment targets => exact ManaCastTransport.cast e ha hb'
-  | Pass => exact ManaBoundary.pass e hg.state.toInv hh.state.toInv ha hb'
+  | Pass => exact ManaBoundary.pass e (hg live).state.live.combat.turn.state.core (hh live').state.live.combat.turn.state.core ha hb'
   | Attack attacker =>
-    obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed hg.state.toInv
+    obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed hg
       (a := .Attack attacker) trivial hm ham
     have hp : g.phase = .Attack := phase
     have ho : g.outcome = none := by
@@ -27,19 +34,19 @@ theorem effects {decks decks' g h a ga hb} (e : Same g h)
       | none => rfl
       | some o => simp [InterfaceMenu.Menu,hv] at hm; subst actions; simp at ham
     have hm' : actions = CombatAPI.attackMenu g := by simpa [InterfaceMenu.Menu,ho,hp,point] using hm
-    obtain ⟨actual,legal,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh.state.toInv)
-    have transported := ManaTransport.legal e hg.state.toInv hh.state.toInv nonmana
+    obtain ⟨actual,legal,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ hh)
+    have transported := ManaTransport.legal e hg hh nonmana
       (show InterfaceAPI.Legal g g.actor (.Attack attacker) from ⟨ho,rfl,actions,hm,ham⟩)
     obtain ⟨_,_,other,menu,member⟩ := transported
     have hm'' : other = CombatAPI.attackMenu h := by
       simpa only [InterfaceMenu.Menu,← e.outcome,← e.phase,← e.priority_point,ho,hp,point,
         Option.isSome_none,Bool.false_eq_true,↓reduceIte] using menu
-    exact ManaDecisions.attack e hg.state.toInv hh.state.toInv (hm' ▸ ham) (hm'' ▸ member) ha hb'
+    exact ManaDecisions.attack e (hg live) (hh live') (hm' ▸ ham) (hm'' ▸ member) ha hb'
   | FinishAttacks => exact ManaBoundary.finish_attacks e ha hb'
-  | Block _ _ => exact ManaDecisions.block e hg.state.toInv ha hb'
+  | Block _ _ => exact ManaDecisions.block e (hg live) ha hb'
   | FinishBlocks => exact ManaDecisions.finish_blocks e ha hb'
-  | Assign _ _ => exact ManaDecisions.assign e hg.state.toInv ha hb'
-  | AssignPlayer _ => exact ManaDecisions.assign_player e hg.state.toInv ha hb'
+  | Assign _ _ => exact ManaDecisions.assign e (hg live) ha hb'
+  | AssignPlayer _ => exact ManaDecisions.assign_player e (hg live) ha hb'
   | Discard _ => exact ManaBoundary.discard e ha hb'
   | Concede => exact ManaBoundary.concede e ha hb'
 
@@ -60,9 +67,9 @@ theorem nonmana_step {decks decks' g h} (e : Same g h)
   have hok : ra.1 = .Ok () ↔ rb.1 = .Ok () := by
     constructor
     · intro ha
-      exact ht.1.1.mpr (ManaTransport.legal e hg.state.toInv hh.state.toInv nonmana (hs.1.1.mp ha))
+      exact ht.1.1.mpr (ManaTransport.legal e hg hh nonmana (hs.1.1.mp ha))
     · intro hb
-      exact hs.1.1.mpr (ManaTransport.legal (symm e) hh.state.toInv hg.state.toInv nonmana (ht.1.1.mp hb))
+      exact hs.1.1.mpr (ManaTransport.legal (symm e) hh hg nonmana (ht.1.1.mp hb))
   refine ⟨?_,hs.2,ht.2,hok⟩
   cases he : ra.1 with
   | Ok u =>
@@ -70,7 +77,7 @@ theorem nonmana_step {decks decks' g h} (e : Same g h)
     have he' := hok.mp he
     obtain ⟨ho,hp,actions,hm,ham⟩ := hs.1.1.mp he
     by_cases hoa : Opening a
-    · have hsame := opening_eq e hg (opening_phase hg.state.toInv hm ham hoa) ho
+    · have hsame := opening_eq e hg (opening_phase hg hm ham hoa) ho
       subst h
       have hr : ra = rb := Result.ok_injective (hra.symm.trans hrb)
       rw [hr]
@@ -94,8 +101,21 @@ theorem invalid_source {decks g} (h : InterfaceSafety.Domain decks g) (p : Playe
   have member : source ∈ (AdvancedResolve.seatAt g g.actor).board.val := by
     simpa [DeploymentAPI.activation_seat,DeploymentAPI.seat_at,AdvancedResolve.seatAt] using
       List.mem_of_getElem? lookup
-  have bound := (AdvancedGameDomain.basic h.state.toInv).ids g.actor source member
+  have core := (h legal.1).state.live.combat.turn.state.core
+  have bound : source.id.val < g.next_id.val := by
+    apply core.structural.identities.below
+    unfold InteractionIdentity.ids
+    apply List.mem_append.mpr
+    cases actor : g.actor
+    · apply Or.inl
+      apply List.mem_map.mpr
+      exact ⟨source,by simpa only [AdvancedResolve.seatAt,actor,TwoDeck.atPlayer,TwoDeck.player] using member,rfl⟩
+    · apply Or.inr
+      apply List.mem_map.mpr
+      exact ⟨source,by simpa only [AdvancedResolve.seatAt,actor,TwoDeck.atPlayer,TwoDeck.player] using member,rfl⟩
+  have cap := ActivatedBudget.capacity _ g core.structural.inventory core.structural.allocation
   rw [identity] at bound
   norm_num at bound
+  omega
 
 end ManaBisim

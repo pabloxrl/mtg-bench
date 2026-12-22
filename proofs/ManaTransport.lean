@@ -89,10 +89,10 @@ theorem action_equal {a b} (nonmana : NonMana a)
 /-- Non-mana choices transport exactly. Mana-source choices use their explicit
 correspondence witness instead of falsely equating source-ID menus. -/
 theorem legal {decks decks' g h p a} (e : Same g h)
-    (hg : DeploymentInvariant.Inv decks g) (hh : DeploymentInvariant.Inv decks' h)
+    (hg : InterfaceSafety.Domain decks g) (hh : InterfaceSafety.Domain decks' h)
     (nonmana : NonMana a) (hl : InterfaceAPI.Legal g p a) : InterfaceAPI.Legal h p a := by
   obtain ⟨live,actor,actions,menu,member⟩ := hl
-  obtain ⟨other,actual,specified⟩ := InterfaceClone.returns (InterfaceMenu.total hh)
+  obtain ⟨other,actual,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total _ _ hh)
   obtain ⟨choice,offered,labels⟩ := InteractionDecisionProjection.offered
     (menu_transport e hg menu specified) member
   have same := action_equal nonmana labels
@@ -124,7 +124,7 @@ theorem cast {decks decks' g h} (e : Same g h)
   step with Composition.step_refines hg actor (.CastPaid i payment) as ⟨ra,ha,hga⟩
   step with Composition.step_refines hh actor (.CastPaid i payment) as ⟨rb,hb,hhb⟩
   intro ok
-  have other := hb.1.mpr (legal e hg.state.toInv hh.state.toInv (by intro id eq; cases eq) (ha.1.mp ok))
+  have other := hb.1.mpr (legal e hg hh (by intro id eq; cases eq) (ha.1.mp ok))
   exact ⟨other,ManaCastTransport.cast e (ha.2.2 ok) (hb.2.2 other)⟩
 
 theorem targeted {decks decks' g h} (e : Same g h)
@@ -136,7 +136,7 @@ theorem targeted {decks decks' g h} (e : Same g h)
   step with Composition.step_refines hg actor (.CastTargeted i payment targets) as ⟨ra,ha,hga⟩
   step with Composition.step_refines hh actor (.CastTargeted i payment targets) as ⟨rb,hb,hhb⟩
   intro ok
-  have other := hb.1.mpr (legal e hg.state.toInv hh.state.toInv (by intro id eq; cases eq) (ha.1.mp ok))
+  have other := hb.1.mpr (legal e hg hh (by intro id eq; cases eq) (ha.1.mp ok))
   exact ⟨other,ManaCastTransport.cast e (ha.2.2 ok) (hb.2.2 other)⟩
 
 theorem play_land {decks decks' g h} (e : Same g h)
@@ -148,7 +148,7 @@ theorem play_land {decks decks' g h} (e : Same g h)
   step with Composition.step_refines hg actor (.PlayLand i) as ⟨ra,ha,hga⟩
   step with Composition.step_refines hh actor (.PlayLand i) as ⟨rb,hb,hhb⟩
   intro ok
-  have other := hb.1.mpr (legal e hg.state.toInv hh.state.toInv (by intro id eq; cases eq) (ha.1.mp ok))
+  have other := hb.1.mpr (legal e hg hh (by intro id eq; cases eq) (ha.1.mp ok))
   have boards : Equivalent (Deployment.tapped (DeploymentAPI.seat g).board.val [])
       (Deployment.tapped (DeploymentAPI.seat h).board.val []) := by
     simpa only [Deployment.tapped_nil] using seat_boards e

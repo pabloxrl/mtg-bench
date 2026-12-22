@@ -17,7 +17,7 @@ def Preserved (g r : Game) : Prop :=
   ∀ i : Fin 2, board r.seats.val[i.val].board.val = board g.seats.val[i.val].board.val
 
 theorem legal_creature {g filter id}
-    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 46)
+    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
     (legal : SpellTargets.legal g filter (.Creature id) = true) :
     InteractionTargets.legal g (.Creature id) = true := by
   have allowed (p : Permanent) (hp : p ∈ InteractionLandDamage.board g)
@@ -124,7 +124,7 @@ theorem selected_legal {g spell program id}
   · simp [enabled] at chosen
 
 theorem instruction {g r spell program failed}
-    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 46)
+    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
     (unique : (InteractionIdentity.ids g).Nodup)
     (selected : SpellProgramFacts.Selected program.first)
     (effect : SpellInstruction.Effect g spell program.first
@@ -162,9 +162,9 @@ theorem instruction {g r spell program failed}
       | Creature id => exact modify (by simpa only [chosen] using effect.2)
 
 theorem executed {g r spell program failed}
-    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 46)
+    (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
     (unique : (InteractionIdentity.ids g).Nodup)
-    (supported : spell.card.val < 46)
+    (supported : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed g r spell program
       (SpellTargets.slotLegal g program spell.targets .First)
@@ -180,7 +180,7 @@ theorem executed {g r spell program failed}
 
 
 theorem survivors (ps : List Permanent) (dt : Array Bool 80#usize)
-    (cards : ∀ p ∈ ps, p.card.val < 46) : board (SpellStateBased.survivors dt ps) = board ps := by
+    (cards : ∀ p ∈ ps, p.card.val < 52) : board (SpellStateBased.survivors dt ps) = board ps := by
   unfold board SpellStateBased.survivors
   rw [List.filter_filter]
   congr 1
@@ -195,12 +195,12 @@ theorem survivors (ps : List Permanent) (dt : Array Bool 80#usize)
   · simp [land]
 
 theorem post {g r spell} (effect : SpellPost.Post g spell r)
-    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 46) : Preserved g r := by
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) : Preserved g r := by
   obtain ⟨grave,s0,s1,hg,h0,h1,frame,combat⟩ := effect
-  have cards0 : ∀ p ∈ (SpellPost.seated g spell grave).val[0].board.val, p.card.val < 46 := by
+  have cards0 : ∀ p ∈ (SpellPost.seated g spell grave).val[0].board.val, p.card.val < 52 := by
     cases controller : spell.controller <;>
       simpa [SpellPost.seated,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,controller] using cards 0
-  have cards1 : ∀ p ∈ (SpellPost.seated g spell grave).val[1].board.val, p.card.val < 46 := by
+  have cards1 : ∀ p ∈ (SpellPost.seated g spell grave).val[1].board.val, p.card.val < 52 := by
     cases controller : spell.controller <;>
       simpa [SpellPost.seated,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,controller] using cards 1
   have b0 := congrArg board h0.2.2.2.2

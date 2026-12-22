@@ -7,7 +7,7 @@ namespace InteractionCasting
 open OpeningTransition OpeningActions InteractionActivation
 
 /-- The expanded internal fixture reads the same immutable extracted catalog. -/
-theorem catalog_facts (c : cards.Card) (hc : c.val < 46) :
+theorem catalog_facts (c : cards.Card) (hc : c.val < 52) :
     cards.Card.facts c = .ok (Mana.facts c) := by
   exact Mana.catalog_facts_refines c hc
 
@@ -19,14 +19,14 @@ theorem targeted_cast (g : Game) (hand : Usize) (payment next : interaction.Mana
     (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.CastTargeted hand payment targets ∈ actions.val)
     (hh : (seat g).hand.length ≤ 40) (hi : hand.val < (seat g).hand.length)
-    (hc : ((seat g).hand.val[hand.val]'hi).val < 46)
+    (hc : ((seat g).hand.val[hand.val]'hi).val < 52)
     (hs : g.stack.length ≤ 80)
     (hpay : interaction.ManaPool.pay (pool g)
       (Mana.facts ((seat g).hand.val[hand.val]'hi)).cost payment = .ok (some next)) :
     Game.apply g g.actor (.CastTargeted hand payment targets) ⦃ r =>
       r.1 = .Ok () ∧ ∃ remaining stack,
         remaining.val = (seat g).hand.val.eraseIdx hand.val ∧
-        stack.val = g.stack.val ++ [{card := ((seat g).hand.val[hand.val]'hi), controller := g.actor, targets := targets}] ∧
+        stack.val = g.stack.val ++ [{ability := none, card := ((seat g).hand.val[hand.val]'hi), controller := g.actor, targets := targets}] ∧
         r.2 = {g with
           seats := g.seats.set (actorIndex g.actor) {seat g with hand := remaining}
           mana := g.mana.set (actorIndex g.actor) next
@@ -76,14 +76,14 @@ theorem creature_cast (g : Game) (hand : Usize) (payment next : interaction.Mana
     (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.CastPaid hand payment ∈ actions.val)
     (hh : (seat g).hand.length ≤ 40) (hi : hand.val < (seat g).hand.length)
-    (hc : ((seat g).hand.val[hand.val]'hi).val < 46)
+    (hc : ((seat g).hand.val[hand.val]'hi).val < 52)
     (hs : g.stack.length ≤ 80)
     (hpay : interaction.ManaPool.pay (pool g)
       (Mana.facts ((seat g).hand.val[hand.val]'hi)).cost payment = .ok (some next)) :
     Game.apply g g.actor (.CastPaid hand payment) ⦃ r =>
       r.1 = .Ok () ∧ ∃ remaining stack,
         remaining.val = (seat g).hand.val.eraseIdx hand.val ∧
-        stack.val = g.stack.val ++ [{card := ((seat g).hand.val[hand.val]'hi), controller := g.actor, targets := Targets.None}] ∧
+        stack.val = g.stack.val ++ [{ability := none, card := ((seat g).hand.val[hand.val]'hi), controller := g.actor, targets := Targets.None}] ∧
         r.2 = {g with
           seats := g.seats.set (actorIndex g.actor) {seat g with hand := remaining}
           mana := g.mana.set (actorIndex g.actor) next
