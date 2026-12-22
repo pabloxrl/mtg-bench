@@ -7,6 +7,9 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
+import shutil
+import time
 import subprocess
 import tarfile
 import tempfile
@@ -36,6 +39,53 @@ def output(args, cwd=ROOT):
     return subprocess.check_output(args, cwd=cwd, text=True).strip()
 
 
+def download(args, cwd=ROOT, *, env=None, maven=False):
+    """Stream diagnostics. Retry only dependency resolution/transport errors."""
+    transient = ('could not transfer artifact', 'connection reset', 'connection timed out',
+                 'early eof', 'rpc failed', 'failed to connect', 'could not resolve host',
+                 'remote end hung up', 'network is unreachable', 'connection refused')
+    modes = (['-o'], ['-U'], ['-U']) if maven else ([], [], [])
+    for attempt, flags in enumerate(modes):
+        command = [str(args[0]), *flags, *map(str, args[1:])]
+        retry = False
+        with subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors='replace') as child:
+            for line in child.stdout:
+                print(line, end='', flush=True)
+                lower = line.lower()
+                retry |= any(key in lower for key in transient) or (
+                    flags == ['-o'] and 'offline mode' in lower)
+        if not child.returncode:
+            return
+        if not retry or attempt == len(modes) - 1:
+            raise subprocess.CalledProcessError(child.returncode, command)
+        if flags != ['-o']:
+            time.sleep(2 ** attempt)
+
+
+def initialize(path, pin):
+    # Build a new partial clone, never inherit config, hooks, index or build products.
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp)
+        run(['git', 'init', '-q', '--template=', staged])
+        run(['git', 'remote', 'add', 'origin', pin['url']], staged)
+        run(['git', 'config', 'remote.origin.promisor', 'true'], staged)
+        run(['git', 'config', 'remote.origin.partialclonefilter', 'blob:none'], staged)
+        packs = CACHE / 'git' / path.name
+        for item in packs.glob('pack-*'):
+            if item.is_file() and not item.is_symlink() and re.fullmatch(
+                    r'pack-[a-f0-9]{40}\.(pack|idx|promisor|rev)', item.name):
+                shutil.copyfile(item, staged / '.git/objects/pack' / item.name)
+        commit = pin['commit']
+        if subprocess.run(['git', '--no-lazy-fetch', 'cat-file', '-e', commit + '^{commit}'],
+                          cwd=staged, stderr=subprocess.DEVNULL).returncode:
+            download(['git', 'fetch', '--depth=1', '--filter=blob:none', 'origin', commit], staged)
+        (staged / '.git/shallow').write_text(commit + '\n')
+        run(['git', 'update-ref', '--no-deref', 'HEAD', commit], staged)
+        path.mkdir(exist_ok=True)
+        (staged / '.git').rename(path / '.git')
+
+
 def source(name, pin):
     path = ROOT / 'third_party' / name
     entry = output(['git', 'ls-files', '--stage', '--', f'third_party/{name}']).split()
@@ -44,8 +94,7 @@ def source(name, pin):
     if not (path / '.git').exists():
         if path.exists() and any(path.iterdir()):
             raise ValueError(f'{name}: refusing to overwrite a nonempty directory')
-        run(['git', 'clone', '--filter=blob:none', '--no-checkout', '--depth=1',
-             pin['url'], path])
+        initialize(path, pin)
     if output(['git', 'remote', 'get-url', 'origin'], path) != pin['url']:
         raise ValueError(f'{name}: unexpected upstream URL')
     # A fresh --no-checkout clone has deletions in the index, but no working files.
@@ -53,9 +102,9 @@ def source(name, pin):
     if checked_out and output(['git', 'status', '--porcelain'], path):
         raise ValueError(f'{name}: preserve dirty checkout; inspect it before setup')
     if output(['git', 'rev-parse', 'HEAD'], path) != pin['commit']:
-        run(['git', 'fetch', '--depth=1', 'origin', pin['commit']], path)
-    run(['git', 'sparse-checkout', 'set', '--no-cone', *SPARSE[name]], path)
-    run(['git', 'checkout', '--detach', pin['commit']], path)
+        download(['git', 'fetch', '--depth=1', 'origin', pin['commit']], path)
+    download(['git', 'sparse-checkout', 'set', '--no-cone', *SPARSE[name]], path)
+    download(['git', 'checkout', '--detach', pin['commit']], path)
     if output(['git', 'status', '--porcelain'], path):
         raise ValueError(f'{name}: source checkout is not clean')
 
@@ -112,16 +161,16 @@ def main():
     if args.build:
         for name, modules in [('xmage', 'Mage.Sets,Mage.Server.Plugins/Mage.Game.TwoPlayerDuel'),
                               ('forge', 'forge-game')]:
-            run([maven / 'bin/mvn', '-B', '-pl', modules, '-am', '-DskipTests',
+            download([maven / 'bin/mvn', '-B', '-ntp', '-pl', modules, '-am', '-DskipTests',
                  f'-Dmaven.repo.local={CACHE / "m2"}', 'install'],
-                ROOT / 'third_party' / name, env=env)
+                ROOT / 'third_party' / name, env=env, maven=True)
             module = 'Mage.Sets/pom.xml' if name == 'xmage' else 'pom.xml'
             selection = [] if name == 'xmage' else ['-pl', 'forge-game', '-am']
-            run([maven / 'bin/mvn', '-B', '-f', module, *selection,
+            download([maven / 'bin/mvn', '-B', '-ntp', '-f', module, *selection,
                  f'-Dmaven.repo.local={CACHE / "m2"}',
                  'org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath',
                  '-Dmdep.outputFile=target/reference.classpath'],
-                ROOT / 'third_party' / name, env=env)
+                ROOT / 'third_party' / name, env=env, maven=True)
         classpaths = {
             'xmage': (ROOT / 'third_party/xmage/Mage.Sets/target/reference.classpath',
                       [ROOT / 'third_party/xmage/Mage.Sets/target/classes',

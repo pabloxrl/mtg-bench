@@ -54,7 +54,8 @@ Tests cover failed and stale evidence, malformed or blocking review, changed acc
 
 Full validation needs the pinned Aeneas/Charon toolchain described in `proofs/README.md`. `--reuse-tool-cache` copies installed tools from each worker into the isolated check clone. Alternatively, pass `--tool-cache /path/to/.tools` to use an operator-provisioned cache. These are trusted installed tools, not downloaded automatically by the integration controller.
 
-The controller copies only Aeneas/Charon and checksum-checked Bazel executables; it excludes Bazel build outputs. On macOS, copy-on-write snapshots avoid duplicating toolchain storage. Copies are independent of later worker edits, and escaping symlinks are rejected. The ordinary verification script still checks pinned extractor revisions, regenerated output hashes and the proofs. A new worker must install the extraction prerequisites before delivery. No cache option skips any verification step.
+The controller snapshots Aeneas/Charon, checksum-checked Bazel executables and
+verified Bazel repository downloads. It excludes Bazel build outputs. On macOS, copy-on-write snapshots avoid duplicating toolchain storage. Copies are independent of later worker edits, and escaping symlinks are rejected. The ordinary verification script still checks pinned extractor revisions, regenerated output hashes and the proofs. A new worker must install the extraction prerequisites before delivery. No cache option skips any verification step.
 
 ## Automatic repair
 
@@ -134,8 +135,20 @@ requires the documented reviewed restart instead of silently adopting new work.
 
 `./scripts/verify` now ends with `./scripts/reference-validation --setup`.
 The isolated clone provisions the pinned public XMage/Forge source gitlinks and
-checksum-checked JDK/Maven locally; it does not depend on the worker's Java or
-Maven cache. Network access is required on a fresh setup. Normal Rust play still
+checksum-checked JDK/Maven locally. To warm the operator checkout, run
+`./scripts/reference-setup --build` and `./scripts/bazel test //...` once there.
+Pass that checkout's `.tools` with `--tool-cache`. New workers and isolated
+validation clones receive copies of the archives, Git packs from the adjacent
+`third_party` checkouts, and Maven downloads with remote provenance and
+matching SHA-1 sidecars. The sidecars detect corruption. Only use a trusted
+source. Locally installed artifacts, failed download markers, Git configuration
+and compiled engine classes stay behind. The controller records file counts
+in its tools receipt. A cache miss can still require network access. Rewarm
+the trusted checkout after pin changes. Workers cannot publish to it via setup.
+
+Maven runs offline first and retries online on resolution misses. Git and
+Maven retry transient transport failures. Each checkout still verifies Git
+revisions, applies the pinned patches and runs the live comparisons. Normal Rust play still
 needs neither source checkout nor Java. No controller policy or acceptance gate
 is bypassed. See [the comparison contract](../references/README.md): the live gate
 reproduces explicit terminal-state discrepancies without labeling those games as
@@ -143,3 +156,14 @@ matching. A checksum-pinned XMage source patch aligns London-mulligan timing
 with the documented rules date; all required scenarios must complete in both
 references. Changed receipts require investigation and independent review, while
 unsupported comparisons and operational errors always fail.
+
+## Incremental proof builds
+
+`scripts/check-engine` uses Lean's own import scanner to schedule independent
+proofs, with three concurrent compiler processes by default. Set
+`MTG_LEAN_JOBS=1` for a serial local run. The workspace manifest
+`.tools/lean-build.json` binds source and transitive import hashes, the toolchain,
+external Lean artifacts and compiler products. Remove the manifest to force
+a rebuild. A fresh integration clone receives neither the manifest nor any
+project proof products. Extraction, coverage checks, both Lean audits and
+the reference comparisons run on every verification.

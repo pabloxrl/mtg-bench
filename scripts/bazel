@@ -13,8 +13,8 @@ mkdir -p .tools
 binary="$PWD/.tools/bazel-$version-$platform"
 if [[ ! -x "$binary" ]]; then
   url="https://github.com/bazelbuild/bazel/releases/download/$version/bazel-$version-$platform"
-  curl -fL "$url" -o "$binary.download"
-  curl -fL "$url.sha256" -o "$binary.sha256"
+  curl -fL --retry 3 --connect-timeout 30 "$url" -o "$binary.download"
+  curl -fL --retry 3 --connect-timeout 30 "$url.sha256" -o "$binary.sha256"
   expected=$(awk '{print $1}' "$binary.sha256")
   actual=$(shasum -a 256 "$binary.download" | awk '{print $1}')
   [[ "$expected" == "$actual" ]]

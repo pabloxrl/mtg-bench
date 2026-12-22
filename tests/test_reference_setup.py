@@ -4,6 +4,8 @@ import importlib.machinery
 import importlib.util
 import io
 from pathlib import Path
+import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -16,6 +18,24 @@ loader = importlib.machinery.SourceFileLoader('reference_setup', str(ROOT / 'scr
 spec = importlib.util.spec_from_loader(loader.name, loader)
 setup = importlib.util.module_from_spec(spec)
 loader.exec_module(setup)
+
+
+class DownloadTests(unittest.TestCase):
+    def test_maven_goes_online_only_for_cache_miss(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tool = Path(tmp) / 'fake-maven'
+            tool.write_text('#!/bin/sh\necho "$1" >> calls\n'
+                            'if [ "$1" = -o ]; then echo "Cannot access repo in offline mode"; exit 1; fi\n')
+            tool.chmod(0o755)
+            setup.download([tool], tmp, maven=True)
+            self.assertEqual((Path(tmp) / 'calls').read_text().splitlines(), ['-o', '-U'])
+
+    def test_compile_failure_is_not_retried(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(subprocess.CalledProcessError):
+                setup.download([sys.executable, '-c',
+                                'open("calls","a").write("x"); raise SystemExit(1)'], tmp)
+            self.assertEqual((Path(tmp) / 'calls').read_text(), 'x')
 
 
 class ArchiveRecoveryTests(unittest.TestCase):

@@ -32,6 +32,9 @@ def provision(checkout, source):
     with tempfile.TemporaryDirectory(prefix="mtg-tools-", dir=checkout) as temporary:
         staged = Path(temporary)
         copy_tool_cache(source, staged)
+        for name in ("references", "bazel-root"):
+            if (staged / ".tools" / name).exists() and not (destination / name).exists():
+                missing.append(name)
         for name in missing:
             target = destination / name
             if target.exists() or target.is_symlink():

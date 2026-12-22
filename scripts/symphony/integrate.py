@@ -153,6 +153,57 @@ def check_tool_tree(root):
                 raise ValueError(f"Unsupported special file in tool cache: {path}")
 
 
+def seed_downloads(source, destination):
+    """Copy only reusable inputs from the operator's cache into a fresh .tools."""
+    counts = {}
+
+    def copy(path, relative, kind):
+        if not path.is_file() or path.is_symlink() or path.resolve() != path:
+            return
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+        counts[kind] = counts.get(kind, 0) + 1
+
+    refs = source / "references"
+    for pattern in ("jdk-*.tar.gz", "apache-maven-*.tar.gz"):
+        for path in refs.glob(pattern):
+            # reference-setup verifies against the candidate's pins before extraction.
+            copy(path, path.relative_to(source), "archives")
+    for marker in (refs / "m2").rglob("_remote.repositories"):
+        if marker.resolve() != marker or "SNAPSHOT" in marker.parent.name:
+            continue
+        lines = marker.read_text().splitlines()
+        local = {line[:-2] for line in lines if line.endswith(">=")}
+        for line in lines:
+            match = re.fullmatch(r"([\w.+-]+\.(?:jar|pom|exe))>[^=]+=", line)
+            if not match or match[1] in local:
+                continue
+            artifact = marker.parent / match[1]
+            checksum = artifact.with_suffix(artifact.suffix + ".sha1")
+            if not all(p.is_file() and p.resolve() == p for p in (artifact, checksum)):
+                continue
+            if hashlib.sha1(artifact.read_bytes()).hexdigest() != checksum.read_text().strip().lower():
+                continue
+            for path in (artifact, checksum, marker):
+                copy(path, path.relative_to(source), "maven_files")
+
+    bazel = source / "bazel-root/cache/repos/v1/content_addressable/sha256"
+    for path in bazel.glob("*/file"):
+        if path.resolve() == path and path.is_file() and digest(path) == path.parent.name:
+            copy(path, path.relative_to(source), "bazel_downloads")
+            for marker in path.parent.glob("id-*"):
+                if re.fullmatch("id-[0-9a-f]{64}", marker.name) and not marker.is_symlink() and marker.stat().st_size == 0:
+                    copy(marker, marker.relative_to(source), "bazel_ids")
+
+    for name in ("forge", "xmage"):
+        git = source.parent / "third_party" / name / ".git"
+        for path in (git / "objects/pack").glob("pack-*"):
+            if re.fullmatch(r"pack-[a-f0-9]{40}\.(pack|idx|promisor|rev)", path.name):
+                copy(path, Path("references/git") / name / path.name, "git_files")
+    return counts
+
+
 def copy_tool_cache(source, checkout):
     """Snapshot an explicitly trusted installed toolchain, not candidate code/build outputs."""
     if source.is_symlink() or not source.is_dir():
@@ -197,6 +248,7 @@ def copy_tool_cache(source, checkout):
         metadata["files"][binary.name] = expected
     if not any(destination.iterdir()):
         raise ValueError("Tool cache contains neither Aeneas nor a checked Bazel executable")
+    metadata["downloads"] = seed_downloads(source, destination)
     return metadata
 
 
