@@ -16,10 +16,11 @@ open ActivatedGlobal ActivatedFlow ActivatedWindowFrames
   have valid := h.flow
   have structural := domain.state.live.combat.turn.state.core.structural
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory physicalDecks g structural.inventory structural.identities live priority)
-  apply InteractionPass.advances g actions (Inv decks) live actual
+    (SpellLegalMenu.from_physical_inventory physicalDecks g structural.inventory structural.identities structural.legacy structural.triggers_empty live priority)
+  apply InteractionPass.advances_live g actions (Inv decks) live actual
     (by simpa only [order] using member) (structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r preserved alive => (preserved alive).state.live.combat.turn.state.core.structural.triggers_empty)
   intro pool zero
   let before := ActivatedDamageEntry.entering (cleared g pool)
   have beforeFlow : Valid before := by
@@ -40,7 +41,7 @@ open ActivatedGlobal ActivatedFlow ActivatedWindowFrames
   step with WP.spec_and
     (ActivatedDamageStart.begins physicalDecks (cleared g pool)
       (ActivatedDamagePass.cleared_domain physicalDecks g domain live empty pool zero) live phase point empty (cleared_pools g pool zero))
-    (ActivatedFlowDamageEntry.begins physicalDecks before structural.inventory beforeFresh beforeGeometry beforeFlow rfl)
+    (ActivatedFlowDamageEntry.begins physicalDecks before structural.inventory structural.legacy beforeFresh beforeGeometry beforeFlow rfl)
     as ⟨started,ready,alive,damage,noPoint,snapshot,flow⟩
   have startedLive := ActivatedGlobalDeclarations.restored decks started ready flow (by simp [damage])
   exact ActivatedGlobalDamage.advance decks started startedLive alive damage noPoint
@@ -57,10 +58,11 @@ open ActivatedGlobal ActivatedFlow ActivatedWindowFrames
   have valid := h.flow
   have structural := domain.state.live.combat.turn.state.core.structural
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory physicalDecks g structural.inventory structural.identities live priority)
-  apply InteractionPass.advances g actions (Inv decks) live actual
+    (SpellLegalMenu.from_physical_inventory physicalDecks g structural.inventory structural.identities structural.legacy structural.triggers_empty live priority)
+  apply InteractionPass.advances_live g actions (Inv decks) live actual
     (by simpa only [order] using member) (structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r preserved alive => (preserved alive).state.live.combat.turn.state.core.structural.triggers_empty)
   intro pool zero
   let before := {cleared g pool with priority_point := none}
   have beforeFlow : Valid before := by

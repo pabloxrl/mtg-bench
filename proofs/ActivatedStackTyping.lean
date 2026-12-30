@@ -85,6 +85,7 @@ theorem declaration {g r m} (effect : OpeningTransition.DeclarationEffect g m r)
 theorem effects {g r a} (h : Valid g) (card : NewSpell g a)
     (effect : Composition.Effect g a r) : Valid r := by
   cases a with
+  | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim effect
   | CastPaid i payment => exact cast h card effect
   | CastTargeted i payment targets => exact cast h card effect
   | Activate id payment targets => exact activation h effect
@@ -143,13 +144,13 @@ theorem selected {decks g actions a} (h : ActivatedGlobal.Inv decks g)
       all_goals exact InteractionTiming.choice_priority (by trivial) menu listed
     have core := (h live).state.live.combat.turn.state.core
     obtain ⟨available,actual,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total decks g h)
-    have checked := SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority
+    have checked := SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority
     rw [actual,WP.spec_ok] at checked
     have offered : action ∈ SpellLegalMenu.menu g := by
       rw [← checked.2,← InterfaceMenu.unique menu specified]
       exact listed
     exact InteractionCastSelection.expanded_member_spell g action isSpell
-      (ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory action offered)
+      (ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy action offered)
   cases a <;> try trivial
   case CastPaid i payment =>
     have eligible := (InteractionCastSelection.paid _ _ _ _ _ i payment (selected _ trivial member)).2.1

@@ -13,10 +13,10 @@ open ActivatedWindowFrames
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedGameDomain.Domain decks r.2 ⦄ := by
   have priority : InteractionInvariant.HasPriority g := Or.inr phase
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   apply InteractionPass.advances g actions (ActivatedGameDomain.Domain decks) live actual
     (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.core.structural.triggers_empty)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => ActivatedGameDomain.Domain decks r ⦄
   rcases phase with phase | phase
@@ -25,11 +25,13 @@ open ActivatedWindowFrames
     · rfl
     · rfl
     · rfl
+    · rfl
     · exact ⟨rfl,fun _ => rfl⟩
     · exact ⟨domain.geometry.combat,domain.geometry.blockers⟩
     · exact cleared_pools g pool zero
   · rw [InteractionBoundaries.main_two (cleared g pool) point phase,WP.spec_ok]
     apply reset decks g _ domain empty
+    · rfl
     · rfl
     · rfl
     · rfl
@@ -45,10 +47,10 @@ open ActivatedWindowFrames
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedGameDomain.Domain decks r.2 ⦄ := by
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   apply InteractionPass.advances g actions (ActivatedGameDomain.Domain decks) live actual
     (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.core.structural.triggers_empty)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => ActivatedGameDomain.Domain decks r ⦄
   by_cases combat : g.combat.length = 0
@@ -57,11 +59,13 @@ open ActivatedWindowFrames
     · rfl
     · rfl
     · rfl
+    · rfl
     · exact ⟨rfl,fun _ => rfl⟩
     · exact ⟨domain.geometry.combat,domain.geometry.blockers⟩
     · exact cleared_pools g pool zero
   · rw [InteractionBoundaries.blockers (cleared g pool) point combat,WP.spec_ok]
     apply reset decks g _ domain empty
+    · rfl
     · rfl
     · rfl
     · rfl

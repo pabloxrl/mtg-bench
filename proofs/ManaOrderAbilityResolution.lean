@@ -80,9 +80,15 @@ theorem post {g h a b} (same : State g h)
   obtain ⟨t0,t1,k0,k1,frame',combat'⟩ := right
   have removed {s t x y} (old : Seats s t)
       (left : InteractionResolutionState.Removed s x)
-      (right : InteractionResolutionState.Removed t y) : Seats x y :=
-    ManaOrderResolution.killed old ⟨left.1,left.2.1,left.2.2.1,left.2.2.2.1,left.2.2.2.2⟩
-      ⟨right.1,right.2.1,right.2.2.1,right.2.2.2.1,right.2.2.2.2⟩
+      (right : InteractionResolutionState.Removed t y) : Seats x y := by
+    refine ⟨left.1.trans (old.life.trans right.1.symm),left.2.1.trans (old.hand.trans right.2.1.symm),
+      left.2.2.1.trans (old.library.trans right.2.2.1.symm),?_,?_,?_⟩
+    · apply alloc.vec.Vec.ext
+      rw [left.2.2.2.1,right.2.2.2.1,old.graveyard,(ManaOrder.survivors old.board (Array.repeat 240#usize false)).2]
+    · rw [left.2.2.2.2,right.2.2.2.2]
+      exact (ManaOrder.survivors old.board (Array.repeat 240#usize false)).1
+    · rw [left.2.2.2.2,right.2.2.2.2]
+      exact ManaColorOrder.survivors old.colors (Array.repeat 240#usize false)
   have zero := removed (seats same .One) (SpellPostBridge.removed h0 (cards 0))
     (SpellPostBridge.removed k0 (cards' 0))
   have one := removed (seats same .Two) (SpellPostBridge.removed h1 (cards 1))

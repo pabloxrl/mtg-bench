@@ -21,10 +21,10 @@ def menu (g : Game) : List Action :=
 theorem menu_spec {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan ∨ g.phase = .Bottom) :
     Game.legal_actions g ⦃ v => v.val = menu g ⦄ := by
   rcases hp with hp | hp
-  · apply WP.spec_mono (mulligan_menu_spec g hp h.outcome (by simpa [hp] using h.point))
+  · apply WP.spec_mono (mulligan_menu_spec g hp h.outcome (by simpa [hp] using h.point) h.triggers_empty)
     intro v hv
     simpa [menu, hp] using hv
-  · apply WP.spec_mono (bottom_menu_spec g hp h.outcome (by simpa [hp] using h.point) (by simpa using (h.seats (actorFin g.actor)).hand_bound))
+  · apply WP.spec_mono (bottom_menu_spec g hp h.outcome (by simpa [hp] using h.point) (by simpa using (h.seats (actorFin g.actor)).hand_bound) h.triggers_empty)
     intro v hv
     simpa [menu, hp] using hv
 

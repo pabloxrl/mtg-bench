@@ -1,3 +1,4 @@
+import DeploymentPlain
 import ActivatedCasting
 import ActivatedMenuMembership
 
@@ -56,11 +57,12 @@ theorem fresh_hand (decks : Player → cards.Deck) (g : Game)
 theorem preserves (decks : Player → cards.Deck) (g r : Game) (i : Usize)
     (domain : ActivatedInvariant.Domain decks g) (hi : i.val < (seat g).hand.length)
     (effect : DeploymentAPI.Effect g i true [] r) : ActivatedInvariant.Domain decks r := by
+  have plain := DeploymentPlain.land domain.plain effect
   have cards := inventory decks g r i domain.structural.inventory hi effect
   have budget := potential g r i domain.potential hi effect
   obtain ⟨_,_,hand,board,next,remaining,objects,nextId,rfl⟩ := effect
   simp only [← DeploymentAPI.activation_seat] at remaining objects ⊢
-  refine ⟨⟨cards,?_,?_,domain.structural.payload,?_⟩,?_,budget,?_⟩
+  refine ⟨⟨cards,?_,?_,domain.structural.payload,?_,domain.structural.triggers_empty,domain.structural.legacy⟩,?_,budget,?_,plain⟩
   · apply InteractionIdentity.allocated g _ domain.structural.identities _ nextId
     have appended := InteractionIdentity.appended g g.actor board
       (seat g).hand.val[i.val]! next (by simpa [DeploymentAPI.entry,InteractionInventory.actor_seat] using objects)
@@ -101,7 +103,7 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game) (i : Usize)
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ ActivatedInvariant.Domain decks r.2 ∧ ActivatedResourceFrames.Frame g r.2 ⦄ := by
   have priority : InteractionInvariant.HasPriority g := Or.inr phase
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
   have offered : Action.PlayLand i ∈ actions.val := by simpa only [order] using member
   have count := ActivatedInventory.seat_total decks g domain.structural.inventory g.actor
   rw [InteractionInventory.actor_seat] at count

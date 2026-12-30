@@ -4,7 +4,8 @@ open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedPendingDomain
 
 theorem potential (g : Game) (fresh : InteractionIdentity.Fresh g) (player : Player)
-    (p : Permanent) (member : p ∈ (AdvancedSurvivors.board g player).val) :
+    (p : Permanent) (member : p ∈ (AdvancedSurvivors.board g player).val)
+    (physical : p.token = none) (counters : p.plus_one_counters.val = 0) :
     AdvancedBudget.potential g player p.id = TwoDeck.combatPower (TwoDeck.permanent p) := by
   unfold AdvancedBudget.potential SpellCombatLookupBudget.potential
   cases found : (AdvancedSurvivors.board g player).val.find? (fun q => q.id == p.id) with
@@ -15,7 +16,7 @@ theorem potential (g : Game) (fresh : InteractionIdentity.Fresh g) (player : Pla
     have present := List.mem_of_find?_eq_some found
     have same : q.id = p.id := by simpa using List.find?_some found
     have eq := InteractionIdentity.board_unique g fresh player q present p member same
-    simp [eq,AdvancedBudget.effectivePower,TwoDeck.combatPower,TwoDeck.permanent]
+    simp [eq,AdvancedBudget.effectivePower,TwoDeck.combatPower,TwoDeck.permanent,physical,counters]
 
 theorem pending (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedTightPriority.Domain decks g) (live : g.outcome = none)
@@ -26,12 +27,14 @@ theorem pending (decks : Player → cards.Deck) (g : Game)
   · intro p member
     have base := AdvancedAccumulate.power_bound p.card (resolver.cards g.active p member)
     have budget := resolver.powerBudget g.active p member
-    omega
+    exact LegacyCharacteristics.power p (resolver.physical g.active p member)
+      (resolver.counters g.active p member) (by omega) ⟨budget.1,by omega⟩
   · intro c member
     obtain ⟨p,hp,id,nonland⟩ := combat.attackerRefs (TwoDeck.combat c) (List.mem_map.mpr ⟨c,member,rfl⟩)
     have same : p.id = c.attacker := UScalar.eq_of_val_eq id
     have source := (allocations c member).2
-    rw [← same,potential g domain.live.combat.turn.state.core.structural.identities g.active p hp] at source
+    rw [← same,potential g domain.live.combat.turn.state.core.structural.identities g.active p hp
+      (resolver.physical g.active p hp) (resolver.counters g.active p hp)] at source
     exact ⟨p,hp,same,resolver.cards g.active p hp,source⟩
   · intro c member
     have entry := resolver.entries c member
@@ -47,7 +50,7 @@ theorem pending (decks : Player → cards.Deck) (g : Game)
   apply WP.spec_mono (AdvancedMenus.menu g resolver.toDomain resolver.toughnessBudget
     domain.live.combat.turn.state.geometry.combat
     (fun c hc => ⟨(resolver.entries c hc).1,(resolver.entries c hc).2.1,(allocations c hc).1⟩)
-    phase live point)
+    phase live point domain.live.combat.turn.state.core.structural.triggers_empty)
   intro actions result
   rcases result with ⟨next,shape⟩ | ⟨i,c,next,selected,shape⟩
   · exact Or.inl ⟨(CombatPending.next_equiv pendingDomain none).mpr next,shape⟩

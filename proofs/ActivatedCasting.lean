@@ -61,7 +61,7 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game) (i : Usize)
   have cards := inventory decks g r i payment targets domain.structural.inventory hi effect
   have budget := potential g r i payment targets domain.potential hi effect
   obtain ⟨hand,stack,next,paid,remaining,stacked,rfl⟩ := effect
-  refine ⟨⟨cards,?_,?_,?_,?_⟩,?_,budget,?_⟩
+  refine ⟨⟨cards,?_,?_,?_,?_,domain.structural.triggers_empty,domain.structural.legacy⟩,?_,budget,?_,?_⟩
   · have ids : InteractionIdentity.ids {g with
         seats := g.seats.set (actorIndex g.actor) {DeploymentAPI.seat g with hand},
         mana := g.mana.set (actorIndex g.actor) next, stack,
@@ -86,6 +86,11 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game) (i : Usize)
   · apply SpellResourceAllocation.statistics_eq g _ domain.resource
     · cases actor : g.actor <;> simp [SpellResource.objects,DeploymentAPI.seat,OpeningRound.get,actorFin,actorIndex,actor,Array.set_val_eq]
     · cases actor : g.actor <;> simp [SpellResource.graveCredit,DeploymentAPI.seat,OpeningRound.get,actorFin,actorIndex,actor,Array.set_val_eq]
+  · constructor <;> intro j
+    all_goals fin_cases j <;> cases actor : g.actor <;>
+      simp [SpellPhysical.Physical,SpellCounterBound.Bounded,LegacyPlain.Plain,
+        DeploymentAPI.seat,OpeningRound.get,actorFin,actorIndex,actor,Array.set_val_eq]
+    all_goals first | simpa using domain.plain.1 0 | simpa using domain.plain.1 1 | simpa using domain.plain.2 0 | simpa using domain.plain.2 1
 
 #print axioms preserves
 #print axioms cast_inventory

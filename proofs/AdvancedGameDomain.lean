@@ -7,6 +7,18 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedGameDomain
 open CombatInvariant AdvancedResolve
 
+theorem potential_attack {decks g} (h : Inv decks g) (id : U8) :
+    AdvancedBudget.potential g g.active id = CombatPending.attackPower g id := by
+  have d := CombatSnapshot.domain h
+  unfold AdvancedBudget.potential SpellCombatLookupBudget.potential CombatPending.attackPower
+  change (((CombatPending.board g).find? (fun p => p.id == id)).map AdvancedBudget.effectivePower).getD 0 = _
+  cases found : (CombatPending.board g).find? (fun p => p.id == id) with
+  | none => rfl
+  | some p =>
+    have member := List.mem_of_find?_eq_some found
+    simp [AdvancedBudget.effectivePower,TwoDeck.combatPower,TwoDeck.permanent,
+      d.physical g.active p member,d.counters g.active p member]
+
 theorem basic {decks g} (h : Inv decks g) : AdvancedAccumulate.Domain g := by
   have d := CombatSnapshot.domain h
   exact d.basic
@@ -82,8 +94,19 @@ theorem resolution {decks g} (h : Inv decks g) : AdvancedResolve.Domain g := by
     obtain ⟨p,hp,hid,_,assigned⟩ := d.attackers c hc
     have potential : AdvancedBudget.potential g g.active c.attacker =
         TwoDeck.combatPower (TwoDeck.permanent p) := by
-      change CombatPending.attackPower g c.attacker = _
-      rw [← hid,CombatPending.power_lookup_domain d.toDomain p hp]
+      unfold AdvancedBudget.potential SpellCombatLookupBudget.potential
+      change (((CombatPending.board g).find? (fun q => q.id == c.attacker)).map AdvancedBudget.effectivePower).getD 0 = _
+      cases found : (CombatPending.board g).find? (fun q => q.id == c.attacker) with
+      | none =>
+        have absent := List.find?_eq_none.mp found p hp
+        simp [hid] at absent
+      | some q =>
+        have member := List.mem_of_find?_eq_some found
+        have matching : q.id = p.id := by simpa [hid] using List.find?_some found
+        have equal := d.unique q member p hp matching
+        subst q
+        simp [found,AdvancedBudget.effectivePower,TwoDeck.combatPower,TwoDeck.permanent,
+          d.physical g.active p hp,d.counters g.active p hp]
     rw [potential]
     exact assigned
 
@@ -186,7 +209,7 @@ theorem started_domain {decks g r} (h : Inv decks g) (hp : g.phase = .Block) (po
   have hd := resolution h
   have hc := (AdvancedClock.abstract_clock g).mp h.clock
   rw [hr]
-  refine ⟨⟨⟨hd.boards,hd.unique,hd.cards,hd.powerBudget,hd.ids⟩,hd.toughnessBudget,
+  refine ⟨⟨⟨hd.boards,hd.unique,hd.cards,hd.powerBudget,hd.ids,hd.physical,hd.counters⟩,hd.toughnessBudget,
     hd.graves,hd.life,hd.marked_bound,hd.combat_bound,hd.entries,
     hd.attackers,hd.blockers,hd.powers,hd.assignedPower⟩,?_,
     h.valid.2.2.2.2.1,h.valid.2.2.2.2.2.1,rfl,?_,

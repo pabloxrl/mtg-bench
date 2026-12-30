@@ -66,6 +66,7 @@ theorem completion {decks n g P} (hg : InterfaceSafety.Domain decks g)
 runtime witnesses and exact boundary observations. The choice predicates are
 independent combinatorial specifications from the combat stage. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       (∀ ids, ids.Nodup → CombatAttackComplete.EligibleIDs g ids →
@@ -81,10 +82,10 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
       (∀ target, CombatAllocationPlan.LegalPlan (OpeningRound.get decks) target →
         g.phase = .Block → g.priority_point = none → g.outcome = none →
         Completes g 411 (fun r => CombatAllocationPlan.Finished g target r ∧ r.phase = .Main2)) ⦄ := by
-  apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks past)
-    (WP.spec_and (ReachableDecisions.attacks seed decks past)
-      (WP.spec_and (ReachableDecisions.blocks seed decks past)
-        (ReachableDecisions.allocations seed decks past))))
+  apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks legacy past)
+    (WP.spec_and (ReachableDecisions.attacks seed decks legacy past)
+      (WP.spec_and (ReachableDecisions.blocks seed decks legacy past)
+        (ReachableDecisions.allocations seed decks legacy past))))
   rintro g ⟨⟨initial,hi,history,hg⟩,ha,hb,hd⟩
   refine ⟨?_,?_,?_⟩
   · intro ids hn he hp point ho

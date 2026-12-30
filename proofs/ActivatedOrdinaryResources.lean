@@ -15,11 +15,11 @@ namespace ActivatedOrdinaryResources
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r =>
       ActivatedInventory.Conserved decks r ∧ SpellResource.Budget r ⦄ := by
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary
+  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary domain.structural.legacy
   have boundary := ActivatedOrdinaryBoundary.popped decks g domain rest spell stack ordinary combat blockers
   have composition := SpellDomain.composition _ spell program registered definition boundary
   apply WP.spec_and
-    (ActivatedSpellConservation.preserves decks g domain.structural.inventory rest spell ordinary stack program definition composition)
+    (ActivatedSpellConservation.preserves decks g domain.structural.inventory rest spell ordinary stack program definition domain.plain.1 domain.structural.legacy composition)
   rw [SpellProgram.dispatch _ spell program ordinary registered definition]
   apply WP.spec_mono (SpellPost.resolve _ spell program ordinary composition.targets composition.head composition.next composition.post)
   rintro r ⟨after,failed,pruned,execution,cleaned,state⟩

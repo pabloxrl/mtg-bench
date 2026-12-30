@@ -9,7 +9,7 @@ theorem snapshot (decks : Player → cards.Deck) (g : Game)
   have resolver := ActivatedResolverDomain.resolve decks g domain live allocations
   have combat := domain.live.combat.combat
   refine ⟨ActivatedPendingDomain.pending decks g domain live allocations,
-    resolver.boards,resolver.graves,resolver.cards,
+    resolver.boards,resolver.graves,resolver.cards,resolver.physical,resolver.counters,
     ActivatedResource.bounded decks g domain.live.combat.turn.state.core.structural.inventory domain.live.combat.turn.state.core.resource,
     resolver.ids,resolver.marked_bound,resolver.unique,?_⟩
   intro c member

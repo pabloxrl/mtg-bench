@@ -9,7 +9,7 @@ noncomputable section
 /-- Catalog interpretation includes every registered definition, including Island. -/
 def baseKeywords (ability : registry.Ability) : keywords.Keywords :=
   match ability with
-  | .Keywords value | .GraveyardTrample value => value
+  | .Keywords value | .GraveyardTrample value | .PreventDamage _ value => value
   | _ => keywords.Keywords.NONE
 
 def land (kind : registry.CardType) : Bool :=
@@ -25,10 +25,44 @@ theorem land_refines (c : cards.Card) (hc : c.val < 52) :
   simp only [cards.Card.is_land,Mana.catalog_facts_refines c hc,bind_ok]
   cases (Mana.facts c).card_type <;> rfl
 
+def permanentLand (p : Permanent) : Bool :=
+  p.token.isNone && land (Mana.facts p.card).card_type
+
+def permanentColor (p : Permanent) : cards.Color :=
+  match p.token with
+  | none => (Mana.facts p.card).color
+  | some .Soldier | some .Spirit => .White
+  | some .Goblin => .Red
+
+def intrinsicKeywords (p : Permanent) : keywords.Keywords :=
+  match p.token with
+  | none => baseKeywords (Mana.facts p.card).ability
+  | some .Spirit => { keywords.Keywords.NONE with flying := true }
+  | some _ => keywords.Keywords.NONE
+
+theorem permanent_land (p : Permanent) (hc : p.card.val < 52) :
+    Permanent.is_land p = .ok (permanentLand p) := by
+  cases ht : p.token <;> simp [Permanent.is_land, ht, permanentLand,
+    land_refines p.card hc, core.option.Option.is_none]
+
+theorem permanent_color (p : Permanent) (hc : p.card.val < 52) :
+    Permanent.color p = .ok (permanentColor p) := by
+  cases ht : p.token with
+  | none => simp [Permanent.color, ht, permanentColor, Mana.catalog_facts_refines p.card hc]
+  | some definition => cases definition <;> simp [Permanent.color, ht, permanentColor, tokens.Definition.color]
+
+theorem permanent_keywords (p : Permanent) (hc : p.card.val < 52) :
+    Permanent.keywords p = .ok (SpellCharacteristics.grants (intrinsicKeywords p) p.temporary.grants) := by
+  cases ht : p.token with
+  | none => simp [Permanent.keywords, ht, intrinsicKeywords, keywords_refines p.card hc,
+      SpellCharacteristics.union_refines]
+  | some definition => cases definition <;> simp [Permanent.keywords, ht, intrinsicKeywords,
+      tokens.Definition.keywords, SpellCharacteristics.union_refines]
+
 def allowed (filter : spells.TargetFilter) (p : Permanent) : Bool :=
-  !land (Mana.facts p.card).card_type &&
-    SpellCharacteristics.creatureAllowed filter (Mana.facts p.card).color p.tapped
-      (SpellCharacteristics.grants (baseKeywords (Mana.facts p.card).ability) p.temporary.grants)
+  !permanentLand p &&
+    SpellCharacteristics.creatureAllowed filter (permanentColor p) p.tapped
+      (SpellCharacteristics.grants (intrinsicKeywords p) p.temporary.grants)
 
 def found (g : Game) (id : U8) : Option Permanent :=
   (g.seats[0].board.val.find? (fun p => p.id == id)).orElse
@@ -59,13 +93,13 @@ structure Ready (g : Game) : Prop where
       simp only [h0,bind_ok]
       have h0' : g.seats.val[0].board.val.find? (fun p => p.id == id) = some p := h0
       have hc := h.cards 0 p (List.mem_of_find?_eq_some h0)
-      rw [land_refines p.card hc]
+      rw [permanent_land p hc]
       simp only [bind_ok]
       split_ifs with hl
       · simp [legal,found,h0',allowed,hl]
-      · rw [Mana.catalog_facts_refines p.card hc]
+      · rw [permanent_color p hc]
         simp only [bind_ok]
-        rw [SpellCharacteristics.permanent_keywords_refines p _ (keywords_refines p.card hc)]
+        rw [permanent_keywords p hc]
         simp [SpellCharacteristics.creature_filter_refines,legal,found,h0',allowed,hl]
     | none =>
       simp only [h0]
@@ -81,13 +115,13 @@ structure Ready (g : Game) : Prop where
         simp only [h1,bind_ok]
         have h1' : g.seats.val[1].board.val.find? (fun p => p.id == id) = some p := h1
         have hc := h.cards 1 p (List.mem_of_find?_eq_some h1)
-        rw [land_refines p.card hc]
+        rw [permanent_land p hc]
         simp only [bind_ok]
         split_ifs with hl
         · simp [legal,found,h0',h1',allowed,hl]
-        · rw [Mana.catalog_facts_refines p.card hc]
+        · rw [permanent_color p hc]
           simp only [bind_ok]
-          rw [SpellCharacteristics.permanent_keywords_refines p _ (keywords_refines p.card hc)]
+          rw [permanent_keywords p hc]
           simp [SpellCharacteristics.creature_filter_refines,legal,found,h0',h1',allowed,hl]
 
 def filterFor (choices : spells.TargetChoices) (slot : spells.TargetSlot) : Option spells.TargetFilter :=
@@ -162,7 +196,7 @@ def choicesLegal (g : Game) (choices : spells.TargetChoices) (targets : Targets)
     | some p =>
       have hc := h.cards 0 p (List.mem_of_find?_eq_some h0)
       have h0' : g.seats.val[0].board.val.find? (fun p => p.id == id) = some p := h0
-      simp [land_refines p.card hc,legal,found,h0',allowed,SpellCharacteristics.creatureAllowed]
+      simp [permanent_land p hc,legal,found,h0',allowed,SpellCharacteristics.creatureAllowed]
     | none =>
       step with CombatLookup.permanent_total g .Two id (h.bound 1) (h.unique 1) as ⟨b,hb⟩
       simp only [TwoDeck.atPlayer,TwoDeck.player] at hb
@@ -175,7 +209,7 @@ def choicesLegal (g : Game) (choices : spells.TargetChoices) (targets : Targets)
       | some p =>
         have hc := h.cards 1 p (List.mem_of_find?_eq_some h1)
         have h1' : g.seats.val[1].board.val.find? (fun p => p.id == id) = some p := h1
-        simp [land_refines p.card hc,legal,found,h0',h1',allowed,SpellCharacteristics.creatureAllowed]
+        simp [permanent_land p hc,legal,found,h0',h1',allowed,SpellCharacteristics.creatureAllowed]
 
 /-- A departed object fails every filter at resolution. -/
 theorem departed (g : Game) (filter : spells.TargetFilter) (id : U8)

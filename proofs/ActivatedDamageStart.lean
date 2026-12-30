@@ -15,7 +15,7 @@ namespace ActivatedDamageStart
     domain.state.live.combat.turn.state.geometry.combat
     (ActivatedAttack.board_bound decks g domain.state.live.combat.turn.state.core.structural.inventory)
     (InteractionIdentity.board_unique g domain.state.live.combat.turn.state.core.structural.identities)
-    (ActivatedAttack.board_cards decks g domain.state.live.combat.turn.state.core.structural.inventory)
+    (ActivatedAttack.board_cards decks g domain.state.live.combat.turn.state.core.structural.inventory domain.state.live.combat.turn.state.core.structural.legacy)
     domain.state.live.combat.turn.state.geometry.blockers
   apply WP.spec_mono (WP.spec_and
     (ActivatedDamageEntry.begins decks g domain.state.live live phase point empty mana) actual)

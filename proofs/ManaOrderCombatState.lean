@@ -89,7 +89,8 @@ theorem early {g h} (e : State g h) (p : Player) (id : U8) :
   intro a b he
   have h := ManaOrderResolution.attributes e he
   have temp : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
-  simp only [h.1,h.2.1,temp]
+  have token : a.token = b.token := by simpa only [ManaObservation.token] using congrArg Permanent.token he
+  simp only [h.1,h.2.1,temp,token]
 
 theorem combat_early {g h} (e : State g h) :
     AdvancedBegin.combatEarly g = AdvancedBegin.combatEarly h := by
@@ -102,13 +103,16 @@ theorem combat_early {g h} (e : State g h) :
 theorem pending {g h} (e : State g h) (c : Combat) :
     AdvancedPending.pending g c = AdvancedPending.pending h c := by
   let f (game : Game) (p : Permanent) := AdvancedParticipation.eligible game p &&
-    !c.blockers.val.isEmpty && decide (c.assigned_player.val + CombatAllocation.total c.assigned.val < TwoDeck.combatPower (TwoDeck.permanent p))
+    !c.blockers.val.isEmpty && decide (c.assigned_player.val + CombatAllocation.total c.assigned.val < (PermanentPower.effective p).toNat)
   have he := ManaOrderResolution.lookup_observation e g.active c.attacker false (f g) (f h) (by
     intro a b he
     have hat := ManaOrderResolution.attributes e he
     have temp : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
-    simp only [f,TwoDeck.combatPower,TwoDeck.permanent,hat.2.1,hat.2.2,temp]
-    rfl)
+    have projected (p : Permanent) : PermanentPower.effective (permanent p) = PermanentPower.effective p := by
+      unfold permanent; split <;> rfl
+    have power : PermanentPower.effective a = PermanentPower.effective b := by
+      simpa only [projected] using congrArg PermanentPower.effective he
+    simp only [f,hat.2.2,power])
   unfold AdvancedPending.pending
   rw [← e.active]
   change ((ManaGame.boardAt g g.active).find? _).any (f g) =

@@ -18,6 +18,7 @@ if [[ -z "$verify_python" ]]; then
 fi
 export PATH="$(dirname "$verify_python"):$PATH"
 python3 -c 'import sys; assert sys.version_info >= (3, 12), "Selected Python directory must provide python3 >=3.12"'
+python3 -B scripts/proof_team/negative.py .
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 ./scripts/check-data
 cargo fmt --all -- --check

@@ -33,23 +33,34 @@ def EndEffect (g r : Game) : Prop :=
   have member : Action.Pass ∈ actions.val := by
     rw [order]
     exact (domain_membership g d _).mpr ⟨Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),rfl⟩
-  apply InteractionPass.advances g actions (EndEffect g) d.outcome actual member d.holder passed
-    (by simp [alloc.vec.Vec.length,empty])
-  intro pool zero
-  rw [InteractionBoundaries.main_two
-    {g with actor := g.active, mana := Array.repeat 2#usize pool, priority := {g.priority with holder := g.priority.active, passed := false}}
-    d.point hp, WP.spec_ok]
-  exact ⟨pool,zero,rfl⟩
+  refine InteractionPass.advances g actions (EndEffect g) d.outcome actual member d.holder passed
+    (by simp [alloc.vec.Vec.length,empty]) ?_ ?_
+  · intro pool zero
+    rw [InteractionBoundaries.main_two
+      {g with actor := g.active, mana := Array.repeat 2#usize pool, priority := {g.priority with holder := g.priority.active, passed := false}}
+      d.point hp, WP.spec_ok]
+    exact ⟨pool,zero,rfl⟩
+  · rintro r ⟨pool,zero,rfl⟩
+    exact d.triggers_empty
 
 def discarded (g : Game) (hand graveyard : alloc.vec.Vec cards.Card) : Game :=
   {g with seats := g.seats.set (actorIndex g.actor) {seat g with hand, graveyard}}
+
+theorem cleanup_triggers {g r : Game} (he : TurnCleanup.Effect g r) :
+    r.triggers = g.triggers := by
+  unfold TurnCleanup.Effect InteractionCleanup.Effect at he
+  split at he
+  · subst r
+    rfl
+  · obtain ⟨_,_,_,_,_,_,_,_,rfl⟩ := he
+    rfl
 
 theorem discard (g : Game) (hp : g.phase = .Cleanup) (point : g.priority_point = none) (ho : g.outcome = none)
     (hb : ∀ p, (TurnCleanup.seatAt g p).board.length ≤ 40)
     (hh : ∀ p, (TurnCleanup.seatAt g p).hand.length ≤ 40)
     (hl : ∀ p, (TurnCleanup.seatAt g p).library.length ≤ 40)
     (hg : (seat g).graveyard.length ≤ 40)
-    (ht : g.turn.val < 83) (i : Usize) (hi : i.val < (seat g).hand.length) :
+    (ht : g.turn.val < 83) (emptyTriggers : g.triggers.pending.val = []) (i : Usize) (hi : i.val < (seat g).hand.length) :
     Game.apply g g.actor (.Discard i) ⦃ r => r.1 = .Ok () ∧
       ∃ hand graveyard,
         hand.val = (seat g).hand.val.eraseIdx i.val ∧
@@ -61,7 +72,7 @@ theorem discard (g : Game) (hp : g.phase = .Cleanup) (point : g.priority_point =
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false, decide_false, bind_ok]
-  step with TurnMenus.discard_menu_spec g hp ho point (hh g.actor) as ⟨actions,ha⟩
+  step with TurnMenus.discard_menu_spec g hp ho point (hh g.actor) emptyTriggers as ⟨actions,ha⟩
   rw [contains_refines]
   have heSeat : TwoDeck.atPlayer g.seats (TwoDeck.player g.actor) = seat g := by
     cases hact : g.actor <;> simp [TwoDeck.atPlayer,TwoDeck.player,seat,OpeningRound.get,actorFin,actorIndex,hact]
@@ -117,13 +128,13 @@ theorem discard (g : Game) (hp : g.phase = .Cleanup) (point : g.priority_point =
       simp_all [TurnCleanup.seatAt,InteractionCleanup.seatAt,discarded,seat,OpeningRound.get,actorFin,actorIndex,
         TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq]
   rw [← ho]
-  change (do
-    let r ← Game.cleanup (discarded g hand graveyard)
-    Result.ok (core.result.Result.Ok (), r)) ⦃ r => r.1 = .Ok () ∧
-      ∃ hand graveyard, hand.val = (seat g).hand.val.eraseIdx i.val ∧
-        graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!] ∧
-        TurnCleanup.Effect (discarded g hand graveyard) r.2 ⦄
+  change WP.spec (do let after ← Game.cleanup (discarded g hand graveyard); _) _
   step with TurnCleanup.cleanup (discarded g hand graveyard) hb' ht as ⟨after,hafter⟩
-  exact ⟨hand,graveyard,hhandout,by simpa [hc] using hgrave,hafter⟩
+  have pending : after.triggers.pending.val = [] := by
+    rw [cleanup_triggers hafter]
+    exact emptyTriggers
+  simp only [TriggerPlacement.empty_actor_eq _ pending, bind_ok]
+  split <;> simp only [bind_ok, WP.spec_ok]
+  all_goals exact ⟨True.intro,hand,graveyard,hhandout,by simpa [hc] using hgrave,hafter⟩
 
 end TurnAPI

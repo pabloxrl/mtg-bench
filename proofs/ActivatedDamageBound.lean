@@ -5,27 +5,40 @@ namespace ActivatedDamageBound
 
 /-- After lethal removal, a surviving creature's marked damage is below its
     bounded toughness. Lands retain the separately preserved zero-damage rule. -/
-theorem survivor_room (board : List Permanent) (dt : Array Bool 80#usize)
+theorem survivor_room (board : List Permanent) (dt : Array Bool 240#usize)
     (cards : ∀ p ∈ board, p.card.val < 52)
     (temporary : ∀ p ∈ board, SpellTemporaryBounds.Stats 320 p)
-    (lands : ∀ p ∈ board, SpellTargets.land (Mana.facts p.card).card_type = true → p.damage.val = 0)
+    (lands : ∀ p ∈ board, SpellTargets.permanentLand p = true → p.damage.val = 0)
+    (counters : ∀ p ∈ board, p.plus_one_counters.val ≤ 0)
     (p : Permanent) (member : p ∈ SpellStateBased.survivors dt board) :
     p.damage.val ≤ 327 := by
   obtain ⟨present,alive⟩ := List.mem_filter.mp member
   have base := SpellRegistry.base_toughness p.card (cards p present)
   have stats := temporary p present
-  by_cases land : SpellTargets.land (Mana.facts p.card).card_type = true
+  have counter := counters p present
+  have printed : (PermanentToughness.printed p).val ≤ 7 := by
+    cases ht : p.token <;> simp [PermanentToughness.printed,ht] <;> omega
+  have classification := (SpellTargets.land_refines p.card (cards p present)).symm.trans
+    (Mana.catalog_land_refines p.card (cards p present))
+  have flag : SpellTargets.permanentLand p =
+      (p.token.isNone && (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37)) := by
+    simp only [Result.ok.injEq] at classification
+    apply Bool.eq_iff_iff.mpr
+    simp [SpellTargets.permanentLand,classification,or_assoc]
+  by_cases land : SpellTargets.permanentLand p = true
   · rw [lands p present land]
     decide
-  · have notLand : SpellTargets.land (Mana.facts p.card).card_type = false := Bool.eq_false_iff.mpr land
-    simp [SpellStateBased.dead, notLand] at alive
+  · have notLand : SpellTargets.permanentLand p = false := Bool.eq_false_iff.mpr land
+    rw [flag] at notLand
+    simp [AdvancedDeaths.dead, notLand] at alive
     simp only [SpellTemporaryBounds.Stats] at stats
     have bound := alive.1
+    unfold PermanentToughness.effective at bound
     omega
 
 def LandsZero (g : Game) : Prop :=
   ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val,
-    SpellTargets.land (Mana.facts p.card).card_type = true → p.damage.val = 0
+    SpellTargets.permanentLand p = true → p.damage.val = 0
 
 def Room (g : Game) : Prop :=
   ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.damage.val ≤ 327
@@ -50,7 +63,7 @@ theorem margin (g : Game) (h : Room g) (amount : Nat) (small : amount ≤ 65208)
 theorem legal_nonland (g : Game) (fresh : InteractionIdentity.Fresh g) (id : U8)
     (legal : SpellTargets.legal g .AnyTarget (.Creature id) = true)
     (p : Permanent) (member : p ∈ g.seats[0].board.val ++ g.seats[1].board.val)
-    (same : p.id = id) : SpellTargets.land (Mana.facts p.card).card_type = false := by
+    (same : p.id = id) : SpellTargets.permanentLand p = false := by
   have found : (g.seats[0].board.val ++ g.seats[1].board.val).find? (fun p => p.id == id) =
       SpellTargets.found g id := by simp [SpellTargets.found,List.find?_append]
   cases hf : SpellTargets.found g id with
@@ -68,18 +81,19 @@ theorem legal_nonland (g : Game) (fresh : InteractionIdentity.Fresh g) (id : U8)
 
 theorem damage_seat (s r : Seat) (id : U8) (amount : U16)
     (h : InteractionCreatureTargets.SeatEffect s r id amount)
-    (lands : ∀ p ∈ s.board.val, SpellTargets.land (Mana.facts p.card).card_type = true → p.damage.val = 0)
-    (nonland : ∀ p ∈ s.board.val, p.id = id → SpellTargets.land (Mana.facts p.card).card_type = false) :
-    ∀ p ∈ r.board.val, SpellTargets.land (Mana.facts p.card).card_type = true → p.damage.val = 0 := by
+    (lands : ∀ p ∈ s.board.val, SpellTargets.permanentLand p = true → p.damage.val = 0)
+    (nonland : ∀ p ∈ s.board.val, p.id = id → SpellTargets.permanentLand p = false) :
+    ∀ p ∈ r.board.val, SpellTargets.permanentLand p = true → p.damage.val = 0 := by
   intro p hp land
   have mapped : TwoDeck.permanent p ∈ r.board.val.map TwoDeck.permanent := List.mem_map.mpr ⟨p,hp,rfl⟩
   rw [h.2.2.2.2] at mapped
   obtain ⟨old,present,eq⟩ := List.mem_map.mp mapped
   have card := congrArg TwoDeck.Permanent.card eq
   have damage := congrArg TwoDeck.Permanent.damage eq
-  simp only [InteractionCreatureDamage.marked,TwoDeck.permanent] at card damage
+  have token := congrArg TwoDeck.Permanent.token eq
+  simp only [InteractionCreatureDamage.marked,TwoDeck.permanent] at card damage token
   have cards : old.card = p.card := UScalar.eq_of_val_eq card
-  have oldland : SpellTargets.land (Mana.facts old.card).card_type = true := by simpa [cards] using land
+  have oldland : SpellTargets.permanentLand old = true := by simpa [SpellTargets.permanentLand,cards,token] using land
   have different : old.id ≠ id := by
     intro same
     have impossible := nonland old present same
@@ -152,9 +166,9 @@ theorem selected_lands (g after : Game) (spell : StackSpell)
 theorem post_lands (g pruned : Game) (h : ActivatedPost.Post g pruned)
     (lands : LandsZero g) : LandsZero pruned := by
   obtain ⟨s0,s1,h0,h1,hframe,hcombat⟩ := h
-  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[0].board.val
-  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[1].board.val
   rw [← h0.2.2.2.2] at kept0
   rw [← h1.2.2.2.2] at kept1
@@ -166,12 +180,13 @@ theorem post_lands (g pruned : Game) (h : ActivatedPost.Post g pruned)
 
 theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned)
     (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
-    (temporary : SpellTemporaryBounds.Bounded 320 g) (lands : LandsZero g) : Room pruned := by
+    (temporary : SpellTemporaryBounds.Bounded 320 g) (lands : LandsZero g)
+    (counters : SpellCounterBound.Bounded 0 g) : Room pruned := by
   obtain ⟨s0,s1,h0,h1,hframe,hcombat⟩ := h
-  have b0 := survivor_room g.seats.val[0].board.val (Array.repeat 80#usize false)
-    (cards 0) (temporary 0) (lands 0)
-  have b1 := survivor_room g.seats.val[1].board.val (Array.repeat 80#usize false)
-    (cards 1) (temporary 1) (lands 1)
+  have b0 := survivor_room g.seats.val[0].board.val (Array.repeat 240#usize false)
+    (cards 0) (temporary 0) (lands 0) (counters 0)
+  have b1 := survivor_room g.seats.val[1].board.val (Array.repeat 240#usize false)
+    (cards 1) (temporary 1) (lands 1) (counters 1)
   rw [← h0.2.2.2.2] at b0
   rw [← h1.2.2.2.2] at b1
   rw [hframe]
@@ -186,7 +201,8 @@ theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned)
     (domain : ActivatedPost.Composition g spell program)
     (fresh : InteractionIdentity.Fresh g)
     (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
-    (temporary : SpellTemporaryBounds.Bounded 320 g) (lands : LandsZero g) :
+    (temporary : SpellTemporaryBounds.Bounded 320 g) (lands : LandsZero g)
+    (counters : SpellCounterBound.Bounded 0 g) :
     Game.resolve_spell g spell ⦃ r => LandsZero r ∧ Room r ⦄ := by
   rw [ActivatedResolution.dispatch g spell source program payload]
   apply WP.spec_mono (ActivatedPost.resolve g spell program source payload
@@ -196,7 +212,7 @@ theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned)
   have afterLands := selected_lands g after spell program _ _ failed selected executed fresh lands
   have afterTemp := ActivatedDomain.selected_temporary 320 g after spell program _ _ failed selected executed temporary
   have afterCards : ∀ i : Fin 2, ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 52 := by
-    have objects := SpellObjects.executed g after spell program _ _ failed executed
+    have objects := SpellObjects.executed g after spell program _ _ failed (ActivatedRegistry.no_allocation program selected) executed
     intro i p hp
     have mem := (objects i).subset (List.mem_map.mpr ⟨p,hp,rfl⟩)
     obtain ⟨old,hold,key⟩ := List.mem_map.mp mem
@@ -205,7 +221,9 @@ theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned)
     simp only [SpellObjects.key] at same
     omega
   have prunedLands := post_lands after pruned cleaned afterLands
-  have prunedRoom := post after pruned cleaned afterCards afterTemp afterLands
+  have afterCounters := SpellCounterBound.preserved 0 g after spell program _ _ failed
+    (ActivatedRegistry.no_counters program selected) counters executed
+  have prunedRoom := post after pruned cleaned afterCards afterTemp afterLands afterCounters
   rw [state]
   simp only [SpellProgram.finish]
   split_ifs <;> exact ⟨prunedLands,prunedRoom⟩

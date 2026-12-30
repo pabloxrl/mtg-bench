@@ -1,3 +1,4 @@
+import SpellNoAllocation
 import SpellResolutionInventory
 import InteractionObjectBudget
 
@@ -48,10 +49,32 @@ theorem modify (g after : Game) (id : U8) (change : spells.Modification)
   intro i
   fin_cases i <;> simp [remaining,SpellModify.withBoard,SpellDestroy.seatAt,Array.set_val_eq]
 
+theorem counters (g after : Game) (id : U8) (amount : U16)
+    (h : CounterInstruction.ModifiedGame g after amount id) : Retained g after := by
+  obtain ⟨board0,board1,h0,h1,rfl⟩ := h
+  intro i
+  fin_cases i <;> simp [remaining,CounterScan.withBoard,CounterEffect.seatAt,Array.set_val_eq]
+
 theorem instruction (g after : Game) (spell : StackSpell) (instruction : spells.Instruction)
     (first second failed : Bool)
     (h : SpellInstruction.Effect g spell instruction first second failed after) : Retained g after := by
   cases instruction with
+  | CreateTokens binding definition quantity =>
+    cases binding; cases quantity
+    obtain ⟨failed,board,next,rfl,ids,objects⟩ := h
+    intro i
+    fin_cases i <;> cases player : spell.controller <;>
+      simp [remaining,TokenObjects.updated,TokenAllocation.seatAt,TokenAllocation.seatIndex,Array.set_val_eq,player]
+  | AddCounters slot quantity =>
+    cases quantity with
+    | Fixed amount =>
+      simp only [SpellInstruction.Effect] at h
+      cases target : SpellInstruction.selected spell slot first second with
+      | none => simp only [target] at h; rw [h.2]; intro i; rfl
+      | some chosen =>
+        cases chosen with
+        | Player player => simp only [target] at h; rw [h.2]; intro i; rfl
+        | Creature id => exact counters g after id amount (by simpa only [target] using h.2)
   | Damage source slot quantity =>
     cases quantity with
     | Fixed amount =>
@@ -123,11 +146,12 @@ theorem finish (g : Game) (controller : Player) (failed : Bool) :
 theorem resolution (g after pruned r : Game) (spell : StackSpell) (program : spells.Program)
     (first second failed : Bool)
     (he : SpellProgram.Executed g after spell program first second failed)
+    (domain : SpellNoAllocation.Program program)
     (hp : SpellPost.Post after spell pruned) (hr : r = SpellProgram.finish pruned spell.controller failed) :
     Retained g r ∧ r.next_id = g.next_id ∧ r.stack = g.stack := by
   have one := executed g after spell program first second failed he
   have frame := (SpellConservation.executed g after spell program first second failed he).1
-  have nextId : after.next_id = g.next_id := by rw [frame]
+  have nextId := SpellNoAllocation.executed g after spell program first second failed domain he
   have stackEq : after.stack = g.stack := by rw [frame]
   have two := post after pruned spell hp
   rw [hr]
@@ -173,16 +197,17 @@ theorem used_resolution (decks : Player → cards.Deck) (g r : Game)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hstack : g.stack.val = rest.val ++ [spell]) (program : spells.Program)
     (hab : (Mana.facts spell.card).ability = .Spell program)
+    (nonalloc : SpellNoAllocation.Program program) (physical : SpellPhysical.Physical g)
     (domain : SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => InteractionObjectBudget.Budget r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hstack]; simp
   have hc := InteractionInventory.stack_supported decks g h spell mem
-  have inv := SpellResolutionInventory.preserves decks g h rest spell ordinary hstack program hab domain
-  rw [SpellProgram.dispatch _ spell program ordinary hc hab] at inv ⊢
+  have inv := SpellResolutionInventory.preserves decks g h rest spell ordinary hstack program hab nonalloc physical domain
+  rw [SpellProgram.dispatch_expanded _ spell program ordinary hc hab] at inv ⊢
   apply WP.spec_mono (WP.spec_and inv
     (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post))
   rintro r ⟨conserved,after,failed,pruned,he,hp,hr⟩
-  have frame := resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he hp hr
+  have frame := resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he nonalloc hp hr
   have old0 := InteractionInventory.seat_total decks g h .One
   have old1 := InteractionInventory.seat_total decks g h .Two
   have new0 := InteractionInventory.seat_total decks r conserved .One

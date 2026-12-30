@@ -37,8 +37,13 @@ theorem ready (g : Game) (spell : StackSpell) (h : SpellDomain.Boundary g spell)
     omega
   · intro p hp
     have base := SpellRegistry.base_toughness p.card (h.cards i p hp)
+    have printed : (PermanentToughness.printed p).val ≤ 7 := by
+      cases token : p.token <;> simp [PermanentToughness.printed,token] <;> exact base
+    have counters := h.counters i p hp
     have stats := h.temporary i p hp
     simp only [SpellTemporaryBounds.Stats] at stats
+    refine ⟨by omega,by omega,by omega,?_⟩
+    simp only [PermanentToughness.effective]
     omega
   · exact fun p hp => ActivatedDamageBound.margin g room amount (by omega) i p hp
 
@@ -53,11 +58,11 @@ theorem ready (g : Game) (spell : StackSpell) (h : SpellDomain.Boundary g spell)
       pruned.active = g.active ∧ pruned.stack = rest ∧ pruned.mana = g.mana ∧
       pruned.priority = (InteractionStack.popped g rest).priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ∧
       ∃ after, InteractionEffects.Effects (InteractionStack.popped g rest) spell.targets first second after ∧
         InteractionResolutionState.Post after spell pruned ⦄ := by
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary
+  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary domain.structural.legacy
   have boundary := ActivatedOrdinaryBoundary.popped decks g domain rest spell stack ordinary combat blockers
   have room := (ActivatedBoardFrames.components g domain.bounds).2.1
   apply InteractionDamageComplete.resolves_detailed (InteractionStack.popped g rest) spell first second ordinary

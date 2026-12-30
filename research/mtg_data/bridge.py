@@ -17,6 +17,7 @@ PATTERNS = ("crates/engine/src/*.rs", "crates/engine/src/*.tsv", "crates/kernel/
             "proofs/generated/*.llbc")
 FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "data/cards.json",
          "proofs/tool-pins.env", "proofs/lean-toolchain", "proofs/lakefile.toml",
+         "proofs/required-theorems.txt", "proofs/required-supporting-lemmas.txt",
          "data/registry-source.json", "data/registry-reviewed.json", "scripts/compile-registry",
          "scripts/build_lean.py", "scripts/check-engine", "scripts/check-refinement", "scripts/check-coverage",
          "scripts/coverage_lib.py", "scripts/extract-engine", "scripts/extract-kernel",

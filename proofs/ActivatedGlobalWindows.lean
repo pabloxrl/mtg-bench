@@ -15,10 +15,10 @@ theorem combine (decks : Fin 2 → cards.Deck) (g : Game)
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Inv decks r.2 ⦄ := by
   have core := h.state.live.combat.turn.state.core
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live hasPriority)
-  have closedResult := InteractionPass.advances g actions Closed live actual
+    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live hasPriority)
+  have closedResult := InteractionPass.advances_actor_stable g actions Closed live actual
     (by simpa only [order] using member) (core.structural.protocol.owner hasPriority) passed
-    (by simp [alloc.vec.Vec.length,empty]) closed
+    (by simp [alloc.vec.Vec.length,empty]) closed (fun _ _ result => result)
   apply WP.spec_mono (WP.spec_and state (WP.spec_and flow closedResult))
   exact fun r result => ⟨result.1.1,fun _ => ActivatedGlobalDeclarations.restored decks r.2 result.1.2 result.2.1.2 result.2.2.2⟩
 

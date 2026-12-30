@@ -73,7 +73,7 @@ noncomputable def choices (pool : interaction.ManaPool) (card : cards.Card)
       change payments.val.length ≤ 64 at hsmall
       omega
     · simpa only [choices, hab, cardChoices, order] using hresult
-  | Vanilla | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+  | Vanilla | PreventDamage _ _ | Triggered _ | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
     unfold add_paid_casts
     step with WP.spec_and (payments_exact pool (Mana.facts card).cost hg)
       (InteractionPaymentOrder.payments_exact_order pool (Mana.facts card).cost hg)

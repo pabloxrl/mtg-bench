@@ -369,7 +369,7 @@ impl crate::Game {
         let mut i = 0;
         while i < board.len() {
             let source = &board[i];
-            if let crate::registry::Ability::Activated(ability) = source.card.facts().ability {
+            if let crate::registry::Ability::Activated(ability) = source.intrinsic_ability() {
                 if ability.timing == Timing::Priority || sorcery {
                     let payments = crate::interaction::payments(pool, ability.cost.mana);
                     let mut j = 0;
@@ -411,7 +411,7 @@ impl crate::Game {
     }
 }
 
-fn target_selections(
+pub(crate) fn target_selections(
     choices: crate::spells::TargetChoices,
     targets: &[crate::Target],
 ) -> Vec<crate::Targets> {
@@ -448,7 +448,7 @@ impl crate::Permanent {
     #[allow(clippy::question_mark)] // Keep Option Try opaque helpers out of extraction.
     pub(crate) fn basic_mana_payment(&self, pool: ManaPool) -> Option<Paid> {
         if !matches!(
-            self.card.facts().ability,
+            self.intrinsic_ability(),
             crate::registry::Ability::BasicMana(_)
         ) {
             return None;

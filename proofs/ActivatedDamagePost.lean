@@ -11,7 +11,7 @@ theorem seated_board (g : Game) (spell : StackSpell) (grave : alloc.vec.Vec card
 
 theorem bounds (g pruned : Game) (spell : StackSpell) (post : SpellPost.Post g spell pruned)
     (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
-    (temporary : SpellTemporaryBounds.Bounded 320 g) (lands : ActivatedDamageBound.LandsZero g) :
+    (temporary : SpellTemporaryBounds.Bounded 320 g) (lands : ActivatedDamageBound.LandsZero g) (counters : SpellCounterBound.Bounded 0 g) :
     ActivatedBoardFrames.Bounded pruned := by
   have temp := SpellTemporaryBounds.post 320 g pruned spell post temporary
   obtain ⟨grave,s0,s1,hgrave,h0,h1,frame,combat⟩ := post
@@ -26,7 +26,10 @@ theorem bounds (g pruned : Game) (spell : StackSpell) (post : SpellPost.Post g s
   have addedLands : ActivatedDamageBound.LandsZero added := by
     intro i
     simpa only [added,seated_board] using lands i
-  have damage := ActivatedDamageBound.post added pruned ability addedCards addedTemp addedLands
+  have addedCounters : SpellCounterBound.Bounded 0 added := by
+    intro i
+    simpa only [added,seated_board] using counters i
+  have damage := ActivatedDamageBound.post added pruned ability addedCards addedTemp addedLands addedCounters
   have land := ActivatedDamageBound.post_lands added pruned ability addedLands
   exact fun i p hp => ⟨temp i p hp,damage i p hp,land i p hp⟩
 

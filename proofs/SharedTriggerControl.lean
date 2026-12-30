@@ -1,0 +1,51 @@
+import SharedDeclarationControl
+import SharedTurnCore
+import SharedSpendingTriggers
+
+open Aeneas Aeneas.Std mtg_engine
+namespace SharedTriggerControl
+
+/-- APNAP placement retains combat-window credit even when the decision actor
+is not the ordinary priority holder. Membership supplies the captured index. -/
+@[step] theorem places (decks : Player → cards.Deck) (g : Game) (index : Usize)
+    (targets : Targets) (actions : alloc.vec.Vec Action) (before : SharedTurnCore.Core decks g)
+    (pending : TriggerOrder.owner g.triggers ≠ none) (live : g.outcome = none)
+    (menu : Game.legal_actions g = .ok actions) (legal : Action.PlaceTrigger index targets ∈ actions.val) :
+    Game.apply g g.actor (.PlaceTrigger index targets) ⦃ r =>
+      r.1 = .Ok () ∧ SharedDeclarationControl.Frame g r.2 ∧ ActivatedLifeFrames.Retained g r.2 ⦄ := by
+  have owner := SharedProtocol.actor g before.protocol pending
+  have offered := SharedTriggerMenu.legal decks g before.toState live owner
+  rw [menu,WP.spec_ok] at offered
+  rcases offered.2 _ legal with impossible | ⟨inside,controller⟩
+  · cases impossible
+  · apply WP.spec_mono (TriggerAnnounce.places g index targets actions live menu legal owner inside controller
+        (SharedPotential.capacity g before.spending before.events before.resources.2.1).2)
+    rintro r ⟨ok,batch,stack,active,remaining,pushed,state⟩
+    refine ⟨ok,?_,?_⟩
+    · rw [state]
+      exact ⟨rfl,rfl,fun _ => List.Sublist.refl _⟩
+    · rw [state]
+      exact ⟨rfl,fun _ => le_refl _⟩
+
+@[step] theorem removes (decks : Player → cards.Deck) (g : Game) (index : Usize)
+    (actions : alloc.vec.Vec Action) (before : SharedTurnCore.Core decks g)
+    (pending : TriggerOrder.owner g.triggers ≠ none) (live : g.outcome = none)
+    (menu : Game.legal_actions g = .ok actions) (legal : Action.RemoveUnplaceableTrigger index ∈ actions.val) :
+    Game.apply g g.actor (.RemoveUnplaceableTrigger index) ⦃ r =>
+      r.1 = .Ok () ∧ SharedDeclarationControl.Frame g r.2 ∧ ActivatedLifeFrames.Retained g r.2 ⦄ := by
+  have owner := SharedProtocol.actor g before.protocol pending
+  have offered := SharedTriggerMenu.legal decks g before.toState live owner
+  rw [menu,WP.spec_ok] at offered
+  rcases offered.2 _ legal with impossible | ⟨inside,controller⟩
+  · cases impossible
+  · apply WP.spec_mono (TriggerAnnounce.removes g index actions live menu legal owner inside controller)
+    rintro r ⟨ok,batch,active,remaining,state⟩
+    refine ⟨ok,?_,?_⟩
+    · rw [state]
+      exact ⟨rfl,rfl,fun _ => List.Sublist.refl _⟩
+    · rw [state]
+      exact ⟨rfl,fun _ => le_refl _⟩
+
+#print axioms places
+#print axioms removes
+end SharedTriggerControl

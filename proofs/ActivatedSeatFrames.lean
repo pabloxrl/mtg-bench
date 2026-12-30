@@ -14,6 +14,7 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
     (remaining : SpellAllocation.Retained g r)
     (nextId : r.next_id = g.next_id) (stack : r.stack = g.stack)
     (mana : r.mana = g.mana) (combat : r.combat = g.combat)
+    (triggers : r.triggers = g.triggers)
     (protocol : InteractionInvariant.Protocol r) : ActivatedGameDomain.Domain decks r := by
   have b0 := board 0
   have b1 := board 1
@@ -33,8 +34,8 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
     intro i
     simp only [board i]
     exact le_refl _
-  refine ⟨⟨⟨inventory,?_,?_,?_,protocol⟩,?_,
-    le_trans (ActivatedPotentialResolution.decreases g r remaining credit stack mana) domain.core.potential,?_⟩,?_,?_⟩
+  refine ⟨⟨⟨inventory,?_,?_,?_,protocol,by rw [triggers]; exact domain.core.structural.triggers_empty,domain.core.structural.legacy⟩,?_,
+    le_trans (ActivatedPotentialResolution.decreases g r remaining credit stack mana) domain.core.potential,?_,DeploymentPlain.boards_eq domain.core.plain board⟩,?_,?_⟩
   · exact ⟨by simpa only [ids,nextId] using domain.core.structural.identities.below,
       by simpa only [ids] using domain.core.structural.identities.unique⟩
   · simpa only [InteractionObjectBudget.Budget,InteractionObjectBudget.used,bb0,bb1,gg0,gg1,nextId] using domain.core.structural.allocation

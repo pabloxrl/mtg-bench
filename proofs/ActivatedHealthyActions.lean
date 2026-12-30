@@ -74,7 +74,7 @@ theorem land (g r : Game) (h : Valid g) (i : Usize)
   obtain ⟨_,_,card,chosen,isLand⟩ := SpellLandSelection.selected g i (by omega)
     (by simpa [SpellLegalMenu.menu,point] using member)
   have registered : card.val < 52 := by
-    apply ActivatedInventory.supported decks g domain.structural.inventory g.actor card
+    apply ActivatedInventory.supported_legacy decks g domain.structural.inventory domain.structural.legacy g.actor card
     simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
     apply Or.inl
     apply Or.inl

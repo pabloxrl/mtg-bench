@@ -1,5 +1,6 @@
 import InteractionCreatureTargets
 import InteractionDamageResolution
+import PermanentToughness
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -12,9 +13,7 @@ structure BoardReady (board : alloc.vec.Vec Permanent) (budget : Nat) : Prop whe
   ids : ∀ p ∈ board.val, p.id.val < 80
   unique : ∀ p ∈ board.val, ∀ q ∈ board.val, p.id = q.id → p = q
   toughness : ∀ p ∈ board.val,
-    (Mana.facts p.card).toughness.val ≤ 32767 ∧
-    -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-    ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767
+    PermanentToughness.Bounds p
   damage : ∀ p ∈ board.val, p.damage.val + budget ≤ 65535
 
 def Ready (g : Game) (budget : Nat) : Prop :=
@@ -32,22 +31,25 @@ theorem seat_budget (before after : Seat) (id : U8) (amount : U16) (remaining : 
     BoardReady after.board remaining := by
   obtain ⟨length, cards, ids, unique⟩ := seat_preserves before after id amount he hd.cards hd.ids hd.unique
   have toughness : ∀ p ∈ after.board.val,
-      (Mana.facts p.card).toughness.val ≤ 32767 ∧
-      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767 := by
+      PermanentToughness.Bounds p := by
     intro p hp
     obtain ⟨old, hold, heq⟩ := seat_origin before after id amount he p hp
     have hc := congrArg TwoDeck.Permanent.card heq
     have ht := congrArg TwoDeck.Permanent.temporaryToughness heq
-    simp only [marked, TwoDeck.permanent] at hc ht
+    have htoken := congrArg TwoDeck.Permanent.token heq
+    have hcounter := congrArg TwoDeck.Permanent.plusOneCounters heq
+    simp only [marked, TwoDeck.permanent] at hc ht htoken hcounter
     have hcard : old.card = p.card := UScalar.eq_of_val_eq hc
-    simpa [hcard, ht] using hd.toughness old hold
+    have bounds := hd.toughness old hold
+    rcases bounds with ⟨base, counters, temporary, total⟩
+    constructor <;> simp_all [PermanentToughness.printed, PermanentToughness.effective]
   refine ⟨by rw [length]; exact hd.bound, cards, ids, unique, toughness, ?_⟩
   intro p hp
   obtain ⟨old, hold, heq⟩ := seat_origin before after id amount he p hp
   have damage := congrArg TwoDeck.Permanent.damage heq
   simp only [marked, TwoDeck.permanent] at damage
   have bound := hd.damage old hold
+  have reduced := InteractionCreatureDamage.dealt_bound old amount
   split at damage <;> omega
 
 /-- Target damage preserves the conditions needed for the next instruction. -/

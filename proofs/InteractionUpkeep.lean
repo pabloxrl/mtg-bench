@@ -37,7 +37,11 @@ def Effect (g r : Game) : Prop :=
   obtain ⟨actions,menu,members⟩ := InterfaceClone.returns (InterfaceMenu.total h)
   apply InteractionPass.advances g actions (Effect g) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_
+    (by
+      rintro r ⟨pool,zero,effect⟩
+      rcases effect with ⟨_,rfl⟩ | ⟨lib,hand,c,_,_,rfl⟩
+      all_goals exact h.triggers_empty)
   intro pool zero
   simp only [Game.advance_priority_window,point,later,↓reduceIte]
   step with TurnDraw.draws {g with
@@ -82,7 +86,7 @@ theorem preserves {decks g r} (h : TurnPreserve.Inv decks g)
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .upkeep := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
   rcases effect with ⟨library,rfl⟩ | ⟨lib,hand,c,library,cards,rfl⟩
-  · refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  · refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
       SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
     · rw [abstract_failed]
       apply InteractionUpkeepState.failed_valid hv hp hl
@@ -94,7 +98,11 @@ theorem preserves {decks g r} (h : TurnPreserve.Inv decks g)
   · have library' : lib.val.map UScalar.val ++ [c.val] =
         ((TwoDeck.abstract (base g pool)).seats (TwoDeck.abstract (base g pool)).active).library := by
       simpa [TwoDeck.abstract,TwoDeck.seat,base,activeSeat] using congrArg (List.map UScalar.val) library
-    refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
+    have plain : DeploymentPlain.Plain (drawn g pool lib hand) := by
+      constructor <;> intro i <;> fin_cases i <;> cases a : g.active <;>
+        simp [drawn,base,activeSeat,actorIndex,TwoDeck.atPlayer,TwoDeck.player,a,Array.set_val_eq]
+      all_goals first | exact h.plain.1 0 | exact h.plain.1 1 | exact fun p hp => Nat.eq_zero_of_le_zero (h.plain.2 0 p hp) | exact fun p hp => Nat.eq_zero_of_le_zero (h.plain.2 1 p hp)
+    refine ⟨⟨?_,?_,?_,?_,h.triggers_empty,plain,h.legacy⟩,?_,?_⟩
     · rw [abstract_drawn g pool lib hand c cards]
       exact InteractionUpkeepState.drawn_valid hv hp (by simp [TwoDeck.abstract,base,empty]) hl _ _ library'
     · rw [abstract_drawn g pool lib hand c cards]
@@ -139,7 +147,7 @@ def entered (g : Game) (pool : interaction.ManaPool) : Game :=
   apply InteractionPass.advances g actions (fun r => TurnPreserve.Inv decks r ∧
     ∃ pool, InteractionMana.amounts pool = List.replicate 6 0 ∧ r = entered g pool) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.1.triggers_empty)
   intro pool zero
   have result : Game.advance_priority_window {g with
       actor := g.active, mana := Array.repeat 2#usize pool, priority := {g.priority with holder := g.priority.active,passed := false}} =
@@ -156,7 +164,7 @@ def entered (g : Game) (pool : interaction.ManaPool) : Game :=
       (TwoDeck.abstract (base g pool)).turn = 1) ∨ (TwoDeck.abstract (base g pool)).priorityPoint = some .draw := by
     rcases point with ⟨point,turn⟩ | point <;>
       simp [TwoDeck.abstract,base,TwoDeck.priorityPoint, *]
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
       SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionUpkeepState.entered_valid h.valid hp hl

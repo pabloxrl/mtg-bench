@@ -21,6 +21,8 @@ structure Permanent where
   temporaryPower : Int := 0
   temporaryToughness : Int := 0
   temporaryGrants : mtg_engine.keywords.Keywords := ⟨false, false, false, false, false, false, false, false, false⟩
+  plusOneCounters : Nat := 0
+  token : Option mtg_engine.tokens.Definition := none
 structure Seat where
   life : Nat
   hand : List Nat
@@ -102,6 +104,9 @@ def deck (white : mtg_engine.cards.Deck) : List Nat :=
   | .StackFixture => List.replicate 16 19 ++ [20,21,25,34,35,36].flatMap (List.replicate 4)
   | .SpellFixture => [0,0,0,0,0,0,7,7,7,7,7,7,37,37,37,37,37,37,19,19,19,19,19,19,1,1,8,8,34,34,35,35,38,39,40,41,42,43,44,45]
   | .ActivatedFixture => ([0,37,19].flatMap (List.replicate 8)) ++ ([46,47].flatMap (List.replicate 4)) ++ ([48,49,50,51].flatMap (List.replicate 2))
+  | .TriggeredFixture => List.replicate 20 0 ++ [1,52,53,54,55].flatMap (List.replicate 4)
+
+  | .EffectsFixture => List.replicate 12 7 ++ List.replicate 12 19 ++ [56,57,58,59].flatMap (List.replicate 4)
 
 def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
   | .White | .FlyingFixture | .StrikeFixture => .White
@@ -110,14 +115,14 @@ def deckColor : mtg_engine.cards.Deck → mtg_engine.cards.Color
 
 def allCards (s : Seat) := s.hand ++ s.library ++ s.graveyard ++ s.board.map (·.card)
 def land (c : Nat) : Prop := c = 0 ∨ c = 7 ∨ c = 19 ∨ c = 37
-def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1,3,3,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2] : List Nat)[c]!
-def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1,3,5,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1] : List Nat)[c]!
+def power (c : Nat) : Nat := ([0,2,2,3,3,4,5,0,2,2,2,2,2,3,2,4,2,1,2,0,1,2,2,1,1,2,4,5,1,1,1,1,3,3,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,1,1,1,0,3,1,0,0] : List Nat)[c]!
+def toughness (c : Nat) : Nat := ([0,2,2,3,3,4,6,0,1,1,2,2,4,5,2,4,2,3,4,0,1,2,1,1,1,1,4,5,1,1,3,1,3,5,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,3,1,0,3,1,0,0] : List Nat)[c]!
 /-- Runtime characteristic layers: printed values plus selected temporary
     additions, clamped only when converted to combat's unsigned quantity. -/
-def combatPower (p : Permanent) : Nat := ((power p.card : Int) + p.temporaryPower).toNat
-def effectiveToughness (p : Permanent) : Int := (toughness p.card : Int) + p.temporaryToughness
+def combatPower (p : Permanent) : Nat := (((if p.token.isSome then 1 else power p.card) : Int) + p.temporaryPower + p.plusOneCounters).toNat
+def effectiveToughness (p : Permanent) : Int := ((if p.token.isSome then 1 else toughness p.card) : Int) + p.temporaryToughness + p.plusOneCounters
 
-def flying (id : Nat) : Bool := id == 15 || id == 16
+def flying (id : Nat) : Bool := id == 15 || id == 16 || id == 56
 def reach (id : Nat) : Bool := id == 17 || id == 18
 def vigilance (id : Nat) : Bool := id == 15 || id == 16
 def haste (id : Nat) : Bool := id == 20 || id == 21 || id == 27
@@ -128,7 +133,7 @@ def deathtouch (id : Nat) : Bool := id == 28 || id == 29 || id == 33
 def lifelink (id : Nat) : Bool := id == 30 || id == 31
 def dealsDamage (s : State) (p : Permanent) : Bool :=
   if s.firstDamageStep then decide (p.id ∈ s.earlyParticipants)
-  else !decide (p.id ∈ s.earlyParticipants) || (doubleStrike p.card || p.temporaryGrants.double_strike)
+  else !decide (p.id ∈ s.earlyParticipants) || ((p.token.isNone && doubleStrike p.card) || p.temporaryGrants.double_strike)
 
 def boardIds (s : State) := (s.seats .one).board.map (·.id) ++ (s.seats .two).board.map (·.id)
 
@@ -196,7 +201,7 @@ def loss : mtg_engine.Loss → Loss
   | .Life => .life | .EmptyLibrary => .emptyLibrary | .Concession => .concession
 def permanent (p : mtg_engine.Permanent) : Permanent :=
   ⟨p.id.val, p.card.val, p.tapped, p.sick, p.damage.val,
-    p.temporary.power.val, p.temporary.toughness.val, p.temporary.grants⟩
+    p.temporary.power.val, p.temporary.toughness.val, p.temporary.grants, p.plus_one_counters.val, p.token⟩
 def seat (s : mtg_engine.Seat) : Seat :=
   ⟨s.life.val, s.hand.val.map (·.val), s.library.val.map (·.val),
     s.graveyard.val.map (·.val), s.board.val.map permanent⟩

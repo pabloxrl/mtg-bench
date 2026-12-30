@@ -109,18 +109,18 @@ theorem paid_timing {hand pool timing targets count i payment}
   have priority := choice_priority (a := .CastPaid i payment) trivial menu member
   have core := (h live).state.live.combat.turn.state.core
   obtain ⟨actual,actual_eq,_,ordered⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
   have specified := ActivatedGlobalMenu.total decks g h
   rw [actual_eq,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
   have offered : ∀ a ∈ actual.val, SpellMenuMembership.Member g a := by
     intro a present
-    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a
+    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy a
       (by simpa only [ordered] using present)
   have choice := InteractionCastSelection.expanded_member_spell g (.CastPaid i payment) trivial (offered _ (same ▸ member))
   have supported : ∀ c ∈ (InteractionActivation.seat g).hand.val, c.val < 52 := by
     intro c member
-    apply ActivatedInventory.supported (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor
+    apply ActivatedInventory.supported_legacy (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy g.actor
     simp [ActivatedInventory.inventory,InteractionInventory.seatCards]
     exact Or.inl (by simpa only [DeploymentAPI.activation_seat] using member)
   have timing := current_sorcery (h live) (paid_timing supported choice)
@@ -134,13 +134,13 @@ theorem paid_timing {hand pool timing targets count i payment}
   have priority := choice_priority (a := .PlayLand i) trivial menu member
   have core := (h live).state.live.combat.turn.state.core
   obtain ⟨actual,actual_eq,_,ordered⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
   have specified := ActivatedGlobalMenu.total decks g h
   rw [actual_eq,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
   have offered : ∀ a ∈ actual.val, SpellMenuMembership.Member g a := by
     intro a present
-    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a
+    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy a
       (by simpa only [ordered] using present)
   have bound : (InteractionActivation.seat g).hand.length ≤ 40 := by
     have total := ActivatedInventory.seat_total (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor
@@ -161,13 +161,13 @@ theorem paid_timing {hand pool timing targets count i payment}
   have priority := choice_priority (a := .CastTargeted i payment targets) trivial menu member
   have core := (h live).state.live.combat.turn.state.core
   obtain ⟨actual,actual_eq,_,ordered⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
   have specified := ActivatedGlobalMenu.total decks g h
   rw [actual_eq,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
   have offered : ∀ a ∈ actual.val, SpellMenuMembership.Member g a := by
     intro a present
-    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a
+    exact ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy a
       (by simpa only [ordered] using present)
   have choice := InteractionCastSelection.expanded_member_spell g (.CastTargeted i payment targets) trivial (offered _ (same ▸ member))
   have eligible := (InteractionCastSelection.targeted _ _ _ _ _ i payment targets choice).2.1

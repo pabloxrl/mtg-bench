@@ -63,13 +63,14 @@ theorem seat_valid {white initial mid after damage dt}
     have hcb : raw.card.val < 52 := by rw [hcard]; exact horig.1
     have hsurvive : TwoDeck.land raw.card.val ∨
         (raw.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent raw) := by
-      have ht := (toughness_facts raw.card hcb).1
+      have ht := PermanentToughness.abstract raw (by omega : raw.card.val < 60)
       simp only [dead,ht,Bool.and_eq_false_iff,Bool.not_eq_false',Bool.or_eq_false_iff,
         decide_eq_false_iff_not,not_le] at hdead
       rcases hdead with land | survived
-      · left; simpa [TwoDeck.land,or_assoc] using land
+      · left
+        simp only [Bool.and_eq_true] at land
+        simpa [TwoDeck.land,or_assoc] using land.2
       · right
-        change (raw.damage.val : Int) < (TwoDeck.toughness raw.card.val : Int) + raw.temporary.toughness.val
         have less := survived.1
         omega
     refine ⟨hcb,?_,hsurvive⟩

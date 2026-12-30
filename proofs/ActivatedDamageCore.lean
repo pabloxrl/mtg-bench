@@ -15,7 +15,7 @@ theorem transition (decks : Player → cards.Deck) (g r : Game)
   | terminal resolved pending effect over =>
     have base := ActivatedCombatState.core decks g resolved domain effect
     have frame := AdvancedEffectFacts.frame effect
-    apply ActivatedCoreFrame.preserves decks resolved (finished resolved) base rfl rfl rfl rfl
+    apply ActivatedCoreFrame.preserves decks resolved (finished resolved) base rfl rfl rfl rfl rfl
     constructor
     · exact base.structural.protocol.active
     · intro _
@@ -27,6 +27,7 @@ theorem transition (decks : Player → cards.Deck) (g r : Game)
     have base := ActivatedCombatState.core decks g resolved domain effect
     rw [frame]
     apply ActivatedCoreFrame.preserves decks resolved _ base
+    · rfl
     · rfl
     · rfl
     · rfl

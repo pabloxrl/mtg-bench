@@ -9,14 +9,14 @@ set_option maxHeartbeats 1500000
 def stats (p : Permanent) : Int × Int := (p.temporary.power.val,p.temporary.toughness.val)
 def abstractStats (p : TwoDeck.Permanent) : Int × Int := (p.temporaryPower,p.temporaryToughness)
 
-theorem marked_stats {s r : Seat} {damage : Array U16 80#usize}
+theorem marked_stats {s r : Seat} {damage : Array U16 240#usize}
     (h : Marked s r damage) : r.board.val.map stats = s.board.val.map stats := by
   have mapped := congrArg (List.map abstractStats) h.board
   change r.board.val.map (fun p => (p.temporary.power.val,p.temporary.toughness.val)) =
     s.board.val.map (fun p => (p.temporary.power.val,p.temporary.toughness.val))
   simpa [List.map_map,Function.comp_def,abstractStats,TwoDeck.permanent,CombatMark.marked] using mapped
 
-theorem killed_stats {s r : Seat} {dt : Array Bool 80#usize}
+theorem killed_stats {s r : Seat} {dt : Array Bool 240#usize}
     (h : Killed s r dt) : (r.board.val.map stats).Sublist (s.board.val.map stats) := by
   rw [h.board]
   exact List.filter_sublist.map stats

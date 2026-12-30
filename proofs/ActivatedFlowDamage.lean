@@ -43,6 +43,17 @@ theorem allocated (g : Game) (valid : Valid g) (phase : g.phase = .Damage)
   apply WP.spec_mono (ActivatedAdvanceDamage.advance decks g domain live allocations phase point valid.snapshot)
   exact fun r h => transition g r valid phase h.1
 
+@[step] theorem advance_empty (decks : Player → cards.Deck) (g : Game)
+    (domain : ActivatedTightPriority.Domain decks g) (valid : Valid g) (live : g.outcome = none)
+    (allocations : ActivatedResolverDomain.Allocations g)
+    (phase : g.phase = .Damage) (point : g.priority_point = none) :
+    Game.advance_damage g ⦃ r => Valid r ∧ r.triggers.pending.val = [] ⦄ := by
+  apply WP.spec_mono (ActivatedAdvanceDamage.advance decks g domain live allocations phase point valid.snapshot)
+  intro r h
+  exact ⟨transition g r valid phase h.1,by
+    rw [TriggerLegacyCombat.transition h.1]
+    exact domain.live.combat.turn.state.core.structural.triggers_empty⟩
+
 @[step] theorem assigned (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedTightPriority.Domain decks g) (valid : Valid g) (live : g.outcome = none)
     (allocations : ActivatedResolverDomain.Allocations g)

@@ -16,7 +16,7 @@ args = parser.parse_args()
 
 registry = json.loads(Path('proofs/coverage.json').read_text())
 assert registry['upstream_identifiers'] == upstream_identifiers(), 'stale trusted-model inventory'
-assert registry['scope'] == 'twelve fixed forty-card constructors including internal StackFixture, SpellFixture and ActivatedFixture; all 144 ordered compositions; 52 approved definitions; supported combat keywords, explicit priority, LIFO mixed spell/ability stack, typed damage/draw/destruction/temporary-effect programs, reusable tap/mana costs and six-color mana payment'
+assert registry['scope'] == 'fourteen fixed forty-card constructors including internal StackFixture, SpellFixture, ActivatedFixture, TriggeredFixture and EffectsFixture; all 196 ordered compositions; 60 approved definitions; supported combat keywords, explicit priority, LIFO mixed spell/ability stack, typed damage/draw/destruction/temporary-effect/token/counter programs, reusable activated and captured self-trigger abilities, selected static/prevention effects and six-color mana payment'
 assert set(r['rule'] for r in registry['rules']) == set(rule_names()), 'rule inventory mismatch'
 assert len(registry['rules']) == len(rule_names()), 'duplicate rules'
 actual = {x['rust']: x['generated'] for x in inventory()}
@@ -38,6 +38,16 @@ assert {r['rule']: r['generated'] for r in registry['rules']} == required_rows, 
 required = {line.strip() for line in Path('proofs/required-theorems.txt').read_text().splitlines()
             if line.strip() and not line.startswith('#')}
 assert required <= proofs.keys(), f'missing required theorems: {required - proofs.keys()}'
+# Supporting lemmas have their own mandatory inventory and axiom audit. They
+# cannot stand in for a runtime refinement claim or discharge a required rule.
+supporting = {entry['theorem']: entry for entry in registry.get('supporting_lemmas', [])}
+assert len(supporting) == len(registry.get('supporting_lemmas', [])), 'duplicate supporting lemmas'
+assert not (supporting.keys() & proofs.keys()), 'ambiguous refinement/supporting classification'
+required_supporting = {line.strip() for line in Path('proofs/required-supporting-lemmas.txt').read_text().splitlines()
+                      if line.strip() and not line.startswith('#')}
+assert required_supporting <= supporting.keys(), f'missing required supporting lemmas: {required_supporting - supporting.keys()}'
+assert all(entry.get('scope') for entry in supporting.values()), 'missing supporting lemma boundary'
+
 for entry in registry['symbols'] + registry['rules']:
     assert entry['status'] in {'planned', 'extracted', 'specification-only', 'proved-refinement'}
     for name in entry['theorems']:
@@ -82,7 +92,7 @@ excluded.update(('crates/engine/src/registry.rs', name) for name in (
 # tested loader boundary. Execution, target checks, constructors and arithmetic
 # are extracted. These named cfg(test) helpers are not runtime entry points.
 excluded.update(('crates/engine/src/spells.rs', name) for name in (
-    'valid', 'uses', 'valid_instruction', 'same', 'filter_code', 'choices_code',
+    'valid', 'uses', 'valid_instruction', 'same', 'filter_code', 'choices_code', 'tokens', 'counters',
     'keyword_bits', 'instruction_same', 'damage', 'draw', 'destroy', 'modify',
     'validates_slots_quantities_and_creature_only_operations',
     'filters_and_bindings_do_not_confuse_player_and_creature_targets'))
@@ -96,8 +106,18 @@ excluded.update(('crates/engine/src/activated.rs', name) for name in (
     'parses_reusable_costs_and_distinguishes_mana_from_targeted_effects',
     'rejects_unsupported_forms_instead_of_defaulting',
     'basic_land_definitions_share_the_typed_mana_activation'))
+# The token name is presentation-only; typed identity, characteristics and
+# gameplay remain extracted. Trigger exclusions are cfg(test) fixtures only.
+excluded.add(('crates/engine/src/tokens.rs', 'name'))
+# Permanent::name selects the physical-card or token display label; no game
+# transition calls it. CLI presentation and the Spirit-name regression cover it.
+excluded.add(('crates/engine/src/lib.rs', 'name'))
+excluded.update(('crates/engine/src/triggers.rs', name) for name in (
+    'captured', 'simultaneous_triggers_allow_controller_order_with_apnap_placement',
+    'repeated_captured_events_are_not_coalesced'))
 for path in ['crates/engine/src/lib.rs', 'crates/engine/src/cards.rs', 'crates/engine/src/registry.rs',
-             'crates/engine/src/registry_data.rs', 'crates/engine/src/activated.rs', 'crates/engine/src/spells.rs', 'crates/engine/src/interaction.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
+             'crates/engine/src/registry_data.rs', 'crates/engine/src/triggers.rs', 'crates/engine/src/tokens.rs',
+             'crates/engine/src/effects.rs', 'crates/engine/src/activated.rs', 'crates/engine/src/spells.rs', 'crates/engine/src/interaction.rs', 'crates/engine/src/keywords.rs', 'crates/kernel/src/lib.rs']:
     for number, line in enumerate(Path(path).read_text().splitlines(), 1):
         match = re.match(r'\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s+(\w+)', line)
         if match and match[1] != 'exhaustive_small_domain':

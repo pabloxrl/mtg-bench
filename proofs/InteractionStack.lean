@@ -12,6 +12,7 @@ def popped (g : Game) (rest : alloc.vec.Vec StackSpell) : Game :=
     creature/damage resolver, then decision ownership returns to the active
     player. Every premise describes the input game or its existing spells. -/
 @[step] theorem resolves (g : Game) (actions : alloc.vec.Vec Action)
+    (empty : g.triggers.pending.val = [])
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
     (hp : g.priority.passed = true) (hs : 0 < g.stack.length)
@@ -31,19 +32,25 @@ def popped (g : Game) (rest : alloc.vec.Vec StackSpell) : Game :=
         r.2 = {resolved with actor := resolved.active} ⦄ := by
   let Q : Game → Prop := fun resolved => ∃ rest spell,
     rest.val ++ [spell] = g.stack.val ∧
-      InteractionResolver.ResultSpec (popped g rest) spell resolved
+      InteractionResolver.ResultSpec (popped g rest) spell resolved ∧ resolved.triggers.pending.val = []
   have resolver : ∀ rest spell, rest.val ++ [spell] = g.stack.val →
       Game.resolve_spell (popped g rest) spell ⦃ r => Q r ⦄ := by
     intro rest spell he
     have mem : spell ∈ g.stack.val := by rw [← he]; simp
-    step with InteractionResolver.resolves (popped g rest) spell (ordinary spell mem) (hc spell mem)
-      (hd spell mem) hg (hb spell.controller) hi hcs hblocks as ⟨r, hr⟩
-    exact ⟨rest, spell, he, hr⟩
-  have checked := InteractionPass.resolves g actions Q ho hmenu hm hh hp hs resolver
+    have normal := InteractionResolver.resolves (popped g rest) spell (ordinary spell mem) (hc spell mem)
+      (hd spell mem) hg (hb spell.controller) hi hcs hblocks
+    have frame := InteractionResolver.triggers_preserved (popped g rest) spell (ordinary spell mem) (hc spell mem)
+      (hd spell mem) hg (hb spell.controller) hi hcs hblocks
+    step with WP.spec_and normal frame as ⟨r,hr,hframe⟩
+    exact ⟨rest,spell,he,hr,by rw [hframe]; exact empty⟩
+  have stable : ∀ r, Q r → r.triggers.pending.val = [] := by
+    rintro r ⟨rest,spell,he,hr,ht⟩
+    exact ht
+  have checked := InteractionPass.resolves g actions Q ho hmenu hm hh hp hs resolver stable
   apply WP.spec_mono checked
   intro r h
   obtain ⟨hok, resolved, hq, hr⟩ := h
-  obtain ⟨rest, spell, he, hspec⟩ := hq
+  obtain ⟨rest, spell, he, hspec, ht⟩ := hq
   exact ⟨hok, resolved, rest, spell, he, hspec, hr⟩
 
 end InteractionStack

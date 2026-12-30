@@ -28,14 +28,16 @@ theorem domain_update {g : Game} (h : Domain g) (i : Usize) (c : Combat)
     obtain ⟨p,hp,hid,hcard,hs⟩ := ha
     have hb := (CombatPending.power_facts p.card hcard).2
     have temp := h.temporary_at g.active p hp
-    simp only [SpellTemporaryBounds.Stats,TwoDeck.combatPower,TwoDeck.permanent] at temp hs
+    have physical := h.physical g.active p hp
+    have counters := h.counters g.active p hp
+    simp only [SpellTemporaryBounds.Stats,TwoDeck.combatPower,TwoDeck.permanent,physical,counters,Option.isSome_none,Bool.false_eq_true,ite_false,Int.natCast_zero,Int.add_zero] at temp hs
     refine ⟨?_, by omega⟩
     simp only [alloc.vec.Vec.set_val_eq] at hd
     rcases List.mem_or_eq_of_mem_set hd with hd | rfl
     · exact (h.assignments d hd).1
     · simpa [hlen] using (h.assignments c hc).1
   refine ⟨⟨?_, h.board_bound, h.active_cards, h.power_budget, h.unique, hatt, hass⟩,
-    h.boards,h.graves,h.cards,h.temporary,h.ids,h.marked_bound,h.unique_boards,?_⟩
+    h.boards,h.graves,h.cards,h.physical,h.counters,h.temporary,h.ids,h.marked_bound,h.unique_boards,?_⟩
   · simpa [alloc.vec.Vec.length, alloc.vec.Vec.set_val_eq] using h.combat_bound
   · intro d hd
     simp only [alloc.vec.Vec.set_val_eq] at hd

@@ -6833,6 +6833,576 @@
           "outcome_differences": []
         }
       }
+    },
+    {
+      "scenario": "triggered_internal-effects_internal-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 447,
+      "coverage": [
+        "ability-source-independent",
+        "cleanup-damage",
+        "counter-survives-cleanup",
+        "created-Goblin",
+        "created-Soldier",
+        "created-Spirit",
+        "distributed-combat-damage",
+        "draw-1",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "flying-attack",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "multiple-blockers",
+        "plus-one-counter-added",
+        "simultaneous-creature-deaths",
+        "spell-announcement",
+        "summoning-eligibility",
+        "token-ceases-outside-battlefield",
+        "trigger-Dies",
+        "trigger-EntersBattlefield",
+        "trigger-source-disappeared",
+        "trigger-target-at-placement",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 389,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 447,
+            "action_prefix_sha256": "9efe3bf829917b410710b9c153adc6813229b7d89916c71daedef23083a4cccd",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 8,
+                "actual": 10
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 389,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 447,
+            "action_prefix_sha256": "9efe3bf829917b410710b9c153adc6813229b7d89916c71daedef23083a4cccd",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 8,
+                "actual": 10
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "effects_internal-effects_internal-seed-1-bot",
+      "kind": "complete-game",
+      "actions": 629,
+      "coverage": [
+        "ability-source-independent",
+        "created-Goblin",
+        "created-Soldier",
+        "created-Spirit",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "flying-attack",
+        "flying-blocks-flying",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "multiple-blockers",
+        "prevent-assigned-combat-damage",
+        "spell-announcement",
+        "summoning-eligibility",
+        "token-ceases-outside-battlefield",
+        "trigger-Dies",
+        "trigger-source-disappeared",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 550,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 629,
+            "action_prefix_sha256": "10899c1f94e134868097479e13f2624dfeaf98a7436de82ed5cacab572a17e00",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 550,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 629,
+            "action_prefix_sha256": "10899c1f94e134868097479e13f2624dfeaf98a7436de82ed5cacab572a17e00",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "effects_internal-effects_internal-seed-2-bot",
+      "kind": "complete-game",
+      "actions": 571,
+      "coverage": [
+        "ability-source-independent",
+        "apnap-trigger-placement",
+        "created-Goblin",
+        "created-Soldier",
+        "created-Spirit",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "flying-attack",
+        "flying-blocks-flying",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "multiple-blockers",
+        "simultaneous-creature-deaths",
+        "simultaneous-trigger-order",
+        "spell-announcement",
+        "summoning-eligibility",
+        "token-ceases-outside-battlefield",
+        "trigger-Dies",
+        "trigger-source-disappeared",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 485,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 571,
+            "action_prefix_sha256": "d77e35514b3a241003e851f4fde4956e5cd60ff1b26efd08a4a2e905d3202f1a",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 485,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 571,
+            "action_prefix_sha256": "d77e35514b3a241003e851f4fde4956e5cd60ff1b26efd08a4a2e905d3202f1a",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "triggered_internal-effects_internal-seed-1-shared-effects",
+      "kind": "complete-game",
+      "actions": 545,
+      "coverage": [
+        "ability-source-independent",
+        "cleanup-damage",
+        "counter-on-token",
+        "counter-survives-cleanup",
+        "created-Goblin",
+        "created-Soldier",
+        "created-Spirit",
+        "distributed-combat-damage",
+        "draw-1",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "flying-attack",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "multiple-blockers",
+        "plus-one-counter-added",
+        "simultaneous-creature-deaths",
+        "spell-announcement",
+        "stack-response",
+        "summoning-eligibility",
+        "targets-at-announcement",
+        "token-ceases-outside-battlefield",
+        "trigger-Dies",
+        "trigger-EntersBattlefield",
+        "trigger-source-disappeared",
+        "trigger-target-at-placement",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 483,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 545,
+            "action_prefix_sha256": "014a8a09fb3bc9fa1afd4075807f2c4eee2f4e56abaeff3fe53955f062d58246",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Forest",
+                "actual": "Ironshell Beetle"
+              },
+              {
+                "field": "$.players[0].board[7].damage",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[7].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c17",
+                "actual": "p0c16"
+              },
+              {
+                "field": "$.players[0].board[7].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 10,
+                "actual": 9
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 483,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 545,
+            "action_prefix_sha256": "014a8a09fb3bc9fa1afd4075807f2c4eee2f4e56abaeff3fe53955f062d58246",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              },
+              {
+                "field": "$.players[0].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[0].board[7].card",
+                "expected": "Forest",
+                "actual": "Ironshell Beetle"
+              },
+              {
+                "field": "$.players[0].board[7].damage",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "field": "$.players[0].board[7].effective",
+                "expected_present": false,
+                "actual_present": true
+              },
+              {
+                "field": "$.players[0].board[7].id",
+                "expected": "p0c17",
+                "actual": "p0c16"
+              },
+              {
+                "field": "$.players[0].board[7].summoning_sick",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "$.players[0].graveyard.length",
+                "expected": 10,
+                "actual": 9
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "triggered_internal-activated_internal-seed-1-activated-effects",
+      "kind": "complete-game",
+      "actions": 410,
+      "coverage": [
+        "activated-Llanowar Elves",
+        "cleanup-damage",
+        "counter-survives-cleanup",
+        "creature-mana-immediate",
+        "draw-1",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "plus-one-counter-added",
+        "simultaneous-creature-deaths",
+        "spell-announcement",
+        "summoning-eligibility",
+        "trigger-EntersBattlefield",
+        "trigger-target-at-placement",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "Life",
+          "sampled_checkpoints": 364,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 410,
+            "action_prefix_sha256": "07b715627da91f7a74428d79099638452afa771c254fd35215b370ee82225d3d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 3,
+                "actual": 2
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 0,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 364,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 410,
+            "action_prefix_sha256": "07b715627da91f7a74428d79099638452afa771c254fd35215b370ee82225d3d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 5
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              },
+              {
+                "field": "$.players[1].board.length",
+                "expected": 8,
+                "actual": 9
+              },
+              {
+                "field": "$.players[1].graveyard.length",
+                "expected": 3,
+                "actual": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "scenario": "triggered_internal-effects_internal-seed-121-shared-effects",
+      "kind": "complete-game",
+      "actions": 520,
+      "coverage": [
+        "ability-source-independent",
+        "cleanup-damage",
+        "counter-on-token",
+        "counter-survives-cleanup",
+        "created-Goblin",
+        "created-Soldier",
+        "created-Spirit",
+        "distributed-combat-damage",
+        "draw-1",
+        "explicit-colored-payment",
+        "explicit-mana-activation",
+        "flying-attack",
+        "lethal",
+        "lifo-resolution",
+        "mana-pool-expiration",
+        "multiple-blockers",
+        "plus-one-counter-added",
+        "same-controller-trigger-order",
+        "simultaneous-creature-deaths",
+        "simultaneous-trigger-order",
+        "spell-announcement",
+        "stack-response",
+        "summoning-eligibility",
+        "targets-at-announcement",
+        "token-ceases-outside-battlefield",
+        "trigger-Dies",
+        "trigger-EntersBattlefield",
+        "trigger-source-disappeared",
+        "trigger-target-at-placement",
+        "untap"
+      ],
+      "engines": {
+        "xmage": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "Life",
+          "sampled_checkpoints": 444,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 520,
+            "action_prefix_sha256": "8f1dde1511a8816fac730a53f2897dc9e3f5af982c18efff15b73c163e674c4d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 6
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        },
+        "forge": {
+          "status": "diverged",
+          "winner": 1,
+          "reason": "LifeReachedZero",
+          "sampled_checkpoints": 444,
+          "outcome_differences": [],
+          "first_divergence": {
+            "checkpoint": 520,
+            "action_prefix_sha256": "8f1dde1511a8816fac730a53f2897dc9e3f5af982c18efff15b73c163e674c4d",
+            "differences": [
+              {
+                "field": "$.combat.length",
+                "expected": 0,
+                "actual": 6
+              },
+              {
+                "field": "$.phase",
+                "expected": "Main2",
+                "actual": "AfterDamage"
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

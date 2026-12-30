@@ -218,11 +218,11 @@ theorem gain_bound (g : Game)
     (he : ∀ c ∈ g.combat.val, c.assigned.length = c.blockers.length ∧
       c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ potential g g.active c.attacker)
     (p : Player) :
-    (record ⟨List.replicate 80 0,List.replicate 80 false,List.replicate 2 0,0⟩
+    (record ⟨List.replicate 240 0,List.replicate 240 false,List.replicate 2 0,0⟩
       (allEvents g g.combat.length)).gain[index p]! ≤ 200 := by
   have hi : index p < 2 := by cases p <;> decide
   have hr := record_gain_bound
-    ⟨List.replicate 80 0,List.replicate 80 false,List.replicate 2 0,0⟩
+    ⟨List.replicate 240 0,List.replicate 240 false,List.replicate 2 0,0⟩
     (allEvents g g.combat.length) (index p) (by simpa using hi)
   have hz : (List.replicate 2 0 : List Nat)[index p]! = 0 := by cases p <;> rfl
   simp only [hz,Nat.zero_add] at hr
@@ -235,7 +235,15 @@ theorem gain_bound (g : Game)
     rw [full] at hs
     have capbound : powerSum g g.active (g.combat.val.map Combat.attacker) ≤ 200 := bound.trans cap
     omega
-  · have hpo : p = Foundation.other g.active := by cases hga : g.active <;> cases p <;> simp_all [Foundation.other]
+  · have hpo : p = Foundation.other g.active := by
+      have opposite : ∀ a b : Player, a ≠ b → a = Foundation.other b := by
+        intro a b different
+        cases a <;> cases b
+        · exact (different rfl).elim
+        · rfl
+        · rfl
+        · exact (different rfl).elim
+      exact opposite p g.active hp
     rw [hpo] at hr ⊢
     have hs := all_defender g g.combat.length (by rfl)
     have bound := SpellCombatLookupBudget.sum_bound (board g (Foundation.other g.active)).val _ effectivePower blockers

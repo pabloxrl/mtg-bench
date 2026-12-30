@@ -15,12 +15,59 @@ _OPERATIONS = {_NAMES_BY_ORACLE[r['oracle_id']]: r['operation']
 
 
 def coverage(scenario):
+    def name(identity):
+        if identity in scenario['cards']:
+            return scenario['cards'][identity]
+        return scenario['tokens'][identity]['definition']
+
+    def keywords(identity):
+        if identity in scenario['cards']:
+            return _CARD_KEYWORDS[name(identity)]
+        return {'Flying'} if name(identity) == 'Spirit' else set()
+
     seen = set()
     assigned_to = {}
     mulligans = [0, 0]
     states = scenario['checkpoints']
     for index, action in enumerate(scenario['actions']):
         before, after = states[index:index+2]
+        if scenario.get('version', 1) >= 4:
+            old_objects = {c['id']: c for board in before['boards'] for c in board}
+            new_objects = {c['id']: c for board in after['boards'] for c in board}
+            if action['kind'] == 'PlaceTrigger':
+                seen.add('trigger-' + action['event'])
+                if action.get('targets'):
+                    seen.add('trigger-target-at-placement')
+                if action['card'] not in old_objects:
+                    seen.add('trigger-source-disappeared')
+                if len(before['pending']) > 1:
+                    seen.add('simultaneous-trigger-order')
+                if sum(t['controller'] == action['player'] for t in before['pending']) > 1:
+                    seen.add('same-controller-trigger-order')
+                if len({t['controller'] for t in before['pending']}) > 1:
+                    seen.add('apnap-trigger-placement')
+            for identity in new_objects.keys() - old_objects.keys():
+                if new_objects[identity].get('token'):
+                    seen.add('created-' + new_objects[identity]['token'])
+            vanished = [identity for identity in old_objects.keys() - new_objects.keys()
+                        if old_objects[identity].get('token')]
+            if vanished:
+                if any(identity in zone['graveyard'] for identity in vanished for zone in after['zones']):
+                    raise ValueError('Token retained as physical grave card')
+                seen.add('token-ceases-outside-battlefield')
+            for identity in old_objects.keys() & new_objects.keys():
+                old, new = old_objects[identity], new_objects[identity]
+                if new['counters'] > old['counters']:
+                    seen.add('plus-one-counter-added')
+                    if new.get('token'):
+                        seen.add('counter-on-token')
+                if old['counters'] and new['counters'] == old['counters'] and before['turn'] < after['turn']:
+                    seen.add('counter-survives-cleanup')
+                if old['card'] == 'Dawn Elemental' and before['combat'] and after['priority_point'] in ('AfterDamage', 'AfterFirstDamage'):
+                    assigned = sum(group['assigned'][j] for group in before['combat']
+                                   for j, blocker in enumerate(group['blockers']) if blocker == identity)
+                    if assigned > 0 and new['damage'] == old['damage']:
+                        seen.add('prevent-assigned-combat-damage')
         if scenario.get('version', 1) >= 2:
             if action['kind'] == 'Activate':
                 operation = _OPERATIONS[scenario['cards'][action['card']]]
@@ -63,7 +110,7 @@ def coverage(scenario):
                 if resolved.get('ability'):
                     if not any(resolved['card'] in z['board'] for z in before['zones']):
                         seen.add('ability-source-independent')
-                    operation = operation.split('|')[-1]
+                    operation = operation.split(':', 2)[2] if resolved.get('trigger') else operation.split('|')[-1]
                 targets = resolved['targets']
                 live = {c['id'] for board in before['boards'] for c in board}
                 prior = {c['id']: c for board in before['boards'] for c in board}
@@ -110,19 +157,18 @@ def coverage(scenario):
                 if any(sum(pool) for pool in before['mana']) and not any(sum(pool) for pool in after['mana']):
                     seen.add('mana-pool-expiration')
         if action['kind'] == 'Attack' and action.get('expect') != 'rejected':
-            name = scenario['cards'][action['card']]
-            keywords = _CARD_KEYWORDS[name]
+            intrinsic = keywords(action['card'])
             old = next(c for c in before['boards'][action['player']] if c['id'] == action['card'])
             new = next(c for c in after['boards'][action['player']] if c['id'] == action['card'])
-            if 'Flying' in keywords:
+            if 'Flying' in intrinsic:
                 seen.add('flying-attack')
-            if 'Vigilance' in keywords and not new['tapped']:
+            if 'Vigilance' in intrinsic and not new['tapped']:
                 seen.add('vigilance-untapped-attack')
-            if 'Haste' in keywords and old['summoning_sick']:
+            if 'Haste' in intrinsic and old['summoning_sick']:
                 seen.add('haste-sick-attack')
         if action['kind'] == 'Block' and action.get('expect') != 'rejected':
-            attacker = _CARD_KEYWORDS[scenario['cards'][action['attacker']]]
-            blocker = _CARD_KEYWORDS[scenario['cards'][action['blocker']]]
+            attacker = keywords(action['attacker'])
+            blocker = keywords(action['blocker'])
             if 'Flying' in attacker and 'Reach' in blocker:
                 seen.add('reach-blocks-flying')
             if 'Flying' in attacker and 'Flying' in blocker:
@@ -135,7 +181,7 @@ def coverage(scenario):
             if len(targets) > 1:
                 seen.add('distributed-combat-damage')
         if action['kind'] in ('Assign', 'AssignPlayer'):
-            source = _CARD_KEYWORDS[scenario['cards'][action['attacker']]]
+            source = keywords(action['attacker'])
             if before.get('first_damage_step'):
                 if 'First strike' in source:
                     seen.add('first-strike-allocation')
@@ -160,7 +206,7 @@ def coverage(scenario):
             for group in before['combat']:
                 if (group['blocked'] and group['blockers'] and
                     not (set(group['blockers']) & after_ids) and group['attacker'] in after_ids and
-                    'Double strike' in _CARD_KEYWORDS[scenario['cards'][group['attacker']]]):
+                    'Double strike' in keywords(group['attacker'])):
                     seen.add('double-strike-after-last-blocker-removal')
         if before['phase'] in ('Block', 'Damage'):
             for player in (0, 1):
@@ -170,7 +216,7 @@ def coverage(scenario):
                         seen.add('lifelink-with-lethal-combat')
                 dead = set(after['zones'][player]['graveyard']) - set(before['zones'][player]['graveyard'])
                 for cid in dead:
-                    if 'Lifelink' in _CARD_KEYWORDS[scenario['cards'][cid]] and after['life'][player] > before['life'][player]:
+                    if 'Lifelink' in keywords(cid) and after['life'][player] > before['life'][player]:
                         seen.add('lifelink-on-dying-creature')
                     if scenario['cards'][cid] == 'Brawn' and before.get('first_damage_step'):
                         seen.add('graveyard-trample-grant-between-steps')

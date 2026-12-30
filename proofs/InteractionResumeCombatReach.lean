@@ -34,10 +34,10 @@ theorem resume {decks g} (h : DeploymentInvariant.Inv decks g)
       ∃ pool, InteractionMana.amounts pool = List.replicate 6 0 ∧
         AdvancedAdvance.Transition (closed {g with mana := Array.repeat 2#usize pool}) r)
     live menu (InteractionWaitInvariant.pass_member waited live waitingPriority actions.val members)
-    rfl rfl (by simp [waited,alloc.vec.Vec.length,empty])
+    rfl rfl (by simp [waited,alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.1.triggers_empty)
   intro pool zero
   have base : DeploymentInvariant.Inv decks {g with mana := Array.repeat 2#usize pool} :=
-    ⟨h.valid,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
+    ⟨h.valid,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩
   have actual := advance base phase point actor holder passed normal empty live
   have checked : Game.advance_damage (closed {g with mana := Array.repeat 2#usize pool})
       ⦃ r => DeploymentInvariant.Inv decks r ∧

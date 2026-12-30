@@ -46,7 +46,8 @@ theorem waiting (g : Game) (h : Protocol g) :
     Protocol {g with actor := InteractionPriority.other g.actor, priority := {g.priority with holder := InteractionPriority.other g.actor, passed := true}} := by
   exact ⟨h.active, fun _ => rfl⟩
 
-@[step] theorem pass_preserves (g : Game) (h : Protocol g) (actions : alloc.vec.Vec Action)
+@[step] theorem pass_preserves (g : Game) (h : Protocol g)
+    (empty : g.triggers.pending.val = []) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
     (hp : g.priority.passed = false) :
@@ -57,7 +58,8 @@ theorem waiting (g : Game) (h : Protocol g) :
 
 /-- Actual mana abilities preserve decision ownership and turn consistency;
     their source and menu conditions are still supplied by the legality layer. -/
-@[step] theorem mana_preserves (g : Game) (h : Protocol g) (point : HasPriority g)
+@[step] theorem mana_preserves (g : Game) (h : Protocol g)
+    (empty : g.triggers.pending.val = []) (point : HasPriority g)
     (id : U8) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.ActivateMana id ∈ actions.val)
@@ -78,7 +80,8 @@ theorem waiting (g : Game) (h : Protocol g) :
 
 /-- Actual targeted casts preserve protocol ownership after committing payment
     and targets to the stack. -/
-@[step] theorem targeted_cast_preserves (g : Game) (h : Protocol g) (point : HasPriority g)
+@[step] theorem targeted_cast_preserves (g : Game) (h : Protocol g)
+    (empty : g.triggers.pending.val = []) (point : HasPriority g)
     (hand : Usize) (payment next : interaction.ManaPool) (targets : Targets)
     (actions : alloc.vec.Vec Action) (ho : g.outcome = none)
     (hmenu : Game.legal_actions g = .ok actions)
@@ -99,7 +102,8 @@ theorem waiting (g : Game) (h : Protocol g) :
   rw [he]
   exact ⟨h.active, h.owner⟩
 
-@[step] theorem creature_cast_preserves (g : Game) (h : Protocol g) (point : HasPriority g)
+@[step] theorem creature_cast_preserves (g : Game) (h : Protocol g)
+    (empty : g.triggers.pending.val = []) (point : HasPriority g)
     (hand : Usize) (payment next : interaction.ManaPool)
     (actions : alloc.vec.Vec Action) (ho : g.outcome = none)
     (hmenu : Game.legal_actions g = .ok actions)
@@ -140,6 +144,7 @@ theorem resolver_control (g r : Game) (spell : StackSpell)
 /-- The actual resolving-pass transition restores the active player's priority
     and preserves the initialized protocol, including terminal life results. -/
 @[step] theorem resolving_pass_preserves (g : Game) (h : Protocol g)
+    (empty : g.triggers.pending.val = [])
     (point : HasPriority g) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hp : g.priority.passed = true)
@@ -154,7 +159,7 @@ theorem resolver_control (g r : Game) (spell : StackSpell)
     (hi : g.next_id.val < 255) (hcs : g.combat.length ≤ 40)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Protocol r.2 ⦄ := by
-  have checked := InteractionStack.resolves g actions ho hmenu hm (h.owner point)
+  have checked := InteractionStack.resolves g actions empty ho hmenu hm (h.owner point)
     hp hs ordinary hc hd hg hb hi hcs hblocks
   apply WP.spec_mono checked
   intro r hr

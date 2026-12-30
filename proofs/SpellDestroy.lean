@@ -1,42 +1,63 @@
 import Mana
 import SpellCharacteristics
-import InteractionEffects
+import TriggerCatalog
+import TokenDestruction
 
 open Aeneas Aeneas.Std mtg_engine
 namespace SpellDestroy
+
+private theorem exact_result {α : Type} (m : Result α) (P : α → Prop)
+    (h : m ⦃ r => P r ⦄) : ∃ value, m = .ok value ∧ P value := by
+  cases m using Result.cases <;> simp_all
+
+
+def owner (seat : Usize) : Player := if seat = 0#usize then .One else .Two
+
+private theorem owner_refines (seat : Usize) :
+    (if seat = 0#usize then (Result.ok Player.One) else Result.ok Player.Two) =
+      .ok (owner seat) := by
+  unfold owner
+  split_ifs <;> rfl
+
 
 def seatAt (g : Game) (seat : Usize) (hi : seat.val < 2) : Seat :=
   g.seats.val[seat.val]'(by rw [Array.property]; exact hi)
 
 /-- Destruction selects object identity, independently of marked damage and toughness. -/
 def removed (id : U8) (board : List Permanent) : List cards.Card :=
-  (board.filter (fun p => p.id == id)).map Permanent.card
+  (board.filter (fun p => p.id == id && p.token.isNone)).map Permanent.card
 
 def retained (id : U8) (board : List Permanent) : List Permanent :=
   board.filter (fun p => !(p.id == id))
 
 theorem partition (id : U8) (board : List Permanent) :
-    (removed id board ++ (retained id board).map Permanent.card).Perm (board.map Permanent.card) := by
+    (removed id board ++ ((retained id board).filter (fun p => p.token.isNone)).map Permanent.card).Perm
+      ((board.filter (fun p => p.token.isNone)).map Permanent.card) := by
   induction board with
   | nil => simp [removed, retained]
   | cons p ps ih =>
-    cases he : p.id == id
-    · simp only [removed, retained, List.filter_cons, he, Bool.not_false,
-        Bool.false_eq_true, ↓reduceIte, List.map_cons]
-      apply List.Perm.trans List.perm_append_comm
+    cases ht : p.token <;> cases he : p.id == id
+    all_goals simp only [removed, retained, List.filter_cons, he, ht, Option.isNone_none,
+      Option.isNone_some, Bool.false_and, Bool.true_and, Bool.not_false, Bool.not_true,
+      Bool.false_eq_true, ↓reduceIte, List.map_cons]
+    · apply List.Perm.trans List.perm_append_comm
       simpa [removed, retained] using (List.perm_append_comm.trans ih).cons p.card
-    · simpa [removed, retained, he] using ih.cons p.card
+    · exact ih.cons p.card
+    · exact ih
+    · exact ih
 
 /-- The selected object goes to graveyard, with its immutable card identity;
     it is not appended to the survivor buffer. -/
-@[step] theorem matching_step (g : Game) (id : U8) (seat n : Usize)
+@[step] theorem physical_matching_step (g : Game) (id : U8) (seat n : Usize)
     (survivors : alloc.vec.Vec Permanent)
     (hi : seat.val < 2)
     (hn : n.val < ((seatAt g seat hi)).board.length)
     (hb : ((seatAt g seat hi)).board.length ≤ 40)
     (hg : ((seatAt g seat hi)).graveyard.length < 80)
-    (hit : (((seatAt g seat hi)).board.val[n.val]'hn).id = id) :
-    spells.Game.destroy_target_loop0_loop0.body id seat g survivors n ⦃ r =>
+    (hit : (((seatAt g seat hi)).board.val[n.val]'hn).id = id)
+    (hc : ∀ p ∈ (seatAt g seat hi).board.val, p.card.val < 52)
+    (physical : ((seatAt g seat hi).board.val[n.val]).token = none) :
+    spells.Game.destroy_target_loop0_loop0.body id seat (owner seat) g survivors n ⦃ r =>
       ∃ (grave : alloc.vec.Vec cards.Card) (next : Usize),
         grave.val = ((seatAt g seat hi)).graveyard.val ++
           [(((seatAt g seat hi)).board.val[n.val]'hn).card] ∧
@@ -52,8 +73,11 @@ theorem partition (id : U8) (board : List Permanent) :
   step as ⟨p,hp⟩
   have hep : p = ((seatAt g seat hi)).board.val[n.val]'hn := by simpa [seatAt] using hp
   rw [Mana.clone_permanent]
-  simp only [seatAt] at hep hit
-  simp only [bind_ok, hep, hit, ↓reduceIte]
+  have hcard := hc ((seatAt g seat hi).board.val[n.val]'hn) (List.getElem_mem _)
+  simp only [seatAt] at hep hit hcard physical
+  simp only [bind_ok, hep, hit, physical, Option.isNone_none, ↓reduceIte]
+  rw [TriggerCatalog.capture_unchanged _ _ _ _ _ hcard]
+  simp only [bind_ok]
   step as ⟨s,back,hs,hback⟩
   have he : s = (seatAt g seat hi) := by simpa [seatAt] using hs
   subst s
@@ -61,13 +85,41 @@ theorem partition (id : U8) (board : List Permanent) :
   step as ⟨next,hnext⟩
   exact ⟨grave,next,hgrave,hnext,by simp only [hback, seatAt]⟩
 
+/-- Physical objects enter the graveyard; tokens disappear without copying their origin. -/
+@[step] theorem matching_step (g : Game) (id : U8) (seat n : Usize)
+    (survivors : alloc.vec.Vec Permanent) (hi : seat.val < 2)
+    (hn : n.val < (seatAt g seat hi).board.length)
+    (hb : (seatAt g seat hi).board.length ≤ 40)
+    (hg : (seatAt g seat hi).graveyard.length < 80)
+    (hit : ((seatAt g seat hi).board.val[n.val]).id = id)
+    (hc : ∀ p ∈ (seatAt g seat hi).board.val, p.card.val < 52) :
+    spells.Game.destroy_target_loop0_loop0.body id seat (owner seat) g survivors n ⦃ r =>
+      ∃ (grave : alloc.vec.Vec cards.Card) (next : Usize),
+        grave.val = (seatAt g seat hi).graveyard.val ++
+          (if ((seatAt g seat hi).board.val[n.val]).token.isNone then
+            [((seatAt g seat hi).board.val[n.val]).card] else []) ∧
+        next.val = n.val + 1 ∧
+        r = .cont ({g with seats := g.seats.set seat {seatAt g seat hi with graveyard := grave}}, survivors, next) ⦄ := by
+  cases ht : ((seatAt g seat hi).board.val[n.val]).token with
+  | none =>
+    simpa only [ht, Option.isNone_none, ↓reduceIte] using
+      physical_matching_step g id seat n survivors hi hn hb hg hit hc ht
+  | some definition =>
+    apply WP.spec_mono (TokenDestruction.matching_step g id seat n (owner seat) survivors hi hn hit
+      (by change ((seatAt g seat hi).board.val[n.val]).token.isSome = true; simp [ht]))
+    rintro r ⟨next,hnext,rfl⟩
+    refine ⟨(seatAt g seat hi).graveyard,next,by simp [ht],hnext,?_⟩
+    have restore : g.seats.set seat (seatAt g seat hi) = g.seats := by
+      exact Array.set_getElem_eq g.seats seat (by simpa [Array.length] using hi)
+    simp [restore]
+
 /-- Unselected objects retain all dynamic state and survivor order. -/
 @[step] theorem other_step (g : Game) (id : U8) (seat n : Usize)
     (survivors : alloc.vec.Vec Permanent) (hi : seat.val < 2)
     (hn : n.val < (seatAt g seat hi).board.length)
     (hb : (seatAt g seat hi).board.length ≤ 40) (hsurv : survivors.length < 80)
     (miss : ((seatAt g seat hi).board.val[n.val]'hn).id ≠ id) :
-    spells.Game.destroy_target_loop0_loop0.body id seat g survivors n ⦃ r =>
+    spells.Game.destroy_target_loop0_loop0.body id seat (owner seat) g survivors n ⦃ r =>
       ∃ (kept : alloc.vec.Vec Permanent) (next : Usize),
         kept.val = survivors.val ++ [(seatAt g seat hi).board.val[n.val]'hn] ∧
         next.val = n.val + 1 ∧ r = .cont (g, kept, next) ⦄ := by
@@ -89,7 +141,7 @@ theorem partition (id : U8) (board : List Permanent) :
 
 def packed (g : Game) (survivors : alloc.vec.Vec Permanent) :=
   (g.seats, g.active, g.actor, g.turn, g.phase, g.rng, g.next_id,
-    g.land_played, g.priority_point, g.mana, g.stack, g.priority, g.combat,
+    g.land_played, g.priority_point, g.mana, g.stack, g.triggers, g.priority, g.combat,
     g.first_damage_step, g.early_participants, g.kept, g.declarations,
     g.mulligans, g.bottom, g.outcome, survivors)
 
@@ -98,7 +150,7 @@ def packed (g : Game) (survivors : alloc.vec.Vec Permanent) :=
 @[step] theorem finished (g : Game) (id : U8) (seat n : Usize)
     (survivors : alloc.vec.Vec Permanent) (hi : seat.val < 2)
     (hn : (seatAt g seat hi).board.length ≤ n.val) :
-    spells.Game.destroy_target_loop0_loop0.body id seat g survivors n ⦃ r =>
+    spells.Game.destroy_target_loop0_loop0.body id seat (owner seat) g survivors n ⦃ r =>
       r = .done (packed g survivors) ⦄ := by
   unfold spells.Game.destroy_target_loop0_loop0.body
   step as ⟨s,hs⟩
@@ -114,8 +166,8 @@ theorem retained_excludes (id : U8) (board : List Permanent) :
   simpa [retained] using (List.mem_filter.mp hp).2
 
 theorem removed_succ (id : U8) (board : List Permanent) (p : Permanent) :
-    removed id (board ++ [p]) = removed id board ++ (if p.id = id then [p.card] else []) := by
-  by_cases he : p.id = id <;> simp [removed, he]
+    removed id (board ++ [p]) = removed id board ++ (if p.id = id then (if p.token.isNone then [p.card] else []) else []) := by
+  by_cases he : p.id = id <;> cases ht : p.token <;> simp [removed, he, ht]
 
 theorem retained_succ (id : U8) (board : List Permanent) (p : Permanent) :
     retained id (board ++ [p]) = retained id board ++ (if p.id = id then [] else [p]) := by
@@ -156,8 +208,9 @@ def Scan (g current : Game) (id : U8) (seat : Usize) (hi : seat.val < 2)
 set_option maxRecDepth 4096 in
 @[step] theorem scan (g : Game) (id : U8) (seat : Usize) (hi : seat.val < 2)
     (hb : (seatAt g seat hi).board.length ≤ 40)
-    (hg : (seatAt g seat hi).graveyard.length ≤ 40) :
-    spells.Game.destroy_target_loop0_loop0 g id seat (alloc.vec.Vec.new Permanent) 0#usize ⦃ r =>
+    (hg : (seatAt g seat hi).graveyard.length ≤ 40)
+    (hc : ∀ p ∈ (seatAt g seat hi).board.val, p.card.val < 52) :
+    spells.Game.destroy_target_loop0_loop0 g id seat (owner seat) (alloc.vec.Vec.new Permanent) 0#usize ⦃ r =>
       ∃ (grave : alloc.vec.Vec cards.Card) (survivors : alloc.vec.Vec Permanent),
         grave.val = (seatAt g seat hi).graveyard.val ++ removed id (seatAt g seat hi).board.val ∧
         survivors.val = retained id (seatAt g seat hi).board.val ∧
@@ -185,7 +238,7 @@ set_option maxRecDepth 4096 in
       · apply WP.spec_mono (matching_step (withGrave g seat hi grave) id seat n survivors hi
           (by simpa using hlt) (by simpa using hb)
           (by simp only [seat_grave]; change grave.val.length < 80; rw [hgrave,List.length_append]; change (seatAt g seat hi).graveyard.val.length ≤ 40 at hg; omega)
-          (by simpa using hit))
+          (by simpa using hit) (by simpa using hc))
         rintro result ⟨nextGrave,next,hnextGrave,hnext,rfl⟩
         simp only
         refine ⟨⟨by omega, nextGrave, ?_, ?_, ?_⟩, by omega⟩
@@ -222,17 +275,18 @@ set_option maxRecDepth 4096 in
 /-- The outer step installs the checked survivor buffer after scanning one seat. -/
 @[step] theorem seat_step (g : Game) (id : U8) (seat : Usize) (hi : seat.val < 2)
     (hb : (seatAt g seat hi).board.length ≤ 40)
-    (hg : (seatAt g seat hi).graveyard.length ≤ 40) :
+    (hg : (seatAt g seat hi).graveyard.length ≤ 40)
+    (hc : ∀ p ∈ (seatAt g seat hi).board.val, p.card.val < 52) :
     spells.Game.destroy_target_loop0.body id g seat ⦃ r =>
       ∃ (grave : alloc.vec.Vec cards.Card) (survivors : alloc.vec.Vec Permanent) (next : Usize),
         grave.val = (seatAt g seat hi).graveyard.val ++ removed id (seatAt g seat hi).board.val ∧
         survivors.val = retained id (seatAt g seat hi).board.val ∧
         next.val = seat.val + 1 ∧
         r = .cont ({g with seats := g.seats.set seat {seatAt g seat hi with graveyard := grave, board := survivors}}, next) ⦄ := by
-  obtain ⟨result,hr,grave,survivors,hgrave,hsurv,hpacked⟩ := InteractionEffects.exact_result _ _ (scan g id seat hi hb hg)
+  obtain ⟨result,hr,grave,survivors,hgrave,hsurv,hpacked⟩ := exact_result _ _ (scan g id seat hi hb hg hc)
   unfold spells.Game.destroy_target_loop0.body
   have hlt : seat < 2#usize := by scalar_tac
-  simp only [hlt, ↓reduceIte]
+  simp only [hlt, ↓reduceIte, owner_refines, bind_ok]
   rw [hr,hpacked]
   simp only [packed,bind_ok]
   step
@@ -265,7 +319,8 @@ def SeatResult (before : Seat) (id : U8) (grave : alloc.vec.Vec cards.Card)
     game field outside their battlefield/graveyard zones. -/
 @[step] theorem destroy (g : Game) (id : U8)
     (hb : ∀ i : Fin 2, g.seats.val[i.val].board.length ≤ 40)
-    (hg : ∀ i : Fin 2, g.seats.val[i.val].graveyard.length ≤ 40) :
+    (hg : ∀ i : Fin 2, g.seats.val[i.val].graveyard.length ≤ 40)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
     spells.Game.destroy_target g id ⦃ r =>
       ∃ (grave0 grave1 : alloc.vec.Vec cards.Card) (board0 board1 : alloc.vec.Vec Permanent),
         SeatResult g.seats.val[0] id grave0 board0 ∧
@@ -273,7 +328,7 @@ def SeatResult (before : Seat) (id : U8) (grave : alloc.vec.Vec cards.Card)
         r = update (update g 0#usize (by decide) grave0 board0) 1#usize (by decide) grave1 board1 ⦄ := by
   unfold spells.Game.destroy_target spells.Game.destroy_target_loop0
   unfold loop
-  apply WP.spec_bind (seat_step g id 0#usize (by decide) (hb 0) (hg 0))
+  apply WP.spec_bind (seat_step g id 0#usize (by decide) (hb 0) (hg 0) (hc 0))
   rintro result ⟨grave0,board0,next0,hg0,hb0,hn0,rfl⟩
   have nextZero : next0 = 1#usize := by scalar_tac
   subst next0
@@ -283,7 +338,7 @@ def SeatResult (before : Seat) (id : U8) (grave : alloc.vec.Vec cards.Card)
     simp [first,update,seatAt,Array.set_val_eq,List.getElem_set]
   unfold loop
   apply WP.spec_bind (seat_step first id 1#usize (by decide)
-    (by rw [hseat]; exact hb 1) (by rw [hseat]; exact hg 1))
+    (by rw [hseat]; exact hb 1) (by rw [hseat]; exact hg 1) (by rw [hseat]; exact hc 1))
   rintro result ⟨grave1,board1,next1,hg1,hb1,hn1,rfl⟩
   have nextOne : next1 = 2#usize := by scalar_tac
   subst next1
@@ -306,14 +361,15 @@ def Destroyed (g : Game) (id : U8) (r : Game) : Prop :=
     (valid : (match slot with | .First => first | .Second => second) = true)
     (target : SpellCharacteristics.selectedTarget slot spell.targets = some (.Creature id))
     (hb : ∀ i : Fin 2, g.seats.val[i.val].board.length ≤ 40)
-    (hg : ∀ i : Fin 2, g.seats.val[i.val].graveyard.length ≤ 40) :
+    (hg : ∀ i : Fin 2, g.seats.val[i.val].graveyard.length ≤ 40)
+    (hc : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
     spells.Game.execute_instruction g spell (.Destroy slot) first second ⦃ r =>
       r.1 = false ∧ Destroyed g id r.2 ⦄ := by
   cases slot <;>
     simp only [spells.Game.execute_instruction,valid,bind_ok,↓reduceIte,
       SpellCharacteristics.target_slot_refines,target]
   all_goals
-    step with destroy g id hb hg as ⟨after,grave0,grave1,board0,board1,h0,h1,he⟩
+    step with destroy g id hb hg hc as ⟨after,grave0,grave1,board0,board1,h0,h1,he⟩
     exact ⟨grave0,grave1,board0,board1,h0,h1,he⟩
 
 @[simp] theorem illegal_instruction (g : Game) (spell : StackSpell)
@@ -330,7 +386,7 @@ def Destroyed (g : Game) (id : U8) (r : Game) : Prop :=
     simp [spells.Game.execute_instruction,SpellCharacteristics.target_slot_refines,target]
 
 def seatInventory (s : Seat) : List cards.Card :=
-  s.hand.val ++ s.library.val ++ s.graveyard.val ++ s.board.val.map Permanent.card
+  s.hand.val ++ s.library.val ++ s.graveyard.val ++ (s.board.val.filter (fun p => p.token.isNone)).map Permanent.card
 
 theorem seat_inventory (s : Seat) (id : U8) (grave : alloc.vec.Vec cards.Card)
     (board : alloc.vec.Vec Permanent) (h : SeatResult s id grave board) :

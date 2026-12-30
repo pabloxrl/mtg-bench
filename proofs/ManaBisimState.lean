@@ -31,6 +31,7 @@ theorem symm {g h} (e : Same g h) : Same h g := by
   · exact e.priority.symm
   · exact e.mana.symm
   · exact e.stack.symm
+  · exact e.triggers.symm
 
 theorem seat_eq {s t : Seat} (hl : s.life = t.life) (hh : s.hand = t.hand)
     (hlib : s.library = t.library) (hg : s.graveyard = t.graveyard) (hb : s.board = t.board) : s = t := by
@@ -55,7 +56,7 @@ theorem game_eq {g h} (e : Same g h)
       · exact hs .Two
   cases g; cases h
   simp only [Game.mk.injEq]
-  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.priority_point,e.mana,e.stack,e.priority,e.combat,e.first_step,e.early,
+  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.priority_point,e.mana,e.stack,e.triggers,e.priority,e.combat,e.first_step,e.early,
     e.kept,e.declarations,e.mulligans,e.bottom,e.outcome⟩
 
 theorem opening_eq {decks g h} (e : Same g h) (hg : InterfaceSafety.Domain decks g)

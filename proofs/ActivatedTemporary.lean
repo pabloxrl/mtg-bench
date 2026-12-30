@@ -10,9 +10,9 @@ theorem post (limit : Int) (g pruned : Game)
   have b0 := bound 0
   have b1 := bound 1
   simp at b0 b1
-  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[0].board.val
-  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[1].board.val
   rw [← h0.2.2.2.2] at kept0
   rw [← h1.2.2.2.2] at kept1

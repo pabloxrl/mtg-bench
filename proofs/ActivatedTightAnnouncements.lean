@@ -11,15 +11,15 @@ open ActivatedTightPriority
     (member : Action.ActivateMana id ∈ SpellLegalMenu.menu g) :
     Game.apply g g.actor (.ActivateMana id) ⦃ r => r.1 = .Ok () ∧ ActivatedTightDamage.Tight r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
   have offered : Action.ActivateMana id ∈ actions.val := by simpa only [order] using member
-  have menu := ActivatedMenuMembership.member decks g domain.structural.inventory (.ActivateMana id) member
+  have menu := ActivatedMenuMembership.member decks g domain.structural.inventory domain.structural.legacy (.ActivateMana id) member
   have source := InteractionManaInvariant.source (SpellMenuMembership.ordinary g (.ActivateMana id) menu (by intros; simp))
   have count := ActivatedInventory.seat_total decks g domain.structural.inventory g.actor
   rw [InteractionInventory.actor_seat] at count
   have cards : ∀ p ∈ (seat g).board.val, p.card.val < 52 := by
     intro p hp
-    apply ActivatedInventory.supported decks g domain.structural.inventory g.actor
+    apply ActivatedInventory.supported_legacy decks g domain.structural.inventory domain.structural.legacy g.actor
     simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat]
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))
   have unique : ∀ p ∈ (seat g).board.val, ∀ q ∈ (seat g).board.val, p.id = q.id → p = q := by
@@ -61,7 +61,7 @@ open ActivatedTightPriority
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ ActivatedTightDamage.Tight r.2 ⦄ := by
   have priority : InteractionInvariant.HasPriority g := Or.inr phase
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
   have offered : Action.PlayLand i ∈ actions.val := by simpa only [order] using member
   have count := ActivatedInventory.seat_total decks g domain.structural.inventory g.actor
   rw [InteractionInventory.actor_seat] at count

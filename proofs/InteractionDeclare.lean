@@ -33,7 +33,7 @@ theorem attack_preserves {decks g} (h : TurnPreserve.Inv decks g)
   have hp : (TwoDeck.abstract (base g pool)).phase = .attack := by simp [TwoDeck.abstract,base,TwoDeck.phase,phase]
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .beginningCombat := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionDeclareState.attack_valid h.valid hp (by simp [TwoDeck.abstract,base,empty]) hl
@@ -53,7 +53,7 @@ theorem block_preserves {decks g} (h : TurnPreserve.Inv decks g)
   have hp : (TwoDeck.abstract (base g pool)).phase = .attack := by simp [TwoDeck.abstract,base,TwoDeck.phase,phase]
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .afterAttackers := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionDeclareState.block_valid h.valid hp (by simp [TwoDeck.abstract,base,empty]) hl
@@ -73,7 +73,7 @@ theorem skipped_preserves {decks g} (h : TurnPreserve.Inv decks g)
   have hp : (TwoDeck.abstract (base g pool)).phase = .attack := by simp [TwoDeck.abstract,base,TwoDeck.phase,phase]
   have hw : (TwoDeck.abstract (base g pool)).priorityPoint = some .afterAttackers := by simp [TwoDeck.abstract,base,TwoDeck.priorityPoint,point]
   have hl : (TwoDeck.abstract (base g pool)).outcome = none := by simp [TwoDeck.abstract,base,live]
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     exact InteractionDeclareState.skipped_valid h.valid hp hl
@@ -92,7 +92,7 @@ theorem skipped_preserves {decks g} (h : TurnPreserve.Inv decks g)
   apply InteractionPass.advances g actions (fun r => TurnPreserve.Inv decks r ∧
     ∃ pool, InteractionMana.amounts pool = List.replicate 6 0 ∧ r = attack g pool) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.1.triggers_empty)
   intro pool zero
   simp only [Game.advance_priority_window,point,InteractionEndCombat.active h.toInv,WP.spec_ok]
   exact ⟨attack_preserves h phase point live empty pool,pool,zero,rfl⟩
@@ -109,7 +109,7 @@ theorem skipped_preserves {decks g} (h : TurnPreserve.Inv decks g)
     ∃ pool, InteractionMana.amounts pool = List.replicate 6 0 ∧
       ((g.combat.val = [] ∧ r = skipped g pool) ∨ (g.combat.val ≠ [] ∧ r = block g pool))) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.1.triggers_empty)
   intro pool zero
   by_cases combat : g.combat.val = []
   · rw [InteractionBoundaries.no_attackers {g with

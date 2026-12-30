@@ -12,14 +12,12 @@ structure SeatDomain (s : Seat) : Prop where
   cards : ∀ p ∈ s.board.val, p.card.val < 52
   ids : ∀ p ∈ s.board.val, p.id.val < 80
   toughness : ∀ p ∈ s.board.val,
-    (Mana.facts p.card).toughness.val ≤ 32767 ∧
-    -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-    ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767
+    PermanentToughness.Bounds p
   unique : ∀ p ∈ s.board.val, ∀ q ∈ s.board.val, p.id = q.id → p = q
 
 /-- Removal establishes the battlefield conditions needed by combat pruning. -/
 theorem removed_domain (s r : Seat) (h : SeatDomain s)
-    (hr : r.board.val = AdvancedDeaths.survivors (Array.repeat 80#usize false) s.board.val) :
+    (hr : r.board.val = AdvancedDeaths.survivors (Array.repeat 240#usize false) s.board.val) :
     r.board.length ≤ 40 ∧
       (∀ p ∈ r.board.val, ∀ q ∈ r.board.val, p.id = q.id → p = q) := by
   constructor
@@ -34,8 +32,8 @@ theorem removed_domain (s r : Seat) (h : SeatDomain s)
 /-- Exact stable-seat and combat frame produced by the real state-based removals. -/
 def Removed (s r : Seat) : Prop :=
   r.life = s.life ∧ r.hand = s.hand ∧ r.library = s.library ∧
-  r.graveyard.val = s.graveyard.val ++ AdvancedDeaths.deaths (Array.repeat 80#usize false) s.board.val ∧
-  r.board.val = AdvancedDeaths.survivors (Array.repeat 80#usize false) s.board.val
+  r.graveyard.val = s.graveyard.val ++ AdvancedDeaths.deaths (Array.repeat 240#usize false) s.board.val ∧
+  r.board.val = AdvancedDeaths.survivors (Array.repeat 240#usize false) s.board.val
 
 def seated (after : Game) (spell : StackSpell) (grave : alloc.vec.Vec cards.Card) :=
   after.seats.set (actorIndex spell.controller)
@@ -72,7 +70,7 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
       pruned.active = after.active ∧ pruned.stack = after.stack ∧
       pruned.mana = after.mana ∧ pruned.priority = after.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧ Post after spell pruned ⦄ := by
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ∧ Post after spell pruned ⦄ := by
   unfold Game.resolve_spell
   simp only [ordinary]
   rw [player_index_exact, InteractionCasting.catalog_facts spell.card (by omega)]
@@ -89,16 +87,34 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
   step as ⟨grave, hgrave⟩
   simp only [hback]
   obtain ⟨d0, d1⟩ := domains grave hgrave
-  step as ⟨s0, back0, hs0, hback0⟩
-  have ds0 : SeatDomain s0 := by simpa [hs0] using d0
-  step with AdvancedDeaths.remove_checked s0 (Array.repeat 80#usize false)
-    ds0.board ds0.grave ds0.cards ds0.ids ds0.toughness as ⟨r0, hl0, hh0, hlib0, hg0, hb0⟩
-  simp only [hback0]
-  step as ⟨s1, back1, hs1, hback1⟩
-  have ds1 : SeatDomain s1 := by simpa [hs1, Array.set_val_eq] using d1
-  step with AdvancedDeaths.remove_checked s1 (Array.repeat 80#usize false)
-    ds1.board ds1.grave ds1.cards ds1.ids ds1.toughness as ⟨r1, hl1, hh1, hlib1, hg1, hb1⟩
-  simp only [hback1]
+  let pre : Game := {after with seats := seated after spell grave}
+  have both : ∀ i : Fin 2, SeatDomain pre.seats[i.val] := by
+    intro i
+    fin_cases i
+    · exact d0
+    · exact d1
+  have removal := TriggerLegacyDeaths.removal_eq pre (Array.repeat 240#usize false)
+    (fun i => (both i).board) (fun i => (both i).cards)
+    (fun i => (both i).ids) (fun i p hp =>
+      PermanentToughness.succeeds p (by have := (both i).cards p hp; omega) ((both i).toughness p hp))
+  dsimp only [pre,seated] at removal
+  rw [removal]
+  simp only [bind_tc_eq, Std.bind_assoc]
+  let s0 := pre.seats.val[0]
+  have hs0 : s0 = (seated after spell grave).val[0] := rfl
+  have ds0 : SeatDomain s0 := d0
+  have checked0 := AdvancedDeaths.remove_checked s0 (Array.repeat 240#usize false)
+    ds0.board ds0.grave ds0.cards ds0.ids ds0.toughness
+  dsimp only [s0,pre,seated] at checked0
+  step with checked0 as ⟨r0, hl0, hh0, hlib0, hg0, hb0⟩
+  let s1 := (pre.seats.set 0#usize r0).val[1]
+  have hs1 : s1 = (seated after spell grave).val[1] := by
+    simp [s1,pre,Array.set_val_eq]
+  have ds1 : SeatDomain s1 := by rw [hs1]; exact d1
+  have checked1 := AdvancedDeaths.remove_checked s1 (Array.repeat 240#usize false)
+    ds1.board ds1.grave ds1.cards ds1.ids ds1.toughness
+  dsimp only [s1,pre,seated] at checked1
+  step with checked1 as ⟨r1, hl1, hh1, hlib1, hg1, hb1⟩
   have dr0 := removed_domain s0 r0 ds0 hb0
   have dr1 := removed_domain s1 r1 ds1 hb1
   let cleared : Game := {after with seats :=
@@ -120,7 +136,7 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
   have preserved : pruned.active = after.active ∧ pruned.stack = after.stack ∧
       pruned.mana = after.mana ∧ pruned.priority = after.priority := by rw [hpruned]; exact ⟨rfl,rfl,rfl,rfl⟩
   have stable : ∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-      AdvancedDeaths.dead (Array.repeat 80#usize false) p = false := by
+      AdvancedDeaths.dead (Array.repeat 240#usize false) p = false := by
     rw [hpruned]
     intro p hp
     have hp' : p ∈ r0.board.val ∨ p ∈ r1.board.val := by simpa [cleared, Array.set_val_eq] using hp
@@ -131,7 +147,7 @@ theorem resolves_detailed (g after : Game) (spell : StackSpell) (first second : 
       exact ((AdvancedDeaths.survivor_origin _ _ _).mp hp').2
   have post : Post after spell pruned := by
     refine ⟨grave,r0,r1,hgrave,?_,?_,hpruned,hcombat⟩
-    · simpa only [Removed,seated,hs0] using And.intro hl0 (And.intro hh0 (And.intro hlib0 (And.intro hg0 hb0)))
+    · exact ⟨hl0,hh0,hlib0,hg0,hb0⟩
     · simpa [Removed,seated,hs1,Array.set_val_eq] using And.intro hl1 (And.intro hh1 (And.intro hlib1 (And.intro hg1 hb1)))
   step as ⟨s0, hs0⟩
   rw [hs0]
@@ -167,7 +183,7 @@ theorem resolves (g after : Game) (spell : StackSpell) (first second : U16)
       pruned.active = after.active ∧ pruned.stack = after.stack ∧
       pruned.mana = after.mana ∧ pruned.priority = after.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ⦄ := by
   apply WP.spec_mono (resolves_detailed g after spell first second ordinary hc hab he hg domains hcs hblocks)
   rintro r ⟨pruned,result,active,stack,mana,priority,stable,post⟩
   exact ⟨pruned,result,active,stack,mana,priority,stable⟩

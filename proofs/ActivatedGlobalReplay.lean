@@ -32,12 +32,13 @@ inductive History : Game → List (Player × Action) → Game → Prop where
 /-- Every finite history of actual API calls is total for every seed and
     supported ordered deck pair; no decision-state invariant is an input. -/
 @[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
-    (xs : List (Player × Action)) :
+    (xs : List (Player × Action))
+    (legacy : LegacyRegistry.Decks (playerDecks (OpeningRound.get decks))) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ last =>
       ∃ initial, OpeningInvariant.Inv (OpeningRound.get decks) initial ∧
         History initial xs last ∧ Inv (OpeningRound.get decks) last ⦄ := by
   step with OpeningInvariant.initialized seed decks as ⟨g,opened⟩
-  apply WP.spec_mono (history (OpeningRound.get decks) g (fun _ => ActivatedGlobal.opening _ _ opened) xs)
+  apply WP.spec_mono (history (OpeningRound.get decks) g (fun _ => ActivatedGlobal.opening _ _ opened legacy) xs)
   intro last tail
   exact ⟨g,opened,tail⟩
 

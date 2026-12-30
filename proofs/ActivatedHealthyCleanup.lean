@@ -10,8 +10,12 @@ theorem cleared (p : Permanent) (h : Object p) (card : p.card.val < 52) : Object
   · right
     have base := (AdvancedPostSeat.toughness_facts p.card card).1
     simp only [TurnSeats.cleared,spells.Temporary.NONE]
-    simp [base]
-    exact positive
+    unfold PermanentToughness.effective PermanentToughness.printed
+    cases token : p.token
+    · simp [token,base]
+      omega
+    · simp [token]
+      omega
 
 theorem ready (p : Permanent) (h : Object p) : Object (TurnSeats.ready p) := h
 

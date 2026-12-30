@@ -22,7 +22,7 @@ theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase = .Block) (point : g.priority_point = some .AfterBlockers)
     (live : g.outcome = none) (empty : g.stack.val = []) (pool : interaction.ManaPool) :
     TurnPreserve.Inv decks (canonical g pool) := by
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract_canonical]
     exact InteractionBlockBoundaryState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,phase])
@@ -43,7 +43,7 @@ theorem preserves {decks g} (h : TurnPreserve.Inv decks g)
   apply InteractionPass.advances g actions (TurnPreserve.Inv decks) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
     (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.triggers_empty)
   intro pool zero
   have base := preserves h phase point live empty pool
   have checked : Game.advance_priority_window (InteractionCombatAdvance.opened (canonical g pool) .AfterBlockers)

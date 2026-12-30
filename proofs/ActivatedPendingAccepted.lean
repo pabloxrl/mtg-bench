@@ -28,7 +28,7 @@ open ActivatedGlobal InterfaceMenu ActivatedPendingHistory
     exact other_action trivial
   by_cases priority : InteractionInvariant.HasPriority g
   · have ordered := SpellLegalMenu.from_physical_inventory (playerDecks decks) g
-      h.state.live.combat.turn.state.core.structural.inventory h.state.live.combat.turn.state.core.structural.identities live priority
+      h.state.live.combat.turn.state.core.structural.inventory h.state.live.combat.turn.state.core.structural.identities h.state.live.combat.turn.state.core.structural.legacy h.state.live.combat.turn.state.core.structural.triggers_empty live priority
     rw [actual,WP.spec_ok] at ordered
     exact ActivatedPendingHistory.priority_actions decks g h live priority action (by simpa only [ordered.2] using member)
   have point : g.priority_point = none := by

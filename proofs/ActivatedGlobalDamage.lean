@@ -38,11 +38,10 @@ theorem allocated (decks : Fin 2 → cards.Deck) (g : Game)
     (xs : alloc.vec.Vec U16) (face : U16) (length : xs.length = c.assigned.length)
     (sum : face.val + CombatAllocation.total xs.val ≤ CombatPending.attackPower g c.attacker) :
     Live decks (ActivatedAllocationFrame.allocated g i c xs face) := by
-  have bounded := ActivatedAdvanceDamage.allocation_bound (playerDecks decks) g h.state live h.allocations c (List.mem_of_getElem? selected) _ sum
-  have source : face.val + CombatAllocation.total xs.val ≤ AdvancedBudget.potential g g.active c.attacker := sum
+  have assigned := ActivatedAllocationFrame.allocations_after (playerDecks decks) g h.state live h.allocations i c selected xs face length sum
   refine ⟨ActivatedAllocationFrame.preserves (playerDecks decks) g h.state i c selected xs face length,
     ActivatedFlowDamage.allocated g h.flow phase i c xs face,
-    ActivatedAllocations.assigned g h.allocations i c xs face bounded source,?_,?_⟩
+    assigned,?_,?_⟩
   · intro required
     simp [ActivatedDamageResponse.Required,ActivatedAllocationFrame.allocated,
       InteractionInvariant.HasPriority,point,phase] at required

@@ -15,7 +15,7 @@ theorem closed_preserves {decks g} (h : TurnPreserve.Inv decks g)
     (live : g.outcome = none) (pool : interaction.ManaPool) : TurnPreserve.Inv decks (closed g pool) := by
   let source := {g with mana := Array.repeat 2#usize pool}
   have abstract : TwoDeck.abstract (closed g pool) = InteractionEndStepState.closed (TwoDeck.abstract source) := rfl
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · rw [abstract]
     apply InteractionEndStepState.valid h.valid
@@ -42,7 +42,7 @@ theorem closed_preserves {decks g} (h : TurnPreserve.Inv decks g)
     ∃ pool, InteractionMana.amounts pool = List.replicate 6 0 ∧
       TurnCleanup.Effect {closed g pool with phase := .Cleanup} r) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.1.triggers_empty)
   intro pool zero
   simp only [Game.advance_priority_window,point,InteractionEndCombat.active h.toInv]
   change Game.cleanup {closed g pool with phase := .Cleanup} ⦃ r => _ ⦄

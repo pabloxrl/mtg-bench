@@ -276,3 +276,139 @@ ActivatedStackHistory.initialized
 ActivatedMana.registry_valid
 ActivatedMana.prepare_source
 ActivatedTargetPairs.bounded
+
+# Recipe-derived shared-effect resource components (whole-game closure remains separate).
+SharedRecipeResources.initialized
+SharedRecipeResources.ability
+SharedRecipeResources.ordinary
+SharedTemporaryResolution.ability
+SharedTemporaryResolution.ordinary
+SharedRecipeCore.initialized
+SharedRecipeCore.ability
+SharedRecipeCore.ordinary
+
+# Expanded action/resource and prevention components.
+InteractionCasting.targeted_cast_with_room
+InteractionCasting.creature_cast_with_room
+SharedLand.plays
+SharedLandInventory.plays
+SharedRecipeCasting.targeted
+SharedRecipeCasting.paid
+SharedRecipeCreature.resolves
+SharedRecipeLand.plays
+SharedRecipeAnnouncement.places
+SharedRecipeAnnouncement.removes
+SharedCombatParticipation.deals_damage
+SharedCombatDamage.creature
+SharedCombatDamage.prevented
+
+# Shared resource and immutable source provenance components.
+SharedRecipeCastCore.targeted
+SharedRecipeCastCore.paid
+SharedRecipeLandCore.plays
+SharedRecipeAnnouncementCore.places
+SharedRecipeAnnouncementCore.removes
+SharedTriggerRegistry.capture
+SharedTriggerRegistry.places
+SharedPayload.places
+SharedPendingProgram.ability
+SharedPendingProgram.ordinary
+SharedPayloadProgram.ability
+SharedPayloadProgram.ordinary
+SharedDefinedCore.initialized
+SharedDefinedCore.ability
+SharedDefinedCore.ordinary
+SharedTriggerRegistry.initialized
+SharedPayload.initialized
+
+# Expanded combat components; composition conditions remain explicit.
+SharedCombatCharacteristics.combat_power
+SharedCombatBlockers.blockers
+SharedGrant.attacker_trample
+SharedCombatAccumulate.accumulate
+SharedCombatMark.mark_checked
+
+# Simultaneous marking frames and shared death-core preservation.
+SharedDeathCore.removes
+
+# Actual expanded combat and initialized shared-core preservation.
+SharedCombatResolve.resolve
+SharedCombatCore.resolves
+
+# Expanded pending allocation, combat windows, clocks and stable-state components.
+SharedPendingDamage.checked
+SharedCombatAdvance.advance
+SharedAdvanceClock.advance
+SharedStable.removes
+SharedCombatClock.initialized
+SharedStable.initialized
+
+# Initialized token provenance and conditional shared object composition.
+SharedObjectCore.initialized
+SharedObjectCore.ability
+SharedObjectCore.ordinary
+TokenOriginCombat.resolves
+SharedObjectCasting.targeted
+SharedObjectCasting.paid
+SharedObjectAnnouncement.places
+SharedObjectAnnouncement.removes
+TokenOriginFrames.initialized
+TokenOriginProgram.ability
+TokenOriginProgram.ordinary
+
+SharedObjectLand.plays
+
+# Physical creature entry, actual ETB capture and legacy damage compatibility.
+SharedCreatureCore.ready
+SharedDamageResolution.resolves
+SharedCreatureCore.resolves
+
+# Compact damage shared inventory, resources and provenance.
+SharedDamagePost.resolves
+SharedDamageInventory.resolves
+SharedDamageResources.resolves
+SharedDamageProvenance.resolves
+SharedDamageCore.resolves
+
+SharedDamageStable.resolves
+
+# Held-card inventory and derived typed-program readiness.
+SharedProgramStable.ordinary
+SharedProgramStable.ability
+
+SharedResolveCore.resolves
+
+# Stable shared-state and terminating target-enumeration components.
+SharedLandProgram.ordinary
+SharedLandProgram.ability
+SharedStablePost.ordinary
+SharedStablePost.ability
+SharedStateCore.initialized
+SharedStateCore.ordinary
+SharedStateCore.ability
+SharedDamageState.resolves
+SharedCreatureState.resolves
+SharedResolveState.resolves
+SharedStateCasting.targeted
+SharedStateCasting.paid
+SharedStateAnnouncement.places
+SharedStateAnnouncement.removes
+SharedStateLand.plays
+SharedTargetPool.game_catalog_refines
+
+# Terminating captured-trigger menus and membership-derived ownership.
+SharedTriggerMenu.menu
+SharedTriggerMenu.legal
+SharedTriggerActions.places
+SharedTriggerActions.removes
+
+# Expanded object lookup and activated execution.
+SharedActivationIndex.mana_source_index
+SharedActivatedExecution.activates
+SharedSafeReplay.initialized
+SharedWindowReplay.initialized
+SharedProgressReplay.initialized
+SharedCompletion.initialized
+SharedEffectReplay.initialized
+SharedClones.token
+SharedClones.captured

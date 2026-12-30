@@ -1,0 +1,54 @@
+import SharedDiscardProgress
+
+open Aeneas Aeneas.Std mtg_engine
+namespace SharedDiscardSpec
+open OpeningTransition OpeningActions InteractionActivation InteractionInventory InteractionDiscard
+
+/-- The selected physical hand card moves to the graveyard exactly once,
+then cleanup either awaits another discard or opens the next turn. -/
+def Effect (g : Game) (i : Usize) (r : Game) : Prop :=
+  ∃ (hand graveyard : alloc.vec.Vec cards.Card),
+    hand.val = (DeploymentAPI.seat g).hand.val.eraseIdx i.val ∧
+    graveyard.val = (DeploymentAPI.seat g).graveyard.val ++ [(DeploymentAPI.seat g).hand.val[i.val]!] ∧
+    InteractionCleanup.Effect (TurnAPI.discarded g hand graveyard) r
+
+@[step] theorem discard (decks : Player → cards.Deck) (g : Game)
+    (before : SharedTurnCore.Core decks g) (flow : ActivatedFlow.Valid g) (live : g.outcome = none)
+    (phase : g.phase = .Cleanup) (point : g.priority_point = none) (positive : 1 ≤ g.turn.val)
+    (pending : g.triggers.pending.val = [])
+    (empty : g.stack.val = [])
+    (mana : ∀ i : Fin 2, InteractionMana.amounts g.mana.val[i.val] = List.replicate 6 0)
+    (i : Usize) (hi : i.val < (InteractionActivation.seat g).hand.length) :
+    Game.apply g g.actor (.Discard i) ⦃ r => r.1 = .Ok () ∧ Effect g i r.2 ⦄ := by
+  have bounds := SharedObjectBounds.boards g before.resources.1 before.resources.2.1
+  have boards : ∀ p, (TurnCleanup.seatAt g p).board.length ≤ 240 := by
+    intro p
+    cases p
+    · exact bounds 0
+    · exact bounds 1
+  have hands : ∀ p, (TurnCleanup.seatAt g p).hand.length ≤ 40 := by
+    intro p
+    have total := SharedInventory.total decks g before.inventory p
+    simp only [SharedInventory.inventory,SpellDestroy.seatInventory,List.length_append] at total
+    change (TwoDeck.atPlayer g.seats (TwoDeck.player p)).hand.val.length ≤ 40
+    omega
+  have libraries : ∀ p, (TurnCleanup.seatAt g p).library.length ≤ 40 := by
+    intro p
+    have total := SharedInventory.total decks g before.inventory p
+    simp only [SharedInventory.inventory,SpellDestroy.seatInventory,List.length_append] at total
+    change (TwoDeck.atPlayer g.seats (TwoDeck.player p)).library.val.length ≤ 40
+    omega
+  have grave : (DeploymentAPI.seat g).graveyard.length ≤ 40 := by
+    have total := SharedInventory.total decks g before.inventory g.actor
+    simp only [SharedInventory.inventory,SpellDestroy.seatInventory,List.length_append] at total
+    cases actor : g.actor <;>
+      simp [DeploymentAPI.seat,OpeningRound.get,actorFin,actorIndex,TwoDeck.atPlayer,TwoDeck.player,actor,alloc.vec.Vec.length] at total ⊢ <;> omega
+  have selected : i.val < (DeploymentAPI.seat g).hand.length := by
+    cases actor : g.actor <;>
+      simpa [DeploymentAPI.seat,InteractionActivation.seat,OpeningRound.get,actorFin,actorIndex,actor] using hi
+  apply WP.spec_mono (SharedDiscardAPI.discard g phase point live boards hands libraries grave
+    (ActivatedDrawClock.turn_bound g before.drawClock live) pending i selected)
+  exact fun r h => h
+
+#print axioms discard
+end SharedDiscardSpec

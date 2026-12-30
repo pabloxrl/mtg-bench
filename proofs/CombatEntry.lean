@@ -37,13 +37,15 @@ theorem enter_attack (g : Game) (d : DeploymentAPI.Domain g) (hp : g.phase = .Ma
   have member : Action.Pass ∈ actions.val := by
     rw [order]
     exact (domain_membership g d _).mpr ⟨Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),rfl⟩
-  apply InteractionPass.advances g actions (EnterEffect g) d.outcome actual member d.holder passed
-    (by simp [alloc.vec.Vec.length,empty])
-  intro pool zero
-  rw [InteractionBoundaries.main_one
-    {g with actor := g.active, mana := Array.repeat 2#usize pool, priority := {g.priority with holder := g.priority.active, passed := false}}
-    d.point hp, WP.spec_ok]
-  exact ⟨pool,zero,rfl⟩
+  refine InteractionPass.advances g actions (EnterEffect g) d.outcome actual member d.holder passed
+    (by simp [alloc.vec.Vec.length,empty]) ?_ ?_
+  · intro pool zero
+    rw [InteractionBoundaries.main_one
+      {g with actor := g.active, mana := Array.repeat 2#usize pool, priority := {g.priority with holder := g.priority.active, passed := false}}
+      d.point hp, WP.spec_ok]
+    exact ⟨pool,zero,rfl⟩
+  · rintro r ⟨pool,zero,rfl⟩
+    exact d.triggers_empty
 
 theorem enter_attack_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1) (point : g.priority_point = none) (ho : g.outcome = none)
@@ -58,7 +60,7 @@ theorem enter_attack_valid {decks g} (h : Inv decks g)
   have base : TwoDeck.Valid decks (TwoDeck.abstract {g with mana := Array.repeat 2#usize pool}) := h.valid
   have valid := CombatState.enter_attack_valid base (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
     (by simp [TwoDeck.abstract,ho])
-  refine ⟨ok,?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
+  refine ⟨ok,?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩
   · simpa [TwoDeck.abstract,CombatState.enterAttack,TwoDeck.phase,TwoDeck.priorityPoint,priority] using valid
   · simpa [TwoDeck.LifeClock, TwoDeck.abstract, TwoDeck.lifeCeiling,
       TwoDeck.combatAllowance, TwoDeck.phase, TwoDeck.priorityPoint, hp,point] using h.clock

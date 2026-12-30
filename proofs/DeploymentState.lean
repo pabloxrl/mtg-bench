@@ -37,7 +37,7 @@ def deploySeat (s : Seat) (i id : Nat) (ids : List Nat) : Seat :=
 
 theorem deck_length (white : mtg_engine.cards.Deck) : (deck white).length = 40 := by cases white <;> decide +kernel
 
-theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 52 := by
+theorem deck_supported (white : mtg_engine.cards.Deck) : ∀ c ∈ deck white, c < 60 := by
   cases white <;> decide +kernel
 
 theorem positive_toughness : ∀ c : Fin 34, land c.val ∨ 0 < toughness c.val := by
@@ -69,7 +69,7 @@ theorem stack_bound {decks s} (h : Valid decks s) : s.stack.length ≤ 80 := by
   simp only [List.length_map] at one two
   omega
 
-theorem hand_supported {white s stacked} (h : seatValid white s stacked) {c : Nat} (hc : c ∈ s.hand) : c < 52 := by
+theorem hand_supported {white s stacked} (h : seatValid white s stacked) {c : Nat} (hc : c ∈ s.hand) : c < 60 := by
   apply deck_supported white c
   apply h.1.mem_iff.mp
   simp [allCards, hc]

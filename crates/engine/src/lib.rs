@@ -2,10 +2,17 @@
 #![forbid(unsafe_code)]
 pub mod activated;
 pub mod cards;
+pub mod effects;
 pub mod interaction;
 pub mod keywords;
 pub mod registry;
 pub mod spells;
+pub mod tokens;
+pub mod triggers;
+
+// The selected creation programs produce at most two non-triggering tokens per
+// physical card. The expanded composition proof must account for this budget.
+pub const OBJECT_CAPACITY: usize = 240;
 pub use cards::{Card, Color, Deck};
 mod errors;
 pub use errors::{ActionError, InvariantError};
@@ -58,26 +65,71 @@ pub struct Outcome {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Permanent {
     pub id: u8,
+    /// Physical card definition, or the originating card definition for a token.
+    /// A token's characteristics come exclusively from `token`, not this handle.
     pub card: Card,
+    pub token: Option<tokens::Definition>,
     pub tapped: bool,
     pub sick: bool,
     pub damage: u16,
+    /// Persistent +1/+1 counters belong to this battlefield object.
+    pub plus_one_counters: u16,
     pub temporary: spells::Temporary,
 }
 impl Permanent {
+    pub fn name(&self) -> &'static str {
+        match self.token {
+            Some(token) => token.name(),
+            None => self.card.facts().name,
+        }
+    }
+    pub fn is_land(&self) -> bool {
+        self.token.is_none() && self.card.is_land()
+    }
+    pub fn color(&self) -> Color {
+        match self.token {
+            Some(token) => token.color(),
+            None => self.card.facts().color,
+        }
+    }
+    fn intrinsic_ability(&self) -> registry::Ability {
+        if self.token.is_some() {
+            registry::Ability::Vanilla
+        } else {
+            self.card.facts().ability
+        }
+    }
+    fn printed_power(&self) -> u16 {
+        match self.token {
+            Some(token) => token.power(),
+            None => self.card.facts().power,
+        }
+    }
+    fn printed_toughness(&self) -> u16 {
+        match self.token {
+            Some(token) => token.toughness(),
+            None => self.card.facts().toughness,
+        }
+    }
     fn activation_source(&self) -> activated::Source {
         activated::Source {
-            creature: matches!(self.card.facts().card_type, registry::CardType::Creature),
+            creature: !self.is_land(),
             tapped: self.tapped,
             sick: self.sick,
             haste: self.keywords().haste,
         }
     }
+    fn damage_after_prevention(&self, amount: u16) -> u16 {
+        match self.intrinsic_ability() {
+            registry::Ability::PreventDamage(effect, _) => effect.damage(amount),
+            _ => amount,
+        }
+    }
     pub fn power(&self) -> i16 {
-        self.card.facts().power as i16 + self.temporary.power
+        self.printed_power() as i16 + self.temporary.power + self.plus_one_counters as i16
     }
     pub fn toughness(&self) -> i16 {
-        self.card.facts().toughness as i16 + self.temporary.toughness
+        self.printed_toughness() as i16 + self.temporary.toughness + self.plus_one_counters as i16
     }
     pub fn combat_power(&self) -> u16 {
         let power = self.power();
@@ -96,7 +148,11 @@ impl Permanent {
         }
     }
     pub fn keywords(&self) -> keywords::Keywords {
-        spells::union(self.card.keywords(), self.temporary.grants)
+        let intrinsic = match self.token {
+            Some(token) => token.keywords(),
+            None => self.card.keywords(),
+        };
+        spells::union(intrinsic, self.temporary.grants)
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -117,6 +173,11 @@ pub struct Combat {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
+    PlaceTrigger {
+        index: usize,
+        targets: Targets,
+    },
+    RemoveUnplaceableTrigger(usize),
     Keep,
     Mulligan,
     Bottom(usize),
@@ -213,6 +274,7 @@ pub struct Observation {
     pub priority_point: Option<PriorityPoint>,
     pub mana: [interaction::ManaPool; 2],
     pub stack: Vec<StackSpell>,
+    pub triggers: triggers::Batch,
     pub combat: Vec<Combat>,
     pub first_damage_step: bool,
     pub early_participants: Vec<u8>,
@@ -235,6 +297,7 @@ pub struct Game {
     priority_point: Option<PriorityPoint>,
     mana: [interaction::ManaPool; 2],
     stack: Vec<StackSpell>,
+    triggers: triggers::Batch,
     priority: interaction::PriorityWindow,
     combat: Vec<Combat>,
     first_damage_step: bool,
@@ -314,16 +377,16 @@ fn add_block_action(actions: &mut Vec<Action>, blocker: u8, attacker: u8, allowe
 /// Damage is collected before any state-based action. The same source semantics
 /// apply on both sides of combat; a source dying in this step still contributes.
 struct DamageLedger {
-    damage: [u16; 80],
-    deathtouch: [bool; 80],
+    damage: [u16; OBJECT_CAPACITY],
+    deathtouch: [bool; OBJECT_CAPACITY],
     gain: [u16; 2],
     face: u16,
 }
 impl DamageLedger {
     fn new() -> Self {
         Self {
-            damage: [0; 80],
-            deathtouch: [false; 80],
+            damage: [0; OBJECT_CAPACITY],
+            deathtouch: [false; OBJECT_CAPACITY],
             gain: [0; 2],
             face: 0,
         }
@@ -342,7 +405,7 @@ impl DamageLedger {
 }
 
 impl Seat {
-    fn mark_damage(&mut self, damage: &[u16; 80]) {
+    fn mark_damage(&mut self, damage: &[u16; OBJECT_CAPACITY]) {
         let mut i = 0;
         while i < self.board.len() {
             let id = self.board[i].id;
@@ -350,15 +413,16 @@ impl Seat {
             i += 1;
         }
     }
-    fn remove_lethal(&mut self, deathtouch: &[bool; 80]) {
+    fn remove_lethal(&mut self, deathtouch: &[bool; OBJECT_CAPACITY]) {
         let mut survivors = Vec::new();
         let mut i = 0;
         while i < self.board.len() {
             let p = self.board[i].clone();
-            if !p.card.is_land()
-                && (lethal(p.lethal_toughness(), p.damage) || deathtouch[p.id as usize])
+            if !p.is_land() && (lethal(p.lethal_toughness(), p.damage) || deathtouch[p.id as usize])
             {
-                self.graveyard.push(p.card);
+                if p.token.is_none() {
+                    self.graveyard.push(p.card);
+                }
             } else {
                 survivors.push(p);
             }
@@ -382,8 +446,23 @@ impl Seat {
             i += 1;
         }
     }
+    fn physical_board_count(&self) -> usize {
+        let mut count = 0;
+        let mut n = 0;
+        while n < self.board.len() {
+            if self.board[n].token.is_none() {
+                count += 1;
+            }
+            n += 1;
+        }
+        count
+    }
     fn check_invariants(&self, ids: &mut Vec<u8>, stacked: usize) -> Result<(), InvariantError> {
-        if self.hand.len() + self.library.len() + self.board.len() + self.graveyard.len() + stacked
+        if self.hand.len()
+            + self.library.len()
+            + self.physical_board_count()
+            + self.graveyard.len()
+            + stacked
             != 40
         {
             return Err(InvariantError::CardConservation);
@@ -391,11 +470,11 @@ impl Seat {
         let mut i = 0;
         while i < self.board.len() {
             let p = self.board[i].clone();
-            if p.id >= 80 || ids.contains(&p.id) {
+            if p.id as usize >= OBJECT_CAPACITY || ids.contains(&p.id) {
                 return Err(InvariantError::PermanentIds);
             }
             ids.push(p.id);
-            if !p.card.is_land() && lethal(p.lethal_toughness(), p.damage) {
+            if !p.is_land() && lethal(p.lethal_toughness(), p.damage) {
                 return Err(InvariantError::LethalSurvivor);
             }
             i += 1;
@@ -455,6 +534,7 @@ impl Game {
             priority_point: None,
             mana: [interaction::ManaPool::empty(); 2],
             stack: vec![],
+            triggers: triggers::Batch::new(Player::One, vec![]),
             priority: interaction::PriorityWindow::new(Player::One),
             combat: vec![],
             first_damage_step: false,
@@ -491,6 +571,7 @@ impl Game {
             priority_point: self.priority_point,
             mana: self.mana,
             stack: self.stack.clone(),
+            triggers: self.triggers.clone(),
             combat: self.combat.clone(),
             first_damage_step: self.first_damage_step,
             early_participants: self.early_participants.clone(),
@@ -557,7 +638,7 @@ impl Game {
         let mut i = 0;
         while i < board.len() && result.len() < colored as usize {
             let p = board[i].clone();
-            if p.card.is_land() && !p.tapped && p.card.facts().color == color {
+            if p.is_land() && !p.tapped && p.card.facts().color == color {
                 result.push(i);
             }
             i += 1;
@@ -568,7 +649,7 @@ impl Game {
         i = 0;
         while i < board.len() && result.len() < (colored + generic) as usize {
             let p = board[i].clone();
-            if p.card.is_land() && !p.tapped && !result.contains(&i) {
+            if p.is_land() && !p.tapped && !result.contains(&i) {
                 result.push(i);
             }
             i += 1;
@@ -621,7 +702,10 @@ impl Game {
         let mut j = 0;
         while j < seat.board.len() {
             let card = seat.board[j].card;
-            forest = forest || (card.is_land() && card.facts().color == Color::Green);
+            forest = forest
+                || (seat.board[j].token.is_none()
+                    && card.is_land()
+                    && card.facts().color == Color::Green);
             j += 1;
         }
         grant && forest
@@ -692,6 +776,9 @@ impl Game {
         if self.outcome.is_some() {
             return vec![];
         }
+        if self.triggers.actor().is_some() {
+            return self.trigger_actions();
+        }
         if self.priority_point.is_some() {
             self.priority_actions()
         } else {
@@ -710,9 +797,9 @@ impl Game {
         match target {
             Target::Player(_) => true,
             Target::Creature(id) => match self.permanent(Player::One, id) {
-                Some(p) => !p.card.is_land(),
+                Some(p) => !p.is_land(),
                 None => match self.permanent(Player::Two, id) {
-                    Some(p) => !p.card.is_land(),
+                    Some(p) => !p.is_land(),
                     None => false,
                 },
             },
@@ -786,7 +873,8 @@ impl Game {
                     let mut i = 0;
                     while i < self.seats[seat].board.len() {
                         if self.seats[seat].board[i].id == id {
-                            self.seats[seat].board[i].damage += amount;
+                            let dealt = self.seats[seat].board[i].damage_after_prevention(amount);
+                            self.seats[seat].board[i].damage += dealt;
                         }
                         i += 1;
                     }
@@ -846,8 +934,7 @@ impl Game {
                 // All targets illegal: no effect, then graveyard; partially
                 // legal: only legal targets receive their specified damage.
                 self.seats[controller].graveyard.push(spell.card);
-                self.seats[0].remove_lethal(&[false; 80]);
-                self.seats[1].remove_lethal(&[false; 80]);
+                self.remove_lethal_with_triggers(&[false; OBJECT_CAPACITY]);
                 self.surviving_combat();
                 if self.seats[0].life == 0 || self.seats[1].life == 0 {
                     let winner = if self.seats[0].life == 0 && self.seats[1].life == 0 {
@@ -867,11 +954,19 @@ impl Game {
                 self.seats[controller].board.push(Permanent {
                     id: self.next_id,
                     card: spell.card,
+                    token: None,
                     tapped: false,
                     sick: true,
                     damage: 0,
+                    plus_one_counters: 0,
                     temporary: spells::Temporary::NONE,
                 });
+                self.capture_trigger(
+                    spell.controller,
+                    self.next_id,
+                    spell.card,
+                    triggers::EventKind::EntersBattlefield,
+                );
                 self.next_id += 1;
             }
         }
@@ -921,7 +1016,7 @@ impl Game {
                 let mut i = 0;
                 while i < seat.board.len() {
                     let p = &seat.board[i];
-                    if !p.card.is_land()
+                    if !p.is_land()
                         && !p.tapped
                         && p.keywords().control_eligible(p.sick)
                         && !self.attacker_used(p.id)
@@ -936,7 +1031,7 @@ impl Game {
                 let mut p_index = 0;
                 while p_index < seat.board.len() {
                     let p = seat.board[p_index].clone();
-                    if !p.card.is_land() && !p.tapped && !self.blocker_used(p.id) {
+                    if !p.is_land() && !p.tapped && !self.blocker_used(p.id) {
                         let mut c_index = 0;
                         while c_index < self.combat.len() {
                             let attacker = self.combat[c_index].attacker;
@@ -997,6 +1092,21 @@ impl Game {
         }
         let i = self.actor.index();
         match action {
+            Action::RemoveUnplaceableTrigger(index) => {
+                self.triggers.take(player, index).unwrap();
+                self.actor = self.active;
+            }
+            Action::PlaceTrigger { index, targets } => {
+                let captured = self.triggers.take(player, index).unwrap();
+                self.stack.push(StackSpell {
+                    ability: Some((captured.source.object, captured.program)),
+                    targets,
+                    card: captured.source.card,
+                    controller: captured.source.controller,
+                });
+                self.priority = interaction::PriorityWindow::new(self.active);
+                self.actor = self.active;
+            }
             Action::Keep | Action::Mulligan => {
                 self.declarations[i] = Some(if action == Action::Mulligan {
                     MulliganDeclaration::Mulligan
@@ -1043,9 +1153,11 @@ impl Game {
                 self.seats[i].board.push(Permanent {
                     id: self.next_id,
                     card: c,
+                    token: None,
                     tapped: false,
                     sick: true,
                     damage: 0,
+                    plus_one_counters: 0,
                     temporary: spells::Temporary::NONE,
                 });
                 self.next_id += 1;
@@ -1187,6 +1299,11 @@ impl Game {
                 })
             }
         }
+        if self.outcome.is_none() {
+            if let Some(player) = self.triggers.actor() {
+                self.actor = player;
+            }
+        }
         Ok(())
     }
     fn next_declaration(&self) -> Option<usize> {
@@ -1303,11 +1420,16 @@ impl Game {
                     if let Some(b) = self.permanent(self.active.other(), c.blockers[j]) {
                         if a_deals {
                             let amount = c.assigned[j];
-                            ledger.creature(active, b.id, ak, amount);
+                            ledger.creature(active, b.id, ak, b.damage_after_prevention(amount));
                         }
                         if self.deals_damage(&b) {
                             let amount = b.combat_power();
-                            ledger.creature(defender, a.id, b.keywords(), amount);
+                            ledger.creature(
+                                defender,
+                                a.id,
+                                b.keywords(),
+                                a.damage_after_prevention(amount),
+                            );
                         }
                     }
                     j += 1;
@@ -1325,8 +1447,7 @@ impl Game {
         );
         self.seats[0].mark_damage(&ledger.damage);
         self.seats[1].mark_damage(&ledger.damage);
-        self.seats[0].remove_lethal(&ledger.deathtouch);
-        self.seats[1].remove_lethal(&ledger.deathtouch);
+        self.remove_lethal_with_triggers(&ledger.deathtouch);
         if self.seats[defender].life == 0 {
             self.outcome = Some(Outcome {
                 winner: Some(self.active),
@@ -1464,11 +1585,12 @@ impl Game {
         }
         self.seats[0].check_invariants(&mut ids, stacked[0])?;
         self.seats[1].check_invariants(&mut ids, stacked[1])?;
-        if self.next_id > 80 || self.turn > 83 {
+        if self.next_id as usize > OBJECT_CAPACITY || self.turn > 83 {
             return Err(InvariantError::Capacity);
         }
-        // Each side has at most 40 creatures of power <=5, with at most two
-        // damage steps per turn. The finite library bounds the game to 83 turns.
+        // This is a runtime diagnostic ceiling, not a proof of resource safety.
+        // Token/counter compositions require weighted creation and effect fuel;
+        // the historical physical-card count alone cannot justify this bound.
         if self.seats[0].life > 20 + self.turn * 400 + 1280
             || self.seats[1].life > 20 + self.turn * 400 + 1280
         {
@@ -1516,7 +1638,7 @@ fn append_creature_targets(board: &[Permanent], targets: &mut Vec<Target>) {
     let mut i = 0;
     while i < board.len() {
         let p = board[i].clone();
-        if !p.card.is_land() {
+        if !p.is_land() {
             targets.push(Target::Creature(p.id));
         }
         i += 1;

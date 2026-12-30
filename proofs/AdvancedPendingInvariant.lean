@@ -32,7 +32,7 @@ theorem assembled {decks g r i} (h : CombatInvariant.Inv decks g)
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,AdvancedBoundaryState.damage,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using (hd.ids .One).append (hd.ids .Two)
-  refine ⟨?_,hd.budget,hc,hd.resources⟩
+  refine ⟨?_,hd.budget,hc,hd.resources,(by rw [hd.frame]; exact h.triggers_empty),hd.plain,h.legacy⟩
   rw [hab]
   have hphase : (TwoDeck.abstract g).phase = .block ∨ (TwoDeck.abstract g).phase = .damage := by
     rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]
@@ -40,7 +40,12 @@ theorem assembled {decks g r i} (h : CombatInvariant.Inv decks g)
     (r.early_participants.val.map UScalar.val) hs hid ha hb ?_ ?_ ?_
   · rw [← hab]
     exact he
-  · have hw := AdvancedPendingWitness.witness hn
+  · have hw := AdvancedPendingWitness.witness hn (by
+      intro p hp
+      have registered := ((hd.seats r.active).2.2.2.2.2.2 (TwoDeck.permanent p)
+        (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
+      change p.card.val < 52 at registered
+      omega)
     rw [hab] at hw
     exact hw
   · intro p

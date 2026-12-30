@@ -12,9 +12,7 @@ structure SeatDomain (s : Seat) : Prop where
   cards : ∀ p ∈ s.board.val, p.card.val < 52
   ids : ∀ p ∈ s.board.val, p.id.val < 80
   toughness : ∀ p ∈ s.board.val,
-    (Mana.facts p.card).toughness.val ≤ 32767 ∧
-    -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-    ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767
+    PermanentToughness.Bounds p
   unique : ∀ p ∈ s.board.val, ∀ q ∈ s.board.val, p.id = q.id → p = q
 
 structure Ready (g : Game) (spell : StackSpell) : Prop where
@@ -32,8 +30,8 @@ def cleared (g : Game) (spell : StackSpell) (grave : alloc.vec.Vec cards.Card) (
 
 def Removed (before after : Seat) : Prop :=
   after.life = before.life ∧ after.hand = before.hand ∧ after.library = before.library ∧
-  after.graveyard.val = before.graveyard.val ++ SpellStateBased.deaths (Array.repeat 80#usize false) before.board.val ∧
-  after.board.val = SpellStateBased.survivors (Array.repeat 80#usize false) before.board.val
+  after.graveyard.val = before.graveyard.val ++ SpellStateBased.deaths (Array.repeat 240#usize false) before.board.val ∧
+  after.board.val = SpellStateBased.survivors (Array.repeat 240#usize false) before.board.val
 
 def Post (g : Game) (spell : StackSpell) (pruned : Game) : Prop :=
   ∃ (grave : alloc.vec.Vec cards.Card) (s0 s1 : Seat),
@@ -81,8 +79,8 @@ theorem removed_domain (s after : Seat) (h : SeatDomain s) (hr : Removed s after
 theorem cleanup (g : Game) (spell : StackSpell) (h : Ready g spell) :
     ∃ (grave : alloc.vec.Vec cards.Card) (s0 s1 : Seat) (pruned : Game),
       grave.val = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card] ∧
-      Seat.remove_lethal (seated g spell grave).val[0] (Array.repeat 80#usize false) = .ok s0 ∧
-      Seat.remove_lethal ((seated g spell grave).set 0#usize s0).val[1] (Array.repeat 80#usize false) = .ok s1 ∧
+      Seat.remove_lethal (seated g spell grave).val[0] (Array.repeat 240#usize false) = .ok s0 ∧
+      Seat.remove_lethal ((seated g spell grave).set 0#usize s0).val[1] (Array.repeat 240#usize false) = .ok s1 ∧
       Game.surviving_combat (cleared g spell grave s0 s1) = .ok pruned ∧ Post g spell pruned := by
   have big : 40 ≤ Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
@@ -91,10 +89,10 @@ theorem cleanup (g : Game) (spell : StackSpell) (h : Ready g spell) :
     (alloc.vec.Vec.push_spec (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).graveyard spell.card cap)
   obtain ⟨d0,d1⟩ := domains g spell h grave hgrave
   obtain ⟨s0,hs0,hl0,hh0,hlib0,hg0,hb0⟩ := exact_result _ _
-    (SpellStateBased.remove_checked (seated g spell grave).val[0] (Array.repeat 80#usize false)
+    (SpellStateBased.remove_checked (seated g spell grave).val[0] (Array.repeat 240#usize false)
       d0.board d0.grave d0.cards d0.ids d0.toughness)
   obtain ⟨s1,hs1,hl1,hh1,hlib1,hg1,hb1⟩ := exact_result _ _
-    (SpellStateBased.remove_checked (seated g spell grave).val[1] (Array.repeat 80#usize false)
+    (SpellStateBased.remove_checked (seated g spell grave).val[1] (Array.repeat 240#usize false)
       d1.board d1.grave d1.cards d1.ids d1.toughness)
   have rem0 : Removed (seated g spell grave).val[0] s0 := ⟨hl0,hh0,hlib0,hg0,hb0⟩
   have rem1 : Removed (seated g spell grave).val[1] s1 := ⟨hl1,hh1,hlib1,hg1,hb1⟩
@@ -161,11 +159,25 @@ structure Composition (g : Game) (spell : StackSpell) (program : spells.Program)
   obtain ⟨grave,s0,s1,pruned,hgrave,h0,h1,hprune,hpost⟩ := cleanup after spell domain
   have big : 40 ≤ Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
+  obtain ⟨d0,d1⟩ := domains after spell domain grave hgrave
+  have ds : ∀ i : Fin 2, SeatDomain (seated after spell grave).val[i.val] := by
+    intro i
+    have hi : i.val = 0 ∨ i.val = 1 := by omega
+    rcases hi with hi | hi
+    · simpa only [hi] using d0
+    · simpa only [hi] using d1
+  have removal := TriggerLegacyDeaths.removal_eq
+    {after with seats := seated after spell grave} (Array.repeat 240#usize false)
+    (fun i => (ds i).board) (fun i => (ds i).cards)
+    (fun i => (ds i).ids) (fun i p hp =>
+      PermanentToughness.succeeds p (by have := (ds i).cards p hp; omega) ((ds i).toughness p hp))
+  rw [h0] at removal
+  simp only [bind_ok] at removal
+  rw [h1] at removal
+  simp only [bind_ok] at removal
   step with SpellProgram.resolves g after spell program ordinary targets failed he
     (lt_of_lt_of_le domain.room big) grave hgrave s0 s1 pruned
-    (show Seat.remove_lethal (seated after spell grave).val[0] (Array.repeat 80#usize false) = .ok s0 ∧
-      Seat.remove_lethal ((seated after spell grave).set 0#usize s0).val[1] (Array.repeat 80#usize false) = .ok s1 ∧
-      Game.surviving_combat (cleared after spell grave s0 s1) = .ok pruned from ⟨h0,h1,hprune⟩)
+    ⟨removal,hprune⟩
     as ⟨r,hr⟩
   exact ⟨after,failed,pruned,hex,hpost,hr⟩
 

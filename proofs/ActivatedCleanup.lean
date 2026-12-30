@@ -60,6 +60,12 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
     (domain : ActivatedGameDomain.Domain decks g) (empty : g.stack.val = [])
     (mana : ∀ i : Fin 2, InteractionMana.amounts g.mana.val[i.val] = List.replicate 6 0)
     (effect : Effect g r) : ActivatedGameDomain.Domain decks r := by
+  have triggers : r.triggers = g.triggers := by
+    unfold Effect at effect
+    split at effect
+    · rw [effect]
+    · obtain ⟨s0,s1,ready,turn,_,_,_,_,rfl⟩ := effect
+      rfl
   have frame := frames g r effect
   have inventory : Conserved decks r := by
     intro player
@@ -67,9 +73,11 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
     exact domain.core.structural.inventory player
   refine ⟨⟨⟨inventory,InteractionIdentity.cleanup_effect g r domain.core.structural.identities effect,
     InteractionObjectBudget.cleanup_effect g r domain.core.structural.allocation effect,?_,
-    InteractionCleanup.effect_protocol g r domain.core.structural.protocol effect⟩,
+    InteractionCleanup.effect_protocol g r domain.core.structural.protocol effect,
+    by rw [triggers]; exact domain.core.structural.triggers_empty,domain.core.structural.legacy⟩,
     bounds g r domain.core.bounds effect,?_,
-    SpellResourceAllocation.cleanup_effect g r domain.core.resource effect⟩,?_,?_⟩
+    SpellResourceAllocation.cleanup_effect g r domain.core.resource effect,
+    DeploymentPlain.cleanup domain.core.plain effect⟩,?_,?_⟩
   · rw [frame.1]; exact domain.core.structural.payload
   · apply ActivatedPotential.reset decks r inventory (by rw [frame.1]; exact empty)
     intro i

@@ -8,7 +8,7 @@ open AdvancedResolve AdvancedPreservation AdvancedBudget AdvancedSurvivors
 def abstractPower (p : TwoDeck.Permanent) : Nat :=
   ((TwoDeck.power p.card : Int) + p.temporaryPower).toNat
 
-theorem marked_power_sum {s r : Seat} {damage : Array U16 80#usize}
+theorem marked_power_sum {s r : Seat} {damage : Array U16 240#usize}
     (h : Marked s r damage) :
     (r.board.val.map effectivePower).sum = (s.board.val.map effectivePower).sum := by
   have mapped := congrArg (fun ps => (ps.map abstractPower).sum) h.board
@@ -17,7 +17,7 @@ theorem marked_power_sum {s r : Seat} {damage : Array U16 80#usize}
   simpa [List.map_map,Function.comp_def,abstractPower,
     TwoDeck.permanent,CombatMark.marked] using mapped
 
-theorem killed_power_sum {s r : Seat} {dt : Array Bool 80#usize}
+theorem killed_power_sum {s r : Seat} {dt : Array Bool 240#usize}
     (h : Killed s r dt) :
     (r.board.val.map effectivePower).sum ≤ (s.board.val.map effectivePower).sum := by
   rw [h.board]

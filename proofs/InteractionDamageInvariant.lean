@@ -15,7 +15,7 @@ theorem preserves {decks g rest spell first second after pruned}
     (conserved : InteractionInventory.Conserved (fun p => decks (TwoDeck.player p)) pruned)
     (budget : InteractionObjectBudget.Budget pruned)
     (stable : ∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-      AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) :
+      AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) :
     TurnPreserve.Inv decks (completed pruned) := by
   have frame := InteractionDamageCombat.frame effect post
   have active : pruned.active = g.active := by rw [frame]; rfl
@@ -26,7 +26,7 @@ theorem preserves {decks g rest spell first second after pruned}
   have entries := InteractionDamageCombat.entries h.toInv effect post
   have valid := h.valid
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,supported,_,noCombat,_⟩ := valid
-  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
+  refine ⟨⟨?_,?_,?_,?_,?_,?_,h.legacy⟩,?_,?_⟩
   · rw [abstract]
     apply InteractionDamageState.valid h.valid ?_ ?_ _ _ _ ?_ ?_ ?_ ?_ entries.2.1 entries.2.2 ?_
     · have value := phase
@@ -62,6 +62,23 @@ theorem preserves {decks g rest spell first second after pruned}
       (SpellDamagePreservation.effects (SpellResourceAllocation.seats_eq g (InteractionStack.popped g rest) h.resources rfl) effect) post
     unfold completed InteractionDamageResolution.finish
     split_ifs <;> exact SpellResourceAllocation.seats_eq _ _ res rfl
+  · have empty : pruned.triggers.pending.val = [] := by rw [frame]; exact h.triggers_empty
+    unfold completed InteractionDamageResolution.finish
+    split_ifs <;> exact empty
+  · have all : ∀ player : Player, ∀ p ∈ (TwoDeck.atPlayer pruned.seats (TwoDeck.player player)).board.val,
+        p.token = none ∧ p.plus_one_counters.val ≤ 0 := by
+      intro player p hp
+      obtain ⟨old,origin,shape⟩ := InteractionResolutionFrames.origin effect post player p hp
+      have token := congrArg TwoDeck.Permanent.token shape
+      have counter := congrArg TwoDeck.Permanent.plusOneCounters shape
+      simp only [InteractionEffectFrames.shape,TwoDeck.permanent] at token counter
+      have oldPlain := DeploymentInvariant.plain_at h.toInv player old origin
+      exact ⟨token ▸ oldPlain.1,by omega⟩
+    have plain : DeploymentPlain.Plain pruned :=
+      ⟨by intro i; fin_cases i; exact fun p hp => (all .One p hp).1; exact fun p hp => (all .Two p hp).1,
+       by intro i; fin_cases i; exact fun p hp => (all .One p hp).2; exact fun p hp => (all .Two p hp).2⟩
+    unfold completed InteractionDamageResolution.finish
+    split_ifs <;> exact plain
   · rw [abstract]
     apply InteractionDamageState.draws h.draws (by simp [TwoDeck.abstract,live])
     intro p
@@ -98,7 +115,7 @@ theorem preserves {decks g rest spell first second after pruned}
   have supported := DeploymentResolveInvariant.stack_supported h.toInv spell member
   have ready := InteractionResolutionDomain.ready h.toInv _ (InteractionResolutionDomain.damage_bound spell.card supported first second ability)
   apply WP.spec_mono (WP.spec_and (InteractionResolutionDomain.damage h.toInv rest spell ordinary stack first second ability)
-    (InteractionDamageInventory.preserves_full _ g conserved rest spell ordinary stack first second ability ready
+    (InteractionDamageInventory.preserves_full _ g conserved h.plain.1 rest spell ordinary stack first second ability ready
       (CombatInvariant.combat_bound h.toInv) (fun c hc => (domain.references c hc).2.1)))
   rintro r ⟨⟨pruned,result,active,remaining,mana,protocol,stable,after,effect,post⟩,cards,frame⟩
   have budget := InteractionDamageBudget.resolution_budget _ g r conserved cards

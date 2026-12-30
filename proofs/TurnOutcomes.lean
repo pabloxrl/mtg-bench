@@ -14,7 +14,7 @@ theorem priority_concede {decks g} (h : Inv decks g) (ho : g.outcome = none)
   have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
-  apply WP.spec_mono (SpellLegalMenu.legal g ho priority
+  apply WP.spec_mono (SpellLegalMenu.legal g ho h.triggers_empty priority
     (fun i => by fin_cases i; exact boards .one; exact boards .two)
     (fun i => by fin_cases i; exact cards .one; exact cards .two)
     (by intro i p hp q hq same
@@ -30,7 +30,7 @@ theorem priority_concede {decks g} (h : Inv decks g) (ho : g.outcome = none)
   · simpa [TwoDeck.abstract,TwoDeck.seat,DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
   · intro c member
-    apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+    apply DeploymentInvariant.hand_registered h (TwoDeck.player g.actor) c.val
     exact List.mem_map.mpr ⟨c,by simpa [DeploymentAPI.activation_seat,DeploymentAPI.seat_at] using member,rfl⟩
 
 theorem menu_concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
@@ -42,7 +42,7 @@ theorem menu_concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
   | none =>
     cases hp : g.phase with
     | Mulligan =>
-      apply WP.spec_mono (mulligan_menu_spec g hp ho point)
+      apply WP.spec_mono (mulligan_menu_spec g hp ho point h.triggers_empty)
       intro r hr
       rw [hr]; split <;> simp
     | Bottom =>
@@ -54,7 +54,7 @@ theorem menu_concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
         simp only [TwoDeck.abstract,TwoDeck.seat,List.length_map] at hc hm
         change (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.val.length ≤ 7
         omega
-      apply WP.spec_mono (bottom_menu_spec g hp ho point hb)
+      apply WP.spec_mono (bottom_menu_spec g hp ho point hb h.triggers_empty)
       intro r hr; simp [hr]
     | Main1 => exact priority_concede h ho (Or.inr (Or.inl hp))
     | Main2 => exact priority_concede h ho (Or.inr (Or.inr hp))
@@ -65,11 +65,11 @@ theorem menu_concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
       apply WP.spec_mono (CombatAPI.block_domain_menu g (CombatInvariant.block_domain h hp point ho))
       intro r hr; simp [hr,CombatAPI.blockMenu]
     | Damage =>
-      apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho point)
+      apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho point h.triggers_empty)
       intro r hr
       rcases hr with ⟨_,hr⟩ | ⟨i,c,_,_,hr⟩ <;> simp [hr,AdvancedMenus.choices]
     | Cleanup =>
-      apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh)
+      apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh h.triggers_empty)
       intro r hr; simp [hr]
 
 theorem concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
@@ -85,7 +85,7 @@ theorem concede {decks g} (h : Inv decks g) (ho : g.outcome = none) :
 
 theorem concession_valid {decks g} (h : Inv decks g) (ho : g.outcome = none) :
     Inv decks {g with outcome := some {winner := Foundation.other g.actor, reason := .Concession}} := by
-  refine ⟨?_,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
+  refine ⟨?_,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩
   have hv := h.valid
   unfold TwoDeck.Valid at hv ⊢
   rcases hv with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21,h22,h23,h24⟩

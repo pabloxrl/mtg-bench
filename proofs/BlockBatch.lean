@@ -167,11 +167,12 @@ theorem choices {decks g} (hg : InterfaceSafety.Domain decks g)
   · intro hl; exact complete hg hp point ho xs hl
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Block → g.priority_point = none → g.outcome = none → ∀ xs,
         (∃ last, Prefix g xs last) ↔ Legal g xs ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy past)
   rintro g ⟨initial,hi,history,hg⟩ hp point ho xs
   exact choices hg hp point ho xs
 

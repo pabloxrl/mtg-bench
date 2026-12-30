@@ -17,6 +17,10 @@ import forge.game.phase.PhaseType;
 import forge.game.player.*;
 import forge.game.spellability.*;
 import forge.game.zone.ZoneType;
+import forge.game.trigger.WrappedAbility;
+import forge.game.trigger.TriggerType;
+import forge.game.replacement.ReplacementEffect;
+import forge.game.replacement.ReplacementType;
 import forge.item.PaperCard;
 import forge.util.*;
 
@@ -25,7 +29,9 @@ public final class ForgeAdapter {
     static JsonObject scenario;
     static Game game;
     static int cursor, callbacks;
-    static boolean explicitPriority() { return (scenario.get("version").getAsInt()==2 || scenario.get("version").getAsInt()==3); }
+    static boolean explicitPriority() { return (scenario.get("version").getAsInt()==2 || scenario.get("version").getAsInt()==3 || sharedEffects()); }
+    static boolean sharedEffects() { return scenario.get("version").getAsInt()==4; }
+    static final List<SpellAbility> placingBatch=new ArrayList<>();
     static final byte[] MANA_COLORS = {MagicColor.WHITE,MagicColor.BLUE,MagicColor.BLACK,
         MagicColor.RED,MagicColor.GREEN,MagicColor.COLORLESS};
     static List<Integer> manaPool(Player player) {
@@ -96,7 +102,54 @@ public final class ForgeAdapter {
     static List<String> pile(Iterable<Card> cards) {
         List<String> result = new ArrayList<>(); for (Card c : cards) result.add(stable(c)); return result;
     }
+    static String tokenDefinition(Card c) {
+        return switch(c.getName()) {
+            case "Spirit", "Spirit Token" -> "Spirit";
+            case "Soldier", "Soldier Token" -> "Soldier";
+            case "Goblin", "Goblin Token" -> "Goblin";
+            default -> throw new UnsupportedOperationException("Unknown native token " + c.getName());
+        };
+    }
+    static void discoverTokens() {
+        for (Card c : game.getCardsIn(ZoneType.Battlefield)) {
+            if (copies.containsKey(c.getId())) continue;
+            if (!c.isToken()) throw new IllegalStateException("Unmapped physical permanent");
+            String definition=tokenDefinition(c), label=null;
+            for (var entry : scenario.getAsJsonObject("tokens").entrySet()) {
+                JsonObject t=entry.getValue().getAsJsonObject();
+                if (!ids.containsKey(entry.getKey()) && t.get("created_after").getAsInt()==cursor &&
+                    t.get("controller").getAsInt()==c.getController().getId() &&
+                    t.get("definition").getAsString().equals(definition)) { label=entry.getKey(); break; }
+            }
+            if (label==null) throw new IllegalStateException("Unexpected native token at action " + cursor);
+            ids.put(label,c.getId()); copies.put(c.getId(),label);
+        }
+    }
+    static String triggerEvent(SpellAbility sa) {
+        var trigger=sa.getTrigger();
+        if (trigger==null || trigger.getMode()!=TriggerType.ChangesZone || !"Card.Self".equals(trigger.getParam("ValidCard")))
+            throw new UnsupportedOperationException("Unhandled native trigger " + sa);
+        if ("Battlefield".equals(trigger.getParam("Destination"))) return "EntersBattlefield";
+        if ("Battlefield".equals(trigger.getParam("Origin")) && "Graveyard".equals(trigger.getParam("Destination"))) return "Dies";
+        throw new UnsupportedOperationException("Unhandled native trigger zone change");
+    }
+    static Map<String,Object> pendingTrigger(SpellAbility sa) {
+        return Map.of("card",stable(sa.getHostCard()),"controller",sa.getActivatingPlayer().getId(),"event",triggerEvent(sa));
+    }
+    static List<Object> pendingTriggers() {
+        List<Object> pending=new ArrayList<>();
+        try {
+            var field=game.getStack().getClass().getDeclaredField("simultaneousStackEntryList");
+            field.setAccessible(true);
+            for (Object value : (List<?>)field.get(game.getStack())) pending.add(pendingTrigger((SpellAbility)value));
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Pinned native trigger queue unavailable",error);
+        }
+        for (SpellAbility sa : placingBatch) pending.add(pendingTrigger(sa));
+        return pending;
+    }
     static Map<String,Object> rawState() {
+        if (sharedEffects()) discoverTokens();
         Map<String,Object> state = new LinkedHashMap<>();
         state.put("action_prefix_length",cursor); state.put("active",game.getPhaseHandler().getPlayerTurn()==null ? 0 : game.getPhaseHandler().getPlayerTurn().getId()); state.put("turn",game.getPhaseHandler().getTurn());
         state.put("phase",game.getPhaseHandler().getPhase());
@@ -109,7 +162,11 @@ public final class ForgeAdapter {
             List<Object> board = new ArrayList<>();
             for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
                 Map<String,Object> permanent = new LinkedHashMap<>();
-                permanent.put("id",stable(c)); permanent.put("card",c.getName());
+                permanent.put("id",stable(c)); permanent.put("card",c.isToken() && sharedEffects() ? tokenDefinition(c) : c.getName());
+                if (sharedEffects()) {
+                    permanent.put("token",c.isToken() ? tokenDefinition(c) : null);
+                    permanent.put("counters",c.getCounters(CounterEnumType.P1P1));
+                }
                 permanent.put("tapped",c.isTapped()); permanent.put("summoning_sick",c.isFirstTurnControlled());
                 permanent.put("damage",c.getDamage());
                 if (scenario.has("observe_effective") && scenario.get("observe_effective").getAsBoolean() && c.isCreature()) permanent.put("effective",Map.of(
@@ -149,10 +206,20 @@ public final class ForgeAdapter {
                     for (GameObject t:part.getTargets()) targets.add(target(t));
                 Map<String,Object> entry=new LinkedHashMap<>(Map.of("card",stable(sa.getHostCard()),"controller",sa.getActivatingPlayer().getId(),"targets",targets));
                 if (!sa.isSpell()) entry.put("ability",true);
+                if (sharedEffects() && sa.isTrigger()) entry.put("trigger",true);
                 stack.add(entry);
             }
             Collections.reverse(stack); // Native stack iteration starts at the top.
             state.put("stack",stack);
+            if (sharedEffects()) {
+                List<Object> pending=pendingTriggers();
+                state.put("pending",pending);
+                if (!pending.isEmpty()) {
+                    int active=(int)state.get("active");
+                    boolean activePending=pending.stream().anyMatch(a -> ((Map<?,?>)a).get("controller").equals(active));
+                    state.put("actor",activePending ? active : 1-active);
+                }
+            }
         }
         return state;
     }
@@ -262,8 +329,51 @@ public final class ForgeAdapter {
             if (!chosen.canPlay()) throw new IllegalStateException("Native ability not playable: " + kind());
             return List.of(chosen);
         }
+        @Override public void orderAndPlaySimultaneousSa(List<SpellAbility> abilities) {
+            if (!sharedEffects() || !placingBatch.isEmpty()) throw new UnsupportedOperationException("Unexpected trigger ordering");
+            placingBatch.addAll(abilities);
+            while (!placingBatch.isEmpty()) {
+                String action=kind();
+                if (!(action.equals("PlaceTrigger") || action.equals("RemoveUnplaceableTrigger")) || next().get("player").getAsInt()!=seat)
+                    throw new IllegalStateException("Missing native trigger choice at " + cursor);
+                SpellAbility sa=placingBatch.stream().filter(a -> stable(a.getHostCard()).equals(next().get("card").getAsString()) &&
+                    triggerEvent(a).equals(next().get("event").getAsString())).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Chosen trigger is not pending"));
+                checkpoints.add(rawState());
+                targetIndex=0;
+                boolean accepted=PlaySpellAbility.playSpellAbility(this,player,sa);
+                if (accepted!=action.equals("PlaceTrigger")) throw new IllegalStateException("Native trigger placement differs");
+                placingBatch.remove(sa);
+                consume(cursor);
+            }
+        }
+        @Override public ReplacementEffect chooseSingleReplacementEffect(List<ReplacementEffect> effects) {
+            if (!sharedEffects() || effects.isEmpty()) throw new UnsupportedOperationException("Unexpected replacement choice");
+            // Every admitted prevention protects only its own host. Concurrent
+            // copies affect disjoint damage recipients, so their order commutes.
+            for (ReplacementEffect effect:effects)
+                if (effect.getMode()!=ReplacementType.DamageDone || !"True".equals(effect.getParam("Prevent")) ||
+                    !"Card.Self".equals(effect.getParam("ValidTarget")) || effect.hasParam("ValidSource") || effect.hasParam("IsCombat"))
+                    throw new UnsupportedOperationException("Unhandled replacement composition");
+            return effects.stream().min(Comparator.comparing(e -> stable(e.getHostCard()))).orElseThrow();
+        }
+        @Override public CounterType chooseCounterType(List<CounterType> options,SpellAbility ability,String prompt,Map<String,Object> parameters) {
+            if (!sharedEffects() || options.size()!=1 || !options.get(0).is(CounterEnumType.P1P1))
+                throw new UnsupportedOperationException("Unhandled counter type choice");
+            return options.get(0);
+        }
+        @Override public void playSpellAbilityNoStack(SpellAbility ability,boolean mayChooseNewTargets) {
+            if (!sharedEffects() || mayChooseNewTargets) throw new UnsupportedOperationException("Unhandled effect callback");
+            triggerEvent(ability);
+            if (!PlaySpellAbility.playSpellAbilityNoStack(this,player,ability,true))
+                throw new IllegalStateException("Native trigger resolution rejected");
+        }
+        @Override public boolean playTrigger(Card host,WrappedAbility ability,boolean mandatory) {
+            if (!sharedEffects() || !mandatory) throw new UnsupportedOperationException("Unhandled optional trigger");
+            return PlaySpellAbility.playSpellAbilityNoStack(this,player,ability,false);
+        }
         @Override public boolean chooseTargetsFor(SpellAbility sa) {
-            if (!explicitPriority() || !(kind().equals("CastTargeted") || kind().equals("Activate")))
+            if (!explicitPriority() || !(kind().equals("CastTargeted") || kind().equals("Activate") || kind().equals("PlaceTrigger")))
                 throw new UnsupportedOperationException("Unscripted target choice");
             JsonArray targets=next().getAsJsonArray("targets");
             if (targetIndex>=targets.size()) throw new IllegalStateException("Missing target choice");
@@ -471,7 +581,15 @@ public final class ForgeAdapter {
         types.forEach(CardType.Helper::parseTypes);
         CardType.Constant.LOADED.set();
         Path text=Path.of(args[2]); Files.createDirectories(text);
-        new StaticData(new CardStorageReader(text.toString(),null,false),null,text.toString(),text.toString(),text.toString(),"LATEST_ART_ALL_EDITIONS",false);
+        if (sharedEffects()) {
+            // Native token definitions and edition metadata are pinned text data.
+            new StaticData(new CardStorageReader(text.toString(),null,false),
+                new CardStorageReader(resources.resolve("tokenscripts").toString(),null,false),null,null,
+                resources.resolve("editions").toString(),text.toString(),text.toString(),text.toString(),
+                "LATEST_ART_ALL_EDITIONS",false,false,false);
+        } else {
+            new StaticData(new CardStorageReader(text.toString(),null,false),null,text.toString(),text.toString(),text.toString(),"LATEST_ART_ALL_EDITIONS",false);
+        }
         StaticData.instance().setMulliganRule(MulliganDefs.MulliganRule.London);
         List<RegisteredPlayer> registrations=new ArrayList<>();
         for (int p=0;p<2;p++) registrations.add(new RegisteredPlayer(new Deck()).setPlayer(new Lobby(p)));

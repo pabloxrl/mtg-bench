@@ -40,7 +40,7 @@ theorem seats {decks g rest spell targets first second after pruned}
     (post : Post after spell pruned)
     (conserved : InteractionInventory.Conserved (fun p => decks (TwoDeck.player p)) pruned)
     (stable : ∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-      AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) :
+      AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) :
     ∀ p : TwoDeck.Player, TwoDeck.seatValid (decks p) ((TwoDeck.abstract pruned).seats p)
       (((TwoDeck.abstract pruned).stack.filter (fun spell => spell.2 == p)).map Prod.fst) := by
   have cards := InteractionInventoryBridge.cards conserved

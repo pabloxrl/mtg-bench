@@ -1,3 +1,4 @@
+import PreventionLegacy
 import AdvancedGrant
 import AdvancedEvents
 
@@ -13,6 +14,8 @@ structure Domain (g : Game) : Prop where
     -32768 ≤ ((Mana.facts a.card).power.val : Int) + a.temporary.power.val ∧
     ((Mana.facts a.card).power.val : Int) + a.temporary.power.val ≤ 23
   ids : ∀ p, ∀ a ∈ (board g p).val, a.id.val < 80
+  physical : ∀ p, ∀ a ∈ (board g p).val, a.token = none
+  counters : ∀ p, ∀ a ∈ (board g p).val, a.plus_one_counters.val = 0
 
 def events (g : Game) (c : Combat) (a : Permanent) (n : Nat) : List Event :=
   (List.range n).flatMap (blockerEvents g c a)
@@ -35,7 +38,7 @@ theorem power_bound (c : cards.Card) (hc : c.val < 52) : (Mana.facts c).power.va
     (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 45000) :
     Game.resolve_damage_step_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome initial
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize)
@@ -85,21 +88,27 @@ theorem power_bound (c : cards.Card) (hc : c.val < 52) : (Mana.facts c).power.va
         have hpid := h.ids _ p hp
         have hpower := power_bound p.card hpc
         have budget := h.powerBudget _ p hp
+        have counter := h.counters _ p hp
         have hpval := AdvancedPending.power_facts p.card hpc
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player (Foundation.other g.active))).board.val.find? (fun p => p.id == id) = some p from hf, bind_ok]
         by_cases hea : AdvancedParticipation.eligible g a = true
         · simp only [hea, ↓reduceIte]
           step as ⟨amount,hamount⟩
           have hamax : amount.val ≤ 23 := by simpa [hamount] using hs j.val haidx
+          rw [PreventionLegacy.target p amount hpc]
+          simp only [bind_ok]
           step with creature_checked ledger active p.id (SpellCharacteristics.grants (Keywords.characteristics a.card.val) a.temporary.grants) amount
             (b + 46*j.val) hac hpid hbound (by omega) as ⟨afterA,hafterA,hboundA⟩
           simp (config := { failIfUnchanged := false }) only [AdvancedParticipation.deals_damage g p hpc, bind_ok]
           by_cases heb : AdvancedParticipation.eligible g p = true
           · simp only [heb, ↓reduceIte]
             step with SpellCharacteristics.combat_power_refines p (Mana.facts p.card)
-              (Mana.catalog_facts_refines p.card hpc) (by omega) (by omega) as ⟨power,hpowerValue⟩
-            rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card hpc)]
+              (Mana.catalog_facts_refines p.card hpc) (h.physical _ p hp) (by omega) (by omega) (by omega) as ⟨power,hpowerValue⟩
+            simp only [counter,Int.natCast_zero,Int.add_zero] at hpowerValue
+            rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card hpc) (h.physical _ p hp)]
             have effectiveBound : power.val ≤ 23 := by omega
+            simp only [bind_ok]
+            rw [PreventionLegacy.target a power ha]
             simp only [bind_ok]
             step with creature_checked afterA defender a.id (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants) power
               (b + 46*j.val + amount.val) hdc hid hboundA (by omega) as ⟨afterB,hafterB,hboundB⟩
@@ -120,7 +129,8 @@ theorem power_bound (c : cards.Card) (hc : c.val < 52) : (Mana.facts c).power.va
               if deals then do
                 let power ← Permanent.combat_power p
                 let keys ← Permanent.keywords p
-                let result ← DamageLedger.creature ledger defender a.id keys power
+                let dealt ← Permanent.damage_after_prevention a power
+                let result ← DamageLedger.creature ledger defender a.id keys dealt
                 .ok (result, a)
               else .ok (ledger, a))
             let next ← j + 1#usize
@@ -130,9 +140,12 @@ theorem power_bound (c : cards.Card) (hc : c.val < 52) : (Mana.facts c).power.va
           by_cases heb : AdvancedParticipation.eligible g p = true
           · simp only [heb, ↓reduceIte]
             step with SpellCharacteristics.combat_power_refines p (Mana.facts p.card)
-              (Mana.catalog_facts_refines p.card hpc) (by omega) (by omega) as ⟨power,hpowerValue⟩
-            rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card hpc)]
+              (Mana.catalog_facts_refines p.card hpc) (h.physical _ p hp) (by omega) (by omega) (by omega) as ⟨power,hpowerValue⟩
+            simp only [counter,Int.natCast_zero,Int.add_zero] at hpowerValue
+            rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card hpc) (h.physical _ p hp)]
             have effectiveBound : power.val ≤ 23 := by omega
+            simp only [bind_ok]
+            rw [PreventionLegacy.target a power ha]
             simp only [bind_ok]
             step with creature_checked ledger defender a.id (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants) power
               (b + 46*j.val) hdc hid hbound (by omega) as ⟨afterB,hafterB,hboundB⟩
@@ -212,7 +225,7 @@ theorem playerAmount_bound (g : Game) (c : Combat) (a : Permanent) (ha : a.card.
       ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (hinit : Bounded (abstract initial) 0) :
     Game.resolve_damage_step_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome initial
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize) 0#usize ⦃ r =>
@@ -254,14 +267,16 @@ theorem playerAmount_bound (g : Game) (c : Combat) (a : Permanent) (ha : a.card.
         have hid := h.ids _ a ham
         have hfa := playerAmount_bound g c a ha (h.powerBudget _ a ham).2 hface
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) = some a from hf, bind_ok]
-        rw [SpellCharacteristics.permanent_keywords_refines a _ (Keywords.catalog_characteristics_refines a.card ha)]
+        rw [SpellCharacteristics.permanent_keywords_refines a _ (Keywords.catalog_characteristics_refines a.card ha) (h.physical _ a ham)]
         simp only [bind_ok, AdvancedParticipation.deals_damage g a ha]
         by_cases hea : AdvancedParticipation.eligible g a = true
         · simp only [hea, ↓reduceIte]
           have baseBound := power_bound a.card ha
           have budget := h.powerBudget _ a ham
+          have counter := h.counters _ a ham
           step with SpellCharacteristics.combat_power_refines a (Mana.facts a.card)
-            (Mana.catalog_facts_refines a.card ha) (by omega) (by omega) as ⟨power,hpower⟩
+            (Mana.catalog_facts_refines a.card ha) (h.physical _ a ham) (by omega) (by omega) (by omega) as ⟨power,hpower⟩
+          simp only [counter,Int.natCast_zero,Int.add_zero] at hpower
           step with effective_trample g a ha (h.cards g.active) as ⟨pair,hpair⟩
           simp only [hpair]
           step with player_damage g c a power (by rw [AdvancedPending.power_facts a.card ha] at hpower; exact hpower) as ⟨damage,hdamage⟩

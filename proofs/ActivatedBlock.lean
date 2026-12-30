@@ -9,9 +9,9 @@ theorem block_domain (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedTurnDomain.Domain decks g) (combat : Valid g)
     (live : g.outcome = none) (phase : g.phase = .Block) (point : g.priority_point = none) : CombatAPI.BlockDomain g := by
   have boards := ActivatedAttack.board_bound decks g domain.state.core.structural.inventory
-  have cards := ActivatedAttack.board_cards decks g domain.state.core.structural.inventory
+  have cards := ActivatedAttack.board_cards decks g domain.state.core.structural.inventory domain.state.core.structural.legacy
   refine ⟨⟨boards g.active,cards g.active,?_,?_⟩,point,phase,live,boards g.actor,cards g.actor,
-    domain.state.geometry.combat,?_⟩
+    domain.state.geometry.combat,?_,domain.state.core.structural.triggers_empty⟩
   · exact InteractionIdentity.board_unique g domain.state.core.structural.identities g.active
   · intro c hc
     obtain ⟨p,hp,id,_⟩ := combat.attackerRefs (TwoDeck.combat c) (List.mem_map.mpr ⟨c,hc,rfl⟩)
@@ -68,9 +68,9 @@ theorem entry_bound (decks : Player → cards.Deck) (g : Game)
   exact ⟨ok,⟨⟨⟨domain.state.core.structural.inventory,
     ⟨domain.state.core.structural.identities.below,domain.state.core.structural.identities.unique⟩,
     domain.state.core.structural.allocation,domain.state.core.structural.payload,
-    ⟨domain.state.core.structural.protocol.active,domain.state.core.structural.protocol.owner⟩⟩,
+    ⟨domain.state.core.structural.protocol.active,domain.state.core.structural.protocol.owner⟩,domain.state.core.structural.triggers_empty,domain.state.core.structural.legacy⟩,
     domain.state.core.bounds,domain.state.core.potential,
-    ⟨domain.state.core.resource.nonnegative,domain.state.core.resource.power,domain.state.core.resource.toughness⟩⟩,geometry⟩,
+    ⟨domain.state.core.resource.nonnegative,domain.state.core.resource.power,domain.state.core.resource.toughness⟩,domain.state.core.plain⟩,geometry⟩,
     domain.clock⟩
 
 theorem updated (g : Game) (combat : Valid g) (index : Usize) (c : Combat)
@@ -155,6 +155,11 @@ theorem updated (g : Game) (combat : Valid g) (index : Usize) (c : Combat)
       (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (seat g).board.val := by
     simpa [CombatAPI.blockMenu] using member
   obtain ⟨⟨p,hp,pid,nonland,_,_⟩,unused,_⟩ := (CombatMenus.block_mem _ _ _ _ _).mp eligible
+  have physical : p.token = none := by
+    cases act : g.actor <;> simp [seat,OpeningRound.get,actorFin,act] at hp
+    · exact domain.state.core.plain.1 0 p hp
+    · exact domain.state.core.plain.1 1 p hp
+  have nonland : ¬TwoDeck.land p.card.val := by simpa [physical,TwoDeck.land] using nonland
   have reference : Reference g (Foundation.other g.active) blocker.val := by
     refine ⟨p,?_,by rw [pid],nonland⟩
     simpa only [AdvancedSurvivors.board,← actor,DeploymentAPI.seat_at] using hp

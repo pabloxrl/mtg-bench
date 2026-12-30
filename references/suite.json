@@ -260,6 +260,36 @@
       "pairing": "activated_internal-activated_internal",
       "seed": 42,
       "strategy": "activation-probes"
+    },
+    {
+      "pairing": "triggered_internal-effects_internal",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "effects_internal-effects_internal",
+      "seed": 1,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "effects_internal-effects_internal",
+      "seed": 2,
+      "strategy": "bot"
+    },
+    {
+      "pairing": "triggered_internal-effects_internal",
+      "seed": 1,
+      "strategy": "shared-effects"
+    },
+    {
+      "pairing": "triggered_internal-activated_internal",
+      "seed": 1,
+      "strategy": "activated-effects"
+    },
+    {
+      "pairing": "triggered_internal-effects_internal",
+      "seed": 121,
+      "strategy": "shared-effects"
     }
   ],
   "required_coverage": [
@@ -330,6 +360,21 @@
     "activated-Prodigal Sorcerer",
     "activated-Prodigal Pyromancer",
     "activated-Archivist",
-    "activated-Azure Mage"
+    "activated-Azure Mage",
+    "trigger-EntersBattlefield",
+    "trigger-Dies",
+    "trigger-target-at-placement",
+    "trigger-source-disappeared",
+    "simultaneous-trigger-order",
+    "apnap-trigger-placement",
+    "created-Spirit",
+    "created-Soldier",
+    "created-Goblin",
+    "token-ceases-outside-battlefield",
+    "plus-one-counter-added",
+    "counter-survives-cleanup",
+    "prevent-assigned-combat-damage",
+    "counter-on-token",
+    "same-controller-trigger-order"
   ]
 }

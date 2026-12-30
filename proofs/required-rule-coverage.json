@@ -567,10 +567,10 @@
     "mtg_engine.spells.Game.destroy_target"
   ],
   "Temporary modification scan branches": [
-    "mtg_engine.spells.Game.execute_instruction_loop1_loop0.body",
-    "mtg_engine.spells.Game.execute_instruction_loop1_loop0",
-    "mtg_engine.spells.Game.execute_instruction_loop1.body",
-    "mtg_engine.spells.Game.execute_instruction_loop1"
+    "mtg_engine.spells.Game.execute_instruction_loop3_loop0.body",
+    "mtg_engine.spells.Game.execute_instruction_loop3_loop0",
+    "mtg_engine.spells.Game.execute_instruction_loop3.body",
+    "mtg_engine.spells.Game.execute_instruction_loop3"
   ],
   "Typed spell target choices and resolution filters": [
     "mtg_engine.spells.Game.filtered_target",
@@ -631,5 +631,62 @@
     "mtg_engine.Game.resolve_spell",
     "mtg_engine.StackSpell",
     "mtg_engine.StackSpell.Insts.CoreCloneClone.clone"
+  ],
+  "Captured self triggers and APNAP placement": [
+    "mtg_engine.triggers.Ability",
+    "mtg_engine.triggers.Batch",
+    "mtg_engine.triggers.Batch.Insts.CoreCloneClone.clone",
+    "mtg_engine.triggers.Batch.actor",
+    "mtg_engine.triggers.Batch.actor_loop",
+    "mtg_engine.triggers.Batch.actor_loop.body",
+    "mtg_engine.triggers.Batch.capture",
+    "mtg_engine.triggers.Batch.impl.pending",
+    "mtg_engine.triggers.Batch.new",
+    "mtg_engine.triggers.Batch.take",
+    "mtg_engine.triggers.Batch.take_loop",
+    "mtg_engine.triggers.Batch.take_loop.body",
+    "mtg_engine.triggers.Captured",
+    "mtg_engine.triggers.Captured.Insts.CoreCloneClone.clone",
+    "mtg_engine.triggers.EventKind",
+    "mtg_engine.triggers.EventKind.Insts.CoreCmpPartialEqEventKind.eq",
+    "mtg_engine.triggers.Game.capture_trigger",
+    "mtg_engine.triggers.Game.remove_lethal_with_triggers",
+    "mtg_engine.triggers.Game.remove_lethal_with_triggers_loop0",
+    "mtg_engine.triggers.Game.remove_lethal_with_triggers_loop0.body",
+    "mtg_engine.triggers.Game.remove_lethal_with_triggers_loop0_loop0",
+    "mtg_engine.triggers.Game.remove_lethal_with_triggers_loop0_loop0.body",
+    "mtg_engine.triggers.Game.trigger_actions",
+    "mtg_engine.triggers.Game.trigger_actions_loop0",
+    "mtg_engine.triggers.Game.trigger_actions_loop0.body",
+    "mtg_engine.triggers.Game.trigger_actions_loop0_loop0",
+    "mtg_engine.triggers.Game.trigger_actions_loop0_loop0.body",
+    "mtg_engine.triggers.Source"
+  ],
+  "Typed token zones and fresh identities": [
+    "mtg_engine.Permanent.printed_power",
+    "mtg_engine.Permanent.printed_toughness",
+    "mtg_engine.Seat.physical_board_count",
+    "mtg_engine.tokens.Definition",
+    "mtg_engine.tokens.Definition.Insts.CoreCloneClone.clone",
+    "mtg_engine.tokens.Definition.color",
+    "mtg_engine.tokens.Definition.keywords",
+    "mtg_engine.tokens.Definition.power",
+    "mtg_engine.tokens.Definition.toughness"
+  ],
+  "Persistent counters and shared continuous prevention": [
+    "mtg_engine.Game.resolve_damage_step",
+    "mtg_engine.Permanent.power",
+    "mtg_engine.Permanent.toughness",
+    "mtg_engine.effects.Prevention",
+    "mtg_engine.effects.Prevention.damage",
+    "mtg_engine.spells.Game.execute_instruction"
+  ],
+  "Shared expansion composition and progress": [
+    "mtg_engine.Game.new",
+    "mtg_engine.Game.apply",
+    "mtg_engine.Game.legal_actions",
+    "mtg_engine.Game.observe",
+    "mtg_engine.Game.check_invariants",
+    "mtg_engine.cards.Deck.cards"
   ]
 }

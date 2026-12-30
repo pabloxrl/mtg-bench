@@ -26,10 +26,12 @@ theorem progress {decks g t r} (h : CombatInvariant.Inv decks g) (ht : Fits g t)
     omega
   have max : player.val + total xs.val ≤ 23 := by
     obtain ⟨p,hp,hid,hcard,_⟩ := CombatPending.attacker h c hcm
+    have physical := (CombatSnapshot.domain h).physical g.active p hp
+    have counters := (CombatSnapshot.domain h).counters g.active p hp
     have bound := DeploymentInvariant.temporary_at h g.active p hp
     have base := (CombatPending.power_facts p.card hcard).2
     rw [← hid,CombatPending.power_lookup h p hp] at hs
-    simp only [SpellTemporaryBounds.Stats,TwoDeck.combatPower,TwoDeck.permanent] at bound hs
+    simp only [SpellTemporaryBounds.Stats,TwoDeck.combatPower,TwoDeck.permanent,physical,counters,Option.isSome_none,Bool.false_eq_true,ite_false,Int.natCast_zero,Int.add_zero] at bound hs
     omega
   exact ⟨allocate g i c xs player,ht.update i c hcm hne xs player hx hf,
     pending_domain_update (CombatPending.domain h) i c hcm xs player hlen hs max,

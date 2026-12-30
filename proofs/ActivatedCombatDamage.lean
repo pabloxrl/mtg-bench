@@ -12,7 +12,7 @@ theorem land_iff (card : cards.Card) (supported : card.val < 52) :
     fin_cases i <;> simp [TwoDeck.land,Mana.facts,Mana.catalog,cards.CATALOG,SpellTargets.land]
   exact checked ⟨card.val,supported⟩
 
-theorem seat_zero {s m r : Seat} {damage : Array U16 80#usize} {dt : Array Bool 80#usize}
+theorem seat_zero {s m r : Seat} {damage : Array U16 240#usize} {dt : Array Bool 240#usize}
     (marked : Marked s m damage) (killed : Killed m r dt)
     (zero : ∀ p ∈ s.board.val, TwoDeck.land p.card.val → p.damage.val = 0)
     (outside : ∀ p ∈ s.board.val, TwoDeck.land p.card.val → CombatMark.amount damage p.id.val = 0) :
@@ -37,8 +37,10 @@ theorem zero (decks : Player → cards.Deck) (g r : Game)
     intro player p hp land
     have typed := (land_iff p.card (basic.cards player p hp)).mp land
     cases player
-    · exact (domain.live.combat.turn.state.core.bounds 0 p hp).2.2 typed
-    · exact (domain.live.combat.turn.state.core.bounds 1 p hp).2.2 typed
+    · exact (domain.live.combat.turn.state.core.bounds 0 p hp).2.2
+        (by simp [SpellTargets.permanentLand,basic.physical .One p hp,typed])
+    · exact (domain.live.combat.turn.state.core.bounds 1 p hp).2.2
+        (by simp [SpellTargets.permanentLand,basic.physical .Two p hp,typed])
   obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,_,_,hm0,hm1,ho0,ho1,state⟩ := effect
   have outside : ∀ player, ∀ p ∈ (AdvancedSurvivors.board g player).val,
       TwoDeck.land p.card.val → CombatMark.amount ledger.damage p.id.val = 0 := by
@@ -47,7 +49,11 @@ theorem zero (decks : Player → cards.Deck) (g r : Game)
       (ActivatedCombatLands.outside g domain.live.combat.turn.state.core.structural.identities
         domain.live.combat.combat player p hp land)
     rw [← hledger] at hz
-    have hi : p.id.val < ledger.damage.val.length := by simpa using basic.ids player p hp
+    have hi : p.id.val < ledger.damage.val.length := by
+      have bound := basic.ids player p hp
+      rw [Array.property]
+      change p.id.val < 240
+      omega
     simpa [AdvancedLedger.abstract,CombatMark.amount,List.getElem?_eq_getElem hi] using hz
   have board0 := (hurt_properties g al dl .One).1
   have board1 := (hurt_properties g al dl .Two).1
@@ -66,19 +72,23 @@ theorem lands_zero (decks : Player → cards.Deck) (g r : Game)
     ActivatedDamageBound.LandsZero r := by
   have cards := ActivatedAttack.board_cards decks r
     (ActivatedCombatConservation.inventory decks g r domain.live.combat.turn.state.core.structural.inventory effect)
+    domain.live.combat.turn.state.core.structural.legacy
   have hz := zero decks g r domain effect
   intro i p hp land
   fin_cases i
-  · exact hz .One p hp ((land_iff p.card (cards .One p hp)).mpr land)
-  · exact hz .Two p hp ((land_iff p.card (cards .Two p hp)).mpr land)
+  · exact hz .One p hp ((land_iff p.card (cards .One p hp)).mpr (by have h := land; simp only [SpellTargets.permanentLand,Bool.and_eq_true] at h; exact h.2))
+  · exact hz .Two p hp ((land_iff p.card (cards .Two p hp)).mpr (by have h := land; simp only [SpellTargets.permanentLand,Bool.and_eq_true] at h; exact h.2))
 
 theorem tight (decks : Player → cards.Deck) (g r : Game)
     (domain : ActivatedTightPriority.Domain decks g) (effect : Effect g r) :
     ActivatedTightDamage.Tight r := by
-  have alive := AdvancedEffectFacts.nonlethal effect (ActivatedCombatArithmetic.accumulation decks g domain.live)
+  have basic := ActivatedCombatArithmetic.accumulation decks g domain.live
+  have afterBasic := AdvancedPreservation.effect_basic_domain effect basic
+  have alive := AdvancedEffectFacts.nonlethal effect basic
   have stats := ActivatedCombatResources.temporary decks g r domain effect
   have cards := ActivatedAttack.board_cards decks r
     (ActivatedCombatConservation.inventory decks g r domain.live.combat.turn.state.core.structural.inventory effect)
+    domain.live.combat.turn.state.core.structural.legacy
   have hz := zero decks g r domain effect
   have bound : ∀ player, ∀ p ∈ (AdvancedSurvivors.board r player).val, p.damage.val ≤ 24 := by
     intro player p hp
@@ -89,7 +99,8 @@ theorem tight (decks : Player → cards.Deck) (g r : Game)
         cases player
         · exact stats 0 p hp
         · exact stats 1 p hp
-      simp only [TwoDeck.effectiveToughness,TwoDeck.permanent] at creature
+      simp [TwoDeck.effectiveToughness,TwoDeck.permanent,afterBasic.physical player p hp,
+        afterBasic.counters player p hp] at creature
       simp only [SpellTemporaryBounds.Stats] at temp
       omega
   intro i

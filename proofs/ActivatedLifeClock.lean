@@ -52,8 +52,7 @@ theorem announced (g r : Game) (bounded : Bounded g) (live : g.outcome = none)
     (member : Action.Pass ∈ SpellLegalMenu.menu g) (first : g.priority.passed = false) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Bounded r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.state.core.structural.inventory
-      domain.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.state.core.structural.inventory domain.state.core.structural.identities domain.state.core.structural.legacy domain.state.core.structural.triggers_empty live priority)
   rw [InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.state.core.structural.protocol.owner priority) first,WP.spec_ok]
   exact ⟨rfl,retained g _ bounded live rfl rfl rfl rfl rfl (fun _ => le_refl _)⟩

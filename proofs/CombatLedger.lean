@@ -40,7 +40,7 @@ theorem contribution_bound {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.
     rw [contribution_succ]
     omega
 
-theorem amount_set (a : Array U16 80#usize) (i : Usize) (v : U16) (k : Nat)
+theorem amount_set (a : Array U16 240#usize) (i : Usize) (v : U16) (k : Nat)
     (hi : i.val < 80) (hk : k < 80) :
     amount (a.set i v) k = if i.val = k then v.val else amount a k := by
   have hk' : k < a.val.length := by scalar_tac
@@ -48,7 +48,7 @@ theorem amount_set (a : Array U16 80#usize) (i : Usize) (v : U16) (k : Nat)
   simp only [amount, Array.set_val_eq, getElem!_pos a.val k hk', getElem!_pos (a.val.set i.val v) k hks, List.getElem_set]
   split <;> rfl
 
-theorem amount_add (a : Array U16 80#usize) (i : Usize) (v : U16) (x k : Nat)
+theorem amount_add (a : Array U16 240#usize) (i : Usize) (v : U16) (x k : Nat)
     (hi : i.val < 80) (hk : k < 80) (hv : v.val = amount a i.val + x) :
     amount (a.set i v) k = amount a k + (if i.val = k then x else 0) := by
   rw [amount_set a i v k hi hk]
@@ -66,7 +66,7 @@ open AdvancedLedger AdvancedEvents AdvancedAccumulate in
     (hs : ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (b : Nat) (hb : Bounded (abstract initial) b) (hbmax : b ≤ 45000) :
     Game.resolve_damage_step_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome initial
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize)

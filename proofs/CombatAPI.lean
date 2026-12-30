@@ -15,13 +15,14 @@ structure AttackDomain (g : Game) : Prop where
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40
   board_cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
     p.card.val < 52
+  triggers_empty : g.triggers.pending.val = []
 
 def attackMenu (g : Game) :=
   attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishAttacks, .Concede]
 
 @[step] theorem attack_domain_menu (g : Game) (h : AttackDomain g) :
     Game.legal_actions g ⦃ r => r.val = attackMenu g ⦄ :=
-  attack_menu g h.outcome h.phase h.point h.combat_bound h.board_bound h.board_cards
+  attack_menu g h.outcome h.triggers_empty h.phase h.point h.combat_bound h.board_bound h.board_cards
 
 /-- Finishing declarations always opens active-player priority. -/
 theorem finish_attacks (g : Game) (h : AttackDomain g) :
@@ -35,7 +36,7 @@ theorem finish_attacks (g : Game) (h : AttackDomain g) :
   have hm : Action.FinishAttacks ∈ v.val := by simp [v_post, attackMenu]
   simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
   rw [Foundation.player_index_refines]
-  simp [Game.open_priority, interaction.PriorityWindow.new, h.outcome]
+  simp [Game.open_priority, interaction.PriorityWindow.new, h.outcome, TriggerPlacement.empty_actor_eq _ h.triggers_empty]
 
 /-- An unavailable declaration action is rejected without any state change. -/
 theorem attack_illegal (g : Game) (h : AttackDomain g) (a : Action)
@@ -59,7 +60,7 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
     Game.apply g g.actor (.Attack id) ⦃ r => r.1 = .Ok () ∧
       ∃ (n : Usize) (p : Permanent) (board : alloc.vec.Vec Permanent) (combat : alloc.vec.Vec Combat),
         n.val < (seat g).board.val.length ∧ (seat g).board.val[n.val]? = some p ∧ p.id = id ∧
-        board.val = (seat g).board.val.set n.val {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} ∧
+        board.val = (seat g).board.val.set n.val {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance} ∧
         combat.val = g.combat.val ++ [newCombat id] ∧
         r.2 = {g with seats := g.seats.set (actorIndex g.actor) {seat g with board}, combat} ⦄ := by
   have hex : ∃ p ∈ (seat g).board.val, p.id = id := by
@@ -89,14 +90,15 @@ theorem attack (g : Game) (h : AttackDomain g) (id : U8)
   have hcard : readPermanent.card.val < 52 := h.board_cards readPermanent (by
     cases ha : g.actor <;>
       simpa [hreadSeat, ha, actorIndex, TwoDeck.player, TwoDeck.atPlayer] using hreadMem)
-  rw [SpellCharacteristics.permanent_keywords_refines readPermanent _ (Keywords.catalog_characteristics_refines readPermanent.card hcard)]
+  rw [PermanentKeywords.refines readPermanent hcard]
   simp only [bind_ok, Keywords.tapping_refines, Keywords.characteristics]
   step as ⟨s1, back, hs1, hback⟩
   have hidx : n.val < s1.board.val.length := by simpa [hs1] using hn
   step as ⟨p, back1, hp, hback1⟩
   have hsame : readPermanent = p := by simp only [hreadPermanent, hp, hreadSeat, hs1]
   step
-  refine ⟨n, p, back1 {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
+  simp only [Option.isNone_none, ↓reduceIte, TriggerPlacement.empty_actor_eq _ h.triggers_empty, bind_ok, WP.spec_ok, true_and]
+  refine ⟨n, p, back1 {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance}, v1, ?_, ?_, ?_, ?_, v1_post, ?_⟩
   · simpa [seat, OpeningRound.get, actorFin] using hn
   · simp [seat, OpeningRound.get, actorFin, hp, hs1, hn]
   · simpa [← hs1, List.getElem?_eq_getElem hidx, hp] using hnid
@@ -113,13 +115,14 @@ structure BlockDomain (g : Game) : Prop where
     p.card.val < 52
   combat_bound : g.combat.length ≤ 40
   blockers_bound : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length ≤ 40
+  triggers_empty : g.triggers.pending.val = []
 
 def blockMenu (g : Game) :=
   blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++ [.FinishBlocks, .Concede]
 
 @[step] theorem block_domain_menu (g : Game) (h : BlockDomain g) :
     Game.legal_actions g ⦃ r => r.val = blockMenu g ⦄ :=
-  block_menu g h.flying h.outcome h.phase h.point h.combat_bound h.board_bound h.board_cards
+  block_menu g h.flying h.outcome h.triggers_empty h.phase h.point h.combat_bound h.board_bound h.board_cards
 
 /-- Damage waits until both players pass the blocker-response window. -/
 theorem finish_blocks (g : Game) (h : BlockDomain g) :
@@ -133,7 +136,7 @@ theorem finish_blocks (g : Game) (h : BlockDomain g) :
   have hm : Action.FinishBlocks ∈ v.val := by simp [v_post, blockMenu]
   simp only [alloc.vec.Vec.deref, Slice.from_val, hm, decide_true, ↓reduceIte, bind_ok]
   rw [Foundation.player_index_refines]
-  simp [Game.open_priority, interaction.PriorityWindow.new, h.outcome]
+  simp [Game.open_priority, interaction.PriorityWindow.new, h.outcome, TriggerPlacement.empty_actor_eq _ h.triggers_empty]
 
 /-- Multiple blockers append to the same attacker, each with a fresh zero allocation. -/
 theorem block (g : Game) (h : BlockDomain g) (blocker attacker : U8)
@@ -162,6 +165,7 @@ theorem block (g : Game) (h : BlockDomain g) (blocker attacker : U8)
   have hbounds := h.blockers_bound c (by rw [hc]; exact List.getElem_mem _)
   step
   step
+  simp only [Option.isNone_none, ↓reduceIte, TriggerPlacement.empty_actor_eq _ h.triggers_empty, bind_ok, WP.spec_ok, true_and]
   refine ⟨n, c, v1, v2, back {c with blockers := v1, assigned := v2, blocked := true},
     hn, ?_, ?_, v1_post, v2_post, ?_, rfl⟩
   · simp [hn, hc]

@@ -8,6 +8,7 @@ structure Stable (g : Game) : Prop where
   resource : SpellResource.Budget g
   temporary : SpellTemporaryBounds.Bounded 320 g
   lands : ActivatedDamageBound.LandsZero g
+  plain : LegacyPlain.Plain g
 
 structure Frame (g r : Game) : Prop where
   inventory : ∀ p, (ActivatedInventory.inventory r p).Perm (ActivatedInventory.inventory g p)
@@ -24,19 +25,33 @@ theorem target (g r : Game) (target : Target) (amount : U16)
   have typed := ActivatedDamageBridge.effect g r target amount ready effect
   have objects := SpellObjects.damage g r target amount typed
   have frame := (SpellConservation.damage g r target amount typed).1
-  have nextId : r.next_id = g.next_id := by rw [frame]
+  have nextId : r.next_id = g.next_id := by rw [(InteractionEffects.effect_frame g r target amount effect).1]
   have keys : (SpellObjects.keys r).Sublist (SpellObjects.keys g) := (objects 0).append (objects 1)
+  have afterPlain : LegacyPlain.Plain r :=
+    ⟨SpellPhysical.target_preserved g r target amount stable.plain.1 effect,
+      by
+        have sub := SpellCounterBound.damage g r target amount typed
+        intro i p hp
+        obtain ⟨old,member,same⟩ := List.mem_map.mp ((sub i).subset (List.mem_map.mpr ⟨p,hp,rfl⟩))
+        have oldBound := stable.plain.2 i old member
+        change old.plus_one_counters.val = p.plus_one_counters.val at same
+        omega⟩
   have inventory : ∀ p, (ActivatedInventory.inventory r p).Perm (ActivatedInventory.inventory g p) := by
     apply ActivatedConservation.seats_conserve g r (by rw [frame])
-    intro player
     have conserved := (SpellConservation.damage g r target amount typed).2
+    have seat : ∀ i : Fin 2, (InteractionInventory.seatCards r.seats.val[i.val]).Perm
+        (InteractionInventory.seatCards g.seats.val[i.val]) := by
+      intro i
+      simpa only [InteractionInventory.seatCards,SpellDestroy.seatInventory,
+        SpellPhysical.filter_eq g stable.plain.1 i,SpellPhysical.filter_eq r afterPlain.1 i] using conserved i
+    intro player
     cases player
-    · simpa [TwoDeck.atPlayer,TwoDeck.player,InteractionInventory.seatCards,SpellDestroy.seatInventory] using conserved 0
-    · simpa [TwoDeck.atPlayer,TwoDeck.player,InteractionInventory.seatCards,SpellDestroy.seatInventory] using conserved 1
+    · exact seat 0
+    · exact seat 1
   exact ⟨⟨ActivatedResolutionInvariant.identities g r stable.fresh nextId keys,
     ActivatedResourceResolution.damage g r target amount typed stable.resource,
     SpellTemporaryBounds.damage 320 g r target amount typed stable.temporary,
-    ActivatedDamageBound.damage g r target amount typed stable.fresh stable.lands⟩,
+    ActivatedDamageBound.damage g r target amount typed stable.fresh stable.lands,afterPlain⟩,
     inventory,objects,SpellAllocation.damage g r target amount typed,
     ActivatedPotentialResolution.damage g r target amount typed⟩
 

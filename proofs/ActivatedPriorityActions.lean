@@ -33,7 +33,7 @@ theorem sorcery_phase {g} (h : InteractionGameCastMenu.sorcery g = true) :
     (priority : InteractionInvariant.HasPriority g) (member : Action.Concede ∈ SpellLegalMenu.menu g) :
     Game.apply g g.actor .Concede ⦃ r => r.1 = .Ok () ∧ ActivatedInvariant.Domain decks r.2 ∧ ActivatedResourceFrames.Frame g r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
   have offered : Action.Concede ∈ actions.val := by simpa only [order] using member
   have actualStep : Game.apply g g.actor .Concede = .ok (.Ok (),
       {g with outcome := some {winner := Foundation.other g.actor,reason := .Concession}}) := by
@@ -45,8 +45,8 @@ theorem sorcery_phase {g} (h : InteractionGameCastMenu.sorcery g = true) :
     cases g.actor <;> rfl
   rw [actualStep,WP.spec_ok]
   exact ⟨rfl,⟨⟨domain.structural.inventory,⟨domain.structural.identities.below,domain.structural.identities.unique⟩,
-    domain.structural.allocation,domain.structural.payload,⟨domain.structural.protocol.active,domain.structural.protocol.owner⟩⟩,
-    domain.bounds,domain.potential,⟨domain.resource.nonnegative,domain.resource.power,domain.resource.toughness⟩⟩,⟨rfl,rfl,rfl,fun _ => rfl,rfl,fun _ => List.Sublist.refl _,fun _ => rfl,rfl,rfl,rfl⟩⟩
+    domain.structural.allocation,domain.structural.payload,⟨domain.structural.protocol.active,domain.structural.protocol.owner⟩,domain.structural.triggers_empty,domain.structural.legacy⟩,
+    domain.bounds,domain.potential,⟨domain.resource.nonnegative,domain.resource.power,domain.resource.toughness⟩,domain.plain⟩,⟨rfl,rfl,rfl,fun _ => rfl,rfl,fun _ => List.Sublist.refl _,fun _ => rfl,rfl,rfl,rfl⟩⟩
 
 /-- All priority announcements, including ordinary responses over existing
     ability snapshots, preserve the initialized combined physical domain. -/
@@ -55,7 +55,7 @@ theorem sorcery_phase {g} (h : InteractionGameCastMenu.sorcery g = true) :
     (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
     (action : Action) (member : action ∈ SpellLegalMenu.menu g) (notpass : action ≠ .Pass) :
     Game.apply g g.actor action ⦃ r => r.1 = .Ok () ∧ ActivatedInvariant.Domain decks r.2 ∧ ActivatedResourceFrames.Frame g r.2 ⦄ := by
-  have classification := ActivatedMenuMembership.member decks g domain.structural.inventory action member
+  have classification := ActivatedMenuMembership.member decks g domain.structural.inventory domain.structural.legacy action member
   rcases classification with old | activation
   · rcases old with land | cast | mana | pass | concession
     · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2

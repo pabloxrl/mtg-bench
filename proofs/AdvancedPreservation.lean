@@ -5,7 +5,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedPreservation
 open AdvancedResolve AdvancedLedger AdvancedAccumulate AdvancedEvents AdvancedSurvivors
 
-theorem marked_origin {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r damage)
+theorem marked_origin {s r : Seat} {damage : Array U16 240#usize} (h : Marked s r damage)
     (p : Permanent) (hp : p ∈ r.board.val) :
     ∃ q ∈ s.board.val, TwoDeck.permanent p = CombatMark.marked damage q := by
   have hm : TwoDeck.permanent p ∈ s.board.val.map (CombatMark.marked damage) := by
@@ -13,7 +13,7 @@ theorem marked_origin {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r
   obtain ⟨q,hq,he⟩ := List.mem_map.mp hm
   exact ⟨q,hq,he.symm⟩
 
-theorem marked_unique {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r damage)
+theorem marked_unique {s r : Seat} {damage : Array U16 240#usize} (h : Marked s r damage)
     (hu : ∀ a ∈ s.board.val, ∀ b ∈ s.board.val, a.id = b.id → a = b) :
     ∀ a ∈ r.board.val, ∀ b ∈ r.board.val, a.id = b.id → a = b := by
   intro a ha b hb hid
@@ -28,31 +28,31 @@ theorem marked_unique {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r
   apply CombatMark.permanent_injective
   rw [hexa, heyb, he]
 
-theorem marked_length {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r damage) :
+theorem marked_length {s r : Seat} {damage : Array U16 240#usize} (h : Marked s r damage) :
     r.board.length = s.board.length := by
   have he := congrArg List.length h.board
   simpa using he
 
-theorem killed_origin {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r dt)
+theorem killed_origin {s r : Seat} {dt : Array Bool 240#usize} (h : Killed s r dt)
     (p : Permanent) (hp : p ∈ r.board.val) : p ∈ s.board.val := by
   rw [h.board] at hp
   exact ((AdvancedDeaths.survivor_origin dt s.board.val p).mp hp).1
 
-theorem killed_unique {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r dt)
+theorem killed_unique {s r : Seat} {dt : Array Bool 240#usize} (h : Killed s r dt)
     (hu : ∀ a ∈ s.board.val, ∀ b ∈ s.board.val, a.id = b.id → a = b) :
     ∀ a ∈ r.board.val, ∀ b ∈ r.board.val, a.id = b.id → a = b := by
   intro a ha b hb hid
   exact hu a (killed_origin h a ha) b (killed_origin h b hb) hid
 
-theorem killed_capacity {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r dt) :
+theorem killed_capacity {s r : Seat} {dt : Array Bool 240#usize} (h : Killed s r dt) :
     r.graveyard.length + r.board.length = s.graveyard.length + s.board.length := by
-  have he := (AdvancedDeaths.partition dt s.board.val).length_eq
+  have he := (AdvancedDeaths.partition_physical dt s.board.val (fun p hp => (h.plain p hp).1)).length_eq
   simp only [List.length_append, List.length_map] at he
   change r.graveyard.val.length + r.board.val.length = s.graveyard.val.length + s.board.val.length
   rw [h.graveyard, h.board, List.length_append]
   omega
 
-theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed s r dt)
+theorem killed_marked_bound {s r : Seat} {dt : Array Bool 240#usize} (h : Killed s r dt)
     (ht : ∀ p ∈ s.board.val,
       ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 241)
     (hland : ∀ p ∈ s.board.val, (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) → p.damage.val ≤ 240) :
@@ -62,7 +62,8 @@ theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed 
   have hsurv := hp
   rw [h.board] at hsurv
   have hnot := (List.mem_filter.mp hsurv).2
-  simp only [AdvancedDeaths.dead, Bool.not_eq_true', Bool.and_eq_false_iff, Bool.not_eq_false',
+  have plain := h.plain p hm
+  simp only [AdvancedDeaths.dead, PermanentToughness.effective, PermanentToughness.printed, plain.1, plain.2, Option.isSome_none, Bool.false_eq_true, ite_false, Int.natCast_zero, Int.add_zero, Option.isNone_none, Bool.true_and, Bool.not_eq_true', Bool.and_eq_false_iff, Bool.not_eq_false',
     Bool.or_eq_false_iff, decide_eq_false_iff_not] at hnot
   rcases hnot with hl | ⟨hd,_⟩
   · apply hland p hm
@@ -70,6 +71,7 @@ theorem killed_marked_bound {s r : Seat} {dt : Array Bool 80#usize} (h : Killed 
   · have hb := ht p hm
     omega
 
+set_option maxRecDepth 2048 in
 theorem effect_gain_bound {g r : Game} (heffect : Effect g r) (h : AdvancedResolve.Domain g) :
     ∀ p, (seatAt r p).life.val ≤ (seatAt g p).life.val + 200 := by
   obtain ⟨ledger,al,dl,m0,m1,o0,o1,hledger,hal,hdl,hm0,hm1,ho0,ho1,hr⟩ := heffect
@@ -93,11 +95,11 @@ def SeatSafe (s : Seat) : Prop :=
   (∀ p ∈ s.board.val, p.card.val < 52) ∧
   (∀ p ∈ s.board.val, p.id.val < 80)
 
-theorem marked_safe {s r : Seat} {damage : Array U16 80#usize}
+theorem marked_safe {s r : Seat} {damage : Array U16 240#usize}
     (h : Marked s r damage) (hs : SeatSafe s) : SeatSafe r :=
   ⟨h.bound hs.1, marked_unique h hs.2.1, h.cards hs.2.2.1, h.ids hs.2.2.2⟩
 
-theorem killed_safe {s r : Seat} {dt : Array Bool 80#usize}
+theorem killed_safe {s r : Seat} {dt : Array Bool 240#usize}
     (h : Killed s r dt) (hs : SeatSafe s) : SeatSafe r := by
   refine ⟨?_, killed_unique h hs.2.1, ?_, ?_⟩
   · change r.board.val.length ≤ 40
@@ -106,7 +108,7 @@ theorem killed_safe {s r : Seat} {dt : Array Bool 80#usize}
   · intro p hp; exact hs.2.2.1 p (killed_origin h p hp)
   · intro p hp; exact hs.2.2.2 p (killed_origin h p hp)
 
-theorem marked_power {s r : Seat} {damage : Array U16 80#usize}
+theorem marked_power {s r : Seat} {damage : Array U16 240#usize}
     (h : Marked s r damage)
     (hs : ∀ p ∈ s.board.val,
       -32768 ≤ ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ∧
@@ -122,6 +124,19 @@ theorem marked_power {s r : Seat} {damage : Array U16 80#usize}
   change p.temporary.power.val = q.temporary.power.val at het
   have hcard : p.card = q.card := UScalar.eq_of_val_eq hec
   simpa [hcard, het] using hs q hq
+
+theorem marked_plain {s r : Seat} {damage : Array U16 240#usize}
+    (h : Marked s r damage)
+    (plain : ∀ p ∈ s.board.val, p.token = none ∧ p.plus_one_counters.val = 0) :
+    ∀ p ∈ r.board.val, p.token = none ∧ p.plus_one_counters.val = 0 := by
+  intro p hp
+  obtain ⟨q,hq,he⟩ := marked_origin h p hp
+  have token := congrArg TwoDeck.Permanent.token he
+  have counters := congrArg TwoDeck.Permanent.plusOneCounters he
+  change p.token = q.token at token
+  change p.plus_one_counters.val = q.plus_one_counters.val at counters
+  rw [token,counters]
+  exact plain q hq
 
 theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAccumulate.Domain g) :
     AdvancedAccumulate.Domain r := by
@@ -148,7 +163,19 @@ theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAcc
     simp only [TwoDeck.player] at hb
     rw [hb]
     exact h.powerBudget .Two)
-  refine ⟨?_,?_,?_,?_,?_⟩
+  have plain0 := marked_plain hm0 (by
+    intro p hp
+    have hb := (hurt_properties g al dl .One).1
+    simp only [TwoDeck.player] at hb
+    rw [hb] at hp
+    exact ⟨h.physical .One p hp,h.counters .One p hp⟩)
+  have plain1 := marked_plain hm1 (by
+    intro p hp
+    have hb := (hurt_properties g al dl .Two).1
+    simp only [TwoDeck.player] at hb
+    rw [hb] at hp
+    exact ⟨h.physical .Two p hp,h.counters .Two p hp⟩)
+  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
   · intro p; rw [hrboard]; cases p
     · exact hs0.1
     · exact hs1.1
@@ -166,6 +193,16 @@ theorem effect_basic_domain {g r : Game} (heffect : Effect g r) (h : AdvancedAcc
   · intro p; rw [hrboard]; cases p
     · exact hs0.2.2.2
     · exact hs1.2.2.2
+  · intro player p hp
+    rw [hrboard] at hp
+    cases player with
+    | One => exact (plain0 p (killed_origin ho0 p hp)).1
+    | Two => exact (plain1 p (killed_origin ho1 p hp)).1
+  · intro player p hp
+    rw [hrboard] at hp
+    cases player with
+    | One => exact (plain0 p (killed_origin ho0 p hp)).2
+    | Two => exact (plain1 p (killed_origin ho1 p hp)).2
 
 set_option maxHeartbeats 800000 in
 /-- Combat marking and removal preserve immutable identity and temporary toughness. -/
@@ -232,7 +269,7 @@ theorem retained_bounds (g r : Game)
     exact ⟨by simpa [AdvancedSurvivors.Blockers] using (hbl ▸ Nat.le_trans hfilter h40),
       by omega, hap.symm, by simpa [CombatAllocation.total] using has.symm⟩
 
-theorem marked_capacity {s r : Seat} {damage : Array U16 80#usize} (h : Marked s r damage) :
+theorem marked_capacity {s r : Seat} {damage : Array U16 240#usize} (h : Marked s r damage) :
     r.graveyard.length + r.board.length = s.graveyard.length + s.board.length := by
   rw [h.graveyard, marked_length h]
 

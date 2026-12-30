@@ -12,6 +12,7 @@ open OpeningActions InteractionActivation
 noncomputable abbrev menu := SpellMainMenu.menu
 
 @[step] theorem main_menu (g : Game) (live : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (phase : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
@@ -21,7 +22,7 @@ noncomputable abbrev menu := SpellMainMenu.menu
     (hac : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val, p.card.val < 52)
     (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 52) :
     Game.legal_actions g ⦃ r => r.val = menu g ⦄ := by
-  apply WP.spec_mono (SpellMainMenu.legal_order g live phase point hb hc unique ha hac hh hhand)
+  apply WP.spec_mono (SpellMainMenu.legal_order g live empty phase point hb hc unique ha hac hh hhand)
   exact fun _ h => h.2
 
 /-- The ordered list and the complete semantic membership characterization are

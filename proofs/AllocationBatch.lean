@@ -88,11 +88,12 @@ theorem target_legal {g t} (hd : CombatPending.Domain g) (ht : Full g t)
   AdvancedAllocationMatrix.target_legal hd ht hn hs
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Damage → g.priority_point = none → ∀ xs last, Prefix g xs last → Stopped last →
         Resolved g last ⦄ := by
-  apply WP.spec_mono (AdvancedAllocationLegality.initialized seed decks past)
+  apply WP.spec_mono (AdvancedAllocationLegality.initialized seed decks legacy past)
   rintro g ⟨hg,hs⟩ hp point xs last h hl
   exact sound hg hs hp point h hl
 

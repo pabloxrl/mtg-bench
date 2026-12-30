@@ -28,9 +28,9 @@ theorem removed (g after : Game) (positive : Nonnegative g)
 theorem post_objects (g after : Game) (spell : StackSpell) (h : SpellPost.Post g spell after) :
     (objects after).Sublist (objects g) := by
   obtain ⟨grave,s0,s1,hgrave,h0,h1,hframe,hcombat⟩ := h
-  have sub0 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have sub0 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[0].board.val
-  have sub1 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have sub1 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[1].board.val
   rw [← h0.2.2.2.2] at sub0
   rw [← h1.2.2.2.2] at sub1

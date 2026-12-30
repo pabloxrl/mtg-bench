@@ -23,10 +23,9 @@ theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program
     (cleared0 cleared1 : Seat) (pruned : Game)
     (hpost :
       let seated := after.seats
-      let zero := Array.repeat 80#usize false
+      let zero := Array.repeat 240#usize false
       let both := (seated.set 0#usize cleared0).set 1#usize cleared1
-      Seat.remove_lethal seated.val[0] zero = .ok cleared0 ∧
-        Seat.remove_lethal (seated.set 0#usize cleared0).val[1] zero = .ok cleared1 ∧
+      triggers.Game.remove_lethal_with_triggers after zero = .ok {after with seats := both} ∧
         Game.surviving_combat {after with seats := both} = .ok pruned) :
     spells.Game.resolve_program g spell program ⦃ r => r = finish pruned spell.controller failed ⦄ := by
   unfold spells.Game.resolve_program
@@ -41,13 +40,10 @@ theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program
     erw [he']
     simp only [bind_ok]
     simp only [payload, core.option.Option.is_none, Option.isNone_some, Bool.false_eq_true, ↓reduceIte, bind_ok]
-    obtain ⟨h0,h1,hp⟩ := hpost
-    step as ⟨s0,back0,hs0,hback0⟩
-    rw [hs0,h0]
-    simp only [bind_ok,hback0]
-    step as ⟨s1,back1,hs1,hback1⟩
-    rw [hs1,h1]
-    simp only [bind_ok,hback1]
+    obtain ⟨hremove,hp⟩ := hpost
+    change WP.spec (do let cleared ← triggers.Game.remove_lethal_with_triggers after (Array.repeat 240#usize false); _) _
+    rw [hremove]
+    simp only [bind_ok]
     rw [hp]
     simp only [bind_ok]
     step as ⟨s0,hs0⟩

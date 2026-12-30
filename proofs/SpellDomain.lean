@@ -1,5 +1,7 @@
 import InteractionIdentity
 import SpellTemporaryBounds
+import SpellObjectCount
+import SpellCounterBound
 
 open Aeneas Aeneas.Std mtg_engine
 namespace SpellDomain
@@ -15,6 +17,7 @@ structure Boundary (g : Game) (spell : StackSpell) : Prop where
   identities : InteractionIdentity.Fresh g
   capacity : g.next_id.val ≤ 80
   temporary : SpellTemporaryBounds.Bounded 320 g
+  counters : SpellCounterBound.Bounded 320 g
   combat : g.combat.length ≤ 40
   blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40
 
@@ -50,9 +53,14 @@ theorem post (g after : Game) (spell : StackSpell) (program : spells.Program)
     (first second failed : Bool) (h : Boundary g spell)
     (shape : program.second = none) (supported : SpellRegistry.SupportedInstruction program.first)
     (he : SpellProgram.Executed g after spell program first second failed) : SpellPost.Ready after spell := by
+  have noalloc : SpellNoAllocation.Program program :=
+    ⟨SpellNoAllocation.supported _ supported,by intro instruction present; simp [shape] at present⟩
+  have nochanges : SpellCounterBound.Program program :=
+    ⟨SpellCounterBound.supported _ supported,by intro instruction present; simp [shape] at present⟩
+  have counterBounds := SpellCounterBound.preserved 320 g after spell program first second failed nochanges h.counters he
   have conserved := SpellConservation.executed g after spell program first second failed he
-  have objects := SpellObjects.executed g after spell program first second failed he
-  have nextId : after.next_id = g.next_id := by rw [conserved.1]
+  have objects := SpellObjects.executed g after spell program first second failed noalloc he
+  have nextId := SpellNoAllocation.executed g after spell program first second failed noalloc he
   have ids : (InteractionIdentity.ids after).Sublist (InteractionIdentity.ids g) := by
     have sub := ((objects 0).append (objects 1)).map Prod.fst
     simpa [InteractionIdentity.ids,SpellObjects.key,List.map_append,List.map_map,Function.comp_def] using sub
@@ -60,7 +68,7 @@ theorem post (g after : Game) (spell : StackSpell) (program : spells.Program)
   have temp := temporary 320 g after spell program first second failed shape supported he h.temporary
   refine ⟨?_,?_,?_,?_⟩
   · intro i
-    have bounds := SpellConservation.zone_bounds g after conserved i (h.zones i)
+    have bounds := SpellObjectCount.zone_bounds g after spell program first second failed noalloc he i (h.zones i)
     have cards : ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 52 := by
       intro p hp
       have mem := (objects i).subset (List.mem_map.mpr ⟨p,hp,rfl⟩)
@@ -79,16 +87,25 @@ theorem post (g after : Game) (spell : StackSpell) (program : spells.Program)
       omega
     · intro p hp
       have base := SpellRegistry.base_toughness p.card (cards p hp)
+      have printed : (PermanentToughness.printed p).val ≤ 7 := by
+        cases token : p.token <;> simp [PermanentToughness.printed,token] <;> exact base
+      have counter := counterBounds i p hp
       have t := temp i p hp
       simp only [SpellTemporaryBounds.Stats] at t
+      refine ⟨by omega,by omega,by omega,?_⟩
+      simp only [PermanentToughness.effective]
       omega
   · cases hc : spell.controller
     · have reserve := h.reserved
       simp [TwoDeck.atPlayer,TwoDeck.player,hc] at reserve ⊢
-      exact SpellConservation.grave_room g after conserved 0 reserve
+      have total := SpellObjectCount.zone_total_le g after spell program first second failed noalloc he 0
+      simp [alloc.vec.Vec.length] at total
+      omega
     · have reserve := h.reserved
       simp [TwoDeck.atPlayer,TwoDeck.player,hc] at reserve ⊢
-      exact SpellConservation.grave_room g after conserved 1 reserve
+      have total := SpellObjectCount.zone_total_le g after spell program first second failed noalloc he 1
+      simp [alloc.vec.Vec.length] at total
+      omega
   · have eq : after.combat = g.combat := by rw [conserved.1]
     rw [eq]; exact h.combat
   · have eq : after.combat = g.combat := by rw [conserved.1]
@@ -101,7 +118,7 @@ theorem composition (g : Game) (spell : StackSpell) (program : spells.Program)
     (h : Boundary g spell) : SpellPost.Composition g spell program := by
   have shape := SpellRegistry.program_shape spell.card hc program hab
   refine ⟨targets g spell h,?_,?_,?_⟩
-  · exact SpellRegistry.ready g spell program.first shape.2 h.zones h.temporary
+  · exact SpellRegistry.ready g spell program.first shape.2 h.zones h.temporary h.cards
   · intro middle failed head instruction eq
     rw [shape.1] at eq
     contradiction
@@ -117,10 +134,12 @@ theorem popped (decks : Player → cards.Deck) (g : Game)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
     (stack : g.stack.val = rest.val ++ [spell])
     (temp : SpellTemporaryBounds.Bounded 320 g)
+    (counterBound : SpellCounterBound.Bounded 320 g)
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Boundary (InteractionStack.popped g rest) spell := by
   have mem : spell ∈ g.stack.val := by rw [stack]; simp
-  refine ⟨?_,?_,?_,⟨fresh.below,fresh.unique⟩,InteractionObjectBudget.capacity decks g inventory allocation,temp,combat,blockers⟩
+  refine ⟨?_,?_,cards,⟨fresh.below,fresh.unique⟩,InteractionObjectBudget.capacity decks g inventory allocation,temp,counterBound,combat,blockers⟩
   · intro i
     have one := InteractionInventory.seat_total decks g inventory .One
     have two := InteractionInventory.seat_total decks g inventory .Two
@@ -129,16 +148,6 @@ theorem popped (decks : Player → cards.Deck) (g : Game)
     have positive := List.length_pos_of_mem (InteractionInventory.stack_card_mem g spell mem)
     simp only [InteractionStack.popped]
     omega
-  · intro i p hp
-    fin_cases i
-    · apply InteractionInventory.supported decks g inventory .One
-      simp [InteractionInventory.inventory,InteractionInventory.seatCards,
-        TwoDeck.atPlayer,TwoDeck.player,InteractionStack.popped] at hp ⊢
-      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))
-    · apply InteractionInventory.supported decks g inventory .Two
-      simp [InteractionInventory.inventory,InteractionInventory.seatCards,
-        TwoDeck.atPlayer,TwoDeck.player,InteractionStack.popped] at hp ⊢
-      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))
 
 /-- Actual selected program composition without semantic-preservation premises. -/
 theorem popped_composition (decks : Player → cards.Deck) (g : Game)
@@ -147,12 +156,14 @@ theorem popped_composition (decks : Player → cards.Deck) (g : Game)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell)
     (stack : g.stack.val = rest.val ++ [spell])
     (temp : SpellTemporaryBounds.Bounded 320 g)
+    (counterBound : SpellCounterBound.Bounded 320 g)
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
-    (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program) :
+    (program : spells.Program) (legacy : spell.card.val < 52) (hab : (Mana.facts spell.card).ability = .Spell program) :
     SpellPost.Composition (InteractionStack.popped g rest) spell program := by
   have mem : spell ∈ g.stack.val := by rw [stack]; simp
-  exact composition _ spell program (InteractionInventory.stack_supported decks g inventory spell mem) hab
-    (popped decks g inventory allocation fresh rest spell stack temp combat blockers)
+  exact composition _ spell program legacy hab
+    (popped decks g inventory allocation fresh rest spell stack temp counterBound cards combat blockers)
 
 #print axioms popped_composition
 #print axioms composition

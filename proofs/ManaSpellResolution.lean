@@ -8,9 +8,16 @@ namespace ManaSpellResolution
 open ManaObservation ManaView ManaCleanup ManaSpellTransport
 
 theorem removed {s t a b} (e : Seats s t)
-    (ha : InteractionResolutionState.Removed s a) (hb : InteractionResolutionState.Removed t b) : Seats a b :=
-  ManaResolution.killed e ⟨ha.1,ha.2.1,ha.2.2.1,ha.2.2.2.1,ha.2.2.2.2⟩
-    ⟨hb.1,hb.2.1,hb.2.2.1,hb.2.2.2.1,hb.2.2.2.2⟩
+    (ha : InteractionResolutionState.Removed s a) (hb : InteractionResolutionState.Removed t b) : Seats a b := by
+  refine ⟨ha.1.trans (e.life.trans hb.1.symm),ha.2.1.trans (e.hand.trans hb.2.1.symm),
+    ha.2.2.1.trans (e.library.trans hb.2.2.1.symm),?_,?_,?_⟩
+  · apply alloc.vec.Vec.ext
+    rw [ha.2.2.2.1,hb.2.2.2.1,e.graveyard,(survivors_equal e.board (Array.repeat 240#usize false)).2]
+  · rw [ha.2.2.2.2,hb.2.2.2.2]
+    exact (survivors_equal e.board (Array.repeat 240#usize false)).1
+  · rw [ha.2.2.2.2,hb.2.2.2.2]
+    exact ManaColorObservation.survivors e.colors (Array.repeat 240#usize false)
+
 
 set_option maxHeartbeats 1500000 in
 theorem post {g h a b spell} (e : Same g h)
@@ -112,9 +119,13 @@ theorem ready {decks g} (domain : ActivatedInvariant.Domain decks g) (rest : all
   constructor
   · intro p hp
     rcases List.mem_append.mp hp with one | two
-    · exact ActivatedAttack.board_cards decks g domain.structural.inventory .One p one
-    · exact ActivatedAttack.board_cards decks g domain.structural.inventory .Two p two
+    · exact ActivatedAttack.board_cards decks g domain.structural.inventory domain.structural.legacy .One p one
+    · exact ActivatedAttack.board_cards decks g domain.structural.inventory domain.structural.legacy .Two p two
   · exact domain.structural.identities.unique
+  · intro p hp
+    rcases List.mem_append.mp hp with hp | hp
+    · exact domain.plain.1 0 p hp
+    · exact domain.plain.1 1 p hp
 
 /-- Two corresponding states pop the same LIFO object, resolve the same announced
 choices and return decision ownership to the active player. -/
@@ -137,7 +148,7 @@ theorem resolved {decks decks' g h a b} (e : Same g h)
   have er : Same result result' := by
     cases payload : spell.ability with
     | none =>
-      have supported := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload
+      have supported := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload domain.structural.legacy
       exact resolution popped (ready domain rest) (ready domain' rest) supported payload resolves resolves'
     | some captured =>
       obtain ⟨source,program⟩ := captured
@@ -151,12 +162,12 @@ theorem resolved {decks decks' g h a b} (e : Same g h)
           ∀ i : Fin 2, ∀ p ∈ (InteractionStack.popped game rest).seats.val[i.val].board.val, p.card.val < 52 := by
         intro i p hp
         fin_cases i
-        · exact ActivatedAttack.board_cards ds game dom.structural.inventory .One p hp
-        · exact ActivatedAttack.board_cards ds game dom.structural.inventory .Two p hp
+        · exact ActivatedAttack.board_cards ds game dom.structural.inventory dom.structural.legacy .One p hp
+        · exact ActivatedAttack.board_cards ds game dom.structural.inventory dom.structural.legacy .Two p hp
       have leftCards := InteractionResourceResolution.retained_cards (cards g domain)
-        (SpellObjects.executed _ after spell program _ _ failed run)
+        (SpellObjects.executed _ after spell program _ _ failed (ActivatedRegistry.no_allocation program selected) run)
       have rightCards := InteractionResourceResolution.retained_cards (cards h domain')
-        (SpellObjects.executed _ after' spell program _ _ failed' run')
+        (SpellObjects.executed _ after' spell program _ _ failed' (ActivatedRegistry.no_allocation program selected) run')
       have cleaned := ManaAbilityResolution.post executed.1 leftCards rightCards cleaned cleaned'
       rw [executed.2]
       exact program_finish cleaned spell.controller failed'

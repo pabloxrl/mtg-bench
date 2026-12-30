@@ -93,7 +93,7 @@ theorem cleared {a b} (same : Covers a b) : Covers (a.map TurnSeats.cleared) (b.
     rw [ManaColorObservation.cleared_count,ManaColorObservation.cleared_count]
     exact same.2 color
 
-theorem survivors {a b} (same : Covers a b) (dt : Array Bool 80#usize) :
+theorem survivors {a b} (same : Covers a b) (dt : Array Bool 240#usize) :
     Covers (AdvancedDeaths.survivors dt a) (AdvancedDeaths.survivors dt b) := by
   constructor
   · change ManaGame.ready _ ≤ ManaGame.ready _

@@ -1,3 +1,4 @@
+import LegacyCharacteristics
 import CombatInvariant
 import CombatAllocation
 import AdvancedPending
@@ -67,8 +68,9 @@ theorem assignment_bound {decks g} (h : Inv decks g) (c : Combat) (hc : c ∈ g.
   obtain ⟨p, hp, _, hcard, hsum⟩ := attacker h c hc
   have temp := DeploymentInvariant.temporary_at h g.active p hp
   have base := (power_facts p.card hcard).2
+  have plain := DeploymentInvariant.plain_at h g.active p hp
   have bound : TwoDeck.combatPower (TwoDeck.permanent p) ≤ 23 := by
-    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats,plain.1,plain.2,Option.isSome_none,Bool.false_eq_true,ite_false,Int.natCast_zero,Int.add_zero] at *
     omega
   refine ⟨?_, le_trans hsum bound⟩
   change c.assigned.val.length ≤ 40
@@ -81,9 +83,7 @@ structure Domain (g : Game) : Prop where
   board_bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40
   active_cards : ∀ p ∈ board g, p.card.val < 52
   power_budget : ∀ p ∈ board g,
-    (Mana.facts p.card).power.val ≤ 32767 ∧
-    -32768 ≤ ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ∧
-    ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ≤ 32767
+    PermanentPower.Bounds p
   unique : ∀ p ∈ board g, ∀ q ∈ board g, p.id = q.id → p = q
   attackers : ∀ c ∈ g.combat.val, ∃ p ∈ board g, p.id = c.attacker ∧ p.card.val < 52 ∧
     c.assigned_player.val + total c.assigned.val ≤ TwoDeck.combatPower (TwoDeck.permanent p)
@@ -101,7 +101,8 @@ theorem domain {decks g} (h : Inv decks g) : Domain g := by
     have temp := DeploymentInvariant.temporary_at h g.active p hp
     have base := power_facts p.card hc
     simp only [SpellTemporaryBounds.Stats] at temp
-    omega
+    have plain := DeploymentInvariant.plain_at h g.active p hp
+    exact LegacyCharacteristics.power p plain.1 plain.2 (by omega) (by omega)
   · intro p hp q hq hid
     exact board_id_unique h g.active p q hp hq hid
 
@@ -137,8 +138,9 @@ theorem pending_equiv {g} (h : Domain g) (c : Combat) :
     have hid : p.id = c.attacker := by simpa using List.find?_some hf
     have hpower : attackPower g c.attacker = TwoDeck.combatPower (TwoDeck.permanent p) := by
       rw [← hid, power_lookup_domain h p hp]
+    have correspondence := PermanentPower.abstract p (by have := h.active_cards p hp; omega)
     simp only [Option.any_some, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
-      decide_eq_true_eq, hpower, TwoDeck.combatPower, TwoDeck.permanent]
+      decide_eq_true_eq, hpower, correspondence]
     constructor
     · rintro ⟨hb,ha,q,hq,hqid,he⟩
       have eq := h.unique q hq p hp (hqid.trans hid.symm)

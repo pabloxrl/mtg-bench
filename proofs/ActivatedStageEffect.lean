@@ -37,7 +37,7 @@ open OpeningTransition ActivatedGlobal ActivatedActionSpec
     cases actor : g.actor <;>
       simpa [DeploymentAPI.seat,InteractionActivation.seat,OpeningRound.get,actorFin,actorIndex,actor] using hi
   apply WP.spec_mono (TurnAPI.discard g phase point live boards hands libraries grave
-    (ActivatedDrawClock.turn_bound g domain.clock live) i selected)
+    (ActivatedDrawClock.turn_bound g domain.clock live) domain.state.core.structural.triggers_empty i selected)
   exact fun r result => result.2
 
 @[step] theorem assign_player (decks : Fin 2 → cards.Deck) (g : Game)

@@ -15,8 +15,8 @@ open ActivatedGlobal InterfaceMenu ActivatedHealthy
     apply other g r.2 health ?_ action kind effect
     intro i
     fin_cases i
-    · exact ActivatedAttack.board_cards (playerDecks decks) g h.state.live.combat.turn.state.core.structural.inventory .One
-    · exact ActivatedAttack.board_cards (playerDecks decks) g h.state.live.combat.turn.state.core.structural.inventory .Two
+    · exact ActivatedAttack.board_cards (playerDecks decks) g h.state.live.combat.turn.state.core.structural.inventory h.state.live.combat.turn.state.core.structural.legacy .One
+    · exact ActivatedAttack.board_cards (playerDecks decks) g h.state.live.combat.turn.state.core.structural.inventory h.state.live.combat.turn.state.core.structural.legacy .Two
   have declaration (phase : g.phase = .Mulligan) (m : Bool)
       (legal : m = true → (OpeningRound.get g.mulligans (OpeningTransition.actorFin g.actor)).val < 7) :
       Game.apply g g.actor (if m then .Mulligan else .Keep) ⦃ r => Valid r.2 ⦄ := by
@@ -32,7 +32,7 @@ open ActivatedGlobal InterfaceMenu ActivatedHealthy
     exact other_action trivial
   by_cases priority : InteractionInvariant.HasPriority g
   · have ordered := SpellLegalMenu.from_physical_inventory (playerDecks decks) g
-      h.state.live.combat.turn.state.core.structural.inventory h.state.live.combat.turn.state.core.structural.identities live priority
+      h.state.live.combat.turn.state.core.structural.inventory h.state.live.combat.turn.state.core.structural.identities h.state.live.combat.turn.state.core.structural.legacy h.state.live.combat.turn.state.core.structural.triggers_empty live priority
     rw [actual,WP.spec_ok] at ordered
     exact ActivatedHealthy.priority_actions decks g h health priority live action (by simpa only [ordered.2] using member)
   have point : g.priority_point = none := by

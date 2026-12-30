@@ -110,3 +110,11 @@ class ProtocolTests(unittest.TestCase):
             card=ids['Forest'], payment=[0]*6, targets=[])]
         with self.assertRaisesRegex(ValueError, 'no reviewed activated ability'):
             validate(self.scenario)
+
+    def test_new_effect_fixtures_require_implemented_reference_protocol(self):
+        for recipe in ('triggered_internal', 'effects_internal'):
+            self.spell_fixture(recipe)
+            for version in (1, 2, 3):
+                self.scenario['version'] = version
+                with self.assertRaisesRegex(ValueError, 'Unsupported deck'):
+                    validate(self.scenario)

@@ -1,10 +1,12 @@
 import SpellCharacteristics
+import PermanentPower
 import AdvancedParticipation
 import AdvancedSurvivors
 import CombatAllocation
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedPending
+noncomputable section
 open AdvancedSurvivors CombatAllocation
 
 theorem power_facts (c : cards.Card) (hc : c.val < 52) :
@@ -20,7 +22,7 @@ theorem power_facts (c : cards.Card) (hc : c.val < 52) :
 def pending (g : Game) (c : Combat) : Bool :=
   ((board g g.active).val.find? (fun p => p.id == c.attacker)).any (fun p =>
     AdvancedParticipation.eligible g p && !c.blockers.val.isEmpty &&
-      decide (c.assigned_player.val + total c.assigned.val < ((TwoDeck.power p.card.val : Int) + p.temporary.power.val).toNat))
+      decide (c.assigned_player.val + total c.assigned.val < (PermanentPower.effective p).toNat))
 
 def Next (g : Game) (r : Option Usize) : Prop :=
   match r with
@@ -45,9 +47,7 @@ theorem prior_extend (g : Game) (i : Nat) (c : Combat) (hi : i < g.combat.val.le
     (hu : ∀ p ∈ (board g g.active).val, ∀ q ∈ (board g g.active).val, p.id = q.id → p = q)
     (hc : ∀ p ∈ (board g g.active).val, p.card.val < 52)
     (hpower : ∀ p ∈ (board g g.active).val,
-      (Mana.facts p.card).power.val ≤ 32767 ∧
-      -32768 ≤ ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ∧
-      ((Mana.facts p.card).power.val : Int) + p.temporary.power.val ≤ 32767)
+      PermanentPower.Bounds p)
     (hassign : ∀ c ∈ g.combat.val, c.assigned.length ≤ 40 ∧ c.assigned_player.val + total c.assigned.val ≤ 23) :
     Game.pending_damage g ⦃ r => Next g r ⦄ := by
   unfold Game.pending_damage Game.pending_damage_loop0
@@ -90,17 +90,16 @@ theorem prior_extend (g : Game) (i : Nat) (c : Combat) (hi : i < g.combat.val.le
             exact prior_extend g i.val c hidx hce (by simp [pending, hfind, hempty]) hprior
           · have hz : c.blockers.length ≠ 0 := by change c.blockers.val.length ≠ 0; simpa using hempty
             simp only [hz, decide_false, Bool.false_eq_true, ↓reduceIte]
-            step with SpellCharacteristics.combat_power_refines p (Mana.facts p.card)
-              (Mana.catalog_facts_refines p.card (hc p hp)) (hpower p hp).1 (hpower p hp).2 as ⟨power, hpowerEq⟩
+            step with PermanentPower.combat p (by have := hc p hp; omega) (hpower p hp) as ⟨power, hpowerEq⟩
             by_cases hmore : assigned < power
             · simp only [hmore, ↓reduceIte, WP.spec_ok]
               refine ⟨hidx, c, by simp [hidx, hce], ?_, hprior⟩
-              have hm : c.assigned_player.val + total c.assigned.val < ((TwoDeck.power p.card.val : Int) + p.temporary.power.val).toNat := by
-                rw [← hsum, ← power_facts p.card (hc p hp), ← hpowerEq]; scalar_tac
+              have hm : c.assigned_player.val + total c.assigned.val < (PermanentPower.effective p).toNat := by
+                rw [← hsum, ← hpowerEq]; scalar_tac
               simp [pending, hfind, he, hempty]; omega
             · simp only [hmore, ↓reduceIte]
-              have hm : ¬c.assigned_player.val + total c.assigned.val < ((TwoDeck.power p.card.val : Int) + p.temporary.power.val).toNat := by
-                rw [← hsum, ← power_facts p.card (hc p hp), ← hpowerEq]; scalar_tac
+              have hm : ¬c.assigned_player.val + total c.assigned.val < (PermanentPower.effective p).toNat := by
+                rw [← hsum, ← hpowerEq]; scalar_tac
               step as ⟨next, hn⟩
               refine ⟨by scalar_tac, ?_, by scalar_tac⟩
               rw [hn]
@@ -116,4 +115,5 @@ theorem prior_extend (g : Game) (i : Nat) (c : Combat) (hi : i < g.combat.val.le
       exact hprior j (by scalar_tac) c (by simp [hj, hjc])
   · simp
 
+end
 end AdvancedPending

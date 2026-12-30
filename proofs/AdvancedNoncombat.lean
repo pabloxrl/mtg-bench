@@ -80,9 +80,9 @@ theorem all_avoids (g : Game) (id : U8) (h : Outside g id) :
   exact combat_avoids g c id (h c hc).1 (h c hc).2 e hce
 
 theorem zero_damage (g : Game) (id : U8) (hi : id.val < 80) (h : Outside g id) :
-    (record ⟨List.replicate 80 0, List.replicate 80 false, List.replicate 2 0, 0⟩
+    (record ⟨List.replicate 240 0, List.replicate 240 false, List.replicate 2 0, 0⟩
       (allEvents g g.combat.length)).damage[id.val]! = 0 := by
-  rw [record_unchanged _ _ id.val (by simpa using hi) (all_avoids g id h)]
-  simp only [getElem!_pos (List.replicate 80 0) id.val (by simpa using hi), List.getElem_replicate]
+  rw [record_unchanged _ _ id.val (by simp only [List.length_replicate]; omega) (all_avoids g id h)]
+  simp only [getElem!_pos (List.replicate 240 0) id.val (by simp only [List.length_replicate]; omega), List.getElem_replicate]
 
 end AdvancedNoncombat

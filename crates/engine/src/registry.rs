@@ -19,6 +19,8 @@ pub enum Layout {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ability {
     Vanilla,
+    PreventDamage(crate::effects::Prevention, crate::keywords::Keywords),
+    Triggered(crate::triggers::Ability),
     Activated(crate::activated::Ability),
     Spell(crate::spells::Program),
     /// Damage to one target, or to two distinct targets when second is nonzero.
@@ -519,6 +521,11 @@ pub(crate) const fn compiled_matches<const N: usize>(
         }
         match (a.ability, b.ability) {
             (Ability::Vanilla, Ability::Vanilla) => {}
+            (Ability::Triggered(a), Ability::Triggered(b)) => {
+                if a.event as u8 != b.event as u8 || !a.program.same(b.program) {
+                    return false;
+                }
+            }
             (Ability::Activated(a), Ability::Activated(b)) => {
                 if !a.same(b) {
                     return false;
@@ -544,7 +551,11 @@ pub(crate) const fn compiled_matches<const N: usize>(
                 }
             }
             (Ability::Keywords(a), Ability::Keywords(b))
-            | (Ability::GraveyardTrample(a), Ability::GraveyardTrample(b)) => {
+            | (Ability::GraveyardTrample(a), Ability::GraveyardTrample(b))
+            | (
+                Ability::PreventDamage(crate::effects::Prevention::AllDamageToSelf, a),
+                Ability::PreventDamage(crate::effects::Prevention::AllDamageToSelf, b),
+            ) => {
                 if a.flying != b.flying
                     || a.reach != b.reach
                     || a.vigilance != b.vigilance
@@ -580,7 +591,7 @@ pub(crate) const fn compiled_matches<const N: usize>(
 /// Validate every generated constructor against the portable reviewed recipes.
 pub(crate) const fn valid_decks(
     text: &str,
-    decks: &[[crate::cards::Card; 40]; 12],
+    decks: &[[crate::cards::Card; 40]; 14],
     definitions: usize,
 ) -> bool {
     if text.len() > 4096 {
@@ -599,6 +610,8 @@ pub(crate) const fn valid_decks(
         "stack_internal",
         "spells_internal",
         "activated_internal",
+        "triggered_internal",
+        "effects_internal",
     ];
     let mut rest = text;
     let mut d = 0;
@@ -646,6 +659,34 @@ mod tests;
 /// empty and reordered operations fail closed.
 pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
     let (prefix, body, found) = split(text, b':');
+    if found && same(prefix, "trigger") {
+        let (event, effect, separated) = split(body, b':');
+        if !separated {
+            return Err(RegistryError::Operation);
+        }
+        let event = if same(event, "enter") {
+            crate::triggers::EventKind::EntersBattlefield
+        } else if same(event, "dies") {
+            crate::triggers::EventKind::Dies
+        } else {
+            return Err(RegistryError::Operation);
+        };
+        // Mandatory self-event triggers share spell instructions and target
+        // filters. Optional effects and triggers watching other objects remain
+        // unsupported; parsing a program does not admit a deck composition.
+        let program = if same(effect, "draw:1") {
+            crate::spells::Program::draw(1)
+        } else {
+            match parse_spell(effect) {
+                Some(program) => program,
+                None => return Err(RegistryError::Operation),
+            }
+        };
+        return Ok(Ability::Triggered(crate::triggers::Ability {
+            event,
+            program,
+        }));
+    }
     if found && same(prefix, "activate") {
         return match parse_activation(body) {
             Ok(ability) => Ok(Ability::Activated(ability)),
@@ -659,6 +700,7 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
     let mut rest = text;
     let mut last = 0;
     let mut graveyard_trample = false;
+    let mut prevention = false;
     loop {
         let (word, tail, more) = split(rest, b',');
         let order = if same(word, "flying") {
@@ -688,6 +730,9 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
         } else if same(word, "lifelink") {
             keywords.lifelink = true;
             9
+        } else if same(word, "prevent_all_damage_to_self") {
+            prevention = true;
+            10
         } else if same(word, "graveyard_trample_if_forest") {
             graveyard_trample = true;
             10
@@ -703,7 +748,12 @@ pub const fn parse_ability(text: &str) -> Result<Ability, RegistryError> {
         }
         rest = tail;
     }
-    if graveyard_trample {
+    if prevention {
+        Ok(Ability::PreventDamage(
+            crate::effects::Prevention::AllDamageToSelf,
+            keywords,
+        ))
+    } else if graveyard_trample {
         Ok(Ability::GraveyardTrample(keywords))
     } else {
         Ok(Ability::Keywords(keywords))
@@ -723,6 +773,14 @@ const fn parse_spell(s: &str) -> Option<crate::spells::Program> {
         Program::draw(2)
     } else if same(s, "draw:3") {
         Program::draw(3)
+    } else if same(s, "tokens:spirit:1") {
+        Program::tokens(crate::tokens::Definition::Spirit, 1)
+    } else if same(s, "tokens:soldier:2") {
+        Program::tokens(crate::tokens::Definition::Soldier, 2)
+    } else if same(s, "tokens:goblin:2") {
+        Program::tokens(crate::tokens::Definition::Goblin, 2)
+    } else if same(s, "counters:1") {
+        Program::counters(1)
     } else if same(s, "destroy:flying") {
         Program::destroy(CreatureFilter::Flying)
     } else if same(s, "destroy:tapped") {

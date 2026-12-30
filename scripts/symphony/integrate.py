@@ -305,6 +305,18 @@ def _poll(issue, snapshot, state_dir, dry_run, tool_cache=None, reuse_tool_cache
         identities = run("git", "log", "--format=%an <%ae>%n%cn <%ce>", f"{base}..{head}", cwd=checkout).splitlines()
         if not identities or any(identity != IDENTITY for identity in identities):
             raise ValueError("Candidate commits must be authored and committed as pabloxrl")
+        if issue == 37:
+            # Run the controller's copy before candidate code, independently of verify.
+            policy = Path(__file__).resolve().parents[1] / "proof_team"
+            for name in ("Challenge.lean", "check.py"):
+                if (checkout / "scripts/proof_team" / name).read_bytes() != (policy / name).read_bytes():
+                    raise RepairNeeded(f"Restore independently reviewed proof policy {name}")
+            if not (checkout / "proofs/TokenIdentityBridge.lean").is_file():
+                raise RepairNeeded("Missing token identity refinement")
+            gate = subprocess.run([sys.executable, "-I", str(policy / "check.py"),
+                                   str(checkout / "proofs/TokenIdentity.lean")])
+            if gate.returncode:
+                raise RepairNeeded("Token identity comparison failed against controller policy")
         cache = workspace / ".tools" if reuse_tool_cache else tool_cache
         if cache is not None:
             metadata = copy_tool_cache(cache, checkout)

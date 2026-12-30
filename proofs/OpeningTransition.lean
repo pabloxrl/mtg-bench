@@ -37,16 +37,25 @@ private theorem self_ne (p : Player) :
   cases p <;> simp [core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
     Player.Insts.CoreCmpPartialEqPlayer.eq, Player.read_discriminant]
 
+@[simp] theorem advance_triggers (g : Game) : (advanceGame g).triggers = g.triggers := by
+  unfold advanceGame
+  split_ifs <;> rfl
+
+@[simp] theorem advance_outcome (g : Game) : (advanceGame g).outcome = g.outcome := by
+  unfold advanceGame
+  split_ifs <;> rfl
+
 theorem declaration_spec (g : Game) (m : Bool)
     (hp : g.phase = .Mulligan) (ho : g.outcome = none) (hw : g.priority_point = none)
     (hlegal : m = true → (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7)
     (hs : ∀ p, (get g.seats p).hand.length + (get g.seats p).library.length = 40)
-    (hm : ∀ p, get (declared g m).declarations p = some .Mulligan → (get g.mulligans p).val < 7) :
+    (hm : ∀ p, get (declared g m).declarations p = some .Mulligan → (get g.mulligans p).val < 7)
+    (ht : g.triggers.pending.val = []) :
     Game.apply g g.actor (if m then .Mulligan else .Keep) ⦃ r =>
       r.1 = .Ok () ∧ DeclarationEffect g m r.2 ⦄ := by
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome, Bool.false_eq_true, ↓reduceIte, self_ne, bind_ok]
-  step with mulligan_menu_spec g hp ho hw
+  step with mulligan_menu_spec g hp ho hw ht
   rw [contains_refines]
   simp only [alloc.vec.Vec.deref]
   have hmem : (if m then Action.Mulligan else Action.Keep) ∈ v.val := by
@@ -72,7 +81,8 @@ theorem declaration_spec (g : Game) (m : Bool)
       step with round_spec a g.seats g.rng g.kept g.mulligans g.bottom hs hma
         as ⟨ss, rr, kk, mm, bb, hresolve⟩
       rw [advance_exact]
-      simp only [bind_ok, WP.spec_ok]
+      simp only [bind_ok, advance_triggers, advance_outcome, ho, TriggerPlacement.empty_actor_eq _ ht,
+        core.option.Option.is_none, Option.isNone_none, ↓reduceIte, WP.spec_ok]
       constructor
       · trivial
       · simp only [DeclarationEffect, declared, pending, Bool.false_eq_true, ↓reduceIte, ← a_post, hx]
@@ -108,11 +118,12 @@ theorem bottom_spec (g : Game) (index : Usize)
       (get g.seats (actorFin g.actor)).library.length = 40)
     (hcount : (get g.mulligans (actorFin g.actor)).val ≤ 7)
     (hbottom : 0 < (get g.bottom (actorFin g.actor)).val ∧
-      (get g.bottom (actorFin g.actor)).val ≤ (get g.mulligans (actorFin g.actor)).val) :
+      (get g.bottom (actorFin g.actor)).val ≤ (get g.mulligans (actorFin g.actor)).val)
+    (ht : g.triggers.pending.val = []) :
     Game.apply g g.actor (.Bottom index) ⦃ r => r.1 = .Ok () ∧ BottomEffect g index r.2 ⦄ := by
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome, Bool.false_eq_true, ↓reduceIte, self_ne, bind_ok]
-  step with bottom_menu_spec g hp ho hw (by simpa using hhand)
+  step with bottom_menu_spec g hp ho hw (by simpa using hhand) ht
   rw [contains_refines]
   have hmem : Action.Bottom index ∈ v.val := by
     rw [v_post]
@@ -140,7 +151,8 @@ theorem bottom_spec (g : Game) (index : Usize)
   step
   step
   rw [advance_exact]
-  simp only [bind_ok, WP.spec_ok]
+  simp only [bind_ok, advance_triggers, advance_outcome, ho, TriggerPlacement.empty_actor_eq _ ht,
+        core.option.Option.is_none, Option.isNone_none, ↓reduceIte, WP.spec_ok]
   refine ⟨True.intro, ?_⟩
   unfold BottomEffect
   refine ⟨v1, v2, i4, ?_, ?_, ?_, ?_⟩

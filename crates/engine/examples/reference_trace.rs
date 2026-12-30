@@ -7,7 +7,7 @@ fn emit_state(game: &Game) {
         .boards
         .iter()
         .flatten()
-        .filter(|p| !p.card.is_land())
+        .filter(|p| !p.is_land())
         .map(|p| {
             format!(
                 "Effective {{ id: {}, power: {}, toughness: {}, flying: {} }}",
@@ -32,7 +32,11 @@ fn run() -> Result<(), String> {
     // This privileged audit entry point includes the internal stack composition;
     // normal CLI deck selection deliberately does not.
     let deck = |name: &str| {
-        if name == "activated_internal" {
+        if name == "triggered_internal" {
+            Ok(Deck::TriggeredFixture)
+        } else if name == "effects_internal" {
+            Ok(Deck::EffectsFixture)
+        } else if name == "activated_internal" {
             Ok(Deck::ActivatedFixture)
         } else if name == "stack_internal" {
             Ok(Deck::StackFixture)
@@ -56,6 +60,7 @@ fn run() -> Result<(), String> {
         "spell-effects",
         "activated-effects",
         "activation-probes",
+        "shared-effects",
     ]
     .contains(&strategy)
     {
@@ -103,13 +108,13 @@ fn run() -> Result<(), String> {
             {
                 observation.boards[actor.index()]
                     .iter()
-                    .find(|p| !p.card.is_land() && !p.tapped && p.sick && !p.card.keywords().haste)
+                    .find(|p| !p.is_land() && !p.tapped && p.sick && !p.keywords().haste)
                     .map(|p| (0, Action::Attack(p.id)))
             } else if observation.actions.contains(&Action::FinishBlocks) && !combat_probed[1] {
                 observation.boards[actor.index()]
                     .iter()
                     .filter(|p| {
-                        !p.card.is_land()
+                        !p.is_land()
                             && !p.tapped
                             && !p.card.keywords().flying
                             && !p.card.keywords().reach
@@ -145,7 +150,7 @@ fn run() -> Result<(), String> {
         }
         if strategy == "activation-probes" && observation.actions.contains(&Action::Pass) {
             for permanent in &observation.boards[actor.index()] {
-                if permanent.card.is_land() {
+                if permanent.is_land() {
                     continue;
                 }
                 let Some(ability) = permanent.card.activation() else {
@@ -331,6 +336,31 @@ fn run() -> Result<(), String> {
         } else {
             action
         };
+        // A deterministic audit schedule chooses the last pending source and
+        // counters on tokens when available. It only selects actual legal actions.
+        let action =
+            if strategy == "shared-effects" {
+                let token_target = |targets: &Targets| match targets {
+                    Targets::One(Target::Creature(id)) => observation
+                        .boards
+                        .iter()
+                        .flatten()
+                        .any(|p| p.id == *id && p.token.is_some()),
+                    _ => false,
+                };
+                observation.actions.iter().filter_map(|candidate| match candidate {
+                Action::PlaceTrigger { index, targets } =>
+                    Some(((2, *index, token_target(targets)), candidate)),
+                Action::CastTargeted { hand, targets, .. }
+                    if token_target(targets) && matches!(observation.hand[*hand].facts().ability,
+                        mtg_engine::registry::Ability::Spell(mtg_engine::spells::Program {
+                            first: mtg_engine::spells::Instruction::AddCounters { .. }, .. })) =>
+                    Some(((1, 0, true), candidate)),
+                _ => None,
+            }).max_by_key(|(rank, _)| *rank).map(|(_, choice)| choice.clone()).unwrap_or(action)
+            } else {
+                action
+            };
         println!("action\t{actor:?}\t{action:?}");
         game.apply(actor, action).map_err(|e| format!("{e:?}"))?;
         game.check_invariants().map_err(|e| format!("{e:?}"))?;

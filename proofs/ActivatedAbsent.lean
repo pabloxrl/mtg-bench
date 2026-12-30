@@ -11,7 +11,7 @@ open OpeningTransition OpeningActions InteractionActivation
     (cards : ∀ p ∈ board.val, p.card.val < 52)
     (absent : ∀ p ∈ board.val, ∀ ability, (Mana.facts p.card).ability ≠ .Activated ability) :
     activated.Game.add_activation_actions_loop0 g.seats g.active g.actor g.turn g.phase
-      g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.priority g.combat
+      g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat
       g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom
       g.outcome actions sorcery board pool targets 0#usize ⦃ r => r = actions ⦄ := by
   unfold activated.Game.add_activation_actions_loop0
@@ -27,13 +27,21 @@ open OpeningTransition OpeningActions InteractionActivation
       simp only [hlt, ↓reduceIte]
       step as ⟨source, hs⟩
       have member : source ∈ board.val := by rw [hs]; exact List.getElem_mem _
-      rw [Mana.catalog_facts_refines source.card (cards source member)]
-      simp only [bind_ok]
-      cases hab : (Mana.facts source.card).ability with
-      | Activated ability => exact False.elim (absent source member ability hab)
-      | Vanilla | Spell _ | Damage _ _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+      unfold Permanent.intrinsic_ability
+      cases token : source.token with
+      | some definition =>
+        simp only [token, core.option.Option.is_some, Option.isSome_some, ↓reduceIte, bind_ok]
         step as ⟨next, hn⟩
         scalar_tac
+      | none =>
+        simp only [token, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+        rw [Mana.catalog_facts_refines source.card (cards source member)]
+        simp only [bind_ok]
+        cases hab : (Mana.facts source.card).ability with
+        | Activated ability => exact False.elim (absent source member ability hab)
+        | Vanilla | Triggered _ | Spell _ | Damage _ _ | Keywords _ | BasicMana _ | GraveyardTrample _ | PreventDamage _ _ =>
+          step as ⟨next, hn⟩
+          scalar_tac
     · simp [hlt]
   · simp
 

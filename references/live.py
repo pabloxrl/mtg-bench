@@ -20,7 +20,9 @@ def compare_live(scenario, raw, engine):
     explicit = scenario.get('version', 1) >= 2
     required = {0, len(scenario['actions'])}
     for index, state in enumerate(scenario['checkpoints']):
-        if explicit and (state.get('priority_point') is not None or state['phase'] in ('Main1', 'Main2')) and state.get('outcome') is None:
+        if scenario.get('version', 1) >= 4 and state.get('pending'):
+            required.add(index)
+        elif explicit and (state.get('priority_point') is not None or state['phase'] in ('Main1', 'Main2')) and state.get('outcome') is None:
             required.add(index)
         elif not explicit and state['phase'] in ('Main1', 'Main2'):
             required.add(index)
@@ -81,8 +83,14 @@ def compare_live(scenario, raw, engine):
             for field in ('stack', 'mana'):
                 want[field] = expected[field]
                 got[field] = observed[field]
-            # Pregame and closed allocation callbacks have no priority owner.
-            if expected['outcome'] is None and (expected.get('priority_point') is not None or expected['phase'] in ('Main1', 'Main2')):
+            if scenario.get('version', 1) >= 4:
+                # Trigger capture order is not a player choice. Compare the full
+                # multiset here; chosen placement order is checked on the stack.
+                key = lambda t: (t['controller'], t['card'], t['event'])
+                want['pending'] = sorted(expected['pending'], key=key)
+                got['pending'] = sorted(observed['pending'], key=key)
+            # Pregame, pending-trigger and allocation callbacks have no priority owner.
+            if expected['outcome'] is None and not expected.get('pending') and (expected.get('priority_point') is not None or expected['phase'] in ('Main1', 'Main2')):
                 want['priority'] = expected['priority']
                 got['priority'] = observed['priority']
         if observed.get('before_damage'):

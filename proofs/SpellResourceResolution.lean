@@ -51,10 +51,11 @@ theorem complete (g after pruned r : Game) (spell : StackSpell) (program : spell
     (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
-    (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program) :
+    (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program)
+    (hc : spell.card.val < 52) (counters : SpellCounterBound.Bounded 320 g)
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [stack]; simp
-  have hc := InteractionInventory.stack_supported decks g inventory spell mem
   have temp := bounded decks g inventory budget
   have wide : SpellTemporaryBounds.Bounded 320 g := by
     intro i p hp
@@ -62,7 +63,7 @@ theorem complete (g after pruned r : Game) (spell : StackSpell) (program : spell
     simp only [SpellTemporaryBounds.Stats] at bound ⊢
     omega
   have domain := SpellDomain.popped_composition decks g inventory allocation fresh rest spell stack
-    wide combat blockers program hab
+    wide counters cards combat blockers program hc hab
   rw [SpellProgram.dispatch _ spell program ordinary hc hab]
   apply WP.spec_mono (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post)
   rintro r ⟨after,failed,pruned,he,hp,hr⟩

@@ -39,7 +39,7 @@ theorem killed_conserves {initial after dt} (h : Killed initial after dt) :
       (initial.board.val.map Permanent.card ++ initial.graveyard.val) := by
   rw [h.board,h.graveyard]
   apply List.Perm.trans (List.Perm.append_left _ List.perm_append_comm)
-  simpa only [List.append_assoc] using (AdvancedDeaths.partition dt initial.board.val).append_right initial.graveyard.val
+  simpa only [List.append_assoc] using (AdvancedDeaths.partition_physical dt initial.board.val (fun p hp => (h.plain p hp).1)).append_right initial.graveyard.val
 
 theorem seat_conserves {initial markedSeat after damage dt}
     (hm : Marked initial markedSeat damage) (hk : Killed markedSeat after dt) :

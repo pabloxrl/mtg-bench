@@ -17,9 +17,9 @@ theorem accumulation (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedLiveDomain.Domain decks g) : AdvancedAccumulate.Domain g := by
   have inventory := domain.combat.turn.state.core.structural.inventory
   have fresh := domain.combat.turn.state.core.structural.identities
-  have cards := ActivatedAttack.board_cards decks g inventory
+  have cards := ActivatedAttack.board_cards decks g inventory domain.combat.turn.state.core.structural.legacy
   refine ⟨ActivatedAttack.board_bound decks g inventory,
-    InteractionIdentity.board_unique g fresh,cards,?_,?_⟩
+    InteractionIdentity.board_unique g fresh,cards,?_,?_,?_,?_⟩
   · intro player p member
     have bound := AdvancedAccumulate.power_bound p.card (cards player p member)
     have stats := temporary decks g domain player p member
@@ -33,6 +33,14 @@ theorem accumulation (decks : Player → cards.Deck) (g : Game)
       · exact Or.inr (List.mem_map.mpr ⟨p,member,rfl⟩)
     have below := fresh.below p.id.val mem
     omega
+  · intro player p hp
+    cases player
+    · exact domain.combat.turn.state.core.plain.1 0 p hp
+    · exact domain.combat.turn.state.core.plain.1 1 p hp
+  · intro player p hp
+    cases player
+    · exact Nat.eq_zero_of_le_zero (domain.combat.turn.state.core.plain.2 0 p hp)
+    · exact Nat.eq_zero_of_le_zero (domain.combat.turn.state.core.plain.2 1 p hp)
 
 theorem graveyards (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedLiveDomain.Domain decks g) (player : Player) :
@@ -47,7 +55,7 @@ theorem toughness (decks : Player → cards.Deck) (g : Game)
     (Mana.facts p.card).toughness.val ≤ 32767 ∧
       -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
       ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767 := by
-  have cards := ActivatedAttack.board_cards decks g domain.combat.turn.state.core.structural.inventory player p member
+  have cards := ActivatedAttack.board_cards decks g domain.combat.turn.state.core.structural.inventory domain.combat.turn.state.core.structural.legacy player p member
   have stats := temporary decks g domain player p member
   have bound := SpellRegistry.base_toughness p.card cards
   simp only [SpellTemporaryBounds.Stats] at stats

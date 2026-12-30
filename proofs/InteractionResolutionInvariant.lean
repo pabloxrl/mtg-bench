@@ -35,7 +35,7 @@ namespace InteractionResolutionInvariant
   apply WP.spec_mono (InteractionPass.resolves g actions
     (fun r => TurnPreserve.Inv decks {r with actor := r.active}) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h.toInv phase priority) passed nonempty resolve)
+    (InteractionWaitInvariant.holder h.toInv phase priority) passed nonempty resolve (fun _ valid => valid.triggers_empty))
   rintro ⟨result,r⟩ ⟨ok,resolved,valid,frame⟩
   exact ⟨ok,frame ▸ valid⟩
 

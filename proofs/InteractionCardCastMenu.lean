@@ -115,7 +115,7 @@ def cardChoices (ability : registry.Ability) (hand : Usize) (targets : List Targ
     have hb := casts_bound hand (second != 0#u16) targets.val payments.val ht
     change payments.val.length ≤ 64 at hsmall
     omega
-  | Vanilla | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+  | Vanilla | PreventDamage _ _ | Triggered _ | Activated _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
     simp only [cardChoices]
     apply WP.spec_mono (paid_casts_refines actions pool (Mana.facts card).cost hand hg (by scalar_tac))
     intro r hr

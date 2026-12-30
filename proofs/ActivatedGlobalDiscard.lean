@@ -42,7 +42,7 @@ open OpeningTransition ActivatedGlobal
     (WP.spec_and
       (ActivatedFlowDiscard.applies (playerDecks decks) g domain h.flow live phase point i hi)
       (TurnAPI.discard g phase point live boards hands libraries grave
-        (ActivatedDrawClock.turn_bound g domain.clock live) i selected)))
+        (ActivatedDrawClock.turn_bound g domain.clock live) domain.state.core.structural.triggers_empty i selected)))
   rintro r ⟨⟨ok,state⟩,⟨_,flow⟩,_,hand,graveyard,hh,hg,effect⟩
   have seats : DeploymentAPI.seat g = InteractionActivation.seat g := DeploymentAPI.activation_seat g
   have converted : InteractionCleanup.Effect (InteractionDiscard.discarded g hand graveyard) r.2 := by

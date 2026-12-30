@@ -4,7 +4,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedCombatPotential
 open AdvancedResolve ActivatedPotential
 
-theorem seat_credits (s marked after : Seat) (damage : Array U16 80#usize) (dt : Array Bool 80#usize)
+theorem seat_credits (s marked after : Seat) (damage : Array U16 240#usize) (dt : Array Bool 240#usize)
     (hm : Marked s marked damage) (hk : Killed marked after dt) :
     (after.board.val.map (fun p => credit p.tapped)).sum ≤ (s.board.val.map (fun p => credit p.tapped)).sum := by
   have mapped := congrArg (List.map (fun p : TwoDeck.Permanent => credit p.tapped)) hm.board
@@ -13,7 +13,7 @@ theorem seat_credits (s marked after : Seat) (damage : Array U16 80#usize) (dt :
   rw [hk.board,← same]
   exact (List.filter_sublist.map (fun p : Permanent => credit p.tapped)).sum_le_sum (fun _ _ => Nat.zero_le _)
 
-theorem seat_unspent (s marked after : Seat) (damage : Array U16 80#usize) (dt : Array Bool 80#usize)
+theorem seat_unspent (s marked after : Seat) (damage : Array U16 240#usize) (dt : Array Bool 240#usize)
     (hm : Marked s marked damage) (hk : Killed marked after dt) : unspent after ≤ unspent s := by
   have credits := seat_credits s marked after damage dt hm hk
   simp only [unspent,hk.hand,hm.hand,hk.library,hm.library]

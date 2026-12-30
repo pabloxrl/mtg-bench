@@ -26,11 +26,11 @@ def kind (c : cards.Card) : Usize :=
 
 /-- The menu offers only untapped lands whose pool counter has room. -/
 def available (pool : interaction.ManaPool) (p : Permanent) : Prop :=
-  (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧ p.tapped = false ∧
+  (p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)) ∧ p.tapped = false ∧
   (InteractionMana.amounts pool)[(kind p.card).val]! < 65535
 
 instance (pool : interaction.ManaPool) (p : Permanent) : Decidable (available pool p) :=
-  inferInstanceAs (Decidable ((_ ∨ _ ∨ _ ∨ _) ∧ _ ∧ _))
+  inferInstanceAs (Decidable ((_ ∧ (_ ∨ _ ∨ _ ∨ _)) ∧ _ ∧ _))
 
 set_option maxHeartbeats 400000 in
 /-- The legacy action is the same typed transaction as other activations. -/
@@ -38,15 +38,15 @@ set_option maxHeartbeats 400000 in
     (hc : p.card.val < 52) :
     activated.Permanent.basic_mana_payment p pool ⦃ r =>
       r.isSome = true ↔ available pool p ⦄ := by
-  have all : ∀ (c : Fin 52) (id : U8) (tapped sick : Bool) (damage : U16)
+  have all : ∀ (c : Fin 52) (id : U8) (tapped sick : Bool) (damage plus_one_counters : U16)
       (temporary : spells.Temporary),
       activated.Permanent.basic_mana_payment
-        { id, card := Usize.ofNat c.val (by scalar_tac), tapped, sick, damage, temporary } pool
+        { id, card := Usize.ofNat c.val (by scalar_tac), token := none, tapped, sick, damage, plus_one_counters, temporary } pool
         ⦃ r => r.isSome = true ↔ available pool
-          { id, card := Usize.ofNat c.val (by scalar_tac), tapped, sick, damage, temporary } ⦄ := by
-    intro c id tapped sick damage temporary
+          { id, card := Usize.ofNat c.val (by scalar_tac), token := none, tapped, sick, damage, plus_one_counters, temporary } ⦄ := by
+    intro c id tapped sick damage plus_one_counters temporary
     fin_cases c <;>
-      simp [activated.Permanent.basic_mana_payment, activated.Card.activation,
+      simp [activated.Permanent.basic_mana_payment, Permanent.intrinsic_ability, Permanent.is_land, cards.Card.is_land, registry.CardType.Insts.CoreCmpPartialEqCardType.eq, registry.CardType.read_discriminant, activated.Card.activation,
         cards.Card.facts, cards.CATALOG, Array.index_usize, Permanent.activation_source,
         Permanent.keywords, cards.Card.keywords, keywords.Keywords.NONE, spells.union,
         interaction.ManaPool.empty, available, kind, Mana.facts, Mana.catalog, WP.spec_ok]
@@ -62,8 +62,10 @@ set_option maxHeartbeats 400000 in
     · simpa only [ActivatedMana.basic, ActivatedMana.zeroCost, ActivatedMana.zeroPool, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 0 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 3 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), List.getElem?_eq_getElem (show 1 < (InteractionMana.amounts pool).length by simp [InteractionMana.amounts]), Option.getD_some] using
           ActivatedMana.prepare_basic ⟨1, by decide⟩
             { creature := false, tapped, sick, haste := temporary.grants.haste } pool rfl
-  rcases p with ⟨id, card, tapped, sick, damage, temporary⟩
-  exact all ⟨card.val, hc⟩ id tapped sick damage temporary
+  rcases p with ⟨id, card, token, tapped, sick, damage, plus_one_counters, temporary⟩
+  cases token with
+  | none => exact all ⟨card.val, hc⟩ id tapped sick damage plus_one_counters temporary
+  | some definition => simp [activated.Permanent.basic_mana_payment, Permanent.intrinsic_ability, available]
 
 /-- A menu-selected basic land pays its tap cost and produces the specified mana. -/
 @[step] theorem basic_source_paid (p : Permanent) (pool : interaction.ManaPool)
@@ -72,15 +74,17 @@ set_option maxHeartbeats 400000 in
       ∃ next, r = some { pool := next, tapped := true } ∧
         InteractionMana.amounts next = (InteractionMana.amounts pool).set
           (kind p.card).val ((InteractionMana.amounts pool)[(kind p.card).val]! + 1) ⦄ := by
-  rcases p with ⟨id, card, tapped, sick, damage, temporary⟩
-  obtain ⟨hcard, ht, hr⟩ := hav
+  rcases p with ⟨id, card, token, tapped, sick, damage, plus_one_counters, temporary⟩
+  obtain ⟨⟨htoken, hcard⟩, ht, hr⟩ := hav
+  change token = none at htoken
+  subst token
   rcases hcard with hc | hc | hc | hc
   all_goals
     have he : card = Usize.ofNat card.val (by scalar_tac) := by simp
     simp only [hc] at he
     rw [he] at hr ⊢
     simp only [kind, Mana.facts, Mana.catalog, cards.CATALOG] at hr ⊢
-    simp [activated.Permanent.basic_mana_payment, activated.Card.activation,
+    simp [activated.Permanent.basic_mana_payment, Permanent.intrinsic_ability, Permanent.is_land, cards.Card.is_land, registry.CardType.Insts.CoreCmpPartialEqCardType.eq, registry.CardType.read_discriminant, activated.Card.activation,
       cards.Card.facts, cards.CATALOG, Array.index_usize, Permanent.activation_source,
       Permanent.keywords, cards.Card.keywords, keywords.Keywords.NONE, spells.union,
       interaction.ManaPool.empty] at *

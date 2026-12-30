@@ -1,4 +1,5 @@
 import InteractionActivation
+import TriggerMenu
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedExecution
@@ -38,6 +39,8 @@ def StackResult (g : Game) (p : Permanent) (targets : Targets)
             {seat g with board := (seat g).board.set n {p with tapped := paid.tapped}}
           mana := g.mana.set (actorIndex g.actor) paid.pool
           stack := stack, priority := {g.priority with passed := false}} ⦄ := by
+  have placement := TriggerMenu.ordinary_actor_none g actions (.Activate p.id payment targets)
+    ho hmenu hm (by simp [TriggerMenu.PlacementChoice])
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
@@ -64,7 +67,7 @@ def StackResult (g : Game) (p : Permanent) (targets : Targets)
     cases hact : g.actor <;> simpa [pool, actorIndex, TwoDeck.atPlayer, TwoDeck.player, hact] using hmp
   rw [hpool, hp]
   simp only [core.option.Option.unwrap, Result.ofOption, bind_ok]
-  step as ⟨mana, hmval⟩
+  step as ⟨mana, manaBack, hmana, hmval⟩
   step as ⟨s, back, hsback, hback⟩
   step as ⟨q, backBoard, hboardback, hbackBoard⟩
   cases effect : ability.effect
@@ -73,7 +76,7 @@ def StackResult (g : Game) (p : Permanent) (targets : Targets)
     rw [InteractionPriority.acted_refines]
     have samePlayer : InteractionPriority.same g.actor g.priority.holder = true := by
       rw [holder]; cases g.actor <;> rfl
-    simp only [samePlayer, ↓reduceIte, bind_ok, WP.spec_ok]
+    simp only [samePlayer, ↓reduceIte, bind_ok, Option.isNone_none, placement, WP.spec_ok]
     change WP.spec (Result.ok _) _
     rw [WP.spec_ok]
     refine ⟨rfl,n,g.stack,selected,rfl,?_⟩
@@ -86,7 +89,7 @@ def StackResult (g : Game) (p : Permanent) (targets : Targets)
     rw [InteractionPriority.acted_refines]
     have samePlayer : InteractionPriority.same g.actor g.priority.holder = true := by
       rw [holder]; cases g.actor <;> rfl
-    simp only [samePlayer, ↓reduceIte, bind_ok, WP.spec_ok]
+    simp only [samePlayer, ↓reduceIte, bind_ok, Option.isNone_none, placement, WP.spec_ok]
     change WP.spec (Result.ok _) _
     rw [WP.spec_ok]
     refine ⟨rfl,n,stack,selected,hstack,?_⟩

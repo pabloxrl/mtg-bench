@@ -6,14 +6,14 @@ open ManaObservation ManaView ManaCleanup
 
 /-- The same land projection on the independent natural-valued state vocabulary. -/
 def abstractPermanent (p : TwoDeck.Permanent) : TwoDeck.Permanent :=
-  if p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37 then {p with tapped := false} else p
+  if p.token.isNone && (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) then {p with tapped := false} else p
 
 theorem abstract_project (p : Permanent) :
     abstractPermanent (TwoDeck.permanent p) = TwoDeck.permanent (permanent p) := by
   unfold abstractPermanent permanent ManaGame.land TwoDeck.permanent
   split <;> rfl
 
-theorem marked_project (damage : Array U16 80#usize) (p : Permanent) :
+theorem marked_project (damage : Array U16 240#usize) (p : Permanent) :
     abstractPermanent (CombatMark.marked damage p) = CombatMark.marked damage (permanent p) := by
   unfold abstractPermanent CombatMark.marked permanent ManaGame.land TwoDeck.permanent
   split <;> rfl
@@ -48,9 +48,9 @@ theorem marked {a b m n damage} (e : Seats a b)
   · have sources {s t : Seat} (effect : CombatResolution.Marked s t damage) :
         ManaColorResources.Equivalent t.board.val s.board.val := by
       apply ManaColorObservation.shape
-      have shape := congrArg (List.map (fun p : TwoDeck.Permanent => (p.card,p.tapped))) effect.board
+      have shape := congrArg (List.map (fun p : TwoDeck.Permanent => (p.card,p.tapped,p.token.isNone))) effect.board
       simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at shape
-      have injective : Function.Injective (fun p : cards.Card × Bool => (p.1.val,p.2)) := by
+      have injective : Function.Injective (fun p : cards.Card × Bool × Bool => (p.1.val,p.2)) := by
         intro x y he
         rcases x with ⟨x,xt⟩; rcases y with ⟨y,yt⟩
         have card : x = y := UScalar.eq_of_val_eq (congrArg Prod.fst he)
@@ -100,7 +100,8 @@ theorem attributes {g h} (e : Same g h) {a b : Permanent}
   have hc := congrArg Permanent.card he
   simp only [ManaObservation.id,card] at hi hc
   have temp : a.temporary = b.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
-  exact ⟨hi,hc,by simp only [AdvancedParticipation.eligible,hi,hc,temp,e.first_step,e.early]⟩
+  have token : a.token = b.token := by simpa only [ManaObservation.token] using congrArg Permanent.token he
+  exact ⟨hi,hc,by simp only [AdvancedParticipation.eligible,hi,hc,temp,token,e.first_step,e.early]⟩
 
 theorem blocker_events {g h} (e : Same g h) (c : Combat) {a b : Permanent}
     (he : permanent a = permanent b) :
@@ -220,6 +221,7 @@ theorem resolution {g h a b} (e : Same g h)
   all_goals try exact e.priority
   all_goals try exact e.mana
   all_goals try exact e.stack
+  all_goals try exact e.triggers
   all_goals
     intro p
     cases p <;>

@@ -1,6 +1,7 @@
 import ActivatedBudget
 import ActivatedPayload
 import ActivatedProtocol
+import TriggerInitialization
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedComposition
@@ -14,15 +15,19 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
   allocation : InteractionObjectBudget.Budget g
   payload : ActivatedPayload.Supported g.stack.val
   protocol : InteractionInvariant.Protocol g
+  triggers_empty : g.triggers.pending.val = []
+  legacy : LegacyRegistry.Decks decks
 
-@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (fun p => OpeningRound.get decks (actorFin p))) :
     Game.new seed decks ⦃ g => Domain (fun p => OpeningRound.get decks (actorFin p)) g ⦄ := by
-  apply WP.spec_mono (WP.spec_and (ActivatedInventory.initialized seed decks)
-    (WP.spec_and (InteractionIdentity.initialized seed decks)
-      (WP.spec_and (InteractionObjectBudget.initialized seed decks)
-        (WP.spec_and (ActivatedPayload.initialized seed decks) (InteractionInvariant.initialized seed decks)))))
-  intro g h
-  exact ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2⟩
+  apply WP.spec_mono (WP.spec_and (TriggerInitialization.initialized seed decks)
+    (WP.spec_and (ActivatedInventory.initialized seed decks)
+      (WP.spec_and (InteractionIdentity.initialized seed decks)
+        (WP.spec_and (InteractionObjectBudget.initialized seed decks)
+          (WP.spec_and (ActivatedPayload.initialized seed decks) (InteractionInvariant.initialized seed decks))))))
+  rintro g ⟨triggers,h⟩
+  exact ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2,triggers.1,legacy⟩
 
 @[step] theorem announces (decks : Player → cards.Deck) (g : Game) (p : Permanent) (payment : interaction.ManaPool)
     (targets : Targets) (ability : activated.Ability) (source : activated.Source)
@@ -51,9 +56,16 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     domain.payload registered definition ho holder hmenu hm hb member unique ha hs hp capacity
   have protocol := ActivatedProtocol.preserves g p payment targets ability source paid actions
     domain.protocol ho holder hmenu hm hb member unique ha hs hp capacity
-  apply WP.spec_mono (WP.spec_and inventory (WP.spec_and identities (WP.spec_and allocation (WP.spec_and payload protocol))))
-  intro r h
-  refine ⟨h.1.1,?_,h.2.1.2,h.2.2.1.2,h.2.2.2.1.2,h.2.2.2.2.2⟩
+  have triggers : Game.apply g g.actor (.Activate p.id payment targets) ⦃ r => r.2.triggers.pending.val = [] ⦄ := by
+    apply WP.spec_mono (ActivatedExecution.activates g p payment targets ability source paid actions
+      ho holder hmenu hm hb member unique ha hs hp capacity)
+    rintro r ⟨_,index,stack,_,_,state⟩
+    rw [state]
+    exact domain.triggers_empty
+  apply WP.spec_mono (WP.spec_and triggers
+    (WP.spec_and inventory (WP.spec_and identities (WP.spec_and allocation (WP.spec_and payload protocol)))))
+  rintro r ⟨empty,h⟩
+  refine ⟨h.1.1,?_,h.2.1.2,h.2.2.1.2,h.2.2.2.1.2,h.2.2.2.2.2,empty,domain.legacy⟩
   intro player
   rw [h.1.2 player]
   exact domain.inventory player

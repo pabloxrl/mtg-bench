@@ -1,3 +1,4 @@
+import SpellPhysical
 import SpellProgramFacts
 import SpellPostFacts
 import InteractionLandMenu
@@ -10,8 +11,8 @@ local instance : DecidablePred TwoDeck.land := fun _ => Classical.propDecidable 
 
 /-- Ordered immutable land identities and their availability; colors remain
     recoverable from the immutable card, rather than a scalar source count. -/
-def board (ps : List Permanent) : List (Nat × Bool) :=
-  (ps.filter (fun p => decide (TwoDeck.land p.card.val))).map (fun p => (p.card.val,p.tapped))
+def board (ps : List Permanent) : List (Nat × Bool × Bool) :=
+  (ps.filter (fun p => decide (TwoDeck.land p.card.val))).map (fun p => (p.card.val,p.tapped,p.token.isNone))
 
 def Preserved (g r : Game) : Prop :=
   ∀ i : Fin 2, board r.seats.val[i.val].board.val = board g.seats.val[i.val].board.val
@@ -22,12 +23,13 @@ theorem legal_creature {g filter id}
     InteractionTargets.legal g (.Creature id) = true := by
   have allowed (p : Permanent) (hp : p ∈ InteractionLandDamage.board g)
       (ha : SpellTargets.allowed filter p = true) : InteractionTargets.creature p = true := by
-    have hl : !SpellTargets.land (Mana.facts p.card).card_type = true := by
+    have hl : (!SpellTargets.permanentLand p) = true := by
       simp only [SpellTargets.allowed,Bool.and_eq_true] at ha
       exact ha.1
     have same := Result.ok_injective ((SpellTargets.land_refines p.card (cards p hp)).symm.trans
       (Mana.catalog_land_refines p.card (cards p hp)))
-    rw [same] at hl
+    simp only [SpellTargets.permanentLand] at hl
+    simp only [same] at hl
     simpa [InteractionTargets.creature,TwoDeck.land] using hl
   unfold SpellTargets.legal SpellTargets.found at legal
   change ((g.seats.val[0].board.val.find? (fun p => p.id == id)).orElse
@@ -76,7 +78,7 @@ theorem destroy {g r id} (effect : SpellDestroy.Destroyed g id r)
 
 theorem modified_board {before after : alloc.vec.Vec Permanent} {change : spells.Modification} {id : U8}
     (effect : SpellModify.BoardResult before after change id) : board after.val = board before.val := by
-  let project (p : TwoDeck.Permanent) := if TwoDeck.land p.card then [(p.card,p.tapped)] else []
+  let project (p : TwoDeck.Permanent) := if TwoDeck.land p.card then [(p.card,p.tapped,p.token.isNone)] else []
   have same := congrArg (List.flatMap project) effect
   have modify : ∀ p : Permanent, project (if p.id = id then SpellModify.changed change p else TwoDeck.permanent p) = project (TwoDeck.permanent p) := by
     intro p
@@ -125,6 +127,7 @@ theorem selected_legal {g spell program id}
 
 theorem instruction {g r spell program failed}
     (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
+    (physical : ∀ p ∈ InteractionLandDamage.board g, p.token = none)
     (unique : (InteractionIdentity.ids g).Nodup)
     (selected : SpellProgramFacts.Selected program.first)
     (effect : SpellInstruction.Effect g spell program.first
@@ -132,6 +135,8 @@ theorem instruction {g r spell program failed}
       (SpellTargets.slotLegal g program spell.targets .Second) failed r) : Preserved g r := by
   cases instruction : program.first with
   | Damage source slot quantity => cases quantity; simp [instruction,SpellProgramFacts.Selected] at selected
+  | AddCounters slot quantity => cases quantity; simp [instruction,SpellProgramFacts.Selected] at selected
+  | CreateTokens binding definition quantity => cases quantity; simp [instruction,SpellProgramFacts.Selected] at selected
   | Draw binding quantity =>
     cases binding; cases quantity
     exact draw (by simpa only [instruction,SpellInstruction.Effect] using effect)
@@ -148,7 +153,7 @@ theorem instruction {g r spell program failed}
       | Creature id =>
         obtain ⟨filter,legal⟩ := selected_legal chosen
         exact destroy (by simpa only [chosen] using effect.2)
-          (InteractionLandDamage.land_not_target unique (legal_creature cards legal))
+          (InteractionLandDamage.land_not_target physical unique (legal_creature cards legal))
   | Modify slot change =>
     cases slot <;> simp only [instruction,SpellProgramFacts.Selected] at selected
     simp only [instruction,SpellInstruction.Effect] at effect
@@ -163,6 +168,7 @@ theorem instruction {g r spell program failed}
 
 theorem executed {g r spell program failed}
     (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
+    (physical : ∀ p ∈ InteractionLandDamage.board g, p.token = none)
     (unique : (InteractionIdentity.ids g).Nodup)
     (supported : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
@@ -175,13 +181,13 @@ theorem executed {g r spell program failed}
   · obtain ⟨middle,failedHead,head,tail⟩ := effect
     simp only [selected.1] at tail
     rw [tail.1]
-    exact instruction cards unique selected.2 head
+    exact instruction cards physical unique selected.2 head
   · rw [effect.1]; exact fun _ => rfl
 
 
-theorem survivors (ps : List Permanent) (dt : Array Bool 80#usize)
-    (cards : ∀ p ∈ ps, p.card.val < 52) : board (SpellStateBased.survivors dt ps) = board ps := by
-  unfold board SpellStateBased.survivors
+theorem survivors (ps : List Permanent) (dt : Array Bool 240#usize)
+    (cards : ∀ p ∈ ps, p.card.val < 52) (physical : ∀ p ∈ ps, p.token = none) : board (SpellStateBased.survivors dt ps) = board ps := by
+  unfold board SpellStateBased.survivors AdvancedDeaths.survivors
   rw [List.filter_filter]
   congr 1
   apply List.filter_congr
@@ -191,11 +197,13 @@ theorem survivors (ps : List Permanent) (dt : Array Bool 80#usize)
       (Mana.catalog_land_refines p.card (cards p hp)))
     have base : SpellTargets.land (Mana.facts p.card).card_type = true := by
       rw [same]; simpa only [TwoDeck.land,decide_eq_true_eq] using land
-    simp [SpellStateBased.dead,base,land]
+    simp [SpellStateBased.dead,AdvancedDeaths.dead,SpellTargets.permanentLand,physical p hp,base,TwoDeck.land] at land ⊢
+    tauto
   · simp [land]
 
 theorem post {g r spell} (effect : SpellPost.Post g spell r)
-    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) : Preserved g r := by
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
+    (physical : SpellPhysical.Physical g) : Preserved g r := by
   obtain ⟨grave,s0,s1,hg,h0,h1,frame,combat⟩ := effect
   have cards0 : ∀ p ∈ (SpellPost.seated g spell grave).val[0].board.val, p.card.val < 52 := by
     cases controller : spell.controller <;>
@@ -203,10 +211,16 @@ theorem post {g r spell} (effect : SpellPost.Post g spell r)
   have cards1 : ∀ p ∈ (SpellPost.seated g spell grave).val[1].board.val, p.card.val < 52 := by
     cases controller : spell.controller <;>
       simpa [SpellPost.seated,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,controller] using cards 1
+  have physical0 : ∀ p ∈ (SpellPost.seated g spell grave).val[0].board.val, p.token = none := by
+    cases controller : spell.controller <;>
+      simpa [SpellPost.seated,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,controller] using physical 0
+  have physical1 : ∀ p ∈ (SpellPost.seated g spell grave).val[1].board.val, p.token = none := by
+    cases controller : spell.controller <;>
+      simpa [SpellPost.seated,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,controller] using physical 1
   have b0 := congrArg board h0.2.2.2.2
   have b1 := congrArg board h1.2.2.2.2
-  rw [survivors _ _ cards0] at b0
-  rw [survivors _ _ cards1] at b1
+  rw [survivors _ _ cards0 physical0] at b0
+  rw [survivors _ _ cards1 physical1] at b1
   intro i
   rw [frame]
   fin_cases i <;> cases controller : spell.controller <;>

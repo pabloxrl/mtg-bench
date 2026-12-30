@@ -107,15 +107,17 @@ theorem future {decks decks' g h} (e : Same g h)
 
 /-- Both starting domains come from actual initialization and prior histories. -/
 theorem initialized (seed seed' : U64) (decks decks' : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
+    (legacy' : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks')))
     (past past' futureLog : List (Player × Action)) :
     (do let initial ← Game.new seed decks
         let g ← InterfaceReplay.replay initial past
         let initial' ← Game.new seed' decks'
         let h ← InterfaceReplay.replay initial' past'
         .ok (g,h)) ⦃ r => Same r.1 r.2 → FutureEquivalent r.1 r.2 futureLog ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with Composition.initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   step with Composition.history_refines hinit past as ⟨g,hpast,hg⟩
-  step with Composition.initial_refines seed' decks' as ⟨initial',hi',hinit'⟩
+  step with Composition.initial_refines seed' decks' legacy' as ⟨initial',hi',hinit'⟩
   step with Composition.history_refines hinit' past' as ⟨h,hpast',hh⟩
   intro same
   exact future same hg hh futureLog
@@ -123,6 +125,7 @@ theorem initialized (seed seed' : U64) (decks decks' : Array cards.Deck 2#usize)
 /-- Alternative payments start with real legal source actions. Every subsequent
 explicit payment, target choice and priority decision remains represented. -/
 theorem payment_futures (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ g =>
       ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
@@ -132,7 +135,7 @@ theorem payment_futures (seed : U64) (decks : Array cards.Deck 2#usize)
               let b ← Game.apply g g.actor (.ActivateMana right)
               .ok (a,b)) ⦃ r => r.1.1 = .Ok () ∧ r.2.1 = .Ok () ∧
                 ∀ futureLog, FutureEquivalent r.1.2 r.2.2 futureLog ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy past)
   rintro g ⟨initial,hi,history,h⟩ actions menu left right lm rm matching
   apply WP.spec_mono (ManaDeployment.source_choices h actions menu left right lm rm matching)
   rintro r ⟨leftOk,rightOk,same,leftDomain,rightDomain,menus,observations⟩
@@ -151,7 +154,7 @@ theorem payment_futures_monochrome (seed : U64) (decks : Array cards.Deck 2#usiz
               let b ← Game.apply g g.actor (.ActivateMana right)
               .ok (a,b)) ⦃ r => r.1.1 = .Ok () ∧ r.2.1 = .Ok () ∧
                 ∀ futureLog, FutureEquivalent r.1.2 r.2.2 futureLog ⦄ ⦄ := by
-  apply WP.spec_mono (WP.spec_and (payment_futures seed decks past)
+  apply WP.spec_mono (WP.spec_and (payment_futures seed decks (fun p => (mono (OpeningTransition.actorFin p)).2.2) past)
     (ManaDeployment.initialized_monochrome seed decks mono past))
   rintro g ⟨futures,matching⟩ actions menu left right lm rm
   exact futures actions menu left right lm rm (matching left right)

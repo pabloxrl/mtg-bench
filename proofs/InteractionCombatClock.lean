@@ -103,7 +103,8 @@ theorem after_first_ready (g : Game) (h : Valid g)
     (member : Action.Pass ∈ actions.val) (holder : g.priority.holder = g.actor)
     (passed : g.priority.passed = true) (empty : g.stack.length = 0) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Valid r.2 ⦄ := by
-  apply InteractionPass.advances g actions (fun r => Valid r) live menu member holder passed empty
+  apply InteractionPass.advances_actor_stable g actions (fun r => Valid r) live menu member holder passed empty
+    ?_ (fun _ _ valid => valid)
   intro pool zero
   apply after_damage
   · intro p
@@ -117,8 +118,8 @@ theorem after_first_ready (g : Game) (h : Valid g)
     (member : Action.Pass ∈ actions.val) (holder : g.priority.holder = g.actor)
     (passed : g.priority.passed = true) (empty : g.stack.length = 0) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Valid r.2 ∧ AdvancedClock.LifeValid r.2 ⦄ := by
-  apply InteractionPass.advances g actions (fun r => Valid r ∧ AdvancedClock.LifeValid r)
-    live menu member holder passed empty
+  apply InteractionPass.advances_actor_stable g actions (fun r => Valid r ∧ AdvancedClock.LifeValid r)
+    live menu member holder passed empty ?_ (fun _ _ valid => valid)
   intro pool zero
   apply end_combat
   · intro p

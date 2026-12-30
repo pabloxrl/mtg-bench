@@ -64,6 +64,7 @@ theorem deployment {g h i land a b ga hb} (e : State g h)
   all_goals try exact e.priority_point
   all_goals try exact e.mana
   all_goals try exact e.stack
+  all_goals try exact e.triggers
   all_goals try (rw [e.priority])
   all_goals
     intro p

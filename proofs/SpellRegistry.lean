@@ -42,9 +42,11 @@ theorem ready (g : Game) (spell : StackSpell) (instruction : spells.Instruction)
       g.seats.val[i.val].graveyard.length + g.seats.val[i.val].board.length ≤ 40)
     (temporary : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val,
       0 ≤ p.temporary.power.val ∧ p.temporary.power.val ≤ 320 ∧
-      0 ≤ p.temporary.toughness.val ∧ p.temporary.toughness.val ≤ 320) :
+      0 ≤ p.temporary.toughness.val ∧ p.temporary.toughness.val ≤ 320)
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
     SpellInstruction.Ready g spell instruction := by
   cases instruction with
+  | AddCounters _ _ | CreateTokens _ _ _ => contradiction
   | Damage source slot quantity => cases quantity; contradiction
   | Draw binding quantity =>
     cases binding
@@ -61,7 +63,8 @@ theorem ready (g : Game) (spell : StackSpell) (instruction : spells.Instruction)
       constructor <;> omega
   | Destroy slot =>
     cases slot <;> simp only [SupportedInstruction] at supported
-    · constructor <;> intro i <;> have h := zones i <;> omega
+    · refine ⟨?_,?_,cards⟩
+      all_goals intro i; have h := zones i; omega
   | Modify slot change =>
     cases slot <;> simp only [SupportedInstruction] at supported
     · refine ⟨?_,?_⟩

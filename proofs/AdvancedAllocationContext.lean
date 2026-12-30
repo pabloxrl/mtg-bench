@@ -29,10 +29,11 @@ theorem allocation {decks g} (h : CombatInvariant.Inv decks g)
   have temp := DeploymentInvariant.temporary_at h g.active p hpm
   have base := (CombatPending.power_facts p.card hcard).2
   have bound : TwoDeck.combatPower (TwoDeck.permanent p) ≤ 23 := by
-    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+    simp [TwoDeck.combatPower,TwoDeck.permanent,hd.physical g.active p hpm,hd.counters g.active p hpm]
+    simp only [SpellTemporaryBounds.Stats] at temp
     omega
   have hmax : face.val + total xs.val ≤ 23 := hsum.trans (by rw [hpower]; exact bound)
-  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax hsum
+  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax (by rw [AdvancedGameDomain.potential_attack h]; exact hsum)
   have hab := AdvancedAllocationInvariant.abstract_allocate g i c xs face
   have hcp : (TwoDeck.abstract g).combat[i.val]? = some (TwoDeck.combat c) := by
     simp [TwoDeck.abstract,List.getElem?_map,hc]
@@ -95,13 +96,13 @@ theorem matrix_domain {g} (hd : AdvancedResolve.Domain g)
     have base := facts.2
     rw [← facts.1] at base
     have budget := hd.powerBudget _ p hp
-    omega
+    exact LegacyCharacteristics.power p (hd.physical g.active p hp) (hd.counters g.active p hp) (by omega) ⟨budget.1,by omega⟩
   · intro c hc
     obtain ⟨p,hp,_,hcard,hs⟩ := hatt c hc
     have budget := hd.powerBudget _ p hp
     have facts := (CombatPending.power_facts p.card hcard).1
     have hpower : TwoDeck.combatPower (TwoDeck.permanent p) ≤ 23 := by
-      simp only [TwoDeck.combatPower,TwoDeck.permanent]
+      simp [TwoDeck.combatPower,TwoDeck.permanent,hd.physical g.active p hp,hd.counters g.active p hp]
       rw [facts] at budget
       omega
     have hentry := hd.entries c hc

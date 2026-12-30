@@ -92,6 +92,7 @@ theorem opening (g : Game) : Quiet (Mulligan.advanceGame g) := by
       (InteractionControl.priority_phase (domain live).flow.compatible.window
         (InteractionTiming.choice_priority choice menu member)).2.2
     cases action with
+    | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim effect
     | CastPaid i payment =>
       have no := priority trivial
       obtain ⟨hand,stack,next,a,b,c,d,frame⟩ := effect
@@ -172,9 +173,10 @@ theorem history {decks g} (domain : InterfaceSafety.Domain decks g) (q : Quiet g
     exact ih step.2 quiet
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ r => Quiet r ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨g,init,domain⟩
+  step with Composition.initial_refines seed decks legacy as ⟨g,init,domain⟩
   apply WP.spec_mono (history domain (initial init) xs)
   exact fun _ h => h.2
 

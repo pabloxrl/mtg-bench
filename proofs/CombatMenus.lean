@@ -1,6 +1,7 @@
 import CombatSupport
 import AttackEligibility
 import FlyingLegality
+import TriggerPlacement
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -10,7 +11,7 @@ open Mana
 
 /-- The attack declaration menu is precisely the eligible board subsequence. -/
 def eligible (cs : List Combat) (p : Permanent) : Bool :=
-  !(p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) && !p.tapped && (!p.sick || (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).haste) &&
+  !(p.token.isNone && (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37)) && !p.tapped && (!p.sick || (SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).haste) &&
     !decide (p.id ∈ cs.map Combat.attacker)
 
 def attacks (cs : List Combat) (board : List Permanent) : List Action :=
@@ -29,7 +30,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
     (hb : seat.board.length ≤ 40)
     (hc : ∀ p ∈ seat.board.val, p.card.val < 52) :
     Game.decision_actions_loop4 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = attacks g.combat.val seat.board.val ⦄ := by
   unfold Game.decision_actions_loop4
   apply loop.spec_decr_nat
@@ -48,10 +49,10 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
       simp only [hlt, ↓reduceIte]
       step as ⟨p, hp⟩
       have hcard : p.card.val < 52 := hc p (by rw [hp]; exact List.getElem_mem _)
-      rw [catalog_land_refines p.card hcard]
+      rw [expanded_permanent_land_refines p (by omega)]
       simp only [bind_ok]
       split_ifs with hland htapped
-      all_goals try (rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card hcard), bind_ok, Keywords.control_refines]; simp only [Keywords.characteristics, bind_ok]; split_ifs)
+      all_goals try (rw [PermanentKeywords.refines p hcard, bind_ok, Keywords.control_refines]; simp only [Keywords.characteristics, bind_ok]; split_ifs)
       all_goals try (step with AttackEligibility.used as ⟨used, hu⟩; simp only [hu]; split_ifs)
       all_goals step
       all_goals try step
@@ -64,6 +65,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
   · simp [attacks]
 
 @[step] theorem attack_menu (g : Game) (ho : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (hp : g.phase = .Attack) (point : g.priority_point = none) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
@@ -72,7 +74,7 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
       r.val = attacks g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishAttacks, .Concede] ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, TriggerPlacement.empty_actor_eq _ empty, bind_ok]
   unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
@@ -90,8 +92,8 @@ theorem attacks_take_succ (cs : List Combat) (board : List Permanent) (i : Nat) 
 
 theorem attack_mem (cs : List Combat) (board : List Permanent) (id : U8) :
     Action.Attack id ∈ attacks cs board ↔
-      ∃ p ∈ board, p.id = id ∧ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧
-        p.tapped = false ∧ (p.sick = false ∨ (SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).haste = true) ∧
+      ∃ p ∈ board, p.id = id ∧ (p.token.isSome = true ∨ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)) ∧
+        p.tapped = false ∧ (p.sick = false ∨ (SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).haste = true) ∧
         p.id ∉ cs.map Combat.attacker := by
   simp only [attacks, List.mem_map, List.mem_filter, Action.Attack.injEq]
   simp [eligible, and_assoc, and_left_comm, and_comm]
@@ -168,8 +170,8 @@ set_option maxHeartbeats 200000 in
     (a : alloc.vec.Vec Action) (blocker : Permanent) (hcard : blocker.card.val < 52)
     (hc : g.combat.length ≤ 40) (ha : a.length ≤ 1600) :
     Game.decision_actions_loop5_loop0 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
-      a blocker.id blocker.card blocker.tapped blocker.sick blocker.damage blocker.temporary 0#usize
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
+      a blocker.id blocker.card blocker.token blocker.tapped blocker.sick blocker.damage blocker.plus_one_counters blocker.temporary 0#usize
       ⦃ r => r.val = a.val ++ (targets
         (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val blocker g.combat.val).map
           (fun c => .Block blocker.id c.attacker) ⦄ := by
@@ -218,7 +220,7 @@ set_option maxHeartbeats 200000 in
 
 /-- Sickness is deliberately absent from blocker eligibility. -/
 def blockChoices (ab : List Permanent) (cs : List Combat) (p : Permanent) : List Action :=
-  if p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 then []
+  if p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) then []
   else if p.tapped then []
   else if ∃ c ∈ cs, p.id ∈ c.blockers.val then []
   else (targets ab p cs).map (fun c => .Block p.id c.attacker)
@@ -252,7 +254,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
     (hb : seat.board.length ≤ 40) (hc : g.combat.length ≤ 40)
     (hcards : ∀ p ∈ seat.board.val, p.card.val < 52) :
     Game.decision_actions_loop5 g.seats g.active g.actor g.turn g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
       seat (alloc.vec.Vec.new Action) 0#usize
       ⦃ r => r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val seat.board.val ⦄ := by
   unfold Game.decision_actions_loop5
@@ -277,13 +279,13 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
       step as ⟨p, hp⟩
       simp only [clone_permanent, bind_ok]
       have hcard : p.card.val < 52 := hcards p (by rw [hp]; exact List.getElem_mem _)
-      rw [catalog_land_refines p.card hcard]
+      rw [expanded_permanent_land_refines p (by omega)]
       simp only [bind_ok]
       split_ifs with hland htapped
       all_goals try (step with blocker_used as ⟨used, hu⟩; simp only [hu]; split_ifs)
       all_goals try (step with block_targets g d actions p hcard hc hl)
       all_goals step
-      all_goals simp_all [blocks_take_succ, blockChoices]
+      all_goals cases token : p.token <;> simp_all [blocks_take_succ, blockChoices]
       all_goals scalar_tac
     · simp only [hlt, ↓reduceIte, WP.spec_ok]
       have hend : i.val = seat.board.length := by scalar_tac
@@ -291,6 +293,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
   · simp [blocks]
 
 @[step] theorem block_menu (g : Game) (d : FlyingLegality.Domain g) (ho : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (hp : g.phase = .Block) (point : g.priority_point = none) (hcombat : g.combat.length ≤ 40)
     (hb : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.length ≤ 40)
     (hc : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val,
@@ -299,7 +302,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
       r.val = blocks (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val g.combat.val (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).board.val ++
         [.FinishBlocks, .Concede] ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, TriggerPlacement.empty_actor_eq _ empty, bind_ok]
   unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
@@ -319,7 +322,7 @@ theorem blocks_take_succ (ab : List Permanent) (cs : List Combat) (board : List 
 
 theorem block_mem (ab : List Permanent) (cs : List Combat) (board : List Permanent) (blocker attacker : U8) :
     Action.Block blocker attacker ∈ blocks ab cs board ↔
-      (∃ p ∈ board, p.id = blocker ∧ ¬(p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) ∧
+      (∃ p ∈ board, p.id = blocker ∧ ¬(p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)) ∧
         p.tapped = false ∧ FlyingLegality.allowed ab p attacker = true) ∧ (∀ c ∈ cs, blocker ∉ c.blockers.val) ∧
       ∃ c ∈ cs, c.attacker = attacker := by
   simp only [blocks, List.mem_flatMap]

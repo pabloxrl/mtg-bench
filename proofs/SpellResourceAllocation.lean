@@ -85,7 +85,7 @@ set_option maxHeartbeats 800000 in
   rw [he]
   have added := allocated g g.actor {InteractionActivation.seat g with hand,board}
     {id := g.next_id, card := (InteractionActivation.seat g).hand.val[i.val],
-      tapped := false, sick := true, damage := 0#u16, temporary := spells.Temporary.NONE} budget
+      tapped := false, sick := true, damage := 0#u16, plus_one_counters := 0#u16, token := none, temporary := spells.Temporary.NONE} budget
     (by simp only [InteractionInventory.actor_seat])
     (by simpa only [InteractionInventory.actor_seat] using hboard) rfl
   exact seats_eq _ _ added rfl
@@ -96,7 +96,8 @@ set_option maxHeartbeats 800000 in
     (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (damage : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
-    (program : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p) :
+    (program : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p)
+    (room : g.triggers.pending.length < Usize.max) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [stack]; simp
   have hc := InteractionInventory.stack_supported decks g inventory spell mem
@@ -104,16 +105,16 @@ set_option maxHeartbeats 800000 in
   have total := InteractionInventory.seat_total decks g inventory spell.controller
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc damage program
+  apply WP.spec_mono (InteractionResolution.creature_resolves_expanded (InteractionStack.popped g rest) spell ordinary hc damage program
     (by simpa only [InteractionStack.popped] using
       (show (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max by omega))
-    (by simpa only [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
-  rintro r ⟨board,next,hn,hboard,he⟩
+    (by simpa only [InteractionStack.popped] using (show g.next_id.val < 255 by omega)) room)
+  rintro r ⟨board,next,batch,hn,hboard,pending,active,he⟩
   rw [he]
   have added := allocated g spell.controller
     {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board}
     {id := g.next_id, card := spell.card, tapped := false, sick := true,
-      damage := 0#u16, temporary := spells.Temporary.NONE} budget rfl
+      damage := 0#u16, plus_one_counters := 0#u16, token := none, temporary := spells.Temporary.NONE} budget rfl
     (by simpa only [InteractionStack.popped] using hboard) rfl
   exact seats_eq _ _ added rfl
 

@@ -276,7 +276,7 @@ theorem game_new_spec (seed : U64) (decks : Array cards.Deck 2#usize) :
       (∀ p, SeatOpening (TwoDeck.atPlayer decks p) (TwoDeck.atPlayer g.seats p)) ∧
       TwoDeck.Valid (fun p => deckWhite (TwoDeck.atPlayer decks p)) (TwoDeck.abstract g) ⦄ := by
   unfold Game.new
-  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, triggers.Batch.new, bind_ok]
   step
   step
   step
@@ -304,7 +304,7 @@ theorem initial_interaction (seed : U64) (decks : Array cards.Deck 2#usize) :
       g.priority.active = .One ∧ g.priority.holder = .One ∧ g.priority.passed = false ∧
       ∀ p : TwoDeck.Player, (TwoDeck.atPlayer g.mana p).amounts.val = List.replicate 6 0#u16 ⦄ := by
   unfold Game.new
-  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, triggers.Batch.new, bind_ok]
   step
   step
   step

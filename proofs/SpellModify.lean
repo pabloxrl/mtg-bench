@@ -1,7 +1,13 @@
 import SpellDestroy
+import CombatMark
 
 open Aeneas Aeneas.Std mtg_engine
 namespace SpellModify
+
+private theorem exact_result {α : Type} (m : Result α) (P : α → Prop)
+    (h : m ⦃ r => P r ⦄) : ∃ value, m = .ok value ∧ P value := by
+  cases m using Result.cases <;> simp_all
+
 open SpellDestroy (seatAt)
 
 def Applied (before after : spells.Temporary) (change : spells.Modification) : Prop :=
@@ -20,12 +26,12 @@ def Applied (before after : spells.Temporary) (change : spells.Modification) : P
       ((seatAt g seat hi).board.val[n.val]'hn).temporary.power.val + change.power.val ≤ 32767)
     (ht : -32768 ≤ ((seatAt g seat hi).board.val[n.val]'hn).temporary.toughness.val + change.toughness.val ∧
       ((seatAt g seat hi).board.val[n.val]'hn).temporary.toughness.val + change.toughness.val ≤ 32767) :
-    spells.Game.execute_instruction_loop1_loop0.body change id seat g n ⦃ r =>
+    spells.Game.execute_instruction_loop3_loop0.body change id seat g n ⦃ r =>
       ∃ (temporary : spells.Temporary) (next : Usize),
         Applied ((seatAt g seat hi).board.val[n.val]'hn).temporary temporary change ∧
         next.val = n.val + 1 ∧
         r = .cont ({g with seats := g.seats.set seat {seatAt g seat hi with board := (seatAt g seat hi).board.set n {((seatAt g seat hi).board.val[n.val]'hn) with temporary}}}, next) ⦄ := by
-  unfold spells.Game.execute_instruction_loop1_loop0.body
+  unfold spells.Game.execute_instruction_loop3_loop0.body
   step as ⟨s,hs⟩
   have he : s = seatAt g seat hi := by simpa [seatAt] using hs
   subst s
@@ -55,9 +61,9 @@ def Applied (before after : spells.Temporary) (change : spells.Modification) : P
     (hn : n.val < (seatAt g seat hi).board.length)
     (hb : (seatAt g seat hi).board.length ≤ 40)
     (miss : ((seatAt g seat hi).board.val[n.val]'hn).id ≠ id) :
-    spells.Game.execute_instruction_loop1_loop0.body change id seat g n ⦃ r =>
+    spells.Game.execute_instruction_loop3_loop0.body change id seat g n ⦃ r =>
       ∃ next : Usize, next.val = n.val + 1 ∧ r = .cont (g,next) ⦄ := by
-  unfold spells.Game.execute_instruction_loop1_loop0.body
+  unfold spells.Game.execute_instruction_loop3_loop0.body
   step as ⟨s,hs⟩
   have he : s = seatAt g seat hi := by simpa [seatAt] using hs
   subst s
@@ -73,15 +79,15 @@ def Applied (before after : spells.Temporary) (change : spells.Modification) : P
 
 def packed (g : Game) :=
   (g.seats,g.active,g.actor,g.turn,g.phase,g.rng,g.next_id,g.land_played,
-    g.priority_point,g.mana,g.stack,g.priority,g.combat,g.first_damage_step,
+    g.priority_point,g.mana,g.stack,g.triggers,g.priority,g.combat,g.first_damage_step,
     g.early_participants,g.kept,g.declarations,g.mulligans,g.bottom,g.outcome)
 
 @[step] theorem finished (g : Game) (change : spells.Modification) (id : U8)
     (seat n : Usize) (hi : seat.val < 2)
     (hn : (seatAt g seat hi).board.length ≤ n.val) :
-    spells.Game.execute_instruction_loop1_loop0.body change id seat g n ⦃ r =>
+    spells.Game.execute_instruction_loop3_loop0.body change id seat g n ⦃ r =>
       r = .done (packed g) ⦄ := by
-  unfold spells.Game.execute_instruction_loop1_loop0.body
+  unfold spells.Game.execute_instruction_loop3_loop0.body
   step as ⟨s,hs⟩
   have he : s = seatAt g seat hi := by simpa [seatAt] using hs
   have hnot : ¬n < alloc.vec.Vec.len s.board := by rw [he]; scalar_tac
@@ -248,12 +254,12 @@ def Safe (change : spells.Modification) (p : Permanent) : Prop :=
 @[step] theorem scan (g : Game) (change : spells.Modification) (id : U8)
     (seat : Usize) (hi : seat.val < 2) (hb : (seatAt g seat hi).board.length ≤ 40)
     (hs : ∀ p ∈ (seatAt g seat hi).board.val, p.id = id → Safe change p) :
-    spells.Game.execute_instruction_loop1_loop0 g change id seat 0#usize ⦃ r =>
+    spells.Game.execute_instruction_loop3_loop0 g change id seat 0#usize ⦃ r =>
       ∃ board : alloc.vec.Vec Permanent,
         board.val.map TwoDeck.permanent = (seatAt g seat hi).board.val.map
           (fun p => if p.id = id then changed change p else TwoDeck.permanent p) ∧
         r = packed (withBoard g seat hi board) ⦄ := by
-  unfold spells.Game.execute_instruction_loop1_loop0
+  unfold spells.Game.execute_instruction_loop3_loop0
   apply loop.spec_decr_nat
     (fun x => (seatAt g seat hi).board.length - x.2.val)
     (fun x => x.2.val ≤ (seatAt g seat hi).board.length ∧ ∃ board : alloc.vec.Vec Permanent,
@@ -309,13 +315,13 @@ def Safe (change : spells.Modification) (p : Permanent) : Prop :=
 @[step] theorem seat_step (g : Game) (change : spells.Modification) (id : U8)
     (seat : Usize) (hi : seat.val < 2) (hb : (seatAt g seat hi).board.length ≤ 40)
     (hs : ∀ p ∈ (seatAt g seat hi).board.val, p.id = id → Safe change p) :
-    spells.Game.execute_instruction_loop1.body change id g seat ⦃ r =>
+    spells.Game.execute_instruction_loop3.body change id g seat ⦃ r =>
       ∃ (board : alloc.vec.Vec Permanent) (next : Usize),
         board.val.map TwoDeck.permanent = (seatAt g seat hi).board.val.map
           (fun p => if p.id = id then changed change p else TwoDeck.permanent p) ∧
         next.val = seat.val + 1 ∧ r = .cont (withBoard g seat hi board,next) ⦄ := by
-  obtain ⟨result,hr,board,hboard,hpacked⟩ := InteractionEffects.exact_result _ _ (scan g change id seat hi hb hs)
-  unfold spells.Game.execute_instruction_loop1.body
+  obtain ⟨result,hr,board,hboard,hpacked⟩ := exact_result _ _ (scan g change id seat hi hb hs)
+  unfold spells.Game.execute_instruction_loop3.body
   have hlt : seat < 2#usize := by scalar_tac
   simp only [hlt,↓reduceIte]
   rw [hr,hpacked]
@@ -330,12 +336,12 @@ def BoardResult (before after : alloc.vec.Vec Permanent) (change : spells.Modifi
 @[step] theorem both_seats (g : Game) (change : spells.Modification) (id : U8)
     (hb : ∀ i : Fin 2, g.seats.val[i.val].board.length ≤ 40)
     (hs : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.id = id → Safe change p) :
-    spells.Game.execute_instruction_loop1 g change id 0#usize ⦃ r =>
+    spells.Game.execute_instruction_loop3 g change id 0#usize ⦃ r =>
       ∃ (board0 board1 : alloc.vec.Vec Permanent),
         BoardResult g.seats.val[0].board board0 change id ∧
         BoardResult g.seats.val[1].board board1 change id ∧
         r = withBoard (withBoard g 0#usize (by decide) board0) 1#usize (by decide) board1 ⦄ := by
-  unfold spells.Game.execute_instruction_loop1
+  unfold spells.Game.execute_instruction_loop3
   unfold loop
   apply WP.spec_bind (seat_step g change id 0#usize (by decide) (hb 0) (hs 0))
   rintro result ⟨board0,next0,hb0,hn0,rfl⟩
@@ -353,7 +359,7 @@ def BoardResult (before after : alloc.vec.Vec Permanent) (change : spells.Modifi
   subst next1
   simp only
   unfold loop
-  simp only [spells.Game.execute_instruction_loop1.body,lt_self_iff_false,↓reduceIte,bind_ok,WP.spec_ok]
+  simp only [spells.Game.execute_instruction_loop3.body,lt_self_iff_false,↓reduceIte,bind_ok,WP.spec_ok]
   refine ⟨board0,board1,hb0,?_,rfl⟩
   simpa only [BoardResult,hseat] using hb1
 
@@ -396,6 +402,18 @@ theorem result_cards (before after : alloc.vec.Vec Permanent) (change : spells.M
     simpa [List.map_map,Function.comp_def,changed,TwoDeck.permanent,apply_ite] using cards
   exact (List.map_inj_right (fun a b he => UScalar.eq_of_val_eq he)).mp projected
 
+theorem result_physical_cards (before after : alloc.vec.Vec Permanent)
+    (change : spells.Modification) (id : U8) (h : BoardResult before after change id) :
+    (after.val.filter (fun p => p.token.isNone)).map Permanent.card =
+      (before.val.filter (fun p => p.token.isNone)).map Permanent.card := by
+  have cards := congrArg (fun ps : List TwoDeck.Permanent =>
+    (ps.filter (fun p => p.token.isNone)).map TwoDeck.Permanent.card) h
+  have projected :
+      ((after.val.filter (fun p => p.token.isNone)).map Permanent.card).map UScalar.val =
+      ((before.val.filter (fun p => p.token.isNone)).map Permanent.card).map UScalar.val := by
+    simpa [List.filter_map, List.map_map, Function.comp_def, changed, TwoDeck.permanent, apply_ite] using cards
+  exact (List.map_inj_right (fun a b he => UScalar.eq_of_val_eq he)).mp projected
+
 theorem inventory_preserved (g r : Game) (change : spells.Modification) (id : U8)
     (h : ModifiedGame g r change id) :
     ∀ i : Fin 2, SpellDestroy.seatInventory r.seats.val[i.val] =
@@ -403,8 +421,8 @@ theorem inventory_preserved (g r : Game) (change : spells.Modification) (id : U8
   obtain ⟨board0,board1,h0,h1,rfl⟩ := h
   intro i
   have hi : i.val = 0 ∨ i.val = 1 := by omega
-  have hc0 := result_cards _ _ _ _ h0
-  have hc1 := result_cards _ _ _ _ h1
+  have hc0 := result_physical_cards _ _ _ _ h0
+  have hc1 := result_physical_cards _ _ _ _ h1
   rcases hi with hi | hi <;>
     simp [SpellDestroy.seatInventory,withBoard,seatAt,Array.set_val_eq,hi,List.getElem_set,hc0,hc1]
 

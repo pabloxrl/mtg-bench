@@ -92,7 +92,7 @@ def Effect (g r : Game) : Prop :=
       have begins := AdvancedBegin.begin_damage before ready.state.live.combat.turn.state.geometry.combat
         (ActivatedAttack.board_bound (playerDecks decks) g core.structural.inventory)
         (InteractionIdentity.board_unique g core.structural.identities)
-        (ActivatedAttack.board_cards (playerDecks decks) g core.structural.inventory)
+        (ActivatedAttack.board_cards (playerDecks decks) g core.structural.inventory core.structural.legacy)
         ready.state.live.combat.turn.state.geometry.blockers
       step with WP.spec_and
         (ActivatedDamageStart.begins (playerDecks decks) (cleared g pool) ready live compatible point empty (cleared_pools g pool zero))

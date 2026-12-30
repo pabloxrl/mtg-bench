@@ -52,7 +52,7 @@ theorem creature (g r : Game) (spell : StackSpell) (h : Valid g)
   · exact Or.inl land
   · right
     have base := (AdvancedPostSeat.toughness_facts spell.card registered).1
-    simpa [spells.Temporary.NONE,base] using positive
+    simpa [PermanentToughness.effective,PermanentToughness.printed,spells.Temporary.NONE,base] using positive
 
 #print axioms permanent_definition
 #print axioms creature

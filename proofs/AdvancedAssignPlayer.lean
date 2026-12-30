@@ -31,7 +31,7 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
   unfold Game.apply
   simp only [ho,core.option.Option.is_some,Option.isSome_none,
     Bool.false_eq_true,↓reduceIte,OpeningAPI.player_ne,ne_eq,not_true_eq_false,decide_false,bind_ok]
-  step with CombatAssignMenu.menu g hs hp ho point as ⟨available,havailable⟩
+  step with CombatAssignMenu.menu g hs hp ho point h.triggers_empty as ⟨available,havailable⟩
   have havail : Action.AssignPlayer attacker ∈ available.val := by
     rw [← CombatAssignMenu.unique hm havailable]
     exact ha
@@ -56,7 +56,10 @@ open CombatAllocation CombatSnapshot CombatIncrement AdvancedAllocationDomain
     omega
   simp only [hback]
   rw [← ho]
+  change WP.spec (do let after ← Game.advance_damage (AdvancedAllocationDomain.allocate g i c _ _); _) _
   step with AdvancedAllocationInvariant.advance h hp point holder ho i c hic c.assigned v rfl htotal as ⟨after,hinv,htrans⟩
-  exact ⟨hinv,i,c,v,hic,hatt,hpermit,hv,htrans⟩
+  simp only [TriggerPlacement.empty_actor_eq _ hinv.triggers_empty, bind_ok]
+  split <;> simp only [WP.spec_ok]
+  all_goals exact ⟨True.intro,hinv,i,c,v,hic,hatt,hpermit,hv,htrans⟩
 
 end AdvancedAssignPlayer

@@ -1,3 +1,4 @@
+import LegacyCharacteristics
 import AdvancedStepDomain
 import InteractionBoundaries
 
@@ -41,7 +42,7 @@ inductive Transition (g : Game) : Game → Prop where
       intro p hp
       have hb := AdvancedAccumulate.power_bound p.card (h.cards _ p hp)
       have ht := h.powerBudget _ p hp
-      exact ⟨by omega, ht.1, by omega⟩)
+      exact LegacyCharacteristics.power p (h.physical _ p hp) (h.counters _ p hp) (by omega) ⟨ht.1, by omega⟩)
     (fun c hc => ⟨by have he := h.entries c hc; omega, allocations c hc⟩) as ⟨pending, hp⟩
   cases pending with
   | some i =>

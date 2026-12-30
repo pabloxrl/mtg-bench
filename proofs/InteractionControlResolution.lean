@@ -42,13 +42,11 @@ open InteractionControlFrames
       r.2.phase ≠ .Mulligan ∧ r.2.phase ≠ .Bottom ⦄ := by
   have phase := InteractionControl.priority_phase window priority
   obtain ⟨actions,menu,members⟩ := InterfaceClone.returns (InterfaceMenu.total h.toInv)
-  apply WP.spec_mono (InteractionPass.resolves g actions (Frame g) live menu
+  apply WP.spec_mono (InteractionPass.resolves_actor_stable g actions (Frame g) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
     (InteractionWaitInvariant.holder h.toInv phase priority) passed nonempty
-    (fun rest spell stack => resolves h phase priority live rest spell (ordinary spell (by rw [← stack]; simp)) stack.symm))
-  rintro ⟨result,r⟩ ⟨ok,resolved,frame,equal⟩
-  change r = _ at equal
-  have framed : Frame g r := by rw [equal]; exact frame
+    (fun rest spell stack => resolves h phase priority live rest spell (ordinary spell (by rw [← stack]; simp)) stack.symm) (fun _ _ valid => valid))
+  rintro ⟨result,r⟩ ⟨ok,framed⟩
   refine ⟨InteractionControlFrames.priority window priority framed,?_,?_⟩
   · rw [framed.1]; exact phase.1
   · rw [framed.1]; exact phase.2.1

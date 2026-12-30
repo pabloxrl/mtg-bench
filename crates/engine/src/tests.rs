@@ -38,6 +38,8 @@ fn put(g: &mut Game, p: Player, n: &str) -> u8 {
         tapped: false,
         sick: false,
         damage: 0,
+        plus_one_counters: 0,
+        token: None,
         temporary: spells::Temporary::NONE,
     });
     id
@@ -388,6 +390,8 @@ fn maximum_battlefield_and_multi_block_capacity() {
                 tapped: false,
                 sick: false,
                 damage: 0,
+                plus_one_counters: 0,
+                token: None,
                 temporary: spells::Temporary::NONE,
             });
         }
@@ -1447,5 +1451,39 @@ fn normal_damage_priority_keeps_living_attackers_and_blocked_history() {
     assert!(observed.combat[0].blocked);
     assert!(observed.combat[0].blockers.is_empty());
     assert!(observed.combat[0].assigned.is_empty());
+    assert_eq!(g.seats[1].life, 20);
+}
+
+#[test]
+fn persistent_counters_feed_both_double_strike_steps_and_survival() {
+    let mut g = ready();
+    let attacker = put(&mut g, Player::One, "Fencing Ace");
+    let blocker = put(&mut g, Player::Two, "Pillarfield Ox");
+    g.stack.push(StackSpell {
+        ability: Some((79, spells::Program::counters(2))),
+        targets: Targets::One(Target::Creature(attacker)),
+        card: card("Archivist"),
+        controller: Player::One,
+    });
+    g.apply(g.actor(), Action::Pass).unwrap();
+    g.apply(g.actor(), Action::Pass).unwrap();
+    assert_eq!(g.permanent(Player::One, attacker).unwrap().power(), 3);
+    start_combat(&mut g, &[attacker], &[(blocker, attacker)]);
+    assign(&mut g, attacker, blocker, 3);
+    assert_eq!(g.phase, Phase::Damage);
+    assert!(!g.first_damage_step);
+    assert_eq!(g.permanent(Player::Two, blocker).unwrap().damage, 3);
+    assign(&mut g, attacker, blocker, 3);
+    assert_eq!(g.phase, Phase::Main2);
+    assert!(g.permanent(Player::Two, blocker).is_none());
+    let survivor = g.permanent(Player::One, attacker).unwrap();
+    assert_eq!(
+        (
+            survivor.plus_one_counters,
+            survivor.toughness(),
+            survivor.damage
+        ),
+        (2, 3, 2)
+    );
     assert_eq!(g.seats[1].life, 20);
 }

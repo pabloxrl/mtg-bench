@@ -69,9 +69,9 @@ theorem executed (g after : Game) (spell : StackSpell)
 
 theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned) : Credits g pruned := by
   obtain ⟨s0,s1,h0,h1,hframe,hcombat⟩ := h
-  have kept0 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept0 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[0].board.val).map (fun p => credit p.tapped)
-  have kept1 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept1 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[1].board.val).map (fun p => credit p.tapped)
   rw [← h0.2.2.2.2] at kept0
   rw [← h1.2.2.2.2] at kept1
@@ -112,7 +112,7 @@ theorem decreases (g r : Game) (remaining : SpellAllocation.Retained g r)
   obtain ⟨after,failed,pruned,execution,cleaned,state⟩ := h
   have one := executed g after spell program _ _ failed selected execution
   have two := post after pruned cleaned
-  have frame := ActivatedFrames.resolution_frame g after pruned r spell program _ _ failed execution cleaned state
+  have frame := ActivatedFrames.resolution_frame g after pruned r spell program _ _ failed (ActivatedRegistry.no_allocation program selected) execution cleaned state
   have credits : Credits g r := by
     rw [state]
     intro i

@@ -10,7 +10,7 @@ theorem abstract_result {decks g} (h : DeploymentInvariant.Inv decks g)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (stack : g.stack.val = rest.val ++ [spell])
     (board : alloc.vec.Vec Permanent) (next : U8) (number : next.val = g.next_id.val + 1)
     (cards : board.val = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.val ++
-      [⟨g.next_id,spell.card,false,true,0#u16,spells.Temporary.NONE⟩]) :
+      [⟨g.next_id,spell.card,none,false,true,0#u16,0#u16,spells.Temporary.NONE⟩]) :
     TwoDeck.abstract {InteractionStack.popped g rest with
       seats := g.seats.set (actorIndex spell.controller)
         {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board},
@@ -73,7 +73,7 @@ theorem stack_supported {decks g} (h : DeploymentInvariant.Inv decks g)
       {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board},
     next_id := next, actor := g.active}
   have abstract := abstract_result h.toInv rest spell stack board next number cards
-  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
+  refine ⟨⟨?_,?_,?_,?_,h.triggers_empty,?_,h.legacy⟩,?_,?_⟩
   · rw [abstract]
     apply DeploymentResolveState.valid h.valid h.budget ?_ ?_ ?_ _ _ _ stack' card permanent
     · cases hp : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]
@@ -86,13 +86,30 @@ theorem stack_supported {decks g} (h : DeploymentInvariant.Inv decks g)
     exact DeploymentResolveState.clock h.clock _ _ _
   · have added := SpellResourceAllocation.allocated g spell.controller
       {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board}
-      ⟨g.next_id,spell.card,false,true,0#u16,spells.Temporary.NONE⟩ h.resources rfl cards rfl
+      ⟨g.next_id,spell.card,none,false,true,0#u16,0#u16,spells.Temporary.NONE⟩ h.resources rfl cards rfl
     exact SpellResourceAllocation.seats_eq _ _ added rfl
+  · have all : ∀ p ∈ board.val, p.token = none ∧ p.plus_one_counters.val ≤ 0 := by
+      intro p member
+      rw [cards] at member
+      rcases List.mem_append.mp member with old | new
+      · have plain := DeploymentInvariant.plain_at h.toInv spell.controller p old
+        exact ⟨plain.1,by omega⟩
+      · rw [List.mem_singleton.mp new]
+        exact ⟨rfl,by simp⟩
+    constructor <;> intro i <;> fin_cases i <;> cases controller : spell.controller <;>
+      simp [InteractionStack.popped,actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,controller]
+    all_goals first
+      | exact fun p hp => (all p hp).1
+      | exact fun p hp => Nat.eq_zero_of_le_zero ((all p hp).2)
+      | exact h.plain.1 0
+      | exact h.plain.1 1
+      | simpa using h.plain.2 0
+      | simpa using h.plain.2 1
   · rw [abstract]
     exact DeploymentResolveState.draws h.draws _ _ _
   · have added := SpellBoardTypes.allocated g spell.controller
       {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board}
-      ⟨g.next_id,spell.card,false,true,0#u16,spells.Temporary.NONE⟩ h.permanents
+      ⟨g.next_id,spell.card,none,false,true,0#u16,0#u16,spells.Temporary.NONE⟩ h.permanents
       permanent cards
     exact SpellBoardTypes.seats_eq _ _ added rfl
 
@@ -122,7 +139,7 @@ theorem stack_supported {decks g} (h : DeploymentInvariant.Inv decks g)
     (fun r => TurnPreserve.Inv decks {r with actor := r.active}) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
     (InteractionWaitInvariant.holder h.toInv phase priority) passed
-    (by simp [alloc.vec.Vec.length,stack]) resolve)
+    (by simp [alloc.vec.Vec.length,stack]) resolve (fun _ valid => valid.triggers_empty))
   rintro ⟨result,r⟩ ⟨ok,resolved,valid,frame⟩
   exact ⟨ok,frame ▸ valid⟩
 

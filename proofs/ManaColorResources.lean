@@ -78,7 +78,9 @@ theorem count_mono {board color} (mono : ManaChoices.Monocolor board color) (que
     have flags : Mana.available p = true ∧ (Mana.facts p.card).color = query := by
       simpa [Mana.matching] using matching
     have land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by
-      simpa [Mana.available,or_assoc] using (Bool.and_eq_true_iff.mp flags.1).1
+      have both : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37) := by
+        simpa [Mana.available,or_assoc] using (Bool.and_eq_true_iff.mp flags.1).1
+      exact both.2
     exact same (flags.2.symm.trans (mono p hp land))
 
 theorem monochrome {a b color} (same : total a = total b)

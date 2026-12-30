@@ -10,9 +10,10 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
   core : ActivatedInvariant.Domain decks g
   geometry : ActivatedGeometry.Bounded g
 
-@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (fun p => OpeningRound.get decks (OpeningTransition.actorFin p))) :
     Game.new seed decks ⦃ g => Domain (fun p => OpeningRound.get decks (OpeningTransition.actorFin p)) g ⦄ := by
-  apply WP.spec_mono (WP.spec_and (ActivatedInvariant.initialized seed decks) (ActivatedGeometry.initialized seed decks))
+  apply WP.spec_mono (WP.spec_and (ActivatedInvariant.initialized seed decks legacy) (ActivatedGeometry.initialized seed decks))
   exact fun _ h => ⟨h.1,h.2⟩
 
 @[step] theorem passes (decks : Player → cards.Deck) (g : Game)
@@ -22,7 +23,7 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     (passed : g.priority.passed = true) (nonempty : 0 < g.stack.length) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   have resolve : ∀ (rest : alloc.vec.Vec StackSpell) (spell : StackSpell),
       rest.val ++ [spell] = g.stack.val →
       Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Domain decks (ActivatedClosedStack.closed r) ⦄ := by
@@ -33,7 +34,7 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     exact fun _ h => ⟨h.1,⟨h.2.combat,h.2.blockers⟩⟩
   apply WP.spec_mono (InteractionPass.resolves g actions
     (fun r => Domain decks (ActivatedClosedStack.closed r)) live actual
-    (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed nonempty resolve)
+    (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed nonempty resolve (fun _ valid => valid.core.structural.triggers_empty))
   rintro r ⟨ok,resolved,valid,state⟩
   rw [state]
   exact ⟨ok,valid⟩
@@ -45,7 +46,7 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   have preserves := ActivatedInvariant.waiting decks g domain.core live priority member first
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   have exact := InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.core.structural.protocol.owner priority) first
   rw [exact,WP.spec_ok] at preserves ⊢

@@ -94,6 +94,17 @@ for index, choice in enumerate(review['cards']):
     if has_grant:
         oracle = oracle.replace(grant, '')
         operation = (operation + ',' if operation != 'vanilla' else '') + 'graveyard_trample_if_forest'
+    prevention_forms = [
+        'Prevent all damage that would be dealt to this creature.',
+        'Prevent all damage that would be dealt to '+game['name']+'.',
+    ]
+    prevention_text = next((text for text in prevention_forms if oracle.count(text) == 1), None)
+    has_prevention = prevention_text is not None
+    if has_prevention:
+        if land or spell or has_grant:
+            raise SystemExit('unsupported prevention composition')
+        oracle = oracle.replace(prevention_text, '')
+        operation = (operation + ',' if operation != 'vanilla' else '') + 'prevent_all_damage_to_self'
     activation = {
         '{T}: Add {G}.': 'activate:tap|-|priority|mana:G',
         '{T}: This creature deals 1 damage to any target.': 'activate:tap|-|priority|damage:1',
@@ -103,11 +114,28 @@ for index, choice in enumerate(review['cards']):
     }.get(game.get('oracle_text')) if not land and not spell and not keywords and not has_grant else None
     if activation is not None:
         operation = activation
+    # Mandatory self-event draws and targeted +1/+1 counters only. Exact source text, with either Oracle's
+    # current self-reference or the card's own name, is checked before emitting
+    # data. Optional, other-object and combined templates remain unsupported.
+    trigger_texts = {}
+    for self_reference in ('this creature', game['name']):
+        for enters in ('enters', 'enters the battlefield'):
+            trigger_texts[f'When {self_reference} {enters}, draw a card.'] = 'trigger:enter:draw:1'
+            trigger_texts[f'When {self_reference} {enters}, put a +1/+1 counter on target creature.'] = 'trigger:enter:counters:1'
+        trigger_texts[f'When {self_reference} dies, create a 1/1 white Spirit creature token with flying.'] = 'trigger:dies:tokens:spirit:1'
+        trigger_texts[f'When {self_reference} dies, draw a card.'] = 'trigger:dies:draw:1'
+        trigger_texts[f'When {self_reference} dies, put a +1/+1 counter on target creature.'] = 'trigger:dies:counters:1'
+    trigger = trigger_texts.get(game.get('oracle_text')) if not land and not spell and not keywords and not has_grant else None
+    if trigger is not None:
+        operation = trigger
     words = [w.strip().lower() for w in re.split(r'[,\n]', oracle) if w.strip()]
-    if not land and not spell and activation is None and (len(words) != len(keywords) or set(words) != {k.lower() for k in keywords}):
+    if not land and not spell and activation is None and trigger is None and (len(words) != len(keywords) or set(words) != {k.lower() for k in keywords}):
         raise SystemExit('unsupported creature Oracle instructions')
     if spell:
         instructions = {
+            'Create two 1/1 white Soldier creature tokens.': 'tokens:soldier:2',
+            'Create two 1/1 red Goblin creature tokens.': 'tokens:goblin:2',
+            'Put a +1/+1 counter on target creature.': 'counters:1',
             'Draw two cards.': 'draw:2',
             'Draw three cards.': 'draw:3',
             'Destroy target creature with flying.': 'destroy:flying',
@@ -161,16 +189,40 @@ for row in lines[1:]:
     spell = kind in ('instant','sorcery')
     if land and operation != 'mana:'+color:
         raise SystemExit('unsupported operation')
+    has_prevention = operation.endswith('prevent_all_damage_to_self')
+    if has_prevention:
+        operation = operation.removesuffix('prevent_all_damage_to_self').removesuffix(',') or 'vanilla'
     has_grant = operation.endswith('graveyard_trample_if_forest')
     if has_grant:
         operation = operation.removesuffix('graveyard_trample_if_forest').removesuffix(',') or 'vanilla'
     activation = operation.startswith('activate:')
-    keyword_names = [] if operation == 'vanilla' or land or spell or activation else operation.split(',')
-    if not land and not spell and not activation and operation != 'vanilla' and (not keyword_names or keyword_names != [k for k in ['flying', 'reach', 'vigilance', 'haste', 'first_strike', 'double_strike', 'trample', 'deathtouch', 'lifelink'] if k in keyword_names]):
+    triggered = operation.startswith('trigger:')
+    keyword_names = [] if operation == 'vanilla' or land or spell or activation or triggered else operation.split(',')
+    if not land and not spell and not activation and not triggered and operation != 'vanilla' and (not keyword_names or keyword_names != [k for k in ['flying', 'reach', 'vigilance', 'haste', 'first_strike', 'double_strike', 'trample', 'deathtouch', 'lifelink'] if k in keyword_names]):
         raise SystemExit('unsupported operation')
     ability = 'Ability::Vanilla' if not keyword_names else 'Ability::Keywords(crate::keywords::Keywords { '+', '.join(k+': '+str(k in keyword_names).lower() for k in ['flying','reach','vigilance','haste','first_strike','double_strike','trample','deathtouch','lifelink'])+' })'
     if has_grant:
         ability = 'Ability::GraveyardTrample('+('crate::keywords::Keywords::NONE' if not keyword_names else ability.removeprefix('Ability::Keywords(').removesuffix(')'))+')'
+    if has_prevention:
+        intrinsic = 'crate::keywords::Keywords::NONE' if not keyword_names else ability.removeprefix('Ability::Keywords(').removesuffix(')')
+        ability = 'Ability::PreventDamage(crate::effects::Prevention::AllDamageToSelf, '+intrinsic+')'
+    if triggered:
+        events = {f'trigger:{event}:{effect}:1': variant
+                  for event, variant in [('enter', 'EntersBattlefield'), ('dies', 'Dies')]
+                  for effect in ('draw', 'counters')}
+        events['trigger:dies:tokens:spirit:1'] = 'Dies'
+        if operation not in events:
+            raise SystemExit('unsupported trigger overlay')
+        ns = 'crate::spells::'
+        instruction = ns+'Instruction::Draw { player: '+ns+'PlayerBinding::Controller, amount: '+ns+'Quantity::Fixed(1) }'
+        targets = ns+'TargetChoices::None'
+        if ':tokens:' in operation:
+            instruction = ns+'Instruction::CreateTokens { player: '+ns+'PlayerBinding::Controller, definition: crate::tokens::Definition::Spirit, amount: '+ns+'Quantity::Fixed(1) }'
+        if ':counters:' in operation:
+            targets = ns+'TargetChoices::One('+ns+'TargetFilter::Creature('+ns+'CreatureFilter::Any))'
+            instruction = ns+'Instruction::AddCounters { target: '+ns+'TargetSlot::First, amount: '+ns+'Quantity::Fixed(1) }'
+        program = ns+'Program { targets: '+targets+', condition: '+ns+'Condition::Always, first: '+instruction+', second: None }'
+        ability = 'Ability::Triggered(crate::triggers::Ability { event: crate::triggers::EventKind::'+events[operation]+', program: '+program+' })'
     if activation:
         supported = ('activate:tap|-|priority|mana:G', 'activate:tap|-|priority|damage:1',
                      'activate:tap|-|priority|draw:1', 'activate:none|{3}{U}|priority|draw:1')
@@ -197,6 +249,9 @@ for row in lines[1:]:
         else:
             programs = {
                 'draw:2': 'draw(2)', 'draw:3': 'draw(3)',
+                'tokens:soldier:2': 'tokens(Soldier, 2)',
+                'tokens:goblin:2': 'tokens(Goblin, 2)',
+                'counters:1': 'counters(1)',
                 'destroy:flying': 'destroy(crate::spells::CreatureFilter::Flying)',
                 'destroy:tapped': 'destroy(crate::spells::CreatureFilter::Tapped)',
                 'modify:3,3': 'modify(3, 3, crate::keywords::Keywords::NONE)',
@@ -209,13 +264,19 @@ for row in lines[1:]:
             # Emit immutable data literals: constructor calls make the extracted
             # catalog monadic even though registry definitions cannot fail.
             ns = 'crate::spells::'
-            if operation.startswith('draw:'):
+            if operation.startswith('tokens:'):
+                targets = ns+'TargetChoices::None'
+                definition = operation.split(':')[1].title()
+                instruction = ns+'Instruction::CreateTokens { player: '+ns+'PlayerBinding::Controller, definition: crate::tokens::Definition::'+definition+', amount: '+ns+'Quantity::Fixed(2) }'
+            elif operation.startswith('draw:'):
                 targets = ns + 'TargetChoices::None'
                 instruction = ns + 'Instruction::Draw { player: ' + ns + 'PlayerBinding::Controller, amount: ' + ns + 'Quantity::Fixed(' + operation.split(':')[1] + ') }'
             else:
                 target_filter = operation.split(':')[1].title() if operation.startswith('destroy:') else 'Any'
                 targets = ns + 'TargetChoices::One(' + ns + 'TargetFilter::Creature(' + ns + 'CreatureFilter::' + target_filter + '))'
-                if operation.startswith('destroy:'):
+                if operation == 'counters:1':
+                    instruction = ns+'Instruction::AddCounters { target: '+ns+'TargetSlot::First, amount: '+ns+'Quantity::Fixed(1) }'
+                elif operation.startswith('destroy:'):
                     instruction = ns + 'Instruction::Destroy { target: ' + ns + 'TargetSlot::First }'
                 else:
                     power_change, toughness_change = operation.split(':')[1].split(',')
@@ -240,11 +301,11 @@ for row in lines[1:]:
     # These are data only; identity and semantics still come from the overlay.
     out.append('pub const DEFINITION_'+ident+': Facts = Facts { '+', '.join(fields)+' };')
 out.append('pub const CATALOG: [Facts; DEFINITION_COUNT] = ['+', '.join('DEFINITION_'+str(i) for i in range(len(lines)-1))+'];')
-if set(review.get('decks', {})) != {'green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal','spells_internal','activated_internal'}:
+if set(review.get('decks', {})) != {'green','white','fixture','reach','flying','haste','strike','venom','raptor','stack_internal','spells_internal','activated_internal','triggered_internal','effects_internal'}:
     raise SystemExit('missing/unknown supported deck recipe')
 deck_lines=[]
 identity_to_index={row['oracle_id']:row['engine_id'] for row in review['cards']}
-for name, constant in [('green','GREEN_DECK'),('white','WHITE_DECK'),('fixture','REGISTRY_FIXTURE_DECK'),('reach','REACH_FIXTURE_DECK'),('flying','FLYING_FIXTURE_DECK'),('haste','HASTE_FIXTURE_DECK'),('strike','STRIKE_FIXTURE_DECK'),('venom','VENOM_FIXTURE_DECK'),('raptor','RAPTOR_FIXTURE_DECK'),('stack_internal','STACK_FIXTURE_DECK'),('spells_internal','SPELL_FIXTURE_DECK'),('activated_internal','ACTIVATED_FIXTURE_DECK')]:
+for name, constant in [('green','GREEN_DECK'),('white','WHITE_DECK'),('fixture','REGISTRY_FIXTURE_DECK'),('reach','REACH_FIXTURE_DECK'),('flying','FLYING_FIXTURE_DECK'),('haste','HASTE_FIXTURE_DECK'),('strike','STRIKE_FIXTURE_DECK'),('venom','VENOM_FIXTURE_DECK'),('raptor','RAPTOR_FIXTURE_DECK'),('stack_internal','STACK_FIXTURE_DECK'),('spells_internal','SPELL_FIXTURE_DECK'),('activated_internal','ACTIVATED_FIXTURE_DECK'),('triggered_internal','TRIGGERED_FIXTURE_DECK'),('effects_internal','EFFECTS_FIXTURE_DECK')]:
     deck=[]
     for component in review['decks'][name]:
         if set(component) != {'oracle_id','count'} or component['oracle_id'] not in identity_to_index:

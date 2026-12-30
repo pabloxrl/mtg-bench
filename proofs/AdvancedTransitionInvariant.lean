@@ -41,7 +41,7 @@ theorem priority_preserved {decks g initial resolved pruned} (h : CombatInvarian
     have hf := AdvancedEffectFacts.alive effect halive live
     rw [frame]
     exact hf
-  refine ⟨?_,data.budget,clock,SpellResourceAllocation.seats_eq _ _ data.resources rfl⟩
+  refine ⟨?_,data.budget,clock,SpellResourceAllocation.seats_eq _ _ data.resources rfl,(by rw [data.frame]; exact h.triggers_empty),data.plain,h.legacy⟩
   exact AdvancedPendingInvariant.priority_assembled h hp point data
     (by rw [frame]; exact live) window groups.1 groups.2.1 groups.2.2 alive
 

@@ -162,8 +162,12 @@ theorem seat_total (decks : Player → cards.Deck) (g : Game) (h : Conserved dec
   simpa [inventory, InteractionInventory.seatCards, OpeningInvariant.deck_length, Nat.add_assoc] using count
 
 theorem supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
-    (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 52 :=
+    (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 60 :=
   InteractionInventory.deck_supported (decks p) c ((h p).mem_iff.mp hc)
+
+theorem supported_legacy (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
+    (legacy : LegacyRegistry.Decks decks) (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 52 :=
+  LegacyRegistry.card_bound (decks p) (legacy p) c ((h p).mem_iff.mp hc)
 
 @[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Conserved (fun p => OpeningRound.get decks (actorFin p)) g ⦄ := by

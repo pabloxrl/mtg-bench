@@ -64,6 +64,12 @@ The foundation task must turn this inventory into a machine-readable registry li
 | Activated source menus and payment choices | source lookup, targets, explicit mana payments | Complete reusable activation menus with atomic rejection and timing restrictions |
 | Captured ability and mixed stack resolution | typed captured payload and mixed resolver | LIFO priority/response behavior; source independence; frozen targets rechecked at resolution |
 
+
+| Captured self triggers and APNAP placement | `capture_trigger`, `Batch::actor`, `Batch::take`, `trigger_actions`, placement/removal actions | Event-time ownership and last-known information, controller-chosen simultaneous ordering, placement-time choices, source disappearance, complete terminating menus and preserved conditions |
+| Typed token zones and fresh identities | typed token definitions, `create_tokens`, permanent/zone helpers | Exact typed objects, global fresh identities, no physical-card duplication, token disappearance outside the battlefield and initialized/preserved allocation credits |
+| Persistent counters and shared continuous prevention | counter instructions, permanent characteristics, shared effects, damage resolution | Per-object +1/+1 counters, reset on new objects, selected layer-6/layer-7c ordering and prevention before damage consequences; actual composed paths and resource bounds |
+| Shared expansion composition and progress | actual fourteen-recipe `new`, `apply`, menus, observation and diagnostics | Initialized and preserved expanded action/control/menu/clock conditions and resource bounds for all supported compositions; no success claim from partial components or truncation |
+
 Card identity is conserved as a multiset even when identical copies are represented by one card enum; permanent IDs must remain unique. Validity must include combat references, assignment lengths, phase-specific action preconditions, mulligan bookkeeping and outcome consistency, not only the current runtime `check_invariants` checks.
 
 Shuffle claims need care: prove the deterministic implementation and permutation property. A finite 64-bit seed does not generate every possible 40-card permutation uniformly. Do not claim cryptographic secrecy, ideal randomness or probabilistic fairness from those theorems. Any probabilistic idealization must be stated separately. Rejection sampling must not leave an unacknowledged termination assumption in a total-correctness claim.

@@ -4,12 +4,13 @@ Play a small game of Magic in your terminal, watch reproducible bot matches,
 or explore card data locally. Two teaching decks keep the choices readable:
 you can learn the turn sequence, try combat decisions and replay a match.
 
-The Rust rules core has an explicit supported boundary: twelve fixed forty-card
-constructors, including three internal fixtures, and their 144 ordered
+The Rust rules core has an explicit supported boundary: fourteen fixed forty-card
+constructors, including five internal fixtures, and their 196 ordered
 pairings. Genuine Charon/Aeneas extraction connects the runtime to Lean
 specifications; [current proof and validation status](docs/proof-composition.md)
 distinguishes checked components from release evidence. The CLI and bot remain
 outside the proof. See the [spell scope](docs/proof-spells.md), [activation scope](docs/proof-activated.md), and
+[shared-effect scope](docs/triggered-effects.md), and
 [trust boundary and reproduction](proofs/README.md).
 
 ## Get to your first game
@@ -122,18 +123,21 @@ attacks/blocks, multiple blockers, attacker-chosen damage allocation, simultaneo
 deaths, cleanup, deck-out and terminal enforcement. Combat decisions are
 incremental. Rejected API actions are atomic.
 
-The reviewed registry contains 52 definitions and twelve fixed forty-card recipes.
-The original decks and seven public mechanic fixtures remain available. Three
+The reviewed registry contains 60 definitions and fourteen fixed forty-card recipes.
+The original decks and seven public mechanic fixtures remain available. Five
 internal fixtures exercise actual priority, explicit mana payments, the LIFO
 stack, damage, drawing, destruction, temporary power/toughness or flying, and
-reusable tap/mana activated abilities.
+reusable activated and triggered abilities, typed tokens, persistent counters,
+and the selected prevention effect.
 They are available to tests and reference adapters, not CLI deck selection.
 First/double strike, trample, deathtouch and lifelink use shared combat semantics;
 Brawn supplies a typed graveyard trample grant conditioned on a Forest.
 
 These are teaching decks, not tournament Constructed decks. The
 [precise rules scope](docs/rules-scope.md) describes response windows, targets,
-continuous-effect ordering and capacity bounds. Tokens, arbitrary deck imports,
+continuous-effect ordering and capacity bounds. The two newest fixtures have
+[explicit implementation and proof boundaries](docs/triggered-effects.md).
+Arbitrary token templates and deck imports,
 Standard gameplay, policy training/search and a graphical interface remain
 outside this engine's supported scope.
 

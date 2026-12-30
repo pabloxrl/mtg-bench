@@ -12,7 +12,7 @@ structure Data (g r : Game) (controller : Player) (failed : Bool) : Prop where
   origins : ∀ i : Fin 2, ∀ q ∈ r.seats.val[i.val].board.val,
     ∃ p ∈ g.seats.val[i.val].board.val, SpellProgramFacts.Origin p q
   stable : ∀ i : Fin 2, ∀ p ∈ r.seats.val[i.val].board.val,
-    SpellStateBased.dead (Array.repeat 80#usize false) p = false
+    SpellStateBased.dead (Array.repeat 240#usize false) p = false
   combat : r.combat.val.map TwoDeck.combat = AdvancedSurvivors.entries r g.combat.val
 
 theorem data (g after r : Game) (spell : StackSpell) (program : spells.Program)
@@ -23,7 +23,10 @@ theorem data (g after r : Game) (spell : StackSpell) (program : spells.Program)
   have e := SpellProgramFacts.executed g after spell program first second failed hc ability effect
   have p := SpellPostFacts.post after r spell post
   refine ⟨?_,?_,?_,?_,?_,SpellPostFacts.stable after r spell post,?_⟩
-  · rw [p.frame,e.frame]
+  · have identity := SpellNoAllocation.executed g after spell program first second failed
+      (SpellNoAllocation.ordinary spell.card hc program ability) effect
+    rw [p.frame,e.frame]
+    simp only [identity]
   · intro i; exact (p.life i).trans (e.life i)
   · intro i; rw [p.library i]; exact e.library i
   · intro failed'
@@ -76,7 +79,7 @@ theorem seats {decks g r controller failed rest} (h : DeploymentInvariant.Inv de
     obtain ⟨p,hp,attrs,damage⟩ := data.origin_player player q hq
     have old := (h.valid.1 (TwoDeck.player player)).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)
     have hc : q.card.val < 52 := by rw [← attrs.2.1]; exact old.1
-    have stable : SpellStateBased.dead (Array.repeat 80#usize false) q = false := by
+    have stable : SpellStateBased.dead (Array.repeat 240#usize false) q = false := by
       cases player
       · exact data.stable 0 q hq
       · exact data.stable 1 q hq
@@ -87,13 +90,14 @@ theorem seats {decks g r controller failed rest} (h : DeploymentInvariant.Inv de
       have same := Result.ok_injective eq
       rw [same]
       exact InteractionLandMenu.land_iff q.card hc
-    have tough := (AdvancedPostSeat.toughness_facts q.card hc).1
-    simp only [SpellStateBased.dead,tough,Bool.and_eq_false_iff,Bool.not_eq_false',
+    have tough := PermanentToughness.abstract q (by omega : q.card.val < 60)
+    simp only [SpellStateBased.dead,AdvancedDeaths.dead,tough,Bool.and_eq_false_iff,Bool.not_eq_false',
       Bool.or_eq_false_iff,decide_eq_false_iff_not,not_le] at stable
     rcases stable with hl | ht
-    · exact Or.inl (land.mp hl)
+    · left
+      simp only [Bool.and_eq_true] at hl
+      simpa [TwoDeck.land,or_assoc] using hl.2
     · right
-      change (q.damage.val : Int) < (TwoDeck.toughness q.card.val : Int) + q.temporary.toughness.val
       have less := ht.1
       omega
   intro p

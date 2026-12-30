@@ -39,7 +39,7 @@ theorem domain {g : Game} (h : Domain g) (i : Usize) (c : Combat)
     (source : face.val + total xs.val ≤ AdvancedBudget.potential g g.active c.attacker) :
     Domain (allocate g i c xs face) := by
   have hcm := List.mem_of_getElem? hc
-  refine ⟨⟨⟨h.boards,h.unique,h.cards,h.powerBudget,h.ids⟩,h.toughnessBudget,
+  refine ⟨⟨⟨h.boards,h.unique,h.cards,h.powerBudget,h.ids,h.physical,h.counters⟩,h.toughnessBudget,
     h.graves,h.life,h.marked_bound,?_,?_,?_,?_,h.powers,?_⟩,
     h.life_clock,h.turn_min,h.turn_max,h.phase,h.snapshot,h.capacity,h.effective_toughness,?_,?_,?_⟩
   · simpa [alloc.vec.Vec.length,alloc.vec.Vec.set_val_eq] using h.combat_bound

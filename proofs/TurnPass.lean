@@ -8,6 +8,15 @@ open Aeneas Aeneas.Std mtg_engine
 namespace TurnPass
 open TurnCleanup TurnPreserve
 
+/-- Cleanup changes seats and turn state while retaining captured trigger ownership. -/
+theorem cleanup_triggers {g r : Game} (he : Effect g r) : r.triggers = g.triggers := by
+  unfold Effect InteractionCleanup.Effect at he
+  split at he
+  · subst r
+    rfl
+  · obtain ⟨_,_,_,_,_,_,_,_,rfl⟩ := he
+    rfl
+
 theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (point : g.priority_point = none)
     (holder : g.priority.holder = g.active) (empty : g.stack.val = []) (ho : g.outcome = none)
     (he : Effect {g with phase := .Cleanup} r) : Inv decks r := by
@@ -18,7 +27,7 @@ theorem preserves {decks g r} (h : Inv decks g) (hp : g.phase = .Main2) (point :
       TwoDeck.combatAllowance,TwoDeck.phase,hp,point] using h.clock
   have hclock := TurnClock.effect (g := {g with phase := .Cleanup}) rfl point h.valid.2.2.2.2.1 hc he
   refine ⟨⟨?_,hbudget.2,hclock,SpellResourceAllocation.cleanup_effect {g with phase := .Cleanup} r
-    (SpellResourceAllocation.seats_eq _ _ h.resources rfl) he⟩,hbudget.1,
+    (SpellResourceAllocation.seats_eq _ _ h.resources rfl) he,(by rw [cleanup_triggers he]; exact h.triggers_empty),DeploymentPlain.cleanup (g := {g with phase := .Cleanup}) h.plain he,h.legacy⟩,hbudget.1,
     SpellBoardTypes.cleanup {g with phase := .Cleanup} r (SpellBoardTypes.seats_eq _ _ h.permanents rfl) he⟩
   have hsphase : seatAt {g with phase := .Cleanup} g.active = seatAt g g.active := rfl
   by_cases hlarge : 7 < (seatAt g g.active).hand.length
@@ -43,7 +52,7 @@ theorem pass_main2 {decks g} (h : Inv decks g) (hp : g.phase = .Main2)
   have base : TwoDeck.Valid decks (TwoDeck.abstract {g with mana := Array.repeat 2#usize pool}) := h.valid
   have valid := TurnPriorityState.valid base (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
     (by simp [TwoDeck.abstract,ho])
-  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,?_,
+  refine ⟨⟨?_,h.budget,?_,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   · simpa [TwoDeck.abstract,TurnPriorityState.endStep,TwoDeck.priorityPoint] using valid
   · simpa [TwoDeck.LifeClock,TwoDeck.abstract,TwoDeck.lifeCeiling,

@@ -10,7 +10,7 @@ theorem cleared_domain (decks : Player → cards.Deck) (g : Game)
     (zero : InteractionMana.amounts pool = List.replicate 6 0) :
     ActivatedResponseDomain.Domain decks (cleared g pool) := by
   have protocol := domain.state.live.combat.turn.state.core.structural.protocol
-  have state := reset decks g (cleared g pool) domain.state.live.combat.turn.state empty rfl rfl rfl
+  have state := reset decks g (cleared g pool) domain.state.live.combat.turn.state empty rfl rfl rfl rfl
     ⟨protocol.active,fun _ => protocol.active⟩
     ⟨domain.state.live.combat.turn.state.geometry.combat,domain.state.live.combat.turn.state.geometry.blockers⟩
     (cleared_pools g pool zero)
@@ -28,10 +28,11 @@ theorem cleared_domain (decks : Player → cards.Deck) (g : Game)
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   have structural := domain.state.live.combat.turn.state.core.structural
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities live priority)
-  apply InteractionPass.advances g actions (ActivatedDamageClosure.Continuing decks) live actual
+    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities structural.legacy structural.triggers_empty live priority)
+  apply InteractionPass.advances_live g actions (ActivatedDamageClosure.Continuing decks) live actual
     (by simpa only [order] using member) (structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r valid live => (valid live).1.live.combat.turn.state.core.structural.triggers_empty)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => ActivatedDamageClosure.Continuing decks r ⦄
   have checked := ActivatedDamageStart.advances decks (cleared g pool)
@@ -49,7 +50,7 @@ theorem after_first_domain (decks : Player → cards.Deck) (g : Game)
     refine ⟨domain.state.live.combat.turn.state.core.structural.protocol.active,?_⟩
     intro priority
     simp [InteractionInvariant.HasPriority,r,phase] at priority
-  have state := reset decks g r domain.state.live.combat.turn.state empty rfl rfl rfl protocol
+  have state := reset decks g r domain.state.live.combat.turn.state empty rfl rfl rfl rfl protocol
     ⟨domain.state.live.combat.turn.state.geometry.combat,domain.state.live.combat.turn.state.geometry.blockers⟩ mana
   have clock : ActivatedDrawClock.Bounded r := by
     apply ActivatedDrawClock.window g r domain.state.live.combat.turn.clock live rfl (le_refl _)
@@ -70,10 +71,11 @@ theorem after_first_domain (decks : Player → cards.Deck) (g : Game)
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   have structural := domain.state.live.combat.turn.state.core.structural
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities live priority)
-  apply InteractionPass.advances g actions (ActivatedDamageClosure.Continuing decks) live actual
+    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities structural.legacy structural.triggers_empty live priority)
+  apply InteractionPass.advances_live g actions (ActivatedDamageClosure.Continuing decks) live actual
     (by simpa only [order] using member) (structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r valid live => (valid live).1.live.combat.turn.state.core.structural.triggers_empty)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => ActivatedDamageClosure.Continuing decks r ⦄
   rw [InteractionBoundaries.after_first_damage (cleared g pool) point]

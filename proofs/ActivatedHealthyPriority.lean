@@ -9,7 +9,7 @@ open ActivatedGlobal
     (action : Action) (member : action ∈ SpellLegalMenu.menu g) :
     Game.apply g g.actor action ⦃ r => Valid r.2 ⦄ := by
   have domain := h.state.live.combat.turn.state.core
-  have classification := ActivatedMenuMembership.member (playerDecks decks) g domain.structural.inventory action member
+  have classification := ActivatedMenuMembership.member (playerDecks decks) g domain.structural.inventory domain.structural.legacy action member
   rcases classification with old | activation
   · rcases old with land | cast | mana | pass | concession
     · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2

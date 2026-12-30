@@ -45,8 +45,8 @@ theorem tapped (decks : Player → cards.Deck) (g : Game)
   have modified := ActivatedBoardFrames.paid_board (seat g).board index p tap
     ActivatedBoardFrames.Bounds ActivatedBoardFrames.bounds_stable all member
   refine ⟨⟨⟨⟨inventory,?_,?_,domain.state.core.structural.payload,
-    ⟨domain.state.core.structural.protocol.active,fun hp => domain.state.core.structural.protocol.owner hp⟩⟩,
-    ?_,ActivatedPotential.reset decks r inventory empty mana,?_⟩,bound,blocks⟩,?_⟩
+    ⟨domain.state.core.structural.protocol.active,fun hp => domain.state.core.structural.protocol.owner hp⟩,domain.state.core.structural.triggers_empty,domain.state.core.structural.legacy⟩,
+    ?_,ActivatedPotential.reset decks r inventory empty mana,?_,?_⟩,bound,blocks⟩,?_⟩
   · exact ⟨by simpa only [identities,show r.next_id = g.next_id from rfl] using domain.state.core.structural.identities.below,
       by simpa only [identities] using domain.state.core.structural.identities.unique⟩
   · cases actor : g.actor <;>
@@ -62,6 +62,20 @@ theorem tapped (decks : Player → cards.Deck) (g : Game)
           alloc.vec.Vec.set_val_eq] at stats ⊢
       all_goals rw [stats]
     · cases actor : g.actor <;> simp [SpellResource.graveCredit,r,seat,actorIndex,actor,Array.set_val_eq]
+  · have here : ∀ q ∈ (seat g).board.val, q.token = none ∧ q.plus_one_counters.val ≤ 0 := by
+      intro q hq
+      cases actor : g.actor <;> simp [seat,actorIndex,actor] at hq
+      · exact ⟨domain.state.core.plain.1 0 q hq,domain.state.core.plain.2 0 q hq⟩
+      · exact ⟨domain.state.core.plain.1 1 q hq,domain.state.core.plain.2 1 q hq⟩
+    have tapped := ActivatedBoardFrames.paid_board (seat g).board index p tap
+      (fun q => q.token = none ∧ q.plus_one_counters.val ≤ 0) (by intros; assumption) here member
+    have both : ∀ j : Fin 2, ∀ q ∈ r.seats.val[j.val].board.val,
+        q.token = none ∧ q.plus_one_counters.val ≤ 0 := by
+      intro j
+      fin_cases j <;> cases actor : g.actor <;>
+        simp [r,seat,actorIndex,actor,Array.set_val_eq] at tapped ⊢
+      all_goals first | exact tapped | exact fun q hq => ⟨domain.state.core.plain.1 0 q hq,Nat.eq_zero_of_le_zero (domain.state.core.plain.2 0 q hq)⟩ | exact fun q hq => ⟨domain.state.core.plain.1 1 q hq,Nat.eq_zero_of_le_zero (domain.state.core.plain.2 1 q hq)⟩
+    exact ⟨fun j q hq => (both j q hq).1,fun j q hq => (both j q hq).2⟩
   · apply ActivatedLibraryFrames.clock g r domain.clock live
     refine ⟨rfl,rfl,?_⟩
     intro j

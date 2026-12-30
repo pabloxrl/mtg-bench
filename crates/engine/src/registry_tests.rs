@@ -47,6 +47,8 @@ fn constructors_reject_missing_or_changed_definitions() {
         STACK_FIXTURE_DECK,
         crate::cards::SPELL_FIXTURE_DECK,
         crate::cards::ACTIVATED_FIXTURE_DECK,
+        crate::cards::TRIGGERED_FIXTURE_DECK,
+        crate::cards::EFFECTS_FIXTURE_DECK,
     ];
     assert!(valid_decks(DECK_ARTIFACT, &decks, DEFINITION_COUNT));
     let last_required = decks.iter().flatten().map(|card| card.0).max().unwrap();
@@ -262,4 +264,109 @@ fn damage_spells_are_typed_and_reviewed_without_public_deck_selection() {
     // A recognized operation is still rejected if it changes a reviewed card.
     assert!(load_reviewed(&changed).is_err());
     assert!(crate::cards::Deck::parse("stack_internal").is_err());
+}
+
+#[test]
+fn trigger_programs_share_bounded_spell_vocabulary() {
+    for event in ["enter", "dies"] {
+        for amount in [1, 2, 3] {
+            assert!(matches!(
+                parse_ability(&format!("trigger:{event}:draw:{amount}")),
+                Ok(Ability::Triggered(_))
+            ));
+        }
+    }
+    for text in [
+        "trigger",
+        "trigger:attack:draw:1",
+        "trigger:dies:draw:0",
+        "trigger:enter:draw:4",
+        "trigger:dies:draw:1:extra",
+        "trigger:enter:target:draw:1",
+    ] {
+        assert_eq!(parse_ability(text), Err(RegistryError::Operation));
+    }
+}
+
+#[test]
+fn targeted_trigger_ingestion_preserves_filters_and_rejects_unknown_templates() {
+    for event in ["enter", "dies"] {
+        let parsed = parse_ability(&format!("trigger:{event}:destroy:tapped")).unwrap();
+        let Ability::Triggered(ability) = parsed else {
+            panic!("expected trigger")
+        };
+        assert_eq!(
+            ability.program,
+            crate::spells::Program::destroy(crate::spells::CreatureFilter::Tapped)
+        );
+        assert!(ability.program.valid());
+    }
+    for text in [
+        "trigger:enter:destroy:any",
+        "trigger:dies:may:draw:1",
+        "trigger:other_dies:draw:1",
+        "trigger:enter:destroy:tapped:draw:1",
+    ] {
+        assert_eq!(parse_ability(text), Err(RegistryError::Operation));
+    }
+    let changed = crate::cards::ARTIFACT.replacen("vanilla", "trigger:enter:draw:1", 1);
+    assert!(load_reviewed(&changed).is_err());
+}
+
+#[test]
+fn counter_trigger_ingestion_is_typed_bounded_and_not_reviewed_admission() {
+    for (event, text) in [
+        (
+            crate::triggers::EventKind::EntersBattlefield,
+            "trigger:enter:counters:1",
+        ),
+        (crate::triggers::EventKind::Dies, "trigger:dies:counters:1"),
+    ] {
+        assert_eq!(
+            parse_ability(text),
+            Ok(Ability::Triggered(crate::triggers::Ability {
+                event,
+                program: crate::spells::Program::counters(1),
+            }))
+        );
+    }
+    for text in [
+        "trigger:enter:counters:0",
+        "trigger:enter:counters:2",
+        "trigger:enter:counters:01",
+        "trigger:enter:counters:1:player",
+        "activate:tap|-|priority|counters:1",
+    ] {
+        assert!(parse_ability(text).is_err());
+    }
+    let changed = crate::cards::ARTIFACT.replacen("\tvanilla\n", "\ttrigger:enter:counters:1\n", 1);
+    assert!(load_reviewed(Box::leak(changed.into_boxed_str())).is_err());
+}
+
+#[test]
+fn prevention_ingestion_is_exact_and_rejects_competing_effects() {
+    for input in [
+        "prevent_all_damage_to_self",
+        "flying,prevent_all_damage_to_self",
+    ] {
+        assert!(matches!(
+            parse_ability(input),
+            Ok(Ability::PreventDamage(
+                crate::effects::Prevention::AllDamageToSelf,
+                _
+            ))
+        ));
+    }
+    for input in [
+        "prevent_all_damage_to_self,flying",
+        "prevent_all_damage_to_self,prevent_all_damage_to_self",
+        "graveyard_trample_if_forest,prevent_all_damage_to_self",
+        "prevent_all_damage_to_self,graveyard_trample_if_forest",
+        "prevent_combat_damage_to_self",
+        "prevent_damage:1",
+    ] {
+        assert!(parse_ability(input).is_err(), "{input}");
+    }
+    let changed = crate::cards::ARTIFACT.replace("flying,prevent_all_damage_to_self", "flying");
+    assert!(load_reviewed(&changed).is_err());
 }

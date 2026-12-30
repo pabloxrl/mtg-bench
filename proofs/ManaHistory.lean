@@ -131,6 +131,7 @@ theorem transition {decks g} (h : InterfaceSafety.Domain decks g) (quiet : Inter
     have he := hstep.1.2.2 hok
     obtain ⟨ho,ha,actions,hm,hmem⟩ := hstep.1.1.mp hok
     cases a with
+    | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim he
     | CastPaid i payment => by_cases hp : p = g.actor <;> simpa [events,ManaAbilityTrace.legacy,hp] using ManaAbilityTrace.lift (cast_trace he p)
     | CastTargeted i payment targets => by_cases hp : p = g.actor <;> simpa [events,ManaAbilityTrace.legacy,hp] using ManaAbilityTrace.lift (cast_trace he p)
     | ActivateMana id => exact ManaAbilityTrace.lift (InteractionResourceActivation.trace he p)
@@ -234,12 +235,13 @@ theorem history {decks g} (h : InterfaceSafety.Domain decks g) (quiet : Interact
 /-- Every finite typed runtime history has a matching explicit resource history
 from initialization. Both players' endpoint budgets are exact. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial xs) ⦃ last =>
       InterfaceSafety.Domain (OpeningRound.get decks) last ∧
       ∃ initial es, Composition.Initial seed decks initial ∧ Labeled initial xs es last ∧
         ∀ p, ManaAbilityTrace.Expanded (Projection initial p) (es p) (Projection last p) ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with Composition.initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   apply WP.spec_mono (history hinit (InteractionResourceQuiet.initial_ready hi) xs)
   rintro last ⟨hl,es,hh,hm⟩
   exact ⟨hl,initial,es,hi,hh,hm⟩
@@ -263,6 +265,7 @@ theorem observation {decks g} (h : InterfaceSafety.Domain decks g) (viewer : Pla
 /-- The initialized resource history terminates at the budgets seen by either
 actual observer, not merely at an unconnected specification endpoint. -/
 theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) (viewer : Player) :
     (do let initial ← Game.new seed decks
         let last ← InterfaceReplay.replay initial xs
@@ -271,7 +274,7 @@ theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
       ∃ initial es, Composition.Initial seed decks initial ∧ Labeled initial xs es r.1 ∧
         (∀ p, ManaAbilityTrace.Expanded ⟨0,0,0⟩ (es p) (observed r.2 p)) ∧
         Composition.ObservationSpec r.1 viewer r.2 ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with Composition.initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   step with history hinit (InteractionResourceQuiet.initial_ready hi) xs as ⟨last,hl,es,hh,hm⟩
   step with Composition.observation_refines hl viewer as ⟨o,ho⟩
   obtain ⟨actions,hmenu,he⟩ := ho

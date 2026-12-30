@@ -43,12 +43,13 @@ theorem resolved_target {g after} (h : AllocationBatch.Resolved g after) : Targe
   | complete t ht hr hp => exact ⟨t,ht,hr,hp⟩
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Damage → g.priority_point = none →
       ∀ xs last, AllocationBatch.Prefix g xs last → AllocationBatch.Stopped last →
         Targets g last ⦄ := by
-  apply WP.spec_mono (AllocationBatch.initialized seed decks past)
+  apply WP.spec_mono (AllocationBatch.initialized seed decks legacy past)
   intro g h hp point xs last run hl
   exact resolved_target (h hp point xs last run hl)
 
@@ -74,6 +75,7 @@ theorem finish_sound {decks g middle} (hg : InterfaceSafety.Domain decks g)
 actual response history preserves the allocation safety conditions, so any
 later closed damage batch has a reconstructed legal matrix. -/
 theorem initialized_finish (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Block → g.priority_point = none → g.outcome = none →
@@ -83,7 +85,7 @@ theorem initialized_finish (seed : U64) (decks : Array cards.Deck 2#usize)
             (next.phase = .Damage → next.priority_point = none →
               ∀ xs last, AllocationBatch.Prefix next xs last → AllocationBatch.Stopped last →
                 Targets next last) ⦄ ⦄ ⦄ := by
-  apply WP.spec_mono (AdvancedAllocationLegality.initialized_safe seed decks past)
+  apply WP.spec_mono (AdvancedAllocationLegality.initialized_safe seed decks legacy past)
   rintro g ⟨hg,safe⟩ hp point ho
   obtain ⟨⟨result,middle⟩,hr,hok,hd⟩ := InterfaceClone.returns
     (ActivatedGlobalDeclarations.blocks_done (OpeningRound.get decks) g (hg ho) ho hp point)

@@ -62,12 +62,15 @@ theorem selected (g : Game) (i : Usize) (hh : (seat g).hand.length ≤ 40)
 /-- The selected land index comes from the actual full-catalog filtered menu. -/
 theorem from_inventory (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g) (fresh : InteractionIdentity.Fresh g)
+    (legacy : LegacyRegistry.Decks decks)
     (live : g.outcome = none) (phase : g.phase = .Main1 ∨ g.phase = .Main2)
     (point : g.priority_point = none) (actions : alloc.vec.Vec Action)
     (menu : Game.legal_actions g = .ok actions) (i : Usize) (hm : Action.PlayLand i ∈ actions.val) :
     InteractionGameCastMenu.sorcery g = true ∧ g.land_played = false ∧
       ∃ c, (seat g).hand.val[i.val]? = some c ∧ c.val < 52 := by
-  have checked := SpellLegalMenu.from_inventory decks g inventory fresh live (Or.inr phase)
+  have empty := TriggerMenu.ordinary_empty g actions (.PlayLand i) live menu hm
+    (by simp [TriggerMenu.PlacementChoice])
+  have checked := SpellLegalMenu.from_inventory decks g inventory fresh legacy empty live (Or.inr phase)
   rw [menu,WP.spec_ok] at checked
   have count := InteractionInventory.seat_total decks g inventory g.actor
   rw [InteractionInventory.actor_seat] at count
@@ -75,7 +78,7 @@ theorem from_inventory (decks : Player → cards.Deck) (g : Game)
   rw [eq] at hm
   obtain ⟨timing,unused,c,selected,_⟩ := SpellLandSelection.selected g i (by omega) hm
   refine ⟨timing,unused,c,selected,?_⟩
-  apply InteractionInventory.supported decks g inventory g.actor
+  apply InteractionInventory.supported_legacy decks g inventory legacy g.actor
   have mem := List.mem_of_getElem? selected
   simp [InteractionInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,mem]
 

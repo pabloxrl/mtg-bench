@@ -1,4 +1,4 @@
-import ActivatedAbilityInvariant
+import ActivatedMixedTriggers
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedMixedStack
@@ -37,14 +37,19 @@ namespace ActivatedMixedStack
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedInvariant.Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
+  have empty := TriggerMenu.ordinary_empty g actions .Pass live actual
+    (by simpa only [order] using member) (by simp [TriggerMenu.PlacementChoice])
   apply WP.spec_mono (InteractionPass.resolves g actions
-    (fun r => ActivatedInvariant.Domain decks (ActivatedClosedStack.closed r)) live actual
+    (fun r => ActivatedInvariant.Domain decks (ActivatedClosedStack.closed r) ∧ r.triggers.pending.val = []) live actual
     (by simpa only [order] using member) (domain.structural.protocol.owner priority) passed nonempty
-    (fun rest spell stack => resolves decks g domain rest spell stack.symm combat blockers))
+    (fun rest spell stack => WP.spec_mono
+      (WP.spec_and (resolves decks g domain rest spell stack.symm combat blockers)
+        (ActivatedMixedTriggers.resolves decks g domain rest spell stack.symm combat blockers))
+      (fun r h => ⟨h.1,by rw [h.2]; exact empty⟩)) (fun _ h => h.2))
   rintro r ⟨ok,resolved,valid,state⟩
   rw [state]
-  exact ⟨ok,valid⟩
+  exact ⟨ok,valid.1⟩
 
 #print axioms resolves
 #print axioms passes

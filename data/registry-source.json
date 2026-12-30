@@ -1387,6 +1387,226 @@
         "observed_at": "2026-12-21T22:24:47.761078+00:00",
         "response_sha256": "bb8910e5feb56c88dc77960014a53f15a34206ebb6c5703acf6d13ad84233bca"
       }
+    },
+    {
+      "engine_id": 52,
+      "oracle_id": "c6a3a882-a127-4590-93d7-679ef4313efe",
+      "card_version": "26b7fe5de8f032e1c9655e662554ffaf7b20e9949445594d01c7d090e87449a2",
+      "gameplay": {
+        "name": "Elvish Visionary",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Elf Shaman",
+        "oracle_text": "When this creature enters, draw a card.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Elvish%20Visionary",
+        "printing_id": "6d2f4a37-453f-4a2c-bfba-2d1227394c90",
+        "observed_at": "2026-12-26T00:12:55.966694+00:00",
+        "response_sha256": "0a5e55a442a87b3100246651d74e14fc04316e475262fccce578297951018ecd"
+      }
+    },
+    {
+      "engine_id": 53,
+      "oracle_id": "5bebba2d-867f-4ed1-a308-904fac32c8b6",
+      "card_version": "62b03af8b079c2b1dd5d96a18893a6ee2cb7db715763f5a29cead84d19d007e5",
+      "gameplay": {
+        "name": "Feral Prowler",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Cat",
+        "oracle_text": "When this creature dies, draw a card.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "3"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Feral%20Prowler",
+        "printing_id": "a59d92b0-5ad1-42a7-9c06-1cb31a63bd64",
+        "observed_at": "2026-12-26T00:12:56.303354+00:00",
+        "response_sha256": "7e92e9646bdb09bc676f94b9dd23808ab76d35976bba54f1921946cdbfd2e9c4"
+      }
+    },
+    {
+      "engine_id": 54,
+      "oracle_id": "693ca077-2b91-4de1-8136-8fe45f8ea5a7",
+      "card_version": "bf04b66ff98f1df1e40db7899968d475608f58121c4c00f4ddbfcbfe6d9fd691",
+      "gameplay": {
+        "name": "Ironshell Beetle",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Insect",
+        "oracle_text": "When this creature enters, put a +1/+1 counter on target creature.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Ironshell%20Beetle",
+        "printing_id": "7d5573f8-5fdd-4050-af2a-fbdec51e4f37",
+        "observed_at": "2026-12-26T00:12:56.643758+00:00",
+        "response_sha256": "48271119e358e302c31874a239c61013f0b8ef48bde84211bffca21fd07ad46e"
+      }
+    },
+    {
+      "engine_id": 55,
+      "oracle_id": "650bf82e-7f83-470c-bf4a-34281bfe9341",
+      "card_version": "590c81343a413a3ba66832147acf93583b124794cb7d0bffe4cf5e5e7d47c668",
+      "gameplay": {
+        "name": "Battlegrowth",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "oracle_text": "Put a +1/+1 counter on target creature.",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": []
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Battlegrowth",
+        "printing_id": "2b34e76b-86b3-464e-93e7-c3f2074028fb",
+        "observed_at": "2026-12-26T00:12:57.017941+00:00",
+        "response_sha256": "290374b18e787995ab5f56c088a705d2ab0d60744b51e0209878e57a9013f00a"
+      }
+    },
+    {
+      "engine_id": 56,
+      "oracle_id": "307421ed-aa59-4518-a0eb-689c60d7b709",
+      "card_version": "3b63404380acd7a500a623e67fe91f562dd6b0005c01ad705f810d4dc29ef447",
+      "gameplay": {
+        "name": "Dawn Elemental",
+        "layout": "normal",
+        "mana_cost": "{W}{W}{W}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Elemental",
+        "oracle_text": "Flying\nPrevent all damage that would be dealt to this creature.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "power": "3",
+        "toughness": "3"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Dawn%20Elemental",
+        "printing_id": "fd90a303-25fb-460b-bd55-6249f61c361c",
+        "observed_at": "2026-12-26T00:27:59.341552+00:00",
+        "response_sha256": "f945a1d46c75c84911bc55ac9e4d820eae57e68271c943f8f2c0c3be7a414912"
+      }
+    },
+    {
+      "engine_id": 57,
+      "oracle_id": "a30907c0-fbde-4fd3-a8c7-f304305fcea7",
+      "card_version": "171a637faae85b596a4705dcdf23aef79a6cbf24b9789dfcca8fb4c8242c251e",
+      "gameplay": {
+        "name": "Doomed Traveler",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Creature — Human Soldier",
+        "oracle_text": "When this creature dies, create a 1/1 white Spirit creature token with flying.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "power": "1",
+        "toughness": "1"
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Doomed%20Traveler",
+        "printing_id": "8a03d414-bff9-4aba-8b0a-0ed57982251e",
+        "observed_at": "2026-12-26T00:44:07.873059+00:00",
+        "response_sha256": "9fefed926bc28e242b7a004db7c86881db970f9b6cd5cf8863cf6a17b28e6eaf"
+      }
+    },
+    {
+      "engine_id": 58,
+      "oracle_id": "5b2364d7-a811-4595-a1b4-224c70555ffa",
+      "card_version": "d57f15eac94bc737e15b6503d971f52160a0b33ba2469c38283cd3f008018863",
+      "gameplay": {
+        "name": "Raise the Alarm",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "oracle_text": "Create two 1/1 white Soldier creature tokens.",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": []
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Raise%20the%20Alarm",
+        "printing_id": "81d3e5c5-6531-48e7-9dd6-2db519dd61b1",
+        "observed_at": "2026-12-26T00:44:07.873195+00:00",
+        "response_sha256": "9d58e0a530a296fccc63bc7e764ef9ad28db133f40f7292402c8258d74b396d7"
+      }
+    },
+    {
+      "engine_id": 59,
+      "oracle_id": "d0d2c45b-b6e3-4999-bdab-976e8f0d6617",
+      "card_version": "72a36bd7a1d657459be3d1721f77e0a92dbea7d2b6a812f7c84fa988cc6f91ff",
+      "gameplay": {
+        "name": "Dragon Fodder",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "oracle_text": "Create two 1/1 red Goblin creature tokens.",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": []
+      },
+      "source": {
+        "url": "https://api.scryfall.com/cards/named?exact=Dragon%20Fodder",
+        "printing_id": "f9abe517-f601-4784-8d62-2350bd755146",
+        "observed_at": "2026-12-26T00:44:07.873238+00:00",
+        "response_sha256": "68e093e3e242546ce89c0a16a5c99e622728eedbbf8898efb570d1bc03b8e8a2"
+      }
     }
   ],
   "fixture_source": {

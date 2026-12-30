@@ -96,7 +96,7 @@ set_option maxHeartbeats 800000 in
   rw [he]
   have added := allocated g g.actor {InteractionActivation.seat g with hand,board}
     {id := g.next_id, card := (InteractionActivation.seat g).hand.val[i.val],
-      tapped := false, sick := true, damage := 0#u16, temporary := spells.Temporary.NONE} budget
+      tapped := false, sick := true, damage := 0#u16, plus_one_counters := 0#u16, token := none, temporary := spells.Temporary.NONE} budget
     (by simp only [InteractionInventory.actor_seat])
     (by simpa only [InteractionInventory.actor_seat] using hboard) rfl
   exact seats_eq _ _ added rfl
@@ -107,7 +107,8 @@ set_option maxHeartbeats 800000 in
     (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (damage : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
-    (program : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p) :
+    (program : ∀ p, (Mana.facts spell.card).ability ≠ .Spell p)
+    (room : g.triggers.pending.length < Usize.max) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [stack]; simp
   have hc := InteractionInventory.stack_supported decks g inventory spell mem
@@ -115,16 +116,16 @@ set_option maxHeartbeats 800000 in
   have total := InteractionInventory.seat_total decks g inventory spell.controller
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h,U32.max,U64.max,U32.numBits,U64.numBits]
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc damage program
+  apply WP.spec_mono (InteractionResolution.creature_resolves_expanded (InteractionStack.popped g rest) spell ordinary hc damage program
     (by simpa only [InteractionStack.popped] using
       (show (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max by omega))
-    (by simpa only [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
-  rintro r ⟨board,next,hn,hboard,he⟩
+    (by simpa only [InteractionStack.popped] using (show g.next_id.val < 255 by omega)) room)
+  rintro r ⟨board,next,batch,hn,hboard,pending,active,he⟩
   rw [he]
   have added := allocated g spell.controller
     {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board}
     {id := g.next_id, card := spell.card, tapped := false, sick := true,
-      damage := 0#u16, temporary := spells.Temporary.NONE} budget rfl
+      damage := 0#u16, plus_one_counters := 0#u16, token := none, temporary := spells.Temporary.NONE} budget rfl
     (by simpa only [InteractionStack.popped] using hboard) rfl
   exact seats_eq _ _ added rfl
 
@@ -185,15 +186,19 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (h : InteractionCleanup.
     (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (stack : g.stack.val = rest.val ++ [spell])
     (combat : g.combat.length ≤ 40) (blockers : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
-    (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program) :
+    (program : spells.Program) (hab : (Mana.facts spell.card).ability = .Spell program)
+    (legacy : spell.card.val < 52) (physical : SpellPhysical.Physical g)
+    (counters : SpellCounterBound.Bounded 320 g)
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [stack]; simp
   have hc := InteractionInventory.stack_supported decks g inventory spell mem
-  have shape := SpellRegistry.program_shape spell.card hc program hab
+  have shape := SpellRegistry.program_shape spell.card legacy program hab
   have domain := SpellDomain.popped_composition decks g inventory allocation fresh rest spell stack
-    (bounded decks g inventory budget) combat blockers program hab
-  have inv := SpellResolutionInventory.preserves decks g inventory rest spell ordinary stack program hab domain
-  rw [SpellProgram.dispatch _ spell program ordinary hc hab] at inv ⊢
+    (bounded decks g inventory budget) counters cards combat blockers program legacy hab
+  have nonalloc := SpellNoAllocation.ordinary spell.card legacy program hab
+  have inv := SpellResolutionInventory.preserves decks g inventory rest spell ordinary stack program hab nonalloc physical domain
+  rw [SpellProgram.dispatch _ spell program ordinary legacy hab] at inv ⊢
   apply WP.spec_mono (WP.spec_and inv
     (SpellPost.resolve _ spell program ordinary domain.targets domain.head domain.next domain.post))
   rintro r ⟨conserved,after,failed,pruned,he,hp,hr⟩
@@ -201,7 +206,7 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (h : InteractionCleanup.
     (InteractionStack.popped g rest) after spell program _ _ failed shape.1 shape.2 he budget
   have prunedbound := SpellTemporaryBounds.post _ after pruned spell hp afterbound
   have resultbound := SpellTemporaryBounds.finish _ pruned spell.controller failed prunedbound
-  have frame := SpellAllocation.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he hp hr
+  have frame := SpellAllocation.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed he nonalloc hp hr
   have used := SpellAllocation.used_resolution decks g r inventory conserved rest spell stack frame
   unfold Budget
   rw [used]

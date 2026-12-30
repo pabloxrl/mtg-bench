@@ -1,5 +1,6 @@
 import ActivatedMana
 import SpellRegistry
+import SpellCounterBound
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedRegistry
@@ -12,6 +13,18 @@ def SelectedProgram (program : spells.Program) : Prop :=
       program.first = .Damage .ThisSpell .First (.Fixed 1#u16)) ∨
      (program.targets = .None ∧
       program.first = .Draw .Controller (.Fixed 1#u16)))
+
+theorem no_allocation (program : spells.Program) (h : SelectedProgram program) :
+    SpellNoAllocation.Program program := by
+  rcases h with ⟨tail,damage | draw⟩
+  · simp [SpellNoAllocation.Program,SpellNoAllocation.Instruction,tail,damage.2]
+  · simp [SpellNoAllocation.Program,SpellNoAllocation.Instruction,tail,draw.2]
+
+theorem no_counters (program : spells.Program) (h : SelectedProgram program) :
+    SpellCounterBound.Program program := by
+  rcases h with ⟨tail,damage | draw⟩
+  · simp [SpellCounterBound.Program,SpellCounterBound.Instruction,tail,damage.2]
+  · simp [SpellCounterBound.Program,SpellCounterBound.Instruction,tail,draw.2]
 
 theorem program_shape (card : cards.Card) (hc : card.val < 52) :
     ∀ ability program, (Mana.facts card).ability = .Activated ability →

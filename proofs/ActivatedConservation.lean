@@ -1,5 +1,6 @@
 import ActivatedPost
 import ActivatedInventory
+import SpellResolutionInventory
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedConservation
@@ -14,30 +15,35 @@ theorem seats_conserve (g after : Game) (stack : after.stack = g.stack)
   exact (seats player).append_right _
 
 theorem effects (g after : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (h : SpellProgram.Executed g after spell program first second failed) :
+    (first second failed : Bool) (physical : SpellPhysical.Physical g)
+    (nonalloc : SpellNoAllocation.Program program) (h : SpellProgram.Executed g after spell program first second failed) :
     ∀ player, (inventory after player).Perm (inventory g player) := by
   have conserved := SpellConservation.executed g after spell program first second failed h
+  have afterPhysical := SpellPhysical.preserved g after spell program first second failed nonalloc physical h
   apply seats_conserve g after (by have frame := conserved.1; rw [frame])
+  have seat : ∀ i : Fin 2, (InteractionInventory.seatCards after.seats.val[i.val]).Perm
+      (InteractionInventory.seatCards g.seats.val[i.val]) := by
+    intro i
+    simpa only [InteractionInventory.seatCards,SpellDestroy.seatInventory,
+      SpellPhysical.filter_eq g physical i,SpellPhysical.filter_eq after afterPhysical i] using conserved.2 i
   intro player
   cases player
-  · simpa [TwoDeck.atPlayer,TwoDeck.player,InteractionInventory.seatCards,SpellDestroy.seatInventory] using conserved.2 0
-  · simpa [TwoDeck.atPlayer,TwoDeck.player,InteractionInventory.seatCards,SpellDestroy.seatInventory] using conserved.2 1
+  · exact seat 0
+  · exact seat 1
 
-theorem removed (s r : Seat) (h : SpellPost.Removed s r) :
-    (InteractionInventory.seatCards r).Perm (InteractionInventory.seatCards s) := by
-  simp only [InteractionInventory.seatCards,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2]
-  have partition := List.perm_append_comm.trans (SpellStateBased.partition (Array.repeat 80#usize false) s.board.val)
-  simpa only [List.append_assoc] using partition.append_left (s.hand.val ++ s.library.val ++ s.graveyard.val)
+theorem removed (s r : Seat) (physical : ∀ p ∈ s.board.val, p.token = none) (h : SpellPost.Removed s r) :
+    (InteractionInventory.seatCards r).Perm (InteractionInventory.seatCards s) :=
+  SpellResolutionInventory.removed s r physical h
 
-theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned) :
+theorem post (g pruned : Game) (physical : SpellPhysical.Physical g) (h : ActivatedPost.Post g pruned) :
     ∀ player, (inventory pruned player).Perm (inventory g player) := by
   obtain ⟨s0,s1,h0,h1,frame,_⟩ := h
   rw [frame]
   apply seats_conserve g {ActivatedPost.cleared g s0 s1 with combat := pruned.combat} rfl
   intro player
   cases player
-  · simpa [ActivatedPost.cleared,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] using removed _ _ h0
-  · simpa [ActivatedPost.cleared,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] using removed _ _ h1
+  · simpa [ActivatedPost.cleared,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] using removed _ _ (physical 0) h0
+  · simpa [ActivatedPost.cleared,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq] using removed _ _ (physical 1) h1
 
 /-- Popping an ability snapshot removes no physical card from either inventory. -/
 theorem popped (decks : Player → cards.Deck) (g : Game) (rest : alloc.vec.Vec StackSpell)
@@ -56,6 +62,7 @@ theorem popped (decks : Player → cards.Deck) (g : Game) (rest : alloc.vec.Vec 
 @[step] theorem resolve_preserves (decks : Player → cards.Deck) (g : Game)
     (inventory : ActivatedInventory.Conserved decks g) (spell : StackSpell) (program : spells.Program)
     (source : U8) (payload : spell.ability = some (source, program))
+    (physical : SpellPhysical.Physical g) (nonalloc : SpellNoAllocation.Program program)
     (targets : SpellTargets.Ready g)
     (head : SpellInstruction.Ready g spell program.first)
     (next : ∀ middle failedHead,
@@ -71,8 +78,9 @@ theorem popped (decks : Player → cards.Deck) (g : Game) (rest : alloc.vec.Vec 
   apply WP.spec_mono (ActivatedPost.resolve g spell program source payload targets head next post)
   intro r hr
   obtain ⟨after,failed,pruned,executed,cleaned,state⟩ := hr
-  have effectCards := effects g after spell program _ _ failed executed
-  have cleanupCards := ActivatedConservation.post after pruned cleaned
+  have effectCards := effects g after spell program _ _ failed physical nonalloc executed
+  have cleanupCards := ActivatedConservation.post after pruned
+    (SpellPhysical.preserved g after spell program _ _ failed nonalloc physical executed) cleaned
   intro player
   rw [state]
   have terminal : ActivatedInventory.inventory (SpellProgram.finish pruned spell.controller failed) player =

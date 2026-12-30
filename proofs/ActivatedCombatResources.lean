@@ -6,7 +6,7 @@ open SpellResource AdvancedResolve
 
 def stats (p : Permanent) : Int × Int := (p.temporary.power.val,p.temporary.toughness.val)
 
-theorem seat_stats (s marked after : Seat) (damage : Array U16 80#usize) (dt : Array Bool 80#usize)
+theorem seat_stats (s marked after : Seat) (damage : Array U16 240#usize) (dt : Array Bool 240#usize)
     (hm : Marked s marked damage) (hk : Killed marked after dt) :
     (after.board.val.map ActivatedCombatResources.stats).Sublist (s.board.val.map ActivatedCombatResources.stats) := by
   have mapped := congrArg (List.map (fun p : TwoDeck.Permanent => (p.temporaryPower,p.temporaryToughness))) hm.board

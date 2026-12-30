@@ -10,9 +10,10 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
   state : ActivatedGameDomain.Domain decks g
   clock : ActivatedDrawClock.Bounded g
 
-@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (fun p => OpeningRound.get decks (OpeningTransition.actorFin p))) :
     Game.new seed decks ⦃ g => Domain (fun p => OpeningRound.get decks (OpeningTransition.actorFin p)) g ⦄ := by
-  apply WP.spec_mono (WP.spec_and (ActivatedGameDomain.initialized seed decks) (ActivatedDrawClock.initialized seed decks))
+  apply WP.spec_mono (WP.spec_and (ActivatedGameDomain.initialized seed decks legacy) (ActivatedDrawClock.initialized seed decks))
   exact fun _ h => ⟨h.1,h.2⟩
 
 @[step] theorem announces (decks : Player → cards.Deck) (g : Game)
@@ -35,14 +36,11 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     (passed : g.priority.passed = true) (nonempty : 0 < g.stack.length) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.state.core.structural.inventory domain.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.state.core.structural.inventory domain.state.core.structural.identities domain.state.core.structural.legacy domain.state.core.structural.triggers_empty live priority)
   have clock : Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedDrawClock.Bounded r.2 ⦄ := by
-    apply WP.spec_mono (InteractionPass.resolves g actions ActivatedDrawClock.Bounded live actual
+    exact InteractionPass.resolves_actor_stable g actions ActivatedDrawClock.Bounded live actual
       (by simpa only [order] using member) (domain.state.core.structural.protocol.owner priority) passed nonempty
-      (fun rest spell stack => ActivatedResolutionClock.clock decks g domain.state domain.clock live rest spell stack.symm))
-    rintro r ⟨ok,resolved,valid,state⟩
-    rw [state]
-    exact ⟨ok,valid⟩
+      (fun rest spell stack => ActivatedResolutionClock.clock decks g domain.state domain.clock live rest spell stack.symm) (fun _ _ valid => valid)
   apply WP.spec_mono (WP.spec_and
     (ActivatedGameDomain.passes decks g domain.state live priority member passed nonempty) clock)
   exact fun _ h => ⟨h.1.1,h.1.2,h.2.2⟩
@@ -53,7 +51,7 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   have preserves := ActivatedGameDomain.waiting decks g domain.state live priority member first
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.state.core.structural.inventory domain.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.state.core.structural.inventory domain.state.core.structural.identities domain.state.core.structural.legacy domain.state.core.structural.triggers_empty live priority)
   have exact := InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.state.core.structural.protocol.owner priority) first
   rw [exact,WP.spec_ok] at preserves ⊢

@@ -12,10 +12,10 @@ open OpeningTransition DeploymentAPI
   omega
 
 theorem board_cards (decks : Player → cards.Deck) (g : Game)
-    (inventory : ActivatedInventory.Conserved decks g) (player : Player) :
+    (inventory : ActivatedInventory.Conserved decks g) (legacy : LegacyRegistry.Decks decks) (player : Player) :
     ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val, p.card.val < 52 := by
   intro p hp
-  apply ActivatedInventory.supported decks g inventory player p.card
+  apply ActivatedInventory.supported_legacy decks g inventory legacy player p.card
   simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
   exact Or.inl (Or.inr (List.mem_map.mpr ⟨p,hp,rfl⟩))
 
@@ -24,7 +24,8 @@ theorem attack_domain (decks : Player → cards.Deck) (g : Game)
     (phase : g.phase = .Attack) (point : g.priority_point = none) : CombatAPI.AttackDomain g :=
   ⟨domain.state.geometry.combat,point,phase,live,
     board_bound decks g domain.state.core.structural.inventory g.actor,
-    board_cards decks g domain.state.core.structural.inventory g.actor⟩
+    board_cards decks g domain.state.core.structural.inventory domain.state.core.structural.legacy g.actor,
+    domain.state.core.structural.triggers_empty⟩
 
 @[step] theorem applies (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedTurnDomain.Domain decks g) (combat : ActivatedCombatMembership.Valid g)
@@ -51,12 +52,12 @@ theorem attack_domain (decks : Player → cards.Deck) (g : Game)
       simp [CombatAPI.newCombat,alloc.vec.Vec.new]
   have sameSeat : seat g = InteractionActivation.seat g := DeploymentAPI.activation_seat g
   have boardEq : board = (InteractionActivation.seat g).board.set index
-      {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} := by
+      {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance} := by
     apply alloc.vec.Vec.ext
     simpa only [alloc.vec.Vec.set_val_eq,sameSeat] using hboard
   rw [sameSeat] at selected
   have output := ActivatedDeclarationFrame.tapped decks g domain live empty mana p index
-    (!(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance)
+    (!(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance)
     cs selected geometry blockers
   exact ⟨ok,by simpa only [state,boardEq,sameSeat] using output⟩
 
@@ -115,6 +116,11 @@ theorem appended (g r : Game) (combat : ActivatedCombatMembership.Valid g)
   have eligible : Action.Attack id ∈ CombatMenus.attacks g.combat.val (seat g).board.val := by
     simpa [CombatAPI.attackMenu] using member
   obtain ⟨q,hq,qid,nonland,untapped,sick,fresh⟩ := (CombatMenus.attack_mem _ _ _).mp eligible
+  have physical : q.token = none := by
+    cases act : g.actor <;> simp [seat,OpeningRound.get,actorFin,act] at hq
+    · exact domain.state.core.plain.1 0 q hq
+    · exact domain.state.core.plain.1 1 q hq
+  have nonland : ¬TwoDeck.land q.card.val := by simpa [physical,TwoDeck.land] using nonland
   have reference : ActivatedCombatMembership.Reference g g.active id.val := by
     refine ⟨q,?_,by rw [qid],nonland⟩
     simpa only [AdvancedSurvivors.board,← actor,DeploymentAPI.seat_at] using hq
@@ -128,7 +134,7 @@ theorem appended (g r : Game) (combat : ActivatedCombatMembership.Valid g)
   apply WP.spec_mono (CombatAPI.attack g (attack_domain decks g domain live phase point) id domain.state.geometry.combat member)
   rintro r ⟨ok,index,p,board,cs,hi,selected,hid,hboard,hcs,state⟩
   have keys := ActivatedResourceFrames.paid_keys (seat g).board index p
-    (!(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance) selected
+    (!(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance) selected
   have keysEq : board.val.map SpellObjects.key = (seat g).board.val.map SpellObjects.key := by
     simpa only [alloc.vec.Vec.set_val_eq,← hboard] using keys
   have forward : ∀ i : Fin 2, (g.seats.val[i.val].board.val.map SpellObjects.key).Sublist

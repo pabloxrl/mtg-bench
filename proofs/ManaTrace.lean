@@ -178,12 +178,12 @@ theorem payment_trace {decks g} (h : ActivatedInvariant.Domain decks g)
     (c : cards.Card) (hc : c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).hand.val) :
     Game.legacy_payment g c ⦃ r => Payment g c r ⦄ := by
   have card : c.val < 52 := by
-    apply ActivatedInventory.supported decks g h.structural.inventory g.active c
+    apply ActivatedInventory.supported_legacy decks g h.structural.inventory h.structural.legacy g.active c
     simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
     exact Or.inl (Or.inl (Or.inl (Or.inl hc)))
   apply WP.spec_mono (Mana.payment_checked g c card
     (ActivatedAttack.board_bound decks g h.structural.inventory g.active)
-    (ActivatedAttack.board_cards decks g h.structural.inventory g.active))
+    (ActivatedAttack.board_cards decks g h.structural.inventory h.structural.legacy g.active))
   intro result hr
   unfold Payment
   rw [language,single_spend]
@@ -192,11 +192,12 @@ theorem payment_trace {decks g} (h : ActivatedInvariant.Domain decks g)
 /-- No monocolor, card-bound or successful-payment premise is supplied per move:
 all come from the extracted constructor and preserved history invariant. -/
 theorem initialized_payment (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ c, c ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).hand.val →
         Game.legacy_payment g c ⦃ r => Payment g c r ⦄ ⦄ := by
-  apply WP.spec_mono (ActivatedCoreHistory.initialized seed decks xs)
+  apply WP.spec_mono (ActivatedCoreHistory.initialized seed decks legacy xs)
   rintro g ⟨_,h⟩ c hc
   exact payment_trace h c hc
 

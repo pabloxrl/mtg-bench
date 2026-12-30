@@ -53,13 +53,26 @@ def build(root):
     content = {source: fingerprint([source]) for source in sources}
     records = {}
 
+    def save_records(complete=False):
+        # A partial cache is only a collection of checked module fingerprints,
+        # never evidence that the whole build or its final source check passed.
+        temporary = cache.with_suffix('.tmp')
+        temporary.write_text(json.dumps(records if complete else previous | records))
+        temporary.replace(cache)
+
+    def unchanged(source):
+        if fingerprint([source]) != content[source]:
+            raise RuntimeError(f'Proof source changed during compilation: {source}')
+
     def compile_one(source):
+        unchanged(source)
         key = hashlib.sha256((base + content[source] + ''.join(
             records[str(dep)][0] for dep in sorted(graph[source]))).encode()).hexdigest()
         output = source.with_suffix('.olean')
         if output.is_file() and previous.get(str(source)) == [key, fingerprint(products(source))]:
             return [key, previous[str(source)][1]], False
         subprocess.run(['lean', f'--root={proofs}', '-o', output, source], check=True)
+        unchanged(source)
         return [key, fingerprint(products(source))], True
 
     print(f'Lean scanning {len(sources)} modules with {jobs} workers', flush=True)
@@ -78,15 +91,14 @@ def build(root):
             for future in wait(pending, return_when=FIRST_COMPLETED).done:
                 source = pending.pop(future)
                 records[str(source)], rebuilt = future.result()
+                save_records()
                 compiled += rebuilt
                 order.done(source)
             if len(records) % 25 == 0:
                 print(f'Lean checked {len(records)}/{len(sources)}', flush=True)
     if any(fingerprint([source]) != original for source, original in content.items()):
         raise RuntimeError('Proof sources changed during compilation')
-    temporary = cache.with_suffix('.tmp')
-    temporary.write_text(json.dumps(records))
-    temporary.replace(cache)
+    save_records(complete=True)
     print(f'Lean rebuilt {compiled}, reused {len(records) - compiled}', flush=True)
 
 

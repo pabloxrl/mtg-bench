@@ -8,6 +8,7 @@ open InteractionActivation
 /-- One complete menu specification covers main phases and explicit priority
     windows. In a non-main priority window, sorcery timing disables land plays. -/
 @[step] theorem legal (g : Game) (live : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (priority : InteractionInvariant.HasPriority g)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34)
@@ -20,10 +21,11 @@ open InteractionActivation
   | none =>
     have phase : g.phase = .Main1 ∨ g.phase = .Main2 := by
       simpa [InteractionInvariant.HasPriority, point] using priority
-    exact InteractionMainMenu.legal g live phase point hb hc ha hac hh hhand
+    exact InteractionMainMenu.legal g live empty phase point hb hc ha hac hh hhand
   | some window =>
     simp only [Game.legal_actions, live, point, core.option.Option.is_some,
-      Option.isSome_none, Option.isSome_some, Bool.false_eq_true, ↓reduceIte]
+      Option.isSome_none, Option.isSome_some, Bool.false_eq_true, ↓reduceIte,
+      TriggerPlacement.empty_actor_eq _ empty, bind_ok]
     apply WP.spec_mono (InteractionGameCastMenu.priority_actions_refines g hb hc ha hac hh hhand)
     intro r hr
     refine ⟨by omega, ?_⟩

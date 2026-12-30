@@ -11,7 +11,7 @@ inductive Prefix : Game → List U8 → Game → Prop where
       Prefix middle ids last → Prefix g (id::ids) last
 
 theorem eligible_set {ps : List Permanent} {n : Nat} {p q : Permanent}
-    (hq : q ∈ ps.set n {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance}) (hne : q.id ≠ p.id) : q ∈ ps := by
+    (hq : q ∈ ps.set n {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance}) (hne : q.id ≠ p.id) : q ∈ ps := by
   obtain ⟨j,hj,he⟩ := List.getElem_of_mem hq
   have hb : j < ps.length := by simpa using hj
   rw [List.getElem_set] at he
@@ -57,7 +57,14 @@ theorem sound {decks g ids last} (hg : InterfaceSafety.Domain decks g)
       intro x hx
       have hx' : x = id := by simpa using hx
       subst x
-      exact (CombatMenus.attack_mem _ _ _).mp ha'
+      obtain ⟨p,hp,id,land,tap,sick,fresh⟩ := (CombatMenus.attack_mem _ _ _).mp ha'
+      have physical : p.token = none := by
+        have plain := (hg ho).state.live.combat.turn.state.core.plain.1
+        cases actor : g.actor
+        · exact plain 0 p (by simpa [seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,actor] using hp)
+        · exact plain 1 p (by simpa [seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,actor] using hp)
+      exact ⟨p,hp,id,by simpa [physical] using land,tap,
+        by simpa [PermanentKeywords.intrinsic,physical] using sick,fresh⟩
     refine ⟨hl,hlp,hlo,?_,?_⟩
     · obtain ⟨n,p,board,combat,hn,hp',hid,hb,hc,rfl⟩ := effect
       simpa [hc,List.map_append,CombatAPI.newCombat,List.append_assoc] using hcombat
@@ -88,7 +95,15 @@ theorem complete {decks g} (hg : InterfaceSafety.Domain decks g)
     have hel := he id (by simp)
     have hlegal : Action.Attack id ∈ CombatAPI.attackMenu g := by
       apply List.mem_append_left
-      exact (CombatMenus.attack_mem _ _ _).mpr (by simpa using hel)
+      apply (CombatMenus.attack_mem _ _ _).mpr
+      obtain ⟨p,hp,id,land,tap,sick,fresh⟩ := hel
+      have physical : p.token = none := by
+        have plain := (hg ho).state.live.combat.turn.state.core.plain.1
+        cases actor : g.actor
+        · exact plain 0 p (by simpa [seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,actor] using hp)
+        · exact plain 1 p (by simpa [seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,actor] using hp)
+      exact ⟨p,by simpa [DeploymentAPI.seat_at] using hp,id,by simpa [physical] using land,tap,
+        by simpa [PermanentKeywords.intrinsic,physical] using sick,by simpa using fresh⟩
     obtain ⟨⟨result,middle⟩,hr,hok,hinv⟩ := InterfaceClone.returns
       (ActivatedGlobalDeclarations.attack decks g (hg ho) ho hp point id hlegal)
     dsimp only at hok
@@ -127,11 +142,12 @@ theorem choices {decks g} (hg : InterfaceSafety.Domain decks g)
 /-- The state invariant is established by the actual constructor and preserved
 through any earlier history, including rejected calls and either deck mirror. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Attack → g.priority_point = none → g.outcome = none → ∀ ids,
         (∃ last, Prefix g ids last) ↔ ids.Nodup ∧ EligibleIDs g ids ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy past)
   rintro g ⟨initial,hi,history,hg⟩ hp point ho ids
   exact choices hg hp point ho ids
 

@@ -13,7 +13,7 @@ theorem creature_member (board : List Permanent) (id : U8)
   · simp at member
   · rename_i notland
     simp only [List.mem_cons, List.not_mem_nil, or_false, Target.Creature.injEq] at member
-    exact ⟨p, hp, member.symm, by simp [creature, notland]⟩
+    exact ⟨p, hp, member.symm, by cases token : p.token <;> simp_all [creature]⟩
 
 theorem unique_global (g : Game) (fresh : InteractionIdentity.Fresh g)
     (p : Permanent) (hp : p ∈ g.seats[0].board.val ++ g.seats[1].board.val)

@@ -32,7 +32,7 @@ theorem game_eq {g h} (e : State g h)
       · exact hs .Two
   cases g; cases h
   simp only [Game.mk.injEq]
-  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.priority_point,e.mana,e.stack,e.priority,e.combat,e.first_step,e.early,
+  exact ⟨he,e.active,e.actor,e.turn,e.phase,e.rng,e.nextId,e.land,e.priority_point,e.mana,e.stack,e.triggers,e.priority,e.combat,e.first_step,e.early,
     e.kept,e.declarations,e.mulligans,e.bottom,e.outcome⟩
 
 theorem opening_eq {decks g h} (e : State g h) (hg : InterfaceSafety.Domain decks g)
@@ -60,6 +60,7 @@ theorem effects {decks decks' g h a ga hb} (e : State g h)
   have live' : h.outcome = none := e.outcome.symm.trans live
   cases a with
   | Keep | Mulligan | Bottom _ => exact False.elim (hno True.intro)
+  | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim ha
   | Activate id payment targets => exact ManaOrderAbilityTransport.announces e (hg live) ha hb'
   | ActivateMana id => exact False.elim (nonmana id rfl)
   | PlayLand i =>

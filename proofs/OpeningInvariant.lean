@@ -57,6 +57,7 @@ structure Base (decks : Fin 2 → cards.Deck) (g : Game) : Prop where
   stack : g.stack.val = []
   mana : ∀ p : TwoDeck.Player, (TwoDeck.atPlayer g.mana p).amounts.val = List.replicate 6 0#u16
   priority : g.priority = ⟨g.active, g.active, false⟩
+  triggers_empty : g.triggers.pending.val = []
 
 def Stage (g : Game) : Prop :=
   match g.phase with
@@ -74,7 +75,7 @@ structure Inv (decks : Fin 2 → cards.Deck) (g : Game) : Prop extends Base deck
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => Inv (OpeningRound.get decks) g ⦄ := by
   unfold Game.new
-  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, bind_ok]
+  simp only [interaction.ManaPool.empty, interaction.PriorityWindow.new, triggers.Batch.new, bind_ok]
   step
   step
   step
@@ -104,7 +105,7 @@ theorem advance_inv {decks g} (h : Base decks g)
   split_ifs
   all_goals
     constructor
-    · exact ⟨h.seats, h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.kept, h.declarations, h.first_snapshot, h.stack, h.mana, by simp [h.priority]⟩
+    · exact ⟨h.seats, h.active, h.turn, h.nextId, h.land, h.combat, h.outcome, h.kept, h.declarations, h.first_snapshot, h.stack, h.mana, by simp [h.priority], h.triggers_empty⟩
     · simp [Stage, actorFin, actorIndex, OpeningRound.get, pending, first] at hd ⊢
       all_goals simp_all
     · simp [hw]
@@ -173,6 +174,7 @@ theorem bottom_effect_preserves {decks g index g'} (h : Inv decks g)
     · exact h.stack
     · exact h.mana
     · exact h.priority
+    · exact h.triggers_empty
   · exact hd
   · simpa [hp] using h.point
 
@@ -211,6 +213,7 @@ theorem declared_base {decks g} (h : Inv decks g) (hp : g.phase = .Mulligan) (m 
   · exact h.stack
   · exact h.mana
   · exact h.priority
+  · exact h.triggers_empty
 
 theorem pending_index (g : Game) (i : Usize) (h : pending g = some i) : i = 0#usize ∨ i = 1#usize := by
   unfold pending first at h
@@ -254,6 +257,7 @@ theorem declaration_effect_preserves {decks g m g'} (h : Inv decks g)
       · exact h.stack
       · exact h.mana
       · exact h.priority
+      · exact h.triggers_empty
     · simp [OpeningRound.get, Array.repeat]
     · simpa [declared, hp] using h.point
   | some i =>
@@ -261,7 +265,7 @@ theorem declaration_effect_preserves {decks g m g'} (h : Inv decks g)
     subst g'
     constructor
     · exact ⟨hb.seats, hb.active, hb.turn, hb.nextId, hb.land, hb.combat,
-        hb.outcome, hb.kept, hb.declarations, hb.first_snapshot, hb.stack, hb.mana, hb.priority⟩
+        hb.outcome, hb.kept, hb.declarations, hb.first_snapshot, hb.stack, hb.mana, hb.priority, hb.triggers_empty⟩
     · simp only [Stage, declared, hp]
       refine ⟨hstage.1, ?_⟩
       have hi := pending_index (declared g m) i hn
@@ -275,7 +279,7 @@ theorem declaration_preserves {decks g} (h : Inv decks g) (hp : g.phase = .Mulli
       r.1 = .Ok () ∧ Inv decks r.2 ∧ DeclarationEffect g m r.2 ⦄ := by
   have hb := declared_base h hp m hlegal
   apply WP.spec_mono (declaration_spec g m hp h.outcome (by simpa [hp] using h.point) (by simpa using hlegal)
-    (fun p => (h.seats p).total) hb.declarations)
+    (fun p => (h.seats p).total) hb.declarations h.triggers_empty)
   rintro ⟨result, g'⟩ ⟨hr, he⟩
   exact ⟨hr, declaration_effect_preserves h hp hlegal he, he⟩
 
@@ -287,7 +291,7 @@ theorem bottom_preserves {decks g} (h : Inv decks g) (hp : g.phase = .Bottom) (i
   have hstage := h.stage
   simp only [Stage, hp] at hstage
   apply WP.spec_mono (bottom_spec g index hp h.outcome (by simpa [hp] using h.point) hs.hand_bound hi hs.total
-    hs.count_le ⟨hstage.2, hs.bottom_le⟩)
+    hs.count_le ⟨hstage.2, hs.bottom_le⟩ h.triggers_empty)
   rintro ⟨result, g'⟩ ⟨hr, he⟩
   exact ⟨hr, bottom_effect_preserves h hp hi he, he⟩
 

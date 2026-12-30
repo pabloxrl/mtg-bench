@@ -84,6 +84,7 @@ theorem exclusive {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) (a
 /-- Initialization supplies the invariant for all prefixes. No opponent can
 intervene during a finite batch of declaration/allocation micro choices. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past micro : List (Player × Action)) (hm : ∀ x ∈ micro, Micro x.2) :
     (do let initial ← Game.new seed decks
         let before ← InterfaceReplay.replay initial past
@@ -92,7 +93,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
       r.2.actor = r.1.actor ∧ r.2.active = r.1.active ∧ r.2.turn = r.1.turn ∧ r.2.rng = r.1.rng ∧
       ∀ p a, p ≠ r.1.actor → Game.apply r.2 p a ⦃ result =>
         ∃ error, result.1 = .Err error ∧ result.2 = r.2 ⦄ ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with Composition.initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   step with Composition.history_refines hinit past as ⟨before,hpast,hbefore⟩
   step with replay_owner hbefore micro hm as ⟨after,hafter,ha,hact,ht,hrng⟩
   refine ⟨ha,hact,ht,hrng,?_⟩

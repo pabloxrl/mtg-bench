@@ -14,7 +14,7 @@ def view (g : Game) (v : Player) (actions : alloc.vec.Vec Action) : Observation 
       alloc.vec.Vec.len (TurnCleanup.seatAt g .Two).library],
     boards := Array.make 2#usize [(TurnCleanup.seatAt g .One).board,(TurnCleanup.seatAt g .Two).board],
     graveyards := Array.make 2#usize [(TurnCleanup.seatAt g .One).graveyard,(TurnCleanup.seatAt g .Two).graveyard],
-    priority_point := g.priority_point, mana := g.mana, stack := g.stack,
+    priority_point := g.priority_point, mana := g.mana, stack := g.stack, triggers := g.triggers,
     combat := g.combat, first_damage_step := g.first_damage_step, early_participants := g.early_participants, mulligans := g.mulligans, mulligan_declarations := g.declarations,
     kept_hands := g.kept, outcome := g.outcome, actions }
 
@@ -30,7 +30,7 @@ theorem exact_view (g : Game) (v : Player) :
   rw [OpeningTransition.player_index_exact]
   cases v <;> cases ha : g.actor <;>
     simp [Array.index_usize,OpeningTransition.actorIndex,
-      InterfaceClone.cards_vec,InterfaceClone.permanents_vec,InterfaceClone.combat_vec,
+      InterfaceClone.cards_vec,InterfaceClone.permanents_vec,InterfaceClone.combat_vec,InterfaceClone.trigger_batch,
       InterfaceClone.clone_vec StackSpell.Insts.CoreCloneClone g.stack InteractionPriority.clone_spell,
       player_eq,InteractionPriority.same,ha,view,TurnCleanup.seatAt,InteractionCleanup.seatAt,TwoDeck.atPlayer,TwoDeck.player]
   all_goals rfl
@@ -44,7 +44,7 @@ theorem view_equal {v g h} (e : Same v g h) (a : alloc.vec.Vec Action) :
       alloc.vec.Vec.len (TurnCleanup.seatAt h p).library := by
     intro p; apply UScalar.eq_of_val_eq; exact e.library_sizes p
   simp only [view,e.actor,e.active,e.turn,e.phase,e.life,e.hand,e.boards,e.graveyards,
-    e.point,e.mana,e.stack,e.combat,e.first_step,e.early,e.mulligans,e.declarations,e.kept,e.outcome,hh,hl]
+    e.point,e.mana,e.stack,e.triggers,e.combat,e.first_step,e.early,e.mulligans,e.declarations,e.kept,e.outcome,hh,hl]
 
 theorem menus_equal {v g h decks decks'} (e : Same v g h) (hv : v = g.actor)
     (hg : DeploymentInvariant.Inv decks g) (hh : DeploymentInvariant.Inv decks' h) :

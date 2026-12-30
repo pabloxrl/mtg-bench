@@ -109,6 +109,7 @@ noncomputable def menu (g : Game) : List Action :=
       simpa [menu, allowed, alloc.vec.Vec.new] using hr
 
 @[step] theorem legal_order (g : Game) (live : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (phase : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
@@ -119,7 +120,7 @@ noncomputable def menu (g : Game) : List Action :=
     (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 52) :
     Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = menu g ⦄ := by
   simp only [Game.legal_actions, live, point, core.option.Option.is_some, Option.isSome_none,
-    Bool.false_eq_true, ↓reduceIte]
+    Bool.false_eq_true, ↓reduceIte, TriggerPlacement.empty_actor_eq _ empty, bind_ok]
   exact decision_order g phase point hb hc unique ha hac hh hhand
 
 #print axioms legal_order

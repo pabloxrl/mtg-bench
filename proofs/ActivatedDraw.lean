@@ -19,6 +19,7 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
     · rfl
     · rfl
     · rfl
+    · rfl
     · exact ⟨domain.core.structural.protocol.active,fun _ => holder⟩
   · have moved : (hand.val ++ library.val).Perm ((activeSeat g).hand.val ++ (activeSeat g).library.val) := by
       rw [cards,← lib]
@@ -44,6 +45,7 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
       fin_cases i <;> cases active : g.active <;>
         simp [SpellAllocation.remaining,activeSeat,TwoDeck.atPlayer,TwoDeck.player,actorIndex,active,Array.set_val_eq,alloc.vec.Vec.length] at hl hh ⊢
       all_goals omega
+    · rfl
     · rfl
     · rfl
     · rfl

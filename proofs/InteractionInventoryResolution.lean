@@ -55,18 +55,25 @@ theorem effects_conserve (g r : Game) (targets : Targets) (first second : U16)
 
 /-- Actual lethal removal transfers cards to graveyard, retaining the complete
     seat inventory even when several creatures die simultaneously. -/
-@[step] theorem removal_conserves (s : Seat) (dt : Array Bool 80#usize)
+@[step] theorem removal_conserves (s : Seat) (dt : Array Bool 240#usize)
     (hb : s.board.length ≤ 40) (hg : s.graveyard.length ≤ 40)
     (hc : ∀ p ∈ s.board.val, p.card.val < 52)
     (hi : ∀ p ∈ s.board.val, p.id.val < 80)
-    (ht : ∀ p ∈ s.board.val,
-      (Mana.facts p.card).toughness.val ≤ 32767 ∧
-      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
+    (physical : ∀ p ∈ s.board.val, p.token = none)
+    (ht : ∀ p ∈ s.board.val, PermanentToughness.Bounds p) :
     Seat.remove_lethal s dt ⦃ r => (seatCards r).Perm (seatCards s) ⦄ := by
   step with AdvancedDeaths.remove_checked s dt hb hg hc hi ht as ⟨r, hl, hh, hlib, hgrave, hboard⟩
   simp only [seatCards, hh, hlib, hgrave, hboard]
-  have partition := (List.perm_append_comm.trans (AdvancedDeaths.partition dt s.board.val))
+  have original : s.board.val.filter (fun p => p.token.isNone) = s.board.val := by
+    apply List.filter_eq_self.mpr
+    intro p hp; simp [physical p hp]
+  have retained : (AdvancedDeaths.survivors dt s.board.val).filter (fun p => p.token.isNone) =
+      AdvancedDeaths.survivors dt s.board.val := by
+    apply List.filter_eq_self.mpr
+    intro p hp; simp [physical p ((AdvancedDeaths.survivors_sublist dt s.board.val).subset hp)]
+  have part := AdvancedDeaths.partition dt s.board.val
+  rw [original,retained] at part
+  have partition := List.perm_append_comm.trans part
   simpa only [List.append_assoc] using partition.append_left (s.hand.val ++ s.library.val ++ s.graveyard.val)
 
 theorem insert_before_tail (front tail : List cards.Card) (card : cards.Card) :
@@ -79,7 +86,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
     (hstack : g.stack.val = rest.val ++ [spell])
     (board : alloc.vec.Vec Permanent) (next : U8)
     (hboard : board.val = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.val ++
-      [⟨g.next_id, spell.card, false, true, 0#u16, spells.Temporary.NONE⟩]) (p : Player) :
+      [⟨g.next_id, spell.card, none, false, true, 0#u16, 0#u16, spells.Temporary.NONE⟩]) (p : Player) :
     (inventory {InteractionStack.popped g rest with seats := g.seats.set (actorIndex spell.controller) {TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller) with board := board}, next_id := next} p).Perm (inventory g p) := by
   have moved := insert_before_tail (seatCards (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)))
     (stackCards rest.val spell.controller) spell.card
@@ -94,7 +101,7 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
     (hstack : g.stack.val = rest.val ++ [spell])
     (hv : ∀ first second, (Mana.facts spell.card).ability ≠ .Damage first second)
     (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program)
-    (hi : g.next_id.val < 255) :
+    (hi : g.next_id.val < 255) (room : g.triggers.pending.length < Usize.max) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Conserved decks r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hstack]; simp
   have hc := stack_supported decks g h spell mem
@@ -102,13 +109,13 @@ theorem creature_move (g : Game) (rest : alloc.vec.Vec StackSpell) (spell : Stac
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max := by omega
-  have checked := InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb hi
+  have checked := InteractionResolution.creature_resolves_expanded (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb hi room
   apply WP.spec_mono checked
   intro r hr
-  obtain ⟨board, next, hn, hboard, he⟩ := hr
+  obtain ⟨board, next, batch, hn, hboard, pending, active, he⟩ := hr
   rw [he]
   intro p
-  exact (creature_move g rest spell hstack board next hboard p).trans (h p)
+  simpa only [inventory,InteractionStack.popped] using (creature_move g rest spell hstack board next hboard p).trans (h p)
 
 /-- Damage spells transfer the popped card to graveyard before state-based
     removal; the temporary absence from the stack is exactly accounted for. -/

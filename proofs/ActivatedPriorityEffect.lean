@@ -57,7 +57,7 @@ def Effect (g : Game) (action : Action) (r : Game) : Prop :=
     (action : Action) (member : action ∈ SpellLegalMenu.menu g) :
     Game.apply g g.actor action ⦃ r => Effect g action r.2 ⦄ := by
   have domain := h.state.live.combat.turn.state.core
-  have classification := ActivatedMenuMembership.member (playerDecks decks) g domain.structural.inventory action member
+  have classification := ActivatedMenuMembership.member (playerDecks decks) g domain.structural.inventory domain.structural.legacy action member
   rcases classification with old | activation
   · rcases old with land | cast | mana | pass | concession
     · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2
@@ -80,7 +80,7 @@ def Effect (g : Game) (action : Action) (r : Game) : Prop :=
       exact ActivatedPassEffect.passes decks g h live priority member
     · subst action
       obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-        (SpellLegalMenu.from_physical_inventory (playerDecks decks) g domain.structural.inventory domain.structural.identities live priority)
+        (SpellLegalMenu.from_physical_inventory (playerDecks decks) g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
       exact concede g live actions actual (by simpa only [order] using member)
   · obtain ⟨id,payment,targets,rfl⟩ := SpellMenuMembership.activation_shape g action activation
     apply WP.spec_mono (ActivatedAnnounceEffect.announces (playerDecks decks) g id payment targets

@@ -11,7 +11,7 @@ open ActivatedGlobal ActivatedWindowFrames
   have health := live decks g h ho
   have core := h.state.live.combat.turn.state.core
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities ho priority)
+    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty ho priority)
   have listed : Action.Pass ∈ actions.val := by simpa only [order] using member
   cases passed : g.priority.passed with
   | false =>
@@ -30,8 +30,8 @@ open ActivatedGlobal ActivatedWindowFrames
           exact compatible.1
         apply WP.spec_mono (ActivatedDiagnosticDamagePass.first_damage decks g h ho phase first member passed empty)
         exact fun _ result => result.2
-      apply WP.spec_mono (InteractionPass.advances g actions Valid ho actual listed
-        (core.structural.protocol.owner priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_)
+      apply WP.spec_mono (InteractionPass.advances_actor_stable g actions Valid ho actual listed
+        (core.structural.protocol.owner priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ _ valid => ⟨valid.turn,valid.life⟩))
       · intro r result
         exact result.2
       · intro pool zero
@@ -39,11 +39,10 @@ open ActivatedGlobal ActivatedWindowFrames
         intro r result
         exact boundary (ActivatedWindowFrames.cleared g pool) r ⟨health.turn,health.life⟩
           (ActivatedDrawClock.turn_bound g h.state.live.combat.turn.clock ho) blockers first result
-    · apply WP.spec_mono (InteractionPass.resolves g actions Valid ho actual listed
+    · apply WP.spec_mono (InteractionPass.resolves_actor_stable g actions Valid ho actual listed
         (core.structural.protocol.owner priority) passed
-        (by simpa [alloc.vec.Vec.length] using List.length_pos_iff.mpr empty) ?_)
-      · rintro r ⟨_,resolved,healthy,state⟩
-        rw [state]
+        (by simpa [alloc.vec.Vec.length] using List.length_pos_iff.mpr empty) ?_ (fun _ _ valid => ⟨valid.turn,valid.life⟩))
+      · rintro r ⟨_,healthy⟩
         exact ⟨healthy.turn,healthy.life⟩
       · intro rest spell stack
         exact resolves decks g h ho rest spell stack.symm

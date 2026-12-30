@@ -32,7 +32,7 @@ open OpeningTransition ActivatedFlow
     cases actor : g.actor <;>
       simpa [DeploymentAPI.seat,InteractionActivation.seat,OpeningRound.get,actorFin,actorIndex,actor] using hi
   apply WP.spec_mono (TurnAPI.discard g phase point live boards hands libraries grave
-    (ActivatedDrawClock.turn_bound g domain.clock live) i selected)
+    (ActivatedDrawClock.turn_bound g domain.clock live) domain.state.core.structural.triggers_empty i selected)
   rintro r ⟨ok,hand,graveyard,hh,hg,effect⟩
   have seats : DeploymentAPI.seat g = InteractionActivation.seat g := DeploymentAPI.activation_seat g
   have converted : InteractionCleanup.Effect (InteractionDiscard.discarded g hand graveyard) r.2 := by

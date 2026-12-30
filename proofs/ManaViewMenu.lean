@@ -35,7 +35,7 @@ theorem source_project (g : Game) (pool : interaction.ManaPool) (targets : List 
       ActivatedOuter.sourceActions g pool targets source := by
   by_cases land : ManaGame.land source = true
   · have cards : source.card.val = 0 ∨ source.card.val = 7 ∨ source.card.val = 19 ∨ source.card.val = 37 := by
-      simpa [ManaGame.land,Bool.or_eq_true,or_assoc] using land
+      exact (by simpa [ManaGame.land,Bool.or_eq_true,or_assoc] using land : source.token = none ∧ (source.card.val = 0 ∨ source.card.val = 7 ∨ source.card.val = 19 ∨ source.card.val = 37)).2
     rcases cards with hc | hc | hc | hc <;>
       simp [ActivatedOuter.sourceActions,Mana.facts,Mana.catalog,cards.CATALOG,hc]
   · simp [permanent,land]
@@ -48,6 +48,8 @@ theorem source_same {g h} (e : Same g h) (pool : interaction.ManaPool)
     intro effect; funext targets
     cases effect <;> simp only [ActivatedMenu.accepted,target_choices_equal e]
   unfold ActivatedOuter.sourceActions
+  split
+  · rfl
   split
   · unfold ActivatedPerSource.menu
     congr 1
@@ -91,7 +93,7 @@ theorem mono_kind {ps color} (h : ManaChoices.Monocolor ps color) :
     ∀ p ∈ ps, Mana.available p = true → InteractionManaMenu.kind p.card = colorKind color := by
   intro p member available
   have land : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by
-    simpa [Mana.available,Bool.and_eq_true,or_assoc] using (Bool.and_eq_true_iff.mp available).1
+    exact (by simpa [Mana.available,Bool.and_eq_true,or_assoc] using (Bool.and_eq_true_iff.mp available).1 : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).2
   unfold InteractionManaMenu.kind
   rw [h p member land]
   cases color <;> rfl

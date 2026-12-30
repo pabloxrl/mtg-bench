@@ -147,6 +147,9 @@ theorem legal_spell (decks : Player → cards.Deck) (g : Game) (h : InteractionC
   have checked := InteractionComposition.legal_menu decks g h live priority
   rw [menu, WP.spec_ok] at checked
   rw [checked.2] at member
-  exact expanded_member_spell g action kind (SpellMenuMembership.member decks g h.conserved action member)
+  exact expanded_member_spell g action kind (SpellMenuMembership.member decks g h.conserved (by
+    intro card hc
+    apply InteractionInventory.supported_legacy decks g h.conserved h.legacy g.actor
+    simp [InteractionInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]) action member)
 
 end InteractionCastSelection

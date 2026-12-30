@@ -12,7 +12,7 @@ def Menu (g : Game) (actions : List Action) : Prop :=
     actions = AdvancedMenus.choices g c
 
 @[step] theorem menu (g : Game) (h : CombatSnapshot.Domain g)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) :
+    (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) (emptyTriggers : g.triggers.pending.val = []) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
   have hb : AdvancedAccumulate.Domain g := h.basic
   apply WP.spec_mono (AdvancedMenus.menu g hb (by
@@ -20,7 +20,7 @@ def Menu (g : Game) (actions : List Action) : Prop :=
     have bounds := h.effective_toughness player p hp
     have base := SpellRegistry.base_toughness p.card (h.cards player p hp)
     omega) h.combat_bound
-    (fun c hc => ⟨(h.references c hc).2.1,(h.references c hc).1,(h.assignments c hc).2⟩) hp ho point)
+    (fun c hc => ⟨(h.references c hc).2.1,(h.references c hc).1,(h.assignments c hc).2⟩) hp ho point emptyTriggers)
   intro actions hm
   rcases hm with ⟨hn,ha⟩ | ⟨i,c,hn,hc,ha⟩
   · exact Or.inl ⟨(next_equiv h.toDomain none).mpr hn,ha⟩

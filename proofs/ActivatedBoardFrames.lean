@@ -62,7 +62,7 @@ theorem committed (g : Game) (p : Permanent) (index : Usize) (paid : activated.P
 
 def Bounds (p : Permanent) : Prop :=
   SpellTemporaryBounds.Stats 320 p ∧ p.damage.val ≤ 327 ∧
-    (SpellTargets.land (Mana.facts p.card).card_type = true → p.damage.val = 0)
+    (SpellTargets.permanentLand p = true → p.damage.val = 0)
 
 def Bounded (g : Game) : Prop :=
   ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, Bounds p

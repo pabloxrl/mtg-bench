@@ -23,6 +23,7 @@ def compile_trace(name, states, actions):
     cards = {}
     zones = []
     permanent_ids = {}
+    token_definitions = {}
     stack = []
     operations = {_source_names[row['oracle_id']]: row['operation']
                   for row in json.loads(REVIEW.read_text())['cards']}
@@ -38,10 +39,14 @@ def compile_trace(name, states, actions):
             ids.append(cid)
         zones.append({'hand': ids[:7], 'library': ids[7:], 'graveyard': [], 'board': []})
     has_activations = any(operations[name].startswith('activate:') for name in cards.values())
-    scenario = {'version': (3 if has_activations else 2) if explicit_priority else 1, 'name': name, 'kind': 'complete-game', 'cards': cards,
+    has_shared = any(operations[name].startswith(('trigger:', 'tokens:', 'counters:')) or
+                     'prevent_all_damage_to_self' in operations[name] for name in cards.values())
+    scenario = {'version': (4 if has_shared else 3 if has_activations else 2) if explicit_priority else 1, 'name': name, 'kind': 'complete-game', 'cards': cards,
                 'initial_player': 0, 'life': [s['life'] for s in states[0]['seats']],
                 'libraries': [z['hand'] + z['library'] for z in zones],
                 'actions': [], 'checkpoints': []}
+    if has_shared:
+        scenario['tokens'] = token_definitions
     if 'effective' in states[0]:
         scenario['observe_effective'] = True
 
@@ -62,10 +67,13 @@ def compile_trace(name, states, actions):
             board = []
             for permanent in seat['board']:
                 cid = permanent_ids[permanent['id']]
-                board.append({'id': cid, 'card': cards[cid], 'tapped': permanent['tapped'],
+                board.append({'id': cid, 'card': token_definitions[cid]['definition'] if cid in token_definitions else cards[cid], 'tapped': permanent['tapped'],
                               'summoning_sick': permanent['sick'], 'damage': permanent['damage']})
+                if has_shared:
+                    board[-1]['counters'] = permanent['plus_one_counters']
+                    board[-1]['token'] = permanent['token']
                 if (scenario.get('observe_effective') and
-                        cards[cid] not in ('Forest', 'Plains', 'Mountain', 'Island') and
+                        (cid in token_definitions or cards[cid] not in ('Forest', 'Plains', 'Mountain', 'Island')) and
                         permanent['id'] not in effective):
                     raise ValueError('Missing creature characteristics')
                 if permanent['id'] in effective:
@@ -91,6 +99,10 @@ def compile_trace(name, states, actions):
                 'early_participants': [permanent_ids[i] for i in state['early_participants']],
                 'outcome': None if outcome is None else {
                     'winner': None if outcome['winner'] is None else ['One', 'Two'].index(outcome['winner']), 'reason': outcome['reason']}}
+        if has_shared:
+            result['pending'] = [dict(card=permanent_ids[entry['source']['object']],
+                                      controller=['One', 'Two'].index(entry['source']['controller']),
+                                      event=entry['event']) for entry in state['triggers']['pending']]
         if explicit_priority:
             if len(stack) != len(state['stack']):
                 raise ValueError('Stack identity ledger length disagrees with Rust')
@@ -152,6 +164,15 @@ def compile_trace(name, states, actions):
             action.update(card=cid, payment=raw['payment']['amounts'], targets=chosen)
             if not operations[cards[cid]].split('|')[-1].startswith('mana:'):
                 stack.append({'card': cid, 'controller': player, 'targets': chosen, 'ability': True})
+        elif kind in ('PlaceTrigger', 'RemoveUnplaceableTrigger'):
+            index = raw['index'] if kind == 'PlaceTrigger' else raw['value']
+            entry = before['triggers']['pending'][index]
+            cid = permanent_ids[entry['source']['object']]
+            action.update(card=cid, event=entry['event'])
+            if kind == 'PlaceTrigger':
+                chosen = targets(raw['targets'])
+                action['targets'] = chosen
+                stack.append(dict(card=cid, controller=player, targets=chosen, ability=True, trigger=True))
         elif kind == 'ActivateMana':
             action['card'] = permanent_ids[raw['value']]
         elif kind in ('PlayLand', 'Cast', 'Discard', 'Bottom'):
@@ -187,10 +208,10 @@ def compile_trace(name, states, actions):
                 raise ValueError('Expected exactly one resolution after a pass')
             resolved = stack.pop()
             owner = resolved['controller']
-            new = [p for p in after['seats'][owner]['board'] if p['id'] not in permanent_ids]
+            new = [p for p in after['seats'][owner]['board'] if p['id'] not in permanent_ids and p.get('token') is None]
             if resolved.get('ability'):
                 if new:
-                    raise ValueError('Unsupported permanent creation by activated ability')
+                    raise ValueError('Unsupported physical permanent creation by ability')
             elif new:
                 if len(new) != 1 or NAMES[number(new[0]['card'])] != cards[resolved['card']]:
                     raise ValueError('Resolved permanent identity disagrees with stack')
@@ -204,6 +225,18 @@ def compile_trace(name, states, actions):
                     deferred_spell = (owner, resolved['card'])
                 else:
                     zones[owner]['graveyard'].append(resolved['card'])
+        # New token identities come from actual Rust allocations, independently
+        # of physical copies. Definitions, not origin-card text, name tokens.
+        for owner, seat in enumerate(after['seats']):
+            for permanent in seat['board']:
+                if permanent['id'] not in permanent_ids:
+                    definition = permanent.get('token')
+                    if not has_shared or definition not in ('Soldier', 'Spirit', 'Goblin'):
+                        raise ValueError('Unaccounted battlefield allocation')
+                    cid = f't{len(token_definitions):03}'
+                    token_definitions[cid] = dict(definition=definition, controller=owner, created_after=i+1)
+                    permanent_ids[permanent['id']] = cid
+                    zones[owner]['board'].append(cid)
         # A mulligan round may redraw either or both players. Record actual complete
         # permutations, not a purported cross-language RNG seed.
         shuffles = {}
@@ -223,7 +256,8 @@ def compile_trace(name, states, actions):
                     if permanent['id'] not in new_ids:
                         cid = permanent_ids[permanent['id']]
                         zones[p]['board'].remove(cid)
-                        zones[p]['graveyard'].append(cid)
+                        if permanent.get('token') is None:
+                            zones[p]['graveyard'].append(cid)
                 if deferred_spell is not None and deferred_spell[0] == p:
                     zones[p]['graveyard'].append(deferred_spell[1])
                 drawn = len(new['hand']) - len(zones[p]['hand'])

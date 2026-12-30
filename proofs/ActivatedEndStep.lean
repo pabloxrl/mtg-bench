@@ -30,15 +30,16 @@ theorem cleanup_clock (g r : Game) (clock : ActivatedDrawClock.Bounded g)
       ActivatedGameDomain.Domain decks r.2 ∧ ActivatedDrawClock.Bounded r.2 ⦄ := by
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   apply InteractionPass.advances g actions
     (fun r => ActivatedGameDomain.Domain decks r ∧ ActivatedDrawClock.Bounded r) live actual
     (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r valid => valid.1.core.structural.triggers_empty)
   intro pool zero
   let before : Game := {cleared g pool with phase := .Cleanup,priority_point := none}
   have beforeDomain : ActivatedGameDomain.Domain decks before := by
-    apply reset decks g before domain empty
+    apply reset decks g before domain empty (triggers := rfl)
     · rfl
     · rfl
     · rfl

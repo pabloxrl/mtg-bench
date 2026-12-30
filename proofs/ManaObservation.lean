@@ -24,10 +24,17 @@ def board (ps : List Permanent) : List Permanent := ps.map permanent
 @[simp] theorem temporary (p : Permanent) : (permanent p).temporary = p.temporary := by
   unfold permanent; split <;> rfl
 
+@[simp] theorem token (p : Permanent) : (permanent p).token = p.token := by
+  unfold permanent; split <;> rfl
+
+@[simp] theorem counters (p : Permanent) : (permanent p).plus_one_counters = p.plus_one_counters := by
+  unfold permanent; split <;> rfl
+
 @[simp] theorem combat_power (p : Permanent) :
     TwoDeck.combatPower (TwoDeck.permanent (permanent p)) =
       TwoDeck.combatPower (TwoDeck.permanent p) := by
   simp [TwoDeck.combatPower,TwoDeck.permanent]
+  rfl
 
 /-- Tapping only eligible basic lands preserves every erased board field. -/
 theorem tapped_board (ps : List Permanent) (ids : List Nat)
@@ -61,15 +68,17 @@ theorem choices {ps : List Permanent} {a b : List Nat}
 
 @[simp] theorem attack_eligible (cs : List Combat) (p : Permanent) : CombatMenus.eligible cs (permanent p) = CombatMenus.eligible cs p := by
   by_cases hl : land p = true
-  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by simpa [land, or_assoc] using hl
-    rcases hc with hc | hc | hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc]
+  · have physical : p.token = none := (by simpa [land,or_assoc] using hl : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).1
+    have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := (by simpa [land,or_assoc] using hl : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).2
+    rcases hc with hc | hc | hc | hc <;> simp [permanent,hl,CombatMenus.eligible,hc,physical]
   · simp [permanent,hl]
 
 @[simp] theorem block_choices (ab : List Permanent) (cs : List Combat) (p : Permanent) :
     CombatMenus.blockChoices ab cs (permanent p) = CombatMenus.blockChoices ab cs p := by
   by_cases hl : land p = true
-  · have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by simpa [land, or_assoc] using hl
-    simp [permanent,hl,CombatMenus.blockChoices,hc]
+  · have physical : p.token = none := (by simpa [land,or_assoc] using hl : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).1
+    have hc : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := (by simpa [land,or_assoc] using hl : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).2
+    simp [permanent,hl,CombatMenus.blockChoices,hc,physical]
   · simp [permanent,hl]
 
 /-- Every attack and block menu survives the projection, including ordered IDs.
@@ -120,11 +129,12 @@ theorem menus {a b} (h : Equivalent a b) (ab : List Permanent) (cs : List Combat
 @[simp] theorem damage (p : Permanent) : (permanent p).damage = p.damage := by
   unfold permanent; split <;> rfl
 
-@[simp] theorem dead (dt : Array Bool 80#usize) (p : Permanent) : AdvancedDeaths.dead dt (permanent p) = AdvancedDeaths.dead dt p := by
-  simp only [AdvancedDeaths.dead,card,damage,id,temporary]
+@[simp] theorem dead (dt : Array Bool 240#usize) (p : Permanent) : AdvancedDeaths.dead dt (permanent p) = AdvancedDeaths.dead dt p := by
+  simp only [AdvancedDeaths.dead,PermanentToughness.effective,PermanentToughness.printed,card,damage,id,temporary,token,counters]
+  rfl
 
 @[simp] theorem land_flag (p : Permanent) : land (permanent p) = land p := by
-  simp only [land,card]
+  simp only [land,card,token]
 
 theorem land_count (ps : List Permanent) : lands (board ps) = lands ps := by
   apply lands_flags
@@ -146,14 +156,14 @@ theorem power_board (ps : List Permanent) (target : U8) : power (board ps) targe
 theorem power_equal {a b} (h : Equivalent a b) (target : U8) : power a target = power b target := by
   rw [← power_board a,← power_board b,h.1]
 
-theorem survivors_board (ps : List Permanent) (dt : Array Bool 80#usize) :
+theorem survivors_board (ps : List Permanent) (dt : Array Bool 240#usize) :
     board (AdvancedDeaths.survivors dt ps) = AdvancedDeaths.survivors dt (board ps) := by
   simp only [board,AdvancedDeaths.survivors,List.filter_map,Function.comp_def,dead]
 
-theorem deaths_board (ps : List Permanent) (dt : Array Bool 80#usize) : AdvancedDeaths.deaths dt (board ps) = AdvancedDeaths.deaths dt ps := by
-  simp only [AdvancedDeaths.deaths,board,List.filter_map,Function.comp_def,dead,List.map_map,card]
+theorem deaths_board (ps : List Permanent) (dt : Array Bool 240#usize) : AdvancedDeaths.deaths dt (board ps) = AdvancedDeaths.deaths dt ps := by
+  simp only [AdvancedDeaths.deaths,board,List.filter_map,Function.comp_def,dead,List.map_map,card,token]
 
-theorem survivors_equal {a b} (h : Equivalent a b) (dt : Array Bool 80#usize) :
+theorem survivors_equal {a b} (h : Equivalent a b) (dt : Array Bool 240#usize) :
     Equivalent (AdvancedDeaths.survivors dt a) (AdvancedDeaths.survivors dt b) ∧
       AdvancedDeaths.deaths dt a = AdvancedDeaths.deaths dt b := by
   refine ⟨⟨?_,?_⟩,?_⟩
@@ -253,7 +263,7 @@ theorem payment {decks g} (h : ActivatedInvariant.Domain decks g)
     (c : cards.Card) (hc : c ∈ (DeploymentAPI.seat g).hand.val) :
     Game.legacy_payment g c ⦃ result => Payment g c result ⦄ := by
   have card : c.val < 52 := by
-    apply ActivatedInventory.supported decks g h.structural.inventory g.actor c
+    apply ActivatedInventory.supported_legacy decks g h.structural.inventory h.structural.legacy g.actor c
     simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
     exact Or.inl (Or.inl (Or.inl (Or.inl (by simpa only [DeploymentAPI.seat_at] using hc))))
   have boards : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40 := by
@@ -261,7 +271,7 @@ theorem payment {decks g} (h : ActivatedInvariant.Domain decks g)
     omega
   have cards : ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val, p.card.val < 52 := by
     intro p member
-    apply ActivatedInventory.supported decks g h.structural.inventory g.active p.card
+    apply ActivatedInventory.supported_legacy decks g h.structural.inventory h.structural.legacy g.active p.card
     simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
     exact Or.inl (Or.inr (List.mem_map.mpr ⟨p,member,rfl⟩))
   apply WP.spec_mono (Mana.payment_checked g c card boards cards)
@@ -278,12 +288,13 @@ theorem payment {decks g} (h : ActivatedInvariant.Domain decks g)
   exact stable he
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ c, c ∈ (DeploymentAPI.seat g).hand.val →
         (g.phase = .Main1 ∨ g.phase = .Main2) → g.outcome = none →
         Game.legacy_payment g c ⦃ result => Payment g c result ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy xs)
   rintro g ⟨initial,hi,history,h⟩ c hc hp ho
   exact payment (h ho).state.live.combat.turn.state.core hp ho c hc
 

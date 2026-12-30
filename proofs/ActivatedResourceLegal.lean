@@ -15,7 +15,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
       r.1 = .Ok () ∧ SpellResource.Budget r.2 ∧ ActivatedResourceFrames.Frame g r.2 ⦄ := by
   have capacity := ActivatedPotential.capacity g potential
   have holder := domain.protocol.owner priority
-  have checked := SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities live priority
+  have checked := SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities domain.legacy domain.triggers_empty live priority
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _ checked
   have hm : Action.Activate id payment targets ∈ actions.val := by simpa only [order] using member
   have boardMember : Action.Activate id payment targets ∈ (seat g).board.val.flatMap
@@ -27,7 +27,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
   obtain ⟨p,present,ability,definition,chosen⟩ := ActivatedMenuSafety.board_source g (pool g)
     (InteractionTargetPool.targets g) _ _ boardMember
   have registered : p.card.val < 52 := by
-    apply ActivatedInventory.supported decks g domain.inventory g.actor
+    apply ActivatedInventory.supported_legacy decks g domain.inventory domain.legacy g.actor
     simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat]
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,present,rfl⟩)))
   have count := ActivatedInventory.seat_total decks g domain.inventory g.actor
@@ -61,6 +61,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
 @[step] theorem resolves (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedComposition.Domain decks g)
     (bounds : ActivatedBoardFrames.Bounded g) (budget : SpellResource.Budget g)
+    (counterBound : SpellCounterBound.Bounded 320 g)
     (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g)
     (member : Action.Pass ∈ SpellLegalMenu.menu g)
     (passed : g.priority.passed = true) (nonempty : 0 < g.stack.length)
@@ -70,7 +71,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ SpellResource.Budget r.2 ⦄ := by
   obtain ⟨temporary,damageRoom,lands⟩ := ActivatedBoardFrames.components g bounds
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities domain.legacy domain.triggers_empty live priority)
   have resolver : ∀ (rest : alloc.vec.Vec StackSpell) (spell : StackSpell),
       rest.val ++ [spell] = g.stack.val →
       Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => SpellResource.Budget r ⦄ := by
@@ -80,16 +81,19 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
     obtain ⟨registered,ability,definition,effect⟩ := domain.payload spell present source program payload
     have selected := ActivatedRegistry.program_shape spell.card registered ability program definition effect
     have boundary := ActivatedDomain.popped decks g domain.inventory domain.allocation domain.identities
-      rest spell stack.symm temporary combat blockers
+      rest spell stack.symm temporary counterBound (by
+        intro i p hp
+        have card := ActivatedInventory.supported_legacy decks g domain.inventory domain.legacy
+          (if i.val = 0 then Player.One else Player.Two) p.card
+        apply card
+        fin_cases i <;> simp [ActivatedInventory.inventory,InteractionInventory.seatCards,TwoDeck.atPlayer,TwoDeck.player]
+        all_goals exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))) combat blockers
     have composition := ActivatedDomain.composition (InteractionStack.popped g rest) spell program boundary selected (ActivatedDamageBound.margin g damageRoom 1 (by decide))
     have poppedBudget : SpellResource.Budget (InteractionStack.popped g rest) := ⟨budget.nonnegative,budget.power,budget.toughness⟩
     exact ActivatedResourceResolution.resolves (InteractionStack.popped g rest) spell program source payload selected composition poppedBudget
-  apply WP.spec_mono (InteractionPass.resolves g actions SpellResource.Budget
-    live actual (by simpa only [order] using member) (domain.protocol.owner priority) passed nonempty resolver)
-  intro r h
-  obtain ⟨ok,resolved,valid,state⟩ := h
-  rw [state]
-  exact ⟨ok,valid.nonnegative,valid.power,valid.toughness⟩
+  exact InteractionPass.resolves_actor_stable g actions SpellResource.Budget
+    live actual (by simpa only [order] using member) (domain.protocol.owner priority) passed nonempty resolver
+    (fun _ _ valid => ⟨valid.nonnegative,valid.power,valid.toughness⟩)
 
 #print axioms resolves
 #print axioms announces

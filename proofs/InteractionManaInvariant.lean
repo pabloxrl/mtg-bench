@@ -135,7 +135,9 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
   rintro ⟨result,r⟩ ⟨ok,n,p,next,lookup,identity',pool,frame⟩
   obtain ⟨index,value⟩ := List.getElem?_eq_some_iff.mp lookup
   have same := unique p (List.mem_of_getElem? lookup) chosen hchosen (identity'.trans identity.symm)
-  have land : TwoDeck.land p.card.val := by simpa only [same,TwoDeck.land] using available.1
+  have land : TwoDeck.land p.card.val := by
+    have physicalLand := available.1
+    simpa only [same,TwoDeck.land] using physicalLand.2
   have hi : n.val < ((TwoDeck.abstract g).seats (TwoDeck.abstract g).actor).board.length := by
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using index
   have selected : TwoDeck.land (((TwoDeck.abstract g).seats (TwoDeck.abstract g).actor).board[n.val]).card := by
@@ -143,7 +145,7 @@ def Effect (g : Game) (id : U8) (r : Game) : Prop :=
       ← value] using land
   refine ⟨ok,?_,n,next,frame⟩
   rw [frame]
-  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
+  refine ⟨⟨?_,?_,?_,?_,h.triggers_empty,SpellManaPreservation.plain g n.val h.plain,h.legacy⟩,?_,?_⟩
   · rw [abstract_activation]
     apply InteractionManaState.valid h.valid ?_ _ _ hi selected
     cases hp : g.phase <;> simp_all [TwoDeck.abstract,TwoDeck.phase]

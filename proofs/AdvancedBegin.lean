@@ -1,4 +1,5 @@
 import AdvancedParticipation
+import PermanentKeywords
 import AdvancedSurvivors
 
 open Aeneas Aeneas.Std mtg_engine
@@ -8,7 +9,7 @@ open AdvancedSurvivors
 def early (g : Game) (player : Player) (id : U8) : List U8 :=
   match (board g player).val.find? (fun p => p.id == id) with
   | none => []
-  | some p => if (TwoDeck.firstStrike p.card.val || p.temporary.grants.first_strike) || (TwoDeck.doubleStrike p.card.val || p.temporary.grants.double_strike) then [p.id] else []
+  | some p => if ((p.token.isNone && TwoDeck.firstStrike p.card.val) || p.temporary.grants.first_strike) || ((p.token.isNone && TwoDeck.doubleStrike p.card.val) || p.temporary.grants.double_strike) then [p.id] else []
 
 theorem early_length (g : Game) (player : Player) (id : U8) : (early g player id).length ≤ 1 := by
   unfold early
@@ -30,7 +31,7 @@ theorem early_list_length (g : Game) (player : Player) (ids : List U8) :
       ∀ q ∈ (board g (Foundation.other g.active)).val, p.id = q.id → p = q)
     (hc : ∀ p ∈ (board g (Foundation.other g.active)).val, p.card.val < 52) :
     Game.begin_damage_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step start g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step start g.kept g.declarations
       g.mulligans g.bottom g.outcome ids 0#usize
       ⦃ r => r.val = start.val ++ ids.val.flatMap (early g (Foundation.other g.active)) ⦄ := by
   unfold Game.begin_damage_loop0_loop0
@@ -73,8 +74,8 @@ theorem early_list_length (g : Game) (player : Player) (ids : List U8) :
       | some p =>
         have hp : p ∈ (board g (Foundation.other g.active)).val := List.mem_of_find?_eq_some hfind
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player (Foundation.other g.active))).board.val.find? (fun p => p.id == id) = some p from hfind, bind_ok]
-        rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card (hc p hp))]
-        simp only [bind_ok, AdvancedKeywords.early_refines, SpellCharacteristics.grants, Keywords.characteristics]
+        rw [PermanentKeywords.refines p (hc p hp)]
+        simp only [bind_ok, AdvancedKeywords.early_refines, SpellCharacteristics.grants, PermanentKeywords.first, PermanentKeywords.double]
         split_ifs with he
         all_goals step
         all_goals try step
@@ -114,7 +115,7 @@ theorem combat_list_length (g : Game) (cs : List Combat)
     (hc : ∀ player, ∀ p ∈ (board g player).val, p.card.val < 52)
     (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.begin_damage_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step (alloc.vec.Vec.new U8) g.kept
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step (alloc.vec.Vec.new U8) g.kept
       g.declarations g.mulligans g.bottom g.outcome 0#usize
       ⦃ r => r.val = g.combat.val.flatMap (combatEarly g) ⦄ := by
   unfold Game.begin_damage_loop0
@@ -158,8 +159,8 @@ theorem combat_list_length (g : Game) (cs : List Combat)
       | some p =>
         have hp : p ∈ (board g g.active).val := List.mem_of_find?_eq_some hfind
         simp only [show (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.find? (fun p => p.id == c.attacker) = some p from hfind, bind_ok]
-        rw [SpellCharacteristics.permanent_keywords_refines p _ (Keywords.catalog_characteristics_refines p.card (hc g.active p hp))]
-        simp only [bind_ok, AdvancedKeywords.early_refines, SpellCharacteristics.grants, Keywords.characteristics]
+        rw [PermanentKeywords.refines p (hc g.active p hp)]
+        simp only [bind_ok, AdvancedKeywords.early_refines, SpellCharacteristics.grants, PermanentKeywords.first, PermanentKeywords.double]
         split_ifs with he
         · step as ⟨out1, hout1⟩
           step with blockers g c.blockers out1 (hblocks c hcm) (by scalar_tac)

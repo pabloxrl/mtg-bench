@@ -15,7 +15,7 @@ theorem preserves (decks : Player → cards.Deck) (g : Game)
     (mana : ∀ i : Fin 2, InteractionMana.amounts g.mana.val[i.val] = List.replicate 6 0) :
     ActivatedLiveDomain.Domain decks (opened g next) := by
   have state := ActivatedWindowFrames.reset decks g (opened g next) domain.combat.turn.state empty
-    rfl rfl rfl ⟨rfl,fun _ => rfl⟩
+    rfl rfl rfl rfl ⟨rfl,fun _ => rfl⟩
     ⟨domain.combat.turn.state.geometry.combat,domain.combat.turn.state.geometry.blockers⟩ mana
   refine ⟨⟨⟨state,?_⟩,ActivatedCombatPost.same g _ domain.combat.combat rfl rfl rfl⟩,?_⟩
   · apply ActivatedDrawClock.window g (opened g next) domain.combat.turn.clock live rfl (le_refl _)

@@ -54,6 +54,7 @@ theorem history {decks g} (h : InterfaceSafety.Domain decks g)
 /-- Actual observations retain their physical pool; the canonical endpoint is
     only an upper budget, with expiring credit kept separate from land capacity. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) (viewer : Player) :
     (do let initial ← Game.new seed decks
         let last ← InterfaceReplay.replay initial xs
@@ -67,7 +68,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
             (ManaHistory.observed r.2 p).ready + (ManaHistory.observed r.2 p).floating ≤ budget.ready + budget.floating ∧
             ∀ physical, ManaAbilityTrace.Expanded ⟨0,0,0⟩ (es p) physical →
               physical.lands = budget.lands ∧ physical.ready + physical.floating ≤ budget.ready + budget.floating ⦄ := by
-  apply WP.spec_mono (ManaHistory.initialized_observation seed decks xs viewer)
+  apply WP.spec_mono (ManaHistory.initialized_observation seed decks legacy xs viewer)
   rintro r ⟨initial,es,init,labeled,physical,observation⟩
   refine ⟨initial,es,init,labeled,observation,?_⟩
   intro p

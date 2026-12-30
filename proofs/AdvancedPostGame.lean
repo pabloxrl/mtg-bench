@@ -52,7 +52,7 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using hi0.append hi1
-  refine ⟨?_,?_,?_,SpellResourceAllocation.seats_eq r _ (SpellResourceCombat.preserves h.resources he) rfl⟩
+  refine ⟨?_,?_,?_,SpellResourceAllocation.seats_eq r _ (SpellResourceCombat.preserves h.resources he) rfl,?_,?_,h.legacy⟩
   · rw [hab]
     apply CombatState.finish_valid h.valid (Or.inr (by simp [TwoDeck.abstract,TwoDeck.phase,hp]))
       (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,holder])
@@ -72,6 +72,12 @@ theorem finish_effect {decks g r} (h : Inv decks g) (hp : g.phase = .Damage)
     omega
   · apply (abstract_clock (finish r)).mpr
     exact ⟨InteractionCombatClock.from_legacy _ hl,by simp [finish]⟩
+
+  · rw [AdvancedEffectFacts.frame he]
+    exact h.triggers_empty
+  · have basic := AdvancedPreservation.effect_basic_domain he hd.toResolve.toDomain
+    exact DeploymentPlain.of_players _ (fun player p hp =>
+      ⟨basic.physical player p hp,basic.counters player p hp⟩)
 
 theorem assembled {decks g r} (h : Inv decks g)
     (hp : g.phase = .Block ∨ g.phase = .Damage) (point : g.priority_point = none)
@@ -95,13 +101,16 @@ theorem assembled {decks g r} (h : Inv decks g)
       (TwoDeck.boardIds (TwoDeck.abstract g)) := by
     simpa [TwoDeck.boardIds,CombatState.finish,seats,TwoDeck.abstract,TwoDeck.seat,
       TwoDeck.permanent,List.map_map,Function.comp_def,seatAt,TwoDeck.player] using (hd.ids .One).append (hd.ids .Two)
-  refine ⟨?_,hd.budget,?_,SpellResourceAllocation.seats_eq _ _ hd.resources rfl⟩
+  refine ⟨?_,hd.budget,?_,SpellResourceAllocation.seats_eq _ _ hd.resources rfl,?_,hd.plain,h.legacy⟩
   · rw [hab]
     apply CombatState.finish_valid h.valid ?_ (by simp [TwoDeck.abstract,point])
       (by simp [TwoDeck.abstract,holder]) (by simp [TwoDeck.abstract,hg]) seats hs hid
       hd.active_life
     rcases hp with hp | hp <;> simp [TwoDeck.abstract,TwoDeck.phase,hp]
   · exact (abstract_clock (finish r)).mpr ⟨InteractionCombatClock.from_legacy _ hl,by simp [finish]⟩
+
+  · rw [hd.frame]
+    exact h.triggers_empty
 
 theorem resolution {decks g before after} (h : Inv decks g)
     (hp : g.phase = .Block ∨ g.phase = .Damage) (point : g.priority_point = none)

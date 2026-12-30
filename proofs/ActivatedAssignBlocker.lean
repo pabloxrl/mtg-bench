@@ -1,4 +1,5 @@
-import ActivatedAssignmentDomain
+import ActivatedAllocationFrame
+import TriggerLegacyCombat
 import CombatIncrement
 
 open Aeneas Aeneas.Std mtg_engine
@@ -32,7 +33,7 @@ open CombatAllocation CombatSnapshot CombatIncrement
   unfold Game.apply
   simp only [ho,core.option.Option.is_some,Option.isSome_none,
     Bool.false_eq_true,↓reduceIte,OpeningAPI.player_ne,ne_eq,not_true_eq_false,decide_false,bind_ok]
-  step with CombatAssignMenu.menu g hs hp ho point as ⟨available,havailable⟩
+  step with CombatAssignMenu.menu g hs hp ho point domain.live.combat.turn.state.core.structural.triggers_empty as ⟨available,havailable⟩
   have havail : Action.Assign attacker blocker ∈ available.val := by
     rw [← CombatAssignMenu.unique hm havailable]
     exact ha
@@ -66,8 +67,19 @@ open CombatAllocation CombatSnapshot CombatIncrement
     omega
   simp only [hbackAssigned,hback]
   rw [← ho]
-  step with advance i c k v hic hatt hkb hka (by simpa [getElem!_pos c.assigned.val k.val hka,hold] using hv) hsum as ⟨after,preserved⟩
-  exact preserved
+  have resolver := ActivatedAllocationFrame.resolver decks g domain ho allocations i c hic (c.assigned.set k v) c.assigned_player
+    (by simp [alloc.vec.Vec.length,alloc.vec.Vec.set_val_eq]) hsum
+  have totals := ActivatedAllocationFrame.allocations_after decks g domain ho allocations i c hic (c.assigned.set k v) c.assigned_player
+    (by simp [alloc.vec.Vec.length,alloc.vec.Vec.set_val_eq]) hsum
+  have capture := TriggerLegacyCombat.advance _ resolver (fun entry member => (totals entry member).1)
+  change WP.spec (do let after ← Game.advance_damage {g with combat := g.combat.set i {c with assigned := c.assigned.set k v}}; _) _
+  step with WP.spec_and (advance i c k v hic hatt hkb hka (by simpa [getElem!_pos c.assigned.val k.val hka,hold] using hv) hsum) capture as ⟨after,preserved,captured⟩
+  have pending : after.triggers.pending.val = [] := by
+    rw [captured]
+    exact domain.live.combat.turn.state.core.structural.triggers_empty
+  simp only [TriggerPlacement.empty_actor_eq _ pending, bind_ok]
+  split <;> simp only [WP.spec_ok]
+  all_goals exact ⟨True.intro,preserved⟩
 
 @[step] theorem assign (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedTightPriority.Domain decks g) (allocations : ActivatedResolverDomain.Allocations g)

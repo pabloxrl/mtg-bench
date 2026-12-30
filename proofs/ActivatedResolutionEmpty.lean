@@ -17,7 +17,19 @@ namespace ActivatedResolutionEmpty
     have selected := ActivatedRegistry.program_shape spell.card registered ability program definition effect
     obtain ⟨temporary,damageRoom,lands⟩ := ActivatedBoardFrames.components g domain.bounds
     have boundary := ActivatedDomain.popped decks g domain.structural.inventory domain.structural.allocation domain.structural.identities
-      rest spell stack temporary geometry.combat geometry.blockers
+      rest spell stack temporary (fun i p hp => by have h := domain.plain.2 i p hp; omega) (by
+
+        intro i p hp
+
+        have card := ActivatedInventory.supported_legacy decks g domain.structural.inventory domain.structural.legacy
+
+          (if i.val = 0 then Player.One else Player.Two) p.card
+
+        apply card
+
+        fin_cases i <;> simp [ActivatedInventory.inventory,InteractionInventory.seatCards,TwoDeck.atPlayer,TwoDeck.player]
+
+        all_goals exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))) geometry.combat geometry.blockers
     have composition := ActivatedDomain.composition (InteractionStack.popped g rest) spell program boundary selected
       (ActivatedDamageBound.margin g damageRoom 1 (by decide))
     rw [ActivatedResolution.dispatch _ spell source program payload]
@@ -33,7 +45,7 @@ namespace ActivatedResolutionEmpty
     simp only [SpellProgram.finish]
     split_ifs <;> exact preserved
   | none =>
-    have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload
+    have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload domain.structural.legacy
     by_cases damage : ∃ first second, (Mana.facts spell.card).ability = .Damage first second
     · obtain ⟨first,second,definition⟩ := damage
       apply WP.spec_mono (ActivatedDamageDomain.resolves decks g domain rest spell payload stack geometry.combat geometry.blockers first second definition)

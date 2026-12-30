@@ -30,10 +30,11 @@ structure Domain (g : Game) : Prop where
   stack_bound : g.stack.length ≤ 80
   unique : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
     ∀ q ∈ g.seats[i.val].board.val, p.id = q.id → p = q
+  triggers_empty : g.triggers.pending.val = []
 
 @[step] theorem domain_menu (g : Game) (h : Domain g) :
     Game.legal_actions g ⦃ r => r.val = menu g ⦄ := by
-  apply main_menu g h.outcome h.phase h.point h.boards h.cards h.unique
+  apply main_menu g h.outcome h.triggers_empty h.phase h.point h.boards h.cards h.unique
   · simpa using h.board_bound
   · simpa using h.board_cards
   · simpa using h.hand_bound
@@ -48,7 +49,7 @@ theorem domain_membership (g : Game) (h : Domain g) :
   · simpa using h.hand_cards
 
 def entry (g : Game) (c : cards.Card) : Permanent :=
-  { id := g.next_id, card := c, tapped := false, sick := true, damage := 0#u16, temporary := spells.Temporary.NONE }
+  { id := g.next_id, card := c, tapped := false, sick := true, damage := 0#u16, plus_one_counters := 0#u16, token := none, temporary := spells.Temporary.NONE }
 
 /-- Immediate deployment is reserved for land plays; casting uses CastEffect. -/
 def Effect (g : Game) (i : Usize) (land : Bool) (ids : List Nat) (g' : Game) : Prop :=

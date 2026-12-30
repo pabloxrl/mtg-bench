@@ -1,3 +1,4 @@
+import TriggerPlacement
 import TurnSeats
 import OpeningActions
 
@@ -33,11 +34,12 @@ def discards (n : Nat) : List Action := (List.range n).map (fun i => .Discard (i
 
 @[step] theorem discard_menu_spec (g : Game)
     (hp : g.phase = .Cleanup) (ho : g.outcome = none) (point : g.priority_point = none)
-    (hbound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 40) :
+    (hbound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 40)
+    (emptyTriggers : g.triggers.pending.val = []) :
     Game.legal_actions g ⦃ v =>
       v.val = discards (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ++ [.Concede] ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, TriggerPlacement.empty_actor_eq _ emptyTriggers, bind_ok]
   unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]

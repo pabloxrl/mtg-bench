@@ -1,6 +1,7 @@
 import Composition
 import InteractionStackCount
 import ActivatedDiagnosticHistory
+import TokenInventory
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -29,7 +30,8 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
     (hv : ∀ p ∈ board.val, p.id.val < 80 ∧ p.card.val < 52 ∧
       (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
        ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
-      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val)) :
+      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val))
+    (plain : ∀ p ∈ board.val, p.token = none ∧ p.plus_one_counters.val = 0) :
     Seat.check_invariants_loop board initial 0#usize ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = initial.val ++ board.val.map Permanent.id ⦄ := by
   unfold Seat.check_invariants_loop
@@ -45,7 +47,8 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
       simp only [hlt,↓reduceIte]
       step as ⟨p,hp⟩
       have hgood := hv p (by rw [hp]; exact List.getElem_mem _)
-      have hid : ¬ p.id ≥ 80#u8 := by scalar_tac
+      have physical := (plain p (by rw [hp]; exact List.getElem_mem _)).1
+      have counters := (plain p (by rw [hp]; exact List.getElem_mem _)).2
       have hfresh : p.id ∉ ids.val := by rw [hids,hp]; exact fresh _ _ hn _ hidx
       have hidlen : ids.length < 80 := by
         have he := congrArg List.length hids
@@ -53,12 +56,17 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
         change ids.length = _ at he
         simp only [alloc.vec.Vec.length] at *
         omega
-      simp only [clone_permanent,bind_ok,hid,↓reduceIte]
+      simp only [clone_permanent,bind_ok]
+      step as ⟨index,hindex⟩
+      have hid : ¬ index ≥ OBJECT_CAPACITY := by
+        simp only [OBJECT_CAPACITY]
+        scalar_tac
+      simp only [hid,↓reduceIte]
       rw [CombatMenus.contains_ids]
       simp only [alloc.vec.Vec.deref,Slice.from_val,hfresh,decide_false,bind_ok,Bool.false_eq_true,↓reduceIte]
       step as ⟨next,hnext⟩
-      rw [Mana.catalog_land_refines p.card hgood.2.1]
-      simp only [bind_ok]
+      rw [Mana.permanent_land_refines p hgood.2.1]
+      simp only [physical,Option.isNone_none,Bool.true_and,bind_ok]
       by_cases hl : TwoDeck.land p.card.val
       all_goals simp only [TwoDeck.land] at hl
       · simp only [hl,decide_true,↓reduceIte]
@@ -69,9 +77,11 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
       · have hd : (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val := hgood.2.2.2.resolve_left (by simpa only [TwoDeck.land] using hl)
         rw [if_neg (by simpa using hl)]
         have base := SpellRegistry.base_toughness p.card hgood.2.1
-        step with SpellCharacteristics.lethal_toughness_refines p (facts p.card)
-          (Mana.catalog_facts_refines p.card hgood.2.1) (by omega)
-          (by have := hgood.2.2.1; omega) as ⟨threshold,hthreshold⟩
+        have bounds := LegacyCharacteristics.toughness p physical counters (by omega)
+          (by have := hgood.2.2.1; omega)
+        step with PermanentToughness.lethal p (by have := hgood.2.1; omega) bounds as ⟨threshold,hthreshold⟩
+        simp only [PermanentToughness.effective,PermanentToughness.printed,physical,Option.isSome_none,
+          Bool.false_eq_true,↓reduceIte,counters,Nat.cast_zero,Int.add_zero] at hthreshold
         rw [Foundation.engine_lethal_refines]
         simp only [bind_ok,MtgSpec.lethal]
         have hdead : ¬ threshold.val ≤ p.damage.val := by omega
@@ -92,7 +102,8 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
     (hv : ∀ p ∈ s.board.val, p.id.val < 80 ∧ p.card.val < 52 ∧
       (0 ≤ ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
        ((facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 25) ∧
-      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val)) :
+      (TwoDeck.land p.card.val ∨ (p.damage.val : Int) < ((facts p.card).toughness.val : Int) + p.temporary.toughness.val))
+    (plain : ∀ p ∈ s.board.val, p.token = none ∧ p.plus_one_counters.val = 0) :
     Seat.check_invariants s ids stacked ⦃ r =>
       r.1 = .Ok () ∧ r.2.val = ids.val ++ s.board.val.map Permanent.id ⦄ := by
   have hh : s.hand.length ≤ 40 := by omega
@@ -101,12 +112,18 @@ measure is the number of uninspected permanents; the ID vector is bounded by 80.
   have hg : s.graveyard.length ≤ 40 := by omega
   unfold Seat.check_invariants
   step as ⟨n1,h1⟩
+  step with TokenInventory.counts_cards s as ⟨physicalCount,hcount⟩
+  have all : s.board.val.filter TokenInventory.physical = s.board.val := by
+    apply List.filter_eq_self.mpr
+    intro p hp
+    simp [TokenInventory.physical,(plain p hp).1]
+  simp only [TokenInventory.count,all] at hcount
   step as ⟨n2,h2⟩
   step as ⟨n3,h3⟩
   step as ⟨n4,h4⟩
   have he : n4 = 40#usize := by apply UScalar.eq_of_val_eq; scalar_tac
   simp only [he,bne_self_eq_false,Bool.false_eq_true,↓reduceIte]
-  exact loop_checked s.board ids hb hsize hn hv
+  exact loop_checked s.board ids hb hsize hn hv plain
 
 structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
   core : ActivatedInvariant.Domain decks g
@@ -130,7 +147,7 @@ theorem seat_properties {decks g} (h : Domain decks g) (player : Player) :
     · exact h.bounds.life 0
     · exact h.bounds.life 1
   · intro p hp
-    have card := ActivatedAttack.board_cards decks g h.core.structural.inventory player p hp
+    have card := ActivatedAttack.board_cards decks g h.core.structural.inventory h.core.structural.legacy player p hp
     have member : p.id.val ∈ InteractionIdentity.ids g := by
       cases player <;> simp [InteractionIdentity.ids,List.mem_map] <;> aesop
     have ident := h.core.structural.identities.below p.id.val member
@@ -145,7 +162,12 @@ theorem seat_properties {decks g} (h : Domain decks g) (player : Player) :
       · exact h.health 1 p hp
     simp only [SpellTemporaryBounds.Stats] at stats
     refine ⟨by omega,card,⟨by omega,by omega⟩,?_⟩
-    rcases alive.2 with land | nonlethal
+    have plain : p.token = none ∧ p.plus_one_counters.val = 0 := by
+      cases player
+      · exact ⟨h.core.plain.1 0 p hp,Nat.eq_zero_of_le_zero (h.core.plain.2 0 p hp)⟩
+      · exact ⟨h.core.plain.1 1 p hp,Nat.eq_zero_of_le_zero (h.core.plain.2 1 p hp)⟩
+    have legacy := (ActivatedHealthy.legacy_object p plain.1 plain.2).mp alive
+    rcases legacy.2 with land | nonlethal
     · exact Or.inl land
     · right; omega
 
@@ -184,7 +206,7 @@ theorem game_checked {decks g} (h : Domain decks g) :
     simpa [TwoDeck.atPlayer,TwoDeck.player,hn0] using counted .One
   step with seat_checked (TurnCleanup.seatAt g .One) (alloc.vec.Vec.new U8) n0
     (by simpa [count0] using p0.1) (by simpa [alloc.vec.Vec.new,TurnCleanup.seatAt,InteractionCleanup.seatAt] using Nat.le_trans (hb .One) (by decide : 40 ≤ 80))
-    (by simpa [alloc.vec.Vec.new] using (List.nodup_append.mp hn).1) p0.2.2
+    (by simpa [alloc.vec.Vec.new] using (List.nodup_append.mp hn).1) p0.2.2 (fun p hp => ⟨h.core.plain.1 0 p hp,Nat.eq_zero_of_le_zero (h.core.plain.2 0 p hp)⟩)
     as ⟨r0,ids,h0,hids⟩
   simp only [h0,core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
   step as ⟨s1,hs1⟩
@@ -199,8 +221,10 @@ theorem game_checked {decks g} (h : Domain decks g) :
     simpa [TwoDeck.atPlayer,TwoDeck.player,hn1] using counted .Two
   step with seat_checked (TurnCleanup.seatAt g .Two) ids n1 (by simpa [count1] using p1.1)
     (by rw [hi]; have := hb .One; have := hb .Two; omega)
-    (by simpa [hids,alloc.vec.Vec.new] using hn) p1.2.2 as ⟨r1,ids1,h1,hids1⟩
-  have hn80 : ¬ g.next_id > 80#u8 := by scalar_tac
+    (by simpa [hids,alloc.vec.Vec.new] using hn) p1.2.2 (fun p hp => ⟨h.core.plain.1 1 p hp,Nat.eq_zero_of_le_zero (h.core.plain.2 1 p hp)⟩) as ⟨r1,ids1,h1,hids1⟩
+  simp only [h1,core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
+  step as ⟨index,hindex⟩
+  have hn80 : ¬ index > OBJECT_CAPACITY := by simp only [OBJECT_CAPACITY]; scalar_tac
   have ht83 : ¬ g.turn > 83#u16 := by scalar_tac
   simp only [h1,core.result.Result.Insts.CoreOpsTry.branch,bind_ok,hn80,ht83,↓reduceIte]
   step as ⟨scaled,hscaled⟩
@@ -215,12 +239,13 @@ theorem game_checked {decks g} (h : Domain decks g) :
 
 /-- No caller supplies a diagnostic precondition after initialization. -/
 theorem initialized_checked (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks
         let after ← InterfaceReplay.replay g xs
         Game.check_invariants after) ⦃ r => r = .Ok () ⦄ := by
-  step with WP.spec_and (ActivatedGlobal.initialized seed decks)
-    (WP.spec_and (ActivatedInvariant.initialized seed decks)
+  step with WP.spec_and (ActivatedGlobal.initialized seed decks legacy)
+    (WP.spec_and (ActivatedInvariant.initialized seed decks legacy)
       (WP.spec_and (ActivatedHealthyHistory.initialized_health seed decks) (ActivatedDiagnosticHistory.initialized_health seed decks)))
     as ⟨initial,domain,physical,healthy,bounds⟩
   step with WP.spec_and (ActivatedCoreHistory.history (OpeningRound.get decks) initial domain physical xs)

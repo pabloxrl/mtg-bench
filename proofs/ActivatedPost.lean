@@ -21,16 +21,16 @@ def Post (g pruned : Game) : Prop :=
 
 theorem cleanup (g : Game) (h : Ready g) :
     ∃ (s0 s1 : Seat) (pruned : Game),
-      Seat.remove_lethal g.seats.val[0] (Array.repeat 80#usize false) = .ok s0 ∧
-      Seat.remove_lethal (g.seats.set 0#usize s0).val[1] (Array.repeat 80#usize false) = .ok s1 ∧
+      Seat.remove_lethal g.seats.val[0] (Array.repeat 240#usize false) = .ok s0 ∧
+      Seat.remove_lethal (g.seats.set 0#usize s0).val[1] (Array.repeat 240#usize false) = .ok s1 ∧
       Game.surviving_combat (cleared g s0 s1) = .ok pruned ∧ Post g pruned := by
   have d0 := h.seats 0
   have d1 := h.seats 1
   obtain ⟨s0,hs0,hl0,hh0,hlib0,hg0,hb0⟩ := exact_result _ _
-    (SpellStateBased.remove_checked g.seats.val[0] (Array.repeat 80#usize false)
+    (SpellStateBased.remove_checked g.seats.val[0] (Array.repeat 240#usize false)
       d0.board d0.grave d0.cards d0.ids d0.toughness)
   obtain ⟨s1,hs1,hl1,hh1,hlib1,hg1,hb1⟩ := exact_result _ _
-    (SpellStateBased.remove_checked g.seats.val[1] (Array.repeat 80#usize false)
+    (SpellStateBased.remove_checked g.seats.val[1] (Array.repeat 240#usize false)
       d1.board d1.grave d1.cards d1.ids d1.toughness)
   have rem0 : Removed g.seats.val[0] s0 := ⟨hl0,hh0,hlib0,hg0,hb0⟩
   have rem1 : Removed g.seats.val[1] s1 := ⟨hl1,hh1,hlib1,hg1,hb1⟩
@@ -92,10 +92,16 @@ structure Composition (g : Game) (spell : StackSpell) (program : spells.Program)
   obtain ⟨after,failed⟩ := result
   have domain := post after failed hex
   obtain ⟨s0,s1,pruned,h0,h1,hprune,hpost⟩ := cleanup after domain
+  have removal := TriggerLegacyDeaths.removal_eq after (Array.repeat 240#usize false)
+    (fun i => (domain.seats i).board) (fun i => (domain.seats i).cards)
+    (fun i => (domain.seats i).ids) (fun i p hp =>
+      PermanentToughness.succeeds p (by have := (domain.seats i).cards p hp; omega) ((domain.seats i).toughness p hp))
+  rw [h0] at removal
+  simp only [bind_ok] at removal
+  rw [h1] at removal
+  simp only [bind_ok] at removal
   step with ActivatedResolution.resolves g after spell program source payload targets failed he s0 s1 pruned
-    (show Seat.remove_lethal after.seats.val[0] (Array.repeat 80#usize false) = .ok s0 ∧
-      Seat.remove_lethal (after.seats.set 0#usize s0).val[1] (Array.repeat 80#usize false) = .ok s1 ∧
-      Game.surviving_combat (cleared after s0 s1) = .ok pruned from ⟨h0,h1,hprune⟩)
+    ⟨removal,hprune⟩
     as ⟨r,hr⟩
   exact ⟨after,failed,pruned,hex,hpost,hr⟩
 

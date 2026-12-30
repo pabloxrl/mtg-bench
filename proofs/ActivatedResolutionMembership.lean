@@ -21,19 +21,31 @@ namespace ActivatedResolutionMembership
     have selected := ActivatedRegistry.program_shape spell.card registered ability program definition effect
     obtain ⟨temporary,damageRoom,lands⟩ := ActivatedBoardFrames.components g domain.bounds
     have boundary := ActivatedDomain.popped decks g domain.structural.inventory domain.structural.allocation domain.structural.identities
-      rest spell stack temporary geometry.combat geometry.blockers
+      rest spell stack temporary (fun i p hp => by have h := domain.plain.2 i p hp; omega) (by
+
+        intro i p hp
+
+        have card := ActivatedInventory.supported_legacy decks g domain.structural.inventory domain.structural.legacy
+
+          (if i.val = 0 then Player.One else Player.Two) p.card
+
+        apply card
+
+        fin_cases i <;> simp [ActivatedInventory.inventory,InteractionInventory.seatCards,TwoDeck.atPlayer,TwoDeck.player]
+
+        all_goals exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))) geometry.combat geometry.blockers
     have composition := ActivatedDomain.composition (InteractionStack.popped g rest) spell program boundary selected
       (ActivatedDamageBound.margin g damageRoom 1 (by decide))
     rw [ActivatedResolution.dispatch _ spell source program payload]
     apply WP.spec_mono (ActivatedPost.resolve _ spell program source payload composition.targets composition.head composition.next composition.post)
     rintro r ⟨after,failed,pruned,execution,cleaned,state⟩
     have frame := (SpellConservation.executed (InteractionStack.popped g rest) after spell program _ _ failed execution).1
-    have objects := SpellObjects.executed (InteractionStack.popped g rest) after spell program _ _ failed execution
+    have objects := SpellObjects.executed (InteractionStack.popped g rest) after spell program _ _ failed (ActivatedRegistry.no_allocation program selected) execution
     have preserved := ActivatedCombatPost.ability (InteractionStack.popped g rest) after pruned beforeValid fresh objects frame cleaned
     rw [state]
     exact ActivatedCombatPost.finish pruned spell.controller failed preserved
   | none =>
-    have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload
+    have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member payload domain.structural.legacy
     by_cases damage : ∃ first second, (Mana.facts spell.card).ability = .Damage first second
     · obtain ⟨first,second,definition⟩ := damage
       have boundary := ActivatedOrdinaryBoundary.popped decks g domain rest spell stack payload geometry.combat geometry.blockers
@@ -43,7 +55,7 @@ namespace ActivatedResolutionMembership
       apply WP.spec_mono (ActivatedDamageDomain.resolves decks g domain rest spell payload stack geometry.combat geometry.blockers first second definition)
       rintro r ⟨pruned,state,_,_,_,_,_,after,effects,post⟩
       have afterState := ActivatedDamageEffects.effects (InteractionStack.popped g rest) after spell.targets first second ready
-        ⟨fresh,⟨domain.resource.nonnegative,domain.resource.power,domain.resource.toughness⟩,temporary,lands⟩ effects
+        ⟨fresh,⟨domain.resource.nonnegative,domain.resource.power,domain.resource.toughness⟩,temporary,lands,domain.plain⟩ effects
       have frame := (InteractionEffects.effects_frame (InteractionStack.popped g rest) after spell.targets first second effects).1
       have cards : ∀ i : Fin 2, ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 52 := by
         intro i p hp
@@ -53,7 +65,7 @@ namespace ActivatedResolutionMembership
         simp only [SpellObjects.key] at same
         omega
       have cleaned := ActivatedDamageBridge.post after pruned spell post cards
-      have preserved := ActivatedCombatPost.ordinary (InteractionStack.popped g rest) after pruned spell beforeValid fresh afterState.2.objects frame cleaned
+      have preserved := ActivatedCombatPost.ordinary (InteractionStack.popped g rest) after pruned spell beforeValid fresh afterState.2.objects (by unfold SpellConservation.Frame; rw [frame]) cleaned
       rw [state]
       simp only [InteractionDamageResolution.finish]
       split_ifs <;> exact ActivatedCombatPost.same pruned _ preserved rfl rfl rfl
@@ -65,7 +77,7 @@ namespace ActivatedResolutionMembership
         apply WP.spec_mono (SpellPost.resolve _ spell p payload composition.targets composition.head composition.next composition.post)
         rintro r ⟨after,failed,pruned,execution,cleaned,state⟩
         have frame := (SpellConservation.executed (InteractionStack.popped g rest) after spell p _ _ failed execution).1
-        have objects := SpellObjects.executed (InteractionStack.popped g rest) after spell p _ _ failed execution
+        have objects := SpellObjects.executed (InteractionStack.popped g rest) after spell p _ _ failed (SpellNoAllocation.ordinary spell.card registered p definition) execution
         have preserved := ActivatedCombatPost.ordinary (InteractionStack.popped g rest) after pruned spell beforeValid fresh objects frame cleaned
         rw [state]
         exact ActivatedCombatPost.finish pruned spell.controller failed preserved

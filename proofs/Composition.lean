@@ -74,29 +74,31 @@ def Initial (seed : U64) (decks : Array cards.Deck 2#usize) (g : Game) : Prop :=
 theorem initial_fields (seed : U64) (decks : Array cards.Deck 2#usize) :
     Game.new seed decks ⦃ g => InitialFields g ⦄ := by
   unfold Game.new
-  simp only [interaction.ManaPool.empty,interaction.PriorityWindow.new,bind_ok]
+  simp only [interaction.ManaPool.empty,interaction.PriorityWindow.new,triggers.Batch.new,bind_ok]
   step
   step
   step
   step
   simp [InitialFields,alloc.vec.Vec.new,TwoDeck.atPlayer,Array.repeat]
 
-theorem initial_refines (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initial_refines (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks))) :
     Game.new seed decks ⦃ g => Initial seed decks g ∧ InterfaceSafety.Domain (OpeningRound.get decks) g ⦄ := by
   apply WP.spec_mono (WP.spec_and (OpeningExact.initial_exact seed decks)
     (WP.spec_and (initial_fields seed decks)
-      (WP.spec_and (Opening.game_new_spec seed decks) (ActivatedGlobal.initialized seed decks))))
+      (WP.spec_and (Opening.game_new_spec seed decks) (ActivatedGlobal.initialized seed decks legacy))))
   intro g h
   exact ⟨⟨h.1,h.2.1,h.2.2.1.1⟩,h.2.2.2⟩
 
-/-- Initialization plus every typed call, for all seeds and ordered deck pairs.
+/-- Initialization plus every typed call, for all seeds and ordered deck pairs in the prior twelve-recipe registry.
 No invariant is supplied by the caller at any move. -/
 theorem initialized_history (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ last =>
       ∃ initial, Initial seed decks initial ∧
         History initial xs last ∧ InterfaceSafety.Domain (OpeningRound.get decks) last ⦄ := by
-  step with initial_refines seed decks as ⟨g,hinitial,hg⟩
+  step with initial_refines seed decks legacy as ⟨g,hinitial,hg⟩
   apply WP.spec_mono (history_refines hg xs)
   intro last hl
   exact ⟨g,hinitial,hl⟩
@@ -119,6 +121,7 @@ theorem observation_refines {decks g} (h : InterfaceSafety.Domain decks g) (view
     exact ⟨_,by simp [hv,alloc.vec.Vec.new],rfl⟩
 
 theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) (viewer : Player) :
     (do let g ← Game.new seed decks
         let last ← InterfaceReplay.replay g xs
@@ -126,7 +129,7 @@ theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
         .ok (last,o)) ⦃ r =>
       (∃ initial, Initial seed decks initial ∧ History initial xs r.1) ∧
       InterfaceSafety.Domain (OpeningRound.get decks) r.1 ∧ ObservationSpec r.1 viewer r.2 ⦄ := by
-  step with initial_refines seed decks as ⟨g,hi,hg⟩
+  step with initial_refines seed decks legacy as ⟨g,hi,hg⟩
   step with history_refines hg xs as ⟨last,htrace,hlast⟩
   step with observation_refines hlast viewer as ⟨o,ho⟩
   exact ⟨⟨g,hi,htrace⟩,hlast,ho⟩
@@ -135,6 +138,7 @@ theorem initialized_observation (seed : U64) (decks : Array cards.Deck 2#usize)
 branch replay terminate; the retained original and sibling remain exactly the
 prefix state, while every branch move refines the composed rules relation. -/
 theorem initialized_isolation (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past branch : List (Player × Action)) :
     (do let initial ← Game.new seed decks
         let g ← InterfaceReplay.replay initial past
@@ -148,7 +152,7 @@ theorem initialized_isolation (seed : U64) (decks : Array cards.Deck 2#usize)
       History r.1 branch r.2.2 ∧
       InterfaceSafety.Domain (OpeningRound.get decks) r.1 ∧
       InterfaceSafety.Domain (OpeningRound.get decks) r.2.2 ⦄ := by
-  step with initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   step with history_refines hinit past as ⟨g,hpast,hg⟩
   simp only [InterfaceClone.game,bind_ok]
   step with history_refines hg branch as ⟨changed,hbranch,hchanged⟩
@@ -158,6 +162,7 @@ theorem initialized_isolation (seed : U64) (decks : Array cards.Deck 2#usize)
 states reached through rejected or post-terminal calls. The caller supplies only
 seed, deck pair and finite history, not any internal proof precondition. -/
 theorem initialized_api (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       (Game.legal_actions g ⦃ actions => InterfaceMenu.Menu g actions.val ⦄) ∧
@@ -165,14 +170,17 @@ theorem initialized_api (seed : U64) (decks : Array cards.Deck 2#usize)
         InterfaceSafety.Domain (OpeningRound.get decks) r.2 ⦄) ∧
       (∀ viewer, Game.observe g viewer ⦃ o => ObservationSpec g viewer o ⦄) ∧
       Game.impl.actor g = .ok g.actor ∧ Game.impl.outcome g = .ok g.outcome ⦄ := by
-  apply WP.spec_mono (initialized_history seed decks xs)
+  apply WP.spec_mono (initialized_history seed decks legacy xs)
   rintro g ⟨initial,hi,hh,hg⟩
   exact ⟨ActivatedGlobalMenu.total (OpeningRound.get decks) g hg,step_refines hg,observation_refines hg,rfl,rfl⟩
 
 /-- Current observations depend only on authorized information even when the
 two states come from different supported deck pairs, seeds and histories. -/
 theorem initialized_information (seed seed' : U64)
-    (decks decks' : Array cards.Deck 2#usize) (xs ys : List (Player × Action)) :
+    (decks decks' : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
+    (legacy' : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks')))
+    (xs ys : List (Player × Action)) :
     (do let initial ← Game.new seed decks
         let g ← InterfaceReplay.replay initial xs
         let initial' ← Game.new seed' decks'
@@ -180,9 +188,9 @@ theorem initialized_information (seed seed' : U64)
         .ok (g,other)) ⦃ r =>
       ∀ viewer, InterfaceInformation.Same viewer r.1 r.2 →
         Game.observe r.1 viewer = Game.observe r.2 viewer ⦄ := by
-  step with initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   step with history_refines hinit xs as ⟨g,hh,hg⟩
-  step with initial_refines seed' decks' as ⟨initial',hi',hinit'⟩
+  step with initial_refines seed' decks' legacy' as ⟨initial',hi',hinit'⟩
   step with history_refines hinit' ys as ⟨other,hh',ho⟩
   intro viewer hs
   exact ActivatedGlobalObserve.noninterference hs hg ho

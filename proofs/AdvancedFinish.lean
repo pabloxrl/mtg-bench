@@ -1,6 +1,8 @@
 import AdvancedGameDomain
 import AdvancedBoundary
 import AdvancedCombatData
+import TriggerLegacyCombat
+import TriggerMenu
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedFinish
@@ -13,26 +15,28 @@ open OpeningTransition OpeningActions InteractionCombatAdvance
     (member : Action.FinishBlocks ∈ actions.val) :
     Game.apply g g.actor .FinishBlocks ⦃ r =>
       r.1 = .Ok () ∧ r.2 = opened g .AfterBlockers ⦄ := by
+  have empty := TriggerMenu.ordinary_empty g actions _ live menu member (by simp [TriggerMenu.PlacementChoice])
   unfold Game.apply
   simp only [live, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
     decide_false, bind_ok, menu, alloc.vec.Vec.deref]
   rw [contains_refines]
   simp [Slice.from_val, member, player_index_exact, Game.open_priority,
-    interaction.PriorityWindow.new, opened]
+    interaction.PriorityWindow.new, opened, live, TriggerPlacement.empty_actor_eq _ empty]
 
 @[step] theorem finish_attacks (g : Game) (actions : alloc.vec.Vec Action)
     (live : g.outcome = none) (menu : Game.legal_actions g = .ok actions)
     (member : Action.FinishAttacks ∈ actions.val) :
     Game.apply g g.actor .FinishAttacks ⦃ r =>
       r.1 = .Ok () ∧ r.2 = opened g .AfterAttackers ⦄ := by
+  have empty := TriggerMenu.ordinary_empty g actions _ live menu member (by simp [TriggerMenu.PlacementChoice])
   unfold Game.apply
   simp only [live, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
     decide_false, bind_ok, menu, alloc.vec.Vec.deref]
   rw [contains_refines]
   simp [Slice.from_val, member, player_index_exact, Game.open_priority,
-    interaction.PriorityWindow.new, opened]
+    interaction.PriorityWindow.new, opened, live, TriggerPlacement.empty_actor_eq _ empty]
 
 /-- Closing the blocker-response window initializes the early snapshot and
     performs one checked damage step. The prepared protocol matches the state
@@ -77,10 +81,14 @@ def AfterPools (g r : Game) : Prop :=
     change g.stack.val.length = 0
     rw [AdvancedCombatData.empty_stack h (Or.inl phase) point]
     rfl
-  apply InteractionPass.advances (waiting g) actions (AfterPools g) live menu member rfl rfl empty
+  apply InteractionPass.advances (waiting g) actions (AfterPools g) live menu member rfl rfl empty ?_
+    (by
+      rintro r ⟨pool,initial,zero,snapshot,frame,transition,clock⟩
+      rw [TriggerLegacyCombat.transition transition,frame]
+      exact h.triggers_empty)
   intro pool zero
   have base : CombatInvariant.Inv decks {g with mana := Array.repeat 2#usize pool} :=
-    ⟨h.valid, h.budget, h.clock, SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩
+    ⟨h.valid, h.budget, h.clock, SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩
   apply WP.spec_mono (after_blockers base phase point protocol)
   intro r hr
   obtain ⟨initial, snapshot, frame, transition, clock⟩ := hr

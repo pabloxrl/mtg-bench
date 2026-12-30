@@ -54,9 +54,8 @@ theorem transition (decks : Player → cards.Deck) (g r : Game)
     (xs : alloc.vec.Vec U16) (face : U16) (length : xs.length = c.assigned.length)
     (sum : face.val + CombatAllocation.total xs.val ≤ CombatPending.attackPower g c.attacker) :
     Game.advance_damage (ActivatedAllocationFrame.allocated g i c xs face) ⦃ r => Continuing decks r ⦄ := by
-  have bounded := ActivatedAdvanceDamage.allocation_bound decks g domain live allocations c (List.mem_of_getElem? selected) _ sum
-  have source : face.val + CombatAllocation.total xs.val ≤ AdvancedBudget.potential g g.active c.attacker := sum
-  have assigned := ActivatedAllocations.assigned g allocations i c xs face bounded source
+  have assigned := ActivatedAllocationFrame.allocations_after decks g domain live allocations i c
+    selected xs face length sum
   exact advance decks (ActivatedAllocationFrame.allocated g i c xs face)
     (ActivatedAllocationFrame.preserves decks g domain i c selected xs face length) live assigned phase point snapshot
 

@@ -209,11 +209,12 @@ theorem land_timing {decks g} (h : InterfaceSafety.Domain decks g) (p : Player) 
   exact ⟨⟨actor,phase,by simp [alloc.vec.Vec.length,empty]⟩,point⟩
 
 theorem initialized_cast_timing (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ p i payment, Game.apply g p (.CastPaid i payment) ⦃ r =>
         r.1 = .Ok () → CastTiming g.active p g.phase g.stack.length ∧ g.priority_point = none ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy xs)
   rintro g ⟨initial,hi,hh,hg⟩ p i payment
   exact cast_timing hg p i payment
 
@@ -236,6 +237,7 @@ theorem ready_bound {decks g} (h : ActivatedInvariant.Domain decks g) (p : Playe
     quiet-window resource projection. Its unrestricted activation-language lemma
     applies to a fresh pass sequence; it does not erase the actual pass history. -/
 theorem initialized_windows (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       (g.outcome = none → InteractionInvariant.HasPriority g → Game.apply g g.actor .Pass ⦃ r =>
@@ -255,7 +257,7 @@ theorem initialized_windows (seed : U64) (decks : Array cards.Deck 2#usize)
         r.1 = .Ok () → InteractionInvariant.HasPriority g ∧ p = g.priority.holder ∧
         ((Mana.facts (InteractionActivation.seat g).hand.val[i.val]!).card_type = .Instant ∨ InteractionTiming.Sorcery g) ⦄) ∧
       (∀ depth, Quiet g.phase depth → ∀ p, ¬ CastTiming g.active p g.phase depth) ⦄ := by
-  apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks xs) (ActivatedCoreHistory.initialized seed decks xs))
+  apply WP.spec_mono (WP.spec_and (Composition.initialized_history seed decks legacy xs) (ActivatedCoreHistory.initialized seed decks legacy xs))
   rintro g ⟨⟨initial,hi,hh,hg⟩,_,physical⟩
   refine ⟨?_,?_,?_,fun es t ht p lands floating => resources ht p lands floating,
     fun p i payment => ⟨cast_timing hg p i payment,land_timing hg p i⟩,

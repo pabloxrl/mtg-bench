@@ -61,6 +61,7 @@ def Effect (g : Game) (target : Target) (amount : U16) (r : Game) : Prop :=
     subst valid
     split_ifs with legal
     · step with InteractionCreatureTargets.both_seats g amount id h.bound
+        (fun i p hp => by have := h.cards i p hp; omega)
         (fun i p hp _ => ha i p hp) as ⟨r,s0,s1,hr,h0,h1⟩
       simp only [Effect,legal,↓reduceIte]
       exact ⟨s0,s1,hr,h0,h1⟩

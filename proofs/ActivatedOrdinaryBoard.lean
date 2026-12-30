@@ -4,7 +4,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedOrdinaryBoard
 
 def Bounds (p : Permanent) : Prop :=
-  p.damage.val ≤ 327 ∧ (SpellTargets.land (Mana.facts p.card).card_type = true → p.damage.val = 0)
+  p.damage.val ≤ 327 ∧ (SpellTargets.permanentLand p = true → p.damage.val = 0)
 def Bounded (g : Game) : Prop := ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, Bounds p
 
 theorem modified_board (before after : alloc.vec.Vec Permanent)
@@ -17,9 +17,10 @@ theorem modified_board (before after : alloc.vec.Vec Permanent)
   obtain ⟨old,hold,he⟩ := List.mem_map.mp mem
   have card := congrArg TwoDeck.Permanent.card he
   have damage := congrArg TwoDeck.Permanent.damage he
-  simp only [SpellModify.changed,TwoDeck.permanent,apply_ite,ite_self] at card damage
+  have token := congrArg TwoDeck.Permanent.token he
+  simp only [SpellModify.changed,TwoDeck.permanent,apply_ite,ite_self] at card damage token
   have cards : old.card = p.card := UScalar.eq_of_val_eq card
-  simpa only [Bounds,cards,damage] using bounded old hold
+  simpa only [Bounds,SpellTargets.permanentLand,cards,damage,token] using bounded old hold
 
 theorem modify (g after : Game) (id : U8) (change : spells.Modification)
     (h : SpellModify.ModifiedGame g after change id) (bounded : Bounded g) : Bounded after := by
@@ -63,6 +64,7 @@ theorem instruction (g after : Game) (spell : StackSpell)
     (h : SpellInstruction.Effect g spell instruction first second failed after)
     (bounded : Bounded g) : Bounded after := by
   cases instruction with
+  | AddCounters _ _ | CreateTokens _ _ _ => simp [SpellRegistry.SupportedInstruction] at supported
   | Damage source slot quantity => cases quantity; contradiction
   | Draw binding quantity =>
     cases binding
@@ -93,9 +95,9 @@ theorem post (g pruned : Game) (spell : StackSpell)
   have b0 := bound 0
   have b1 := bound 1
   simp at b0 b1
-  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[0].board.val
-  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[1].board.val
   rw [← h0.2.2.2.2] at kept0
   rw [← h1.2.2.2.2] at kept1

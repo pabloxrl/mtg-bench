@@ -13,13 +13,14 @@ def SeatEffect (before after : Seat) (id : U8) (amount : U16) : Prop :=
 /-- The actual outer loop visits seat two and then stops. -/
 @[step] theorem second_seat (g : Game) (amount : U16) (id : U8)
     (hb : g.seats[1].board.length ≤ 40)
+    (catalog : ∀ p ∈ g.seats[1].board.val, p.card.val < 60)
     (hadd : ∀ p ∈ g.seats[1].board.val, p.id = id → p.damage.val + amount.val ≤ 65535) :
     Game.damage_target_loop0 g amount id 1#usize ⦃ r =>
       ∃ s, r = {g with seats := g.seats.set 1#usize s} ∧ SeatEffect g.seats[1] s id amount ⦄ := by
   unfold Game.damage_target_loop0
   unfold loop
   simp only [Game.damage_target_loop0.body, show 1#usize < 2#usize by decide, ↓reduceIte]
-  step with scan g amount id 1#usize (by decide) g.seats[1] rfl hb hadd
+  step with scan g amount id 1#usize (by decide) g.seats[1] rfl hb catalog hadd
     as ⟨result, s, hr, hl, hh, hlib, hg, hboard⟩
   simp only [hr, fields]
   step as ⟨next, hnext⟩
@@ -34,6 +35,7 @@ def SeatEffect (before after : Seat) (id : U8) (amount : U16) : Prop :=
     a separate reachable-state condition, not silently assumed here. -/
 @[step] theorem both_seats (g : Game) (amount : U16) (id : U8)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
+    (catalog : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 60)
     (hadd : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       p.id = id → p.damage.val + amount.val ≤ 65535) :
     Game.damage_target_loop0 g amount id 0#usize ⦃ r =>
@@ -42,7 +44,7 @@ def SeatEffect (before after : Seat) (id : U8) (amount : U16) : Prop :=
   unfold Game.damage_target_loop0
   unfold loop
   simp only [Game.damage_target_loop0.body, show 0#usize < 2#usize by decide, ↓reduceIte]
-  step with scan g amount id 0#usize (by decide) g.seats[0] rfl (hb 0) (hadd 0)
+  step with scan g amount id 0#usize (by decide) g.seats[0] rfl (hb 0) (catalog 0) (hadd 0)
     as ⟨result, s0, hr, hl, hh, hlib, hg, hboard⟩
   simp only [hr, fields]
   step as ⟨next, hnext⟩
@@ -51,6 +53,7 @@ def SeatEffect (before after : Seat) (id : U8) (amount : U16) : Prop :=
   change Game.damage_target_loop0 {g with seats := g.seats.set 0#usize s0} amount id 1#usize ⦃ r => _ ⦄
   step with second_seat {g with seats := g.seats.set 0#usize s0} amount id
     (by simpa [Array.set_val_eq] using hb 1)
+    (by simpa [Array.set_val_eq] using catalog 1)
     (by simpa [Array.set_val_eq] using hadd 1) as ⟨r, s1, he, hseat⟩
   refine ⟨s0, s1, he, ⟨hl, hh, hlib, hg, hboard⟩, ?_⟩
   simpa [Array.set_val_eq] using hseat
@@ -59,13 +62,14 @@ def SeatEffect (before after : Seat) (id : U8) (amount : U16) : Prop :=
 @[step] theorem creature (g : Game) (amount : U16) (id : U8)
     (legal : Game.target_legal g (.Creature id) = .ok true)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
+    (catalog : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 60)
     (hadd : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val,
       p.id = id → p.damage.val + amount.val ≤ 65535) :
     Game.damage_target g (.Creature id) amount ⦃ r =>
       ∃ s0 s1, r = {g with seats := (g.seats.set 0#usize s0).set 1#usize s1} ∧
         SeatEffect g.seats[0] s0 id amount ∧ SeatEffect g.seats[1] s1 id amount ⦄ := by
   simp only [Game.damage_target, legal, bind_ok, ↓reduceIte]
-  exact both_seats g amount id hb hadd
+  exact both_seats g amount id hb catalog hadd
 
 def Effect (g : Game) (target : Target) (amount : U16) (r : Game) : Prop :=
   match target with
@@ -96,7 +100,7 @@ def Effect (g : Game) (target : Target) (amount : U16) (r : Game) : Prop :=
     simp only [hb']
     by_cases hlegal : InteractionTargets.legal g (.Creature id) = true
     · simp only [hlegal, ↓reduceIte]
-      step with both_seats g amount id hb (fun i p hp _ => hadd i p hp)
+      step with both_seats g amount id hb (fun i p hp => by have := hc i p hp; omega) (fun i p hp _ => hadd i p hp)
         as ⟨r, s0, s1, hr, h0, h1⟩
       simp only [Effect, hlegal, ↓reduceIte]
       exact ⟨s0, s1, hr, h0, h1⟩

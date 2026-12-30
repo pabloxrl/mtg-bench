@@ -1,9 +1,9 @@
 # Formal evidence and its boundary
 
-Current expansion scope: 52 reviewed definitions, twelve fixed forty-card
-constructors and all 144 ordered compositions. [Activated abilities](../docs/proof-activated.md)
-and [composition status](../docs/proof-composition.md) describe the new initialized
-invariants and mixed-stack consumers. The milestone sections below retain their
+Current expansion scope: 60 reviewed definitions, fourteen fixed forty-card
+constructors and all 196 ordered compositions. [Shared triggered effects](../docs/triggered-effects.md)
+and [composition status](../docs/proof-composition.md) describe the initialized
+resource, exact-action, diagnostic and progress proofs. The milestone sections below retain their
 historical scope; exact-candidate verification and review remain mandatory.
 
 `MtgSpec.lean` is a hand-written executable specification. Lean 4.36.0 checks

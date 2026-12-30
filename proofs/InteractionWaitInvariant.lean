@@ -49,6 +49,9 @@ theorem preserves_state {decks g} (h : DeploymentInvariant.Inv decks g)
   · simpa only [abstract_waiting,waiting,DeploymentState.Budget,DeploymentState.used] using h.budget
   · simpa only [abstract_waiting,waiting,TwoDeck.LifeClock,TwoDeck.lifeCeiling,TwoDeck.combatAllowance] using h.clock
   · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
+  · exact h.triggers_empty
+  · exact h.plain
+  · exact h.legacy
 
 /-- The first pass also preserves the pending draw budget. -/
 theorem preserves {decks g} (h : TurnPreserve.Inv decks g)

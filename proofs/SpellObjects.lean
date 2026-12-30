@@ -63,10 +63,36 @@ theorem modify (g after : Game) (id : U8) (change : spells.Modification)
   intro i
   fin_cases i <;> simp [SpellModify.withBoard,SpellDestroy.seatAt,Array.set_val_eq,e0,e1]
 
+theorem counter_board (before after : alloc.vec.Vec Permanent) (amount : U16) (id : U8)
+    (h : CounterScan.BoardResult before after amount id) : after.val.map key = before.val.map key := by
+  unfold key
+  have mapped := congrArg (List.map (fun p : Permanent × Nat => key p.1)) h
+  simpa [List.map_map,Function.comp_def,CounterScan.view,CounterScan.changed,key,apply_ite] using mapped
+
+theorem counters (g after : Game) (id : U8) (amount : U16)
+    (h : CounterInstruction.ModifiedGame g after amount id) : Retained g after := by
+  obtain ⟨board0,board1,h0,h1,rfl⟩ := h
+  have e0 := counter_board _ _ _ _ h0
+  have e1 := counter_board _ _ _ _ h1
+  intro i
+  fin_cases i <;> simp [CounterScan.withBoard,CounterEffect.seatAt,Array.set_val_eq,e0,e1]
+
 theorem instruction (g after : Game) (spell : StackSpell) (instruction : spells.Instruction)
     (first second failed : Bool)
+    (domain : SpellNoAllocation.Instruction instruction)
     (h : SpellInstruction.Effect g spell instruction first second failed after) : Retained g after := by
   cases instruction with
+  | CreateTokens _ _ _ => contradiction
+  | AddCounters slot quantity =>
+    cases quantity with
+    | Fixed amount =>
+      simp only [SpellInstruction.Effect] at h
+      cases target : SpellInstruction.selected spell slot first second with
+      | none => simp only [target] at h; rw [h.2]; intro i; rfl
+      | some chosen =>
+        cases chosen with
+        | Player player => simp only [target] at h; rw [h.2]; intro i; rfl
+        | Creature id => exact counters g after id amount (by simpa only [target] using h.2)
   | Damage source slot quantity =>
     cases quantity with
     | Fixed amount =>
@@ -96,32 +122,32 @@ theorem instruction (g after : Game) (spell : StackSpell) (instruction : spells.
       | Creature id => exact modify g after id change (by simpa only [ht] using h.2)
 
 theorem sequenced (g after : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (h : SpellProgram.Sequenced g after spell program first second failed) :
+    (first second failed : Bool) (domain : SpellNoAllocation.Program program) (h : SpellProgram.Sequenced g after spell program first second failed) :
     Retained g after := by
   obtain ⟨middle,failedHead,head,tail⟩ := h
-  have one := instruction g middle spell program.first first second failedHead head
+  have one := instruction g middle spell program.first first second failedHead domain.1 head
   cases ht : program.second with
   | none => simp only [ht] at tail; rw [tail.1]; exact one
   | some instr =>
     simp only [ht] at tail
     obtain ⟨failedNext,next,he⟩ := tail
-    have two := instruction middle after spell instr first second failedNext next
+    have two := instruction middle after spell instr first second failedNext (domain.2 instr ht) next
     exact fun i => (two i).trans (one i)
 
 theorem executed (g after : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool) (h : SpellProgram.Executed g after spell program first second failed) :
+    (first second failed : Bool) (domain : SpellNoAllocation.Program program) (h : SpellProgram.Executed g after spell program first second failed) :
     Retained g after := by
   unfold SpellProgram.Executed at h
   split_ifs at h
-  · exact sequenced g after spell program first second failed h
+  · exact sequenced g after spell program first second failed domain h
   · rw [h.1]; intro i; rfl
 
 theorem post (g pruned : Game) (spell : StackSpell) (h : SpellPost.Post g spell pruned) :
     Retained g pruned := by
   obtain ⟨grave,s0,s1,hgrave,h0,h1,hframe,hcombat⟩ := h
-  have sub0 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have sub0 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[0].board.val).map key
-  have sub1 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have sub1 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[1].board.val).map key
   rw [← h0.2.2.2.2] at sub0
   rw [← h1.2.2.2.2] at sub1
@@ -143,9 +169,10 @@ theorem finish (g : Game) (controller : Player) (failed : Bool) :
 theorem resolution (g after pruned r : Game) (spell : StackSpell) (program : spells.Program)
     (first second failed : Bool)
     (he : SpellProgram.Executed g after spell program first second failed)
+    (domain : SpellNoAllocation.Program program)
     (hp : SpellPost.Post after spell pruned) (hr : r = SpellProgram.finish pruned spell.controller failed) :
     (keys r).Sublist (keys g) := by
-  have one := executed g after spell program first second failed he
+  have one := executed g after spell program first second failed domain he
   have two := post after pruned spell hp
   rw [hr]
   have three := finish pruned spell.controller failed

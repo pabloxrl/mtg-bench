@@ -24,6 +24,7 @@ theorem tapping_cards (board : alloc.vec.Vec Permanent) (n : Usize) (p : Permane
     · rfl
 
 @[step] theorem preserves (decks : Player → cards.Deck) (g : Game)
+    (empty : g.triggers.pending.val = [])
     (h : Conserved decks g) (id : U8) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hholder : g.priority.holder = g.actor)
     (hmenu : Game.legal_actions g = .ok actions)

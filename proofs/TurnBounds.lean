@@ -43,7 +43,7 @@ theorem mandatory_discard {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup)
         i.val < (DeploymentAPI.seat g).hand.length) ∧
       (∀ i : Usize, i.val < (DeploymentAPI.seat g).hand.length → .Discard i ∈ r.val) ⦄ := by
   have hh := (card_bounds h).2 g.actor |>.1
-  apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh)
+  apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh h.triggers_empty)
   intro r hr
   rw [DeploymentAPI.seat_at] at hr
   have hn : (DeploymentAPI.seat g).hand.length ≤ 40 := by simpa [TurnCleanup.seatAt,InteractionCleanup.seatAt] using hh

@@ -80,8 +80,33 @@ theorem preserves (decks : Player → cards.Deck) (g : Game)
   have core := domain.live.combat.turn.state.core
   refine ⟨⟨⟨⟨⟨?_,geometry⟩,domain.live.combat.turn.clock⟩,combat⟩,domain.live.life⟩,domain.tight⟩
   exact ⟨⟨core.structural.inventory,⟨core.structural.identities.below,core.structural.identities.unique⟩,
-    core.structural.allocation,core.structural.payload,⟨core.structural.protocol.active,core.structural.protocol.owner⟩⟩,
-    core.bounds,core.potential,⟨core.resource.nonnegative,core.resource.power,core.resource.toughness⟩⟩
+    core.structural.allocation,core.structural.payload,⟨core.structural.protocol.active,core.structural.protocol.owner⟩,core.structural.triggers_empty,core.structural.legacy⟩,
+    core.bounds,core.potential,⟨core.resource.nonnegative,core.resource.power,core.resource.toughness⟩,core.plain⟩
+
+theorem allocations_after (decks : Player → cards.Deck) (g : Game)
+    (domain : ActivatedTightPriority.Domain decks g) (live : g.outcome = none)
+    (allocations : ActivatedResolverDomain.Allocations g) (i : Usize) (c : Combat)
+    (selected : g.combat.val[i.val]? = some c) (xs : alloc.vec.Vec U16) (face : U16)
+    (length : xs.length = c.assigned.length)
+    (sum : face.val + CombatAllocation.total xs.val ≤ CombatPending.attackPower g c.attacker) :
+    ActivatedResolverDomain.Allocations (allocated g i c xs face) := by
+  have pending := ActivatedPendingDomain.pending decks g domain live allocations
+  obtain ⟨p,hp,id,card,_⟩ := pending.attackers c (List.mem_of_getElem? selected)
+  have lookup := CombatPending.power_lookup_domain pending p hp
+  have basic := ActivatedCombatArithmetic.accumulation decks g domain.live
+  have bound := basic.powerBudget g.active p hp
+  have facts := AdvancedPending.power_facts p.card card
+  have power : CombatPending.attackPower g c.attacker ≤ 23 := by
+    rw [← id,lookup]
+    simp [TwoDeck.combatPower,TwoDeck.permanent,basic.physical g.active p hp,basic.counters g.active p hp]
+    rw [facts] at bound
+    omega
+  have source : face.val + CombatAllocation.total xs.val ≤ AdvancedBudget.potential g g.active c.attacker := by
+    rw [← id,ActivatedPendingDomain.potential g domain.live.combat.turn.state.core.structural.identities
+      g.active p hp (basic.physical g.active p hp) (basic.counters g.active p hp)]
+    simpa only [← id,lookup] using sum
+  have allocatedBounds := ActivatedAllocations.assigned g allocations i c xs face (sum.trans power) source
+  exact allocatedBounds
 
 theorem resolver (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedTightPriority.Domain decks g) (live : g.outcome = none)
@@ -90,20 +115,9 @@ theorem resolver (decks : Player → cards.Deck) (g : Game)
     (length : xs.length = c.assigned.length)
     (sum : face.val + CombatAllocation.total xs.val ≤ CombatPending.attackPower g c.attacker) :
     AdvancedResolve.Domain (allocated g i c xs face) := by
-  have pending := ActivatedPendingDomain.pending decks g domain live allocations
-  obtain ⟨p,hp,id,card,_⟩ := pending.attackers c (List.mem_of_getElem? selected)
-  have lookup := CombatPending.power_lookup_domain pending p hp
-  have bound := (ActivatedCombatArithmetic.accumulation decks g domain.live).powerBudget g.active p hp
-  have facts := AdvancedPending.power_facts p.card card
-  have power : CombatPending.attackPower g c.attacker ≤ 23 := by
-    rw [← id,lookup]
-    simp only [TwoDeck.combatPower,TwoDeck.permanent]
-    rw [facts] at bound
-    omega
-  have source : face.val + CombatAllocation.total xs.val ≤ AdvancedBudget.potential g g.active c.attacker := sum
-  have allocatedBounds := ActivatedAllocations.assigned g allocations i c xs face (sum.trans power) source
   exact ActivatedResolverDomain.resolve decks (allocated g i c xs face)
-    (preserves decks g domain i c selected xs face length) live allocatedBounds
+    (preserves decks g domain i c selected xs face length) live
+    (allocations_after decks g domain live allocations i c selected xs face length sum)
 
 #print axioms resolver
 #print axioms preserves

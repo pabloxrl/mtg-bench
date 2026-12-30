@@ -41,7 +41,8 @@ theorem top_resolution {decks g} (h : InterfaceSafety.Domain decks g)
 /-- Both casting forms enter the real stack. Every subsequent response is an
 actual typed action, preserving initialized conditions and observation privacy.
 Whenever two passes reach a top object, the actual resolver theorem applies. -/
-theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks))) :
     Game.new seed decks ⦃ initial =>
       ∀ past g pools, ManaExpanded.Trace initial (fun _ => ⟨0,0,0⟩) past g pools →
         ∀ actor action, InteractionCastSelection.IsSpell action → ManaExpanded.Legal g pools actor action →
@@ -58,7 +59,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
                   Game.apply last last.actor .Pass ⦃ result => result.1 = .Ok () ∧
                     ∃ resolved, Resolve (InteractionStack.popped last rest) spell resolved ∧
                       result.2 = {resolved with actor := resolved.active} ⦄) ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initial_refines seed decks)
+  apply WP.spec_mono (Composition.initial_refines seed decks legacy)
   rintro initial ⟨init,initialDomain⟩ past g pools trace actor action spell legal
   obtain ⟨domain,quiet,budget,replay⟩ := ManaExpanded.history initialDomain
     (InteractionResourceQuiet.initial_ready init) (ManaExpanded.initial_budget init) trace

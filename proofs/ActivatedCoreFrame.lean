@@ -7,8 +7,10 @@ theorem preserves (decks : Player → cards.Deck) (g r : Game)
     (h : ActivatedInvariant.Domain decks g)
     (seats : r.seats = g.seats) (stack : r.stack = g.stack)
     (nextId : r.next_id = g.next_id) (mana : r.mana = g.mana)
+    (triggers : r.triggers = g.triggers)
     (protocol : InteractionInvariant.Protocol r) : ActivatedInvariant.Domain decks r := by
-  refine ⟨⟨?_,?_,?_,?_,protocol⟩,?_,?_,?_⟩
+  refine ⟨⟨?_,?_,?_,?_,protocol,by rw [triggers]; exact h.structural.triggers_empty,h.structural.legacy⟩,?_,?_,?_,
+    DeploymentPlain.boards_eq h.plain (fun i => by rw [seats])⟩
   · simpa only [ActivatedInventory.Conserved,ActivatedInventory.inventory,seats,stack] using h.structural.inventory
   · have ids : InteractionIdentity.ids r = InteractionIdentity.ids g := by simp only [InteractionIdentity.ids,seats]
     exact ⟨by simpa only [ids,nextId] using h.structural.identities.below,

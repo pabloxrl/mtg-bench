@@ -14,7 +14,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
     Game.apply g g.actor (.Activate id payment targets) ⦃ r =>
       r.1 = .Ok () ∧ ActivatedComposition.Domain decks r.2 ⦄ := by
   have holder := domain.protocol.owner priority
-  have checked := SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities live priority
+  have checked := SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities domain.legacy domain.triggers_empty live priority
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _ checked
   have hm : Action.Activate id payment targets ∈ actions.val := by simpa only [order] using member
   have boardMember : Action.Activate id payment targets ∈ (seat g).board.val.flatMap
@@ -26,7 +26,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
   obtain ⟨p,present,ability,definition,chosen⟩ := ActivatedMenuSafety.board_source g (pool g)
     (InteractionTargetPool.targets g) _ _ boardMember
   have registered : p.card.val < 52 := by
-    apply ActivatedInventory.supported decks g domain.inventory g.actor
+    apply ActivatedInventory.supported_legacy decks g domain.inventory domain.legacy g.actor
     simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat]
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,present,rfl⟩)))
   have count := ActivatedInventory.seat_total decks g domain.inventory g.actor
@@ -63,11 +63,11 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
     (member : Action.Pass ∈ SpellLegalMenu.menu g) (first : g.priority.passed = false) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedComposition.Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities domain.legacy domain.triggers_empty live priority)
   rw [InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.protocol.owner priority) first,WP.spec_ok]
   exact ⟨rfl,domain.inventory,⟨domain.identities.below,domain.identities.unique⟩,
-    domain.allocation,domain.payload,InteractionInvariant.waiting g domain.protocol⟩
+    domain.allocation,domain.payload,InteractionInvariant.waiting g domain.protocol,domain.triggers_empty,domain.legacy⟩
 
 /-- Illegal choices reject atomically under the same generated menu boundary. -/
 @[step] theorem rejected (decks : Player → cards.Deck) (g : Game) (action : Action)
@@ -76,7 +76,7 @@ open OpeningTransition OpeningActions InteractionActivation InteractionManaMenu
     (illegal : action ∉ SpellLegalMenu.menu g) :
     Game.apply g g.actor action ⦃ r => r.1 = .Err (.IllegalAction action g.phase) ∧ r.2 = g ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities domain.legacy domain.triggers_empty live priority)
   rw [InteractionCasting.rejected_unchanged g action actions live actual (by simpa only [order] using illegal),WP.spec_ok]
   exact ⟨rfl,rfl⟩
 

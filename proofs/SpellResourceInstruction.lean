@@ -96,6 +96,7 @@ theorem instruction (g after : Game) (spell : StackSpell) (instr : spells.Instru
     (h : SpellInstruction.Effect g spell instr first second failed after)
     (fresh : InteractionIdentity.Fresh g) (positive : Nonnegative g) : Growth g after (charge instr) := by
   cases instr with
+  | AddCounters _ _ | CreateTokens _ _ _ => contradiction
   | Damage source slot quantity => cases quantity; contradiction
   | Draw binding quantity =>
     cases binding

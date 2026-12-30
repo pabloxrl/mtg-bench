@@ -8,12 +8,7 @@ open ManaObservation
     target filter. Creature tap flags and temporary characteristics are kept. -/
 @[simp] theorem allowed_project (filter : spells.TargetFilter) (p : Permanent) :
     SpellTargets.allowed filter (permanent p) = SpellTargets.allowed filter p := by
-  by_cases land : ManaGame.land p = true
-  · have cards : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by
-      simpa [ManaGame.land,or_assoc] using land
-    rcases cards with card | card | card | card <;>
-      simp [permanent,land,SpellTargets.allowed,SpellTargets.land,Mana.facts,Mana.catalog,cards.CATALOG,card]
-  · simp [permanent,land]
+  exact ManaView.allowed_project filter p
 
 theorem target_legal_equal {g h} (e : State g h) (filter : spells.TargetFilter) (target : Target) :
     SpellTargets.legal g filter target = SpellTargets.legal h filter target := by

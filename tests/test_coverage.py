@@ -34,6 +34,17 @@ class CoverageGate(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0, result.stdout)
 
+    def test_required_supporting_lemma_cannot_disappear(self):
+        required = {line for line in (self.root / 'proofs/required-supporting-lemmas.txt').read_text().splitlines()
+                    if line and not line.startswith('#')}
+        lemma = next(row for row in self.registry['supporting_lemmas'] if row['theorem'] in required)
+        self.registry['supporting_lemmas'].remove(lemma)
+        self.check_rejected()
+
+    def test_supporting_lemma_cannot_verify_a_runtime_rule(self):
+        self.registry['rules'][0]['theorems'] = [self.registry['supporting_lemmas'][0]['theorem']]
+        self.check_rejected()
+
     def test_missing_rule(self):
         self.registry['rules'].pop()
         self.check_rejected()

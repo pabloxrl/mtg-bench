@@ -42,40 +42,42 @@ theorem resolution_budget (decks : Player → cards.Deck) (g r : Game)
     lethal creatures only redistributes used cards, so allocation capacity is
     preserved even for all-illegal or partially legal targets. -/
 @[step] theorem preserves (decks : Player → cards.Deck) (g : Game)
-    (h : Conserved decks g) (budget : Budget g)
+    (h : Conserved decks g) (budget : Budget g) (physical : SpellPhysical.Physical g)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell]) (first second : U16)
     (hab : (Mana.facts spell.card).ability = .Damage first second)
     (hd : InteractionEffects.Ready g (first.val + second.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
-  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g h rest spell ordinary hs first second hab hd hcs hblocks)
+  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g h physical rest spell ordinary hs first second hab hd hcs hblocks)
   intro r hr
   exact resolution_budget decks g r h hr.1 budget rest spell hs hr.2
 
 @[step] theorem resolver (decks : Player → cards.Deck) (g : Game)
-    (h : Conserved decks g) (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
+    (h : Conserved decks g) (budget : Budget g) (physical : SpellPhysical.Physical g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hd : ∀ a b, (Mana.facts spell.card).ability = .Damage a b → InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
+    (room : g.triggers.pending.length < Usize.max)
+    (nonalloc : ∀ program, (Mana.facts spell.card).ability = .Spell program → SpellNoAllocation.Program program)
     (programs : ∀ program, (Mana.facts spell.card).ability = .Spell program →
       SpellPost.Composition (InteractionStack.popped g rest) spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   classical
   by_cases damage : ∃ a b, (Mana.facts spell.card).ability = .Damage a b
   · obtain ⟨a, b, hab⟩ := damage
-    exact preserves decks g h budget rest spell ordinary hs a b hab (hd a b hab) hcs hblocks
+    exact preserves decks g h budget physical rest spell ordinary hs a b hab (hd a b hab) hcs hblocks
   · by_cases typed : ∃ program, (Mana.facts spell.card).ability = .Spell program
     · obtain ⟨program,hab⟩ := typed
-      exact SpellAllocation.preserves decks g h budget rest spell ordinary hs program hab (programs program hab)
-    · apply InteractionObjectBudget.creature decks g h budget rest spell ordinary hs
+      exact SpellAllocation.preserves decks g h budget rest spell ordinary hs program hab (nonalloc program hab) physical (programs program hab)
+    · apply InteractionObjectBudget.creature decks g h budget rest spell ordinary hs _ _ room
       · intro a b hab
         exact damage ⟨a,b,hab⟩
       · intro program hab
         exact typed ⟨program,hab⟩
 
 @[step] theorem resolving_pass (decks : Player → cards.Deck) (g : Game)
-    (h : Conserved decks g) (budget : Budget g) (actions : alloc.vec.Vec Action)
+    (h : Conserved decks g) (budget : Budget g) (physical : SpellPhysical.Physical g) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
     (hp : g.priority.passed = true) (hs : 0 < g.stack.length)
@@ -83,6 +85,8 @@ theorem resolution_budget (decks : Player → cards.Deck) (g r : Game)
     (hd : ∀ spell ∈ g.stack.val, ∀ a b, (Mana.facts spell.card).ability = .Damage a b →
       InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40)
+    (room : g.triggers.pending.length < Usize.max)
+    (nonalloc : ∀ spell ∈ g.stack.val, ∀ program, (Mana.facts spell.card).ability = .Spell program → SpellNoAllocation.Program program)
     (programs : ∀ rest spell, rest.val ++ [spell] = g.stack.val → ∀ program,
       (Mana.facts spell.card).ability = .Spell program →
         SpellPost.Composition (InteractionStack.popped g rest) spell program) :
@@ -91,12 +95,8 @@ theorem resolution_budget (decks : Player → cards.Deck) (g r : Game)
       Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
     intro rest spell he
     have mem : spell ∈ g.stack.val := by rw [← he]; simp
-    exact resolver decks g h budget rest spell (ordinary spell mem) he.symm (hd spell mem) hcs hblocks (programs rest spell he)
-  apply WP.spec_mono (InteractionPass.resolves g actions Budget ho hmenu hm hh hp hs resolve)
-  intro r hr
-  obtain ⟨hok, resolved, hresolved, he⟩ := hr
-  refine ⟨hok, ?_⟩
-  rw [he]
-  exact hresolved
+    exact resolver decks g h budget physical rest spell (ordinary spell mem) he.symm (hd spell mem) hcs hblocks room (nonalloc spell mem) (programs rest spell he)
+  exact InteractionPass.resolves_actor_stable g actions Budget ho hmenu hm hh hp hs resolve
+    (fun _ _ h => h)
 
 end InteractionDamageBudget

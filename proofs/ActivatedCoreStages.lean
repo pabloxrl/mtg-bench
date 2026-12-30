@@ -11,14 +11,14 @@ open ActivatedGlobal
     Game.apply g g.actor (if m then .Mulligan else .Keep) ⦃ r =>
       r.1 = .Ok () ∧ ActivatedInvariant.Domain (playerDecks decks) r.2 ⦄ := by
   apply WP.spec_mono (OpeningInvariant.declaration_preserves (h.opening (Or.inl phase)) phase m legal)
-  exact fun r result => ⟨result.1,(ActivatedGlobal.opening decks r.2 result.2.1).state.live.combat.turn.state.core⟩
+  exact fun r result => ⟨result.1,(ActivatedGlobal.opening decks r.2 result.2.1 h.state.live.combat.turn.state.core.structural.legacy).state.live.combat.turn.state.core⟩
 
 @[step] theorem bottom (decks : Fin 2 → cards.Deck) (g : Game)
     (h : Live decks g) (phase : g.phase = .Bottom) (index : Usize)
     (legal : index.val < (OpeningRound.get g.seats (OpeningTransition.actorFin g.actor)).hand.length) :
     Game.apply g g.actor (.Bottom index) ⦃ r => r.1 = .Ok () ∧ ActivatedInvariant.Domain (playerDecks decks) r.2 ⦄ := by
   apply WP.spec_mono (OpeningInvariant.bottom_preserves (h.opening (Or.inr phase)) phase index legal)
-  exact fun r result => ⟨result.1,(ActivatedGlobal.opening decks r.2 result.2.1).state.live.combat.turn.state.core⟩
+  exact fun r result => ⟨result.1,(ActivatedGlobal.opening decks r.2 result.2.1 h.state.live.combat.turn.state.core.structural.legacy).state.live.combat.turn.state.core⟩
 
 @[step] theorem concede (decks : Fin 2 → cards.Deck) (g : Game) (h : Live decks g)
     (live : g.outcome = none) (actions : alloc.vec.Vec Action) (actual : Game.legal_actions g = .ok actions)
@@ -31,6 +31,7 @@ open ActivatedGlobal
   change r.2 = _ at effect
   rw [effect]
   apply ActivatedCoreFrame.preserves (playerDecks decks) g _ h.state.live.combat.turn.state.core
+  · rfl
   · rfl
   · rfl
   · rfl

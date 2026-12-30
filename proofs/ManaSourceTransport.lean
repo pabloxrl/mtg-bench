@@ -29,7 +29,7 @@ theorem monochrome {decks g} (domain : DeploymentInvariant.Inv decks g)
   intro p hp identity available q hq identity' available'
   have land (r : Permanent) (hr : Mana.available r = true) :
       r.card.val = 0 ∨ r.card.val = 7 ∨ r.card.val = 19 ∨ r.card.val = 37 := by
-    simpa [Mana.available,or_assoc] using (Bool.and_eq_true_iff.mp hr).1
+    exact (by simpa [Mana.available,or_assoc] using (Bool.and_eq_true_iff.mp hr).1 : r.token = none ∧ (r.card.val = 0 ∨ r.card.val = 7 ∨ r.card.val = 19 ∨ r.card.val = 37)).2
   have memp : p ∈ ManaGame.boardAt g g.actor := by simpa [ManaGame.boardAt,TurnCleanup.seatAt,
     InteractionCleanup.seatAt,InteractionInventory.actor_seat] using hp
   have memq : q ∈ ManaGame.boardAt g g.actor := by simpa [ManaGame.boardAt,TurnCleanup.seatAt,
@@ -117,7 +117,7 @@ theorem activation {decks g h ga hb left right}
     nextId := e.nextId,land := e.land,combat := e.combat,kept := e.kept,
     declarations := e.declarations,mulligans := e.mulligans,bottom := e.bottom,outcome := e.outcome,
     first_step := e.first_step,early := e.early,priority_point := e.priority_point,
-    priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := e.stack,
+    priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := e.stack,triggers := e.triggers,
     life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player

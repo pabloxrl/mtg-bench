@@ -7,33 +7,19 @@ namespace SpellPostBridge
 
 /-- The selected catalog's typed land classification agrees exactly with the
     established effective-toughness state-based predicate. -/
-theorem dead (dt : Array Bool 80#usize) (p : Permanent) (card : p.card.val < 52) :
+theorem dead (dt : Array Bool 240#usize) (p : Permanent) (card : p.card.val < 52) :
     SpellStateBased.dead dt p = AdvancedDeaths.dead dt p := by
-  have same := Result.ok_injective ((SpellTargets.land_refines p.card card).symm.trans
-    (Mana.catalog_land_refines p.card card))
-  have flag : SpellTargets.land (Mana.facts p.card).card_type =
-      (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) := by
-    rw [same]
-    apply Bool.eq_iff_iff.mpr
-    simp [or_assoc]
-  simp only [SpellStateBased.dead,AdvancedDeaths.dead,flag]
+  rfl
 
-theorem survivors (dt : Array Bool 80#usize) (ps : List Permanent)
+theorem survivors (dt : Array Bool 240#usize) (ps : List Permanent)
     (cards : ∀ p ∈ ps, p.card.val < 52) :
     SpellStateBased.survivors dt ps = AdvancedDeaths.survivors dt ps := by
-  unfold SpellStateBased.survivors AdvancedDeaths.survivors
-  apply List.filter_congr
-  intro p hp
-  rw [dead dt p (cards p hp)]
+  rfl
 
-theorem deaths (dt : Array Bool 80#usize) (ps : List Permanent)
+theorem deaths (dt : Array Bool 240#usize) (ps : List Permanent)
     (cards : ∀ p ∈ ps, p.card.val < 52) :
     SpellStateBased.deaths dt ps = AdvancedDeaths.deaths dt ps := by
-  unfold SpellStateBased.deaths AdvancedDeaths.deaths
-  congr 1
-  apply List.filter_congr
-  intro p hp
-  rw [dead dt p (cards p hp)]
+  rfl
 
 theorem removed {s t : Seat} (effect : SpellPost.Removed s t)
     (cards : ∀ p ∈ s.board.val, p.card.val < 52) : InteractionResolutionState.Removed s t := by

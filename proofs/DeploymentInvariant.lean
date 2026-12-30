@@ -1,3 +1,5 @@
+import DeploymentPlain
+import LegacyRegistry
 import DeploymentAPI
 import DeploymentState
 import ManaChoices
@@ -19,6 +21,16 @@ structure Inv (decks : TwoDeck.Player → cards.Deck) (g : Game) : Prop where
   budget : DeploymentState.Budget (TwoDeck.abstract g)
   clock : TwoDeck.LifeClock (TwoDeck.abstract g)
   resources : SpellResource.Budget g
+  triggers_empty : g.triggers.pending.val = []
+  plain : DeploymentPlain.Plain g
+  legacy : ∀ player, LegacyRegistry.Deck (decks player)
+
+theorem plain_at {decks g} (h : Inv decks g) (player : Player)
+    (p : Permanent) (hp : p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val) :
+    p.token = none ∧ p.plus_one_counters.val = 0 := by
+  cases player
+  · exact ⟨h.plain.1 0 p hp,Nat.eq_zero_of_le_zero (h.plain.2 0 p hp)⟩
+  · exact ⟨h.plain.1 1 p hp,Nat.eq_zero_of_le_zero (h.plain.2 1 p hp)⟩
 
 /-- Constructor inventory and preserved resource credit bound every live object. -/
 theorem temporary_bound {decks g} (h : Inv decks g) : SpellTemporaryBounds.Bounded 18 g :=
@@ -88,9 +100,10 @@ theorem opening_budget {decks g} (h : OpeningInvariant.Inv decks g) :
   simp [TwoDeck.abstract, TwoDeck.seat, TwoDeck.atPlayer, OpeningRound.get,
     h.nextId, hb0, hg0, hb1, hg1]
 
-theorem from_opening {decks g} (h : OpeningInvariant.Inv decks g) :
+theorem from_opening {decks g} (h : OpeningInvariant.Inv decks g)
+    (legacy : ∀ i, LegacyRegistry.Deck (decks i)) :
     Inv (fun p => deckWhite (decks (finPlayer p))) g := by
-  refine ⟨OpeningInvariant.valid h, opening_budget h, ?_, SpellResource.opening decks g h⟩
+  refine ⟨OpeningInvariant.valid h, opening_budget h, ?_, SpellResource.opening decks g h,h.triggers_empty,DeploymentPlain.opening h,fun p => legacy (finPlayer p)⟩
   apply (AdvancedClock.abstract_clock g).mpr
   refine ⟨InteractionCombatClock.from_legacy g (AdvancedClock.initial g ?_), h.first_snapshot⟩
   intro p
@@ -98,11 +111,17 @@ theorem from_opening {decks g} (h : OpeningInvariant.Inv decks g) :
   · simpa [AdvancedResolve.seatAt, TwoDeck.atPlayer, TwoDeck.player, OpeningRound.get] using (h.seats 0).life
   · simpa [AdvancedResolve.seatAt, TwoDeck.atPlayer, TwoDeck.player, OpeningRound.get] using (h.seats 1).life
 
-theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : ∀ i, LegacyRegistry.Deck (get decks i)) :
     Game.new seed decks ⦃ g => Inv (fun p => deckWhite (get decks (finPlayer p))) g ⦄ := by
   apply WP.spec_mono (OpeningInvariant.initialized seed decks)
   intro g h
-  exact from_opening h
+  exact from_opening h legacy
+
+theorem hand_registered {decks g} (h : Inv decks g) (player : TwoDeck.Player)
+    (card : Nat) (member : card ∈ ((TwoDeck.abstract g).seats player).hand) : card < 52 := by
+  exact LegacyRegistry.abstract_card_bound (decks player) (h.legacy player) card
+    ((h.valid.1 player).1.mem_iff.mp (by simp [TwoDeck.allCards,member]))
 
 theorem domain {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
@@ -121,10 +140,10 @@ theorem domain {decks g} (h : Inv decks g)
   have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 (TwoDeck.permanent p) (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
-  refine ⟨hp,point,ho,holder,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨hp,point,ho,holder,?_,?_,?_,?_,?_,?_,?_,?_,h.triggers_empty⟩
   · simpa [TwoDeck.abstract, TwoDeck.seat] using sv.2.2.1
   · intro c hc
-    apply DeploymentState.hand_supported sv
+    apply hand_registered h (TwoDeck.player g.actor)
     exact List.mem_map.mpr ⟨c,by simpa using hc,rfl⟩
   · simpa using boards (TwoDeck.player g.actor)
   · simpa using cards (TwoDeck.player g.actor)
@@ -186,6 +205,11 @@ theorem preserves {decks g} (h : Inv decks g) (d : Domain g)
       (entry g (seat g).hand.val[i.val]!) h.resources
       (by simp only [seat_at]) (by simpa only [seat_at] using hb) rfl
     exact SpellResourceAllocation.seats_eq _ _ added rfl
+  · obtain ⟨_,_,hand,board,next,hh,hb,hn,frame⟩ := he
+    rw [frame]
+    exact h.triggers_empty
+  · exact DeploymentPlain.land h.plain he
+  · exact h.legacy
 
 theorem play_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
@@ -260,6 +284,10 @@ theorem cast_preserves {decks g} (h : Inv decks g) (d : Domain g)
     · cases hp : g.actor <;>
         simpa [SpellResource.toughness,SpellResource.objects,SpellResource.graveCredit,
           actorIndex,seat,OpeningRound.get,actorFin,hp,Array.set_val_eq] using toughness
+  · obtain ⟨hand,stack,next,paid,hh,hs,rfl⟩ := he
+    exact h.triggers_empty
+  · exact DeploymentPlain.cast h.plain he
+  · exact h.legacy
 
 /-- The actual committed cast preserves the game invariant in a live priority
     window, including combat. Target and payment commitments come from CastEffect. -/
@@ -272,7 +300,7 @@ theorem priority_cast_preserves {decks g} (h : Inv decks g)
     (he : CastEffect g i payment targets r) : Inv decks r := by
   obtain ⟨next,frame⟩ := abstract_cast g i payment targets r he
   have card : (seat g).hand.val[i.val]!.val < 52 := by
-    apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+    apply hand_registered h (TwoDeck.player g.actor)
     exact List.mem_map.mpr ⟨_, by simpa [hi] using List.getElem_mem hi, rfl⟩
   have nonland := eligible_nonland _ _ card eligible
   constructor
@@ -298,6 +326,10 @@ theorem priority_cast_preserves {decks g} (h : Inv decks g)
     · cases hp : g.actor <;>
         simpa [SpellResource.toughness,SpellResource.objects,SpellResource.graveCredit,
           actorIndex,seat,OpeningRound.get,actorFin,hp,Array.set_val_eq] using toughness
+  · obtain ⟨hand,stack,next,paid,hh,hs,rfl⟩ := he
+    exact h.triggers_empty
+  · exact DeploymentPlain.cast h.plain he
+  · exact h.legacy
 
 theorem cast_valid {decks g} (h : Inv decks g)
     (hp : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
@@ -327,19 +359,20 @@ theorem targeted_valid {decks g} (h : Inv decks g)
 
 /-- The legacy scalar-mana abstraction is confined to the original monochrome
     decks. Mixed-color fixtures use explicit pool/payment semantics. -/
-def Monochrome (deck : cards.Deck) : Prop := deck ≠ .SpellFixture ∧ deck ≠ .ActivatedFixture
+def Monochrome (deck : cards.Deck) : Prop :=
+  deck ≠ .SpellFixture ∧ deck ≠ .ActivatedFixture ∧ LegacyRegistry.Deck deck
 
 set_option maxHeartbeats 3000000 in
 theorem deck_color (white : mtg_engine.cards.Deck) (mono : Monochrome white)
     (c : cards.Card) (hc : c.val ∈ TwoDeck.deck white) :
     (Mana.facts c).color = TwoDeck.deckColor white := by
-  have hbound := DeploymentState.deck_supported white c.val hc
+  have hbound := LegacyRegistry.abstract_card_bound white mono.2.2 c.val hc
   have hfinite : ∀ deck : cards.Deck, Monochrome deck → ∀ i : Fin 52,
       i.val ∈ TwoDeck.deck deck → ∀ f : cards.Facts,
       cards.Card.facts (Usize.ofNat i.val (by scalar_tac)) = .ok f →
         f.color = TwoDeck.deckColor deck := by
     intro deck mono i member f facts
-    cases deck <;> simp only [Monochrome,ne_eq,not_true_eq_false,false_and,and_false] at mono <;> try contradiction
+    cases deck <;> simp only [Monochrome,LegacyRegistry.Deck,ne_eq,not_true_eq_false,false_and,and_false] at mono <;> try contradiction
     all_goals fin_cases i <;>
       simp [TwoDeck.deck,TwoDeck.deckColor,cards.Card.facts,cards.CATALOG,Array.index_usize] at member facts ⊢
     all_goals subst f; decide +kernel
@@ -369,7 +402,7 @@ theorem choices_valid {decks g} (h : Inv decks g)
     Game.legacy_payment g c ⦃ r => ManaChoices.ChoiceEquivalence g c
       (TwoDeck.deckColor (decks (TwoDeck.player g.active))) r ⦄ := by
   have sv := h.valid.1 (TwoDeck.player g.actor)
-  have card : c.val < 52 := DeploymentState.hand_supported sv
+  have card : c.val < 52 := hand_registered h (TwoDeck.player g.actor) c.val
     (List.mem_map.mpr ⟨c, by simpa using hc, rfl⟩)
   apply ManaChoices.payment_choice_refines g c card
   · simpa [TwoDeck.abstract, TwoDeck.seat] using (h.valid.1 (TwoDeck.player g.active)).2.2.2.2.2.1

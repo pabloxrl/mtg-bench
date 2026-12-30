@@ -1,10 +1,12 @@
 # Shared definitions and the approved registry
 
 The engine reads card facts from an immutable generated data table. Card is a
-private-index definition handle; Permanent adds an object ID, damage, tapped and
-summoning state. Ownership and zones remain represented by the enclosing player
-seat. Copies in hidden piles remain indistinguishable, as in the original game;
-this stage does not introduce zone-change triggers or last-known information.
+private-index definition handle; Permanent adds an object ID, damage, counters,
+typed token identity, tapped and summoning state. Ownership and zones remain
+represented by the enclosing player seat. Copies in hidden piles remain
+indistinguishable. The GH-37 development extension captures source identity and
+controller for self-entry and self-death triggers, including source disappearance;
+its release and composition boundary is described below.
 
 `data/registry-source.json` retains the source gameplay projections and provenance.
 `data/registry-reviewed.json` assigns executable operations to exact Oracle IDs and
@@ -184,3 +186,44 @@ unknown, sacrifice, life, discard and variable costs fail closed. Runtime
 transitions dispatch by typed operations, never these card names. See
 [activated refinement](proof-activated.md) for source independence, cost/effect
 separation, initialized resource conditions and release evidence boundaries.
+
+## Triggered and shared-effect compiler boundary (GH-37)
+
+The reviewed overlay contains 60 definitions and fourteen recipes. The compiler
+validates mandatory self-entry/self-death draw-one, targeted +1/+1-counter and
+selected token-creation templates, emitting shared typed instructions. It also
+accepts the corresponding selected counter/token spells and Dawn Elemental's
+self-prevention. Exact Oracle self-reference may use the definition's name or
+`this creature`, including both `enters` and `enters the battlefield`. Optional
+effects, triggers watching other objects, arbitrary token abilities and competing
+replacement choices remain rejected. Changed event/effect overlays fail source
+validation before artifacts are written.
+
+`triggered_internal` contains twenty Forests and four each of Grizzly Bears,
+Elvish Visionary, Feral Prowler, Ironshell Beetle and Battlegrowth.
+`effects_internal` contains twelve Plains, twelve Mountains and four each of
+Dawn Elemental, Doomed Traveler, Raise the Alarm and Dragon Fodder. Both are
+complete forty-card fixtures, available to tests and native reference protocol 4;
+they remain absent from CLI selection and earlier reference protocols. All
+source records retain printing identities, observation dates and response hashes.
+The original public deck menu remains unchanged.
+
+Persistent counters are separate from temporary changes and survive cleanup.
+Typed Soldier, Spirit and Goblin objects have fresh identities and independent
+characteristics. Leaving the battlefield does not deposit their origin card in
+a graveyard or execute its trigger. Prevention applies before damage marking,
+lifelink and deathtouch bookkeeping. Captured self-triggers retain source identity,
+controller and programs when the source disappears; APNAP placement and legal
+target selection occur before ordinary priority resumes.
+
+Initialized shared proofs preserve physical inventory, allocation/counter/event
+credits, identities, arithmetic and protocol conditions through actual API
+histories. Exact action/menu/observation, terminal diagnostic and completion
+roots cover all 196 ordered recipe compositions. The old finite-card argument
+is not used to bound tokens. Focused and complete-game tests cover both fixtures
+against every recipe in both seats and mirrors, replay, rejection atomicity and
+private information. Both real native engines execute selected cross-family
+scenarios; documented terminal-state differences remain explicit. See the
+[shared-effect contract](triggered-effects.md) for precise bounds and limitations.
+Full local verification and independent review remain exact-candidate release
+gates; these results do not authorize arbitrary imported decks or new templates.

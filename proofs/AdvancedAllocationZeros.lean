@@ -140,6 +140,7 @@ theorem declaration_combat {g r m} (effect : OpeningTransition.DeclarationEffect
 theorem ordinary {g a r} (zero : ZeroFace g) (kind : Ordinary a)
     (effect : Composition.Effect g a r) : ZeroFace r := by
   cases a with
+  | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim effect
   | Assign _ _ | AssignPlayer _ | Concede => contradiction
   | Keep | Mulligan => intro c member; rw [declaration_combat effect.1] at member; exact zero c member
   | Bottom i =>

@@ -81,14 +81,15 @@ theorem initial_budget {seed decks g} (initial : Composition.Initial seed decks 
 
 /-- Initialized instrumentation preserves the whole actual game and authorized
 observations. Its legality condition is exactly the independent actual menu. -/
-theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks))) :
     Game.new seed decks ⦃ initial =>
       ∀ moves last pools, Trace initial (fun _ => ⟨0,0,0⟩) moves last pools →
         Budget last pools ∧ InterfaceReplay.replay initial (erase moves) = .ok last ∧
         Composition.History initial (erase moves) last ∧
         (∀ p a, Legal last pools p a → Game.apply last p a ⦃ r => r.1 = .Ok () ⦄) ∧
         (∀ viewer, Game.observe last viewer ⦃ o => Composition.ObservationSpec last viewer o ⦄) ⦄ := by
-  apply WP.spec_mono (Composition.initial_refines seed decks)
+  apply WP.spec_mono (Composition.initial_refines seed decks legacy)
   rintro initial ⟨hi,hg⟩ moves last pools trace
   obtain ⟨domain,quiet,budget,replay⟩ := history hg (InteractionResourceQuiet.initial_ready hi) (initial_budget hi) trace
   have specified := Composition.history_refines hg (erase moves)
@@ -127,21 +128,23 @@ theorem expand_execution {decks g xs last} (hg : InterfaceSafety.Domain decks g)
     refine ⟨.act g.actor a::moves,?_,.cons (.act (checked.1.1.mp rfl) actual (resources.1 rfl)) trace⟩
     simp only [erase,labels]
 
-theorem initialized_complete (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initialized_complete (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks))) :
     Game.new seed decks ⦃ initial => ∀ xs last, DecisionTrace.Execution initial xs last →
       ∃ moves, erase moves = xs ∧ Trace initial (fun _ => ⟨0,0,0⟩) moves last (Projection last) ⦄ := by
-  apply WP.spec_mono (Composition.initial_refines seed decks)
+  apply WP.spec_mono (Composition.initial_refines seed decks legacy)
   rintro initial ⟨hi,hg⟩ xs last run
   obtain ⟨moves,labels,trace⟩ := expand_execution hg (InteractionResourceQuiet.initial_ready hi) run
   have zero : Projection initial = fun _ => ⟨0,0,0⟩ := funext (fun p => (initial_budget hi p).symm)
   rw [zero] at trace
   exact ⟨moves,labels,trace⟩
 
-theorem initialized_available (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initialized_available (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks))) :
     Game.new seed decks ⦃ initial =>
       ∀ moves last pools, Trace initial (fun _ => ⟨0,0,0⟩) moves last pools →
         ∀ p a, Legal last pools p a → ∃ after next, Step last pools (.act p a) after next ⦄ := by
-  apply WP.spec_mono (Composition.initial_refines seed decks)
+  apply WP.spec_mono (Composition.initial_refines seed decks legacy)
   rintro initial ⟨hi,hg⟩ moves last pools trace p a legal
   obtain ⟨domain,quiet,budget,replay⟩ := history hg (InteractionResourceQuiet.initial_ready hi) (initial_budget hi) trace
   exact step_total domain quiet budget legal

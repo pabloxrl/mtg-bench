@@ -44,10 +44,11 @@ open ActivatedGlobal
     exact ih middle domain physical
 
 @[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (playerDecks (OpeningRound.get decks)))
     (calls : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial calls)
       ⦃ g => Inv (OpeningRound.get decks) g ∧ ActivatedHealthy.Valid g ⦄ := by
-  step with WP.spec_and (ActivatedGlobal.initialized seed decks) (initialized_health seed decks)
+  step with WP.spec_and (ActivatedGlobal.initialized seed decks legacy) (initialized_health seed decks)
     as ⟨g,domain,physical⟩
   exact history (OpeningRound.get decks) g domain physical calls
 

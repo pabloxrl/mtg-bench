@@ -38,7 +38,7 @@ theorem window (decks : Player → cards.Deck) (g resolved pruned : Game) (point
       rw [frame]
     rw [state]
     refine ⟨⟨before.structural.inventory,?_,before.structural.allocation,
-      before.structural.payload,⟨rfl,fun _ => rfl⟩⟩,before.bounds,before.potential,?_⟩
+      before.structural.payload,⟨rfl,fun _ => rfl⟩,before.structural.triggers_empty,before.structural.legacy⟩,before.bounds,before.potential,?_,before.plain⟩
     · exact ⟨before.structural.identities.below,before.structural.identities.unique⟩
     · exact ⟨before.resource.nonnegative,before.resource.power,before.resource.toughness⟩
   have clock : ActivatedDrawClock.Bounded r := by

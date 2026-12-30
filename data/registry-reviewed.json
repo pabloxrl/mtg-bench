@@ -314,6 +314,54 @@
       "oracle_id": "bbf9fd47-10e1-4749-b06f-4fe72200afc7",
       "card_revision": "64cebd792d883b73258447a49e8f9da2c19f4fd09f739369b2713ab11a5fd25e",
       "operation": "activate:none|{3}{U}|priority|draw:1"
+    },
+    {
+      "engine_id": 52,
+      "oracle_id": "c6a3a882-a127-4590-93d7-679ef4313efe",
+      "card_revision": "26b7fe5de8f032e1c9655e662554ffaf7b20e9949445594d01c7d090e87449a2",
+      "operation": "trigger:enter:draw:1"
+    },
+    {
+      "engine_id": 53,
+      "oracle_id": "5bebba2d-867f-4ed1-a308-904fac32c8b6",
+      "card_revision": "62b03af8b079c2b1dd5d96a18893a6ee2cb7db715763f5a29cead84d19d007e5",
+      "operation": "trigger:dies:draw:1"
+    },
+    {
+      "engine_id": 54,
+      "oracle_id": "693ca077-2b91-4de1-8136-8fe45f8ea5a7",
+      "card_revision": "bf04b66ff98f1df1e40db7899968d475608f58121c4c00f4ddbfcbfe6d9fd691",
+      "operation": "trigger:enter:counters:1"
+    },
+    {
+      "engine_id": 55,
+      "oracle_id": "650bf82e-7f83-470c-bf4a-34281bfe9341",
+      "card_revision": "590c81343a413a3ba66832147acf93583b124794cb7d0bffe4cf5e5e7d47c668",
+      "operation": "counters:1"
+    },
+    {
+      "engine_id": 56,
+      "oracle_id": "307421ed-aa59-4518-a0eb-689c60d7b709",
+      "card_revision": "3b63404380acd7a500a623e67fe91f562dd6b0005c01ad705f810d4dc29ef447",
+      "operation": "flying,prevent_all_damage_to_self"
+    },
+    {
+      "engine_id": 57,
+      "oracle_id": "a30907c0-fbde-4fd3-a8c7-f304305fcea7",
+      "card_revision": "171a637faae85b596a4705dcdf23aef79a6cbf24b9789dfcca8fb4c8242c251e",
+      "operation": "trigger:dies:tokens:spirit:1"
+    },
+    {
+      "engine_id": 58,
+      "oracle_id": "5b2364d7-a811-4595-a1b4-224c70555ffa",
+      "card_revision": "d57f15eac94bc737e15b6503d971f52160a0b33ba2469c38283cd3f008018863",
+      "operation": "tokens:soldier:2"
+    },
+    {
+      "engine_id": 59,
+      "oracle_id": "d0d2c45b-b6e3-4999-bdab-976e8f0d6617",
+      "card_revision": "72a36bd7a1d657459be3d1721f77e0a92dbea7d2b6a812f7c84fa988cc6f91ff",
+      "operation": "tokens:goblin:2"
     }
   ],
   "decks": {
@@ -687,6 +735,58 @@
       {
         "oracle_id": "bbf9fd47-10e1-4749-b06f-4fe72200afc7",
         "count": 2
+      }
+    ],
+    "triggered_internal": [
+      {
+        "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+        "count": 20
+      },
+      {
+        "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+        "count": 4
+      },
+      {
+        "oracle_id": "c6a3a882-a127-4590-93d7-679ef4313efe",
+        "count": 4
+      },
+      {
+        "oracle_id": "5bebba2d-867f-4ed1-a308-904fac32c8b6",
+        "count": 4
+      },
+      {
+        "oracle_id": "693ca077-2b91-4de1-8136-8fe45f8ea5a7",
+        "count": 4
+      },
+      {
+        "oracle_id": "650bf82e-7f83-470c-bf4a-34281bfe9341",
+        "count": 4
+      }
+    ],
+    "effects_internal": [
+      {
+        "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+        "count": 12
+      },
+      {
+        "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+        "count": 12
+      },
+      {
+        "oracle_id": "307421ed-aa59-4518-a0eb-689c60d7b709",
+        "count": 4
+      },
+      {
+        "oracle_id": "a30907c0-fbde-4fd3-a8c7-f304305fcea7",
+        "count": 4
+      },
+      {
+        "oracle_id": "5b2364d7-a811-4595-a1b4-224c70555ffa",
+        "count": 4
+      },
+      {
+        "oracle_id": "d0d2c45b-b6e3-4999-bdab-976e8f0d6617",
+        "count": 4
       }
     ]
   }

@@ -76,8 +76,18 @@ pub enum Instruction {
         player: PlayerBinding,
         amount: Quantity,
     },
+    CreateTokens {
+        player: PlayerBinding,
+        definition: crate::tokens::Definition,
+        amount: Quantity,
+    },
     Destroy {
         target: TargetSlot,
+    },
+    /// Persistent +1/+1 counters; admitted compositions must bound the total.
+    AddCounters {
+        target: TargetSlot,
+        amount: Quantity,
     },
     Modify {
         target: TargetSlot,
@@ -125,9 +135,15 @@ impl Program {
     }
     const fn valid_instruction(self, instruction: Instruction) -> bool {
         match instruction {
+            Instruction::CreateTokens { amount, .. } => amount.value() > 0 && amount.value() <= 2,
             Instruction::Draw { amount, .. } => amount.value() > 0 && amount.value() <= 4,
             Instruction::Damage { target, amount, .. } => {
                 self.filter(target).is_some() && amount.value() > 0 && amount.value() <= 4
+            }
+            Instruction::AddCounters { target, amount } => {
+                matches!(self.filter(target), Some(TargetFilter::Creature(_)))
+                    && amount.value() > 0
+                    && amount.value() <= 4
             }
             Instruction::Destroy { target } => {
                 matches!(self.filter(target), Some(TargetFilter::Creature(_)))
@@ -154,9 +170,10 @@ impl Instruction {
     const fn uses(self, slot: TargetSlot) -> bool {
         let target = match self {
             Self::Damage { target, .. }
+            | Self::AddCounters { target, .. }
             | Self::Destroy { target }
             | Self::Modify { target, .. } => target,
-            Self::Draw { .. } => return false,
+            Self::Draw { .. } | Self::CreateTokens { .. } => return false,
         };
         matches!(
             (target, slot),
@@ -351,6 +368,18 @@ const fn keyword_bits(k: Keywords) -> u16 {
 const fn instruction_same(a: Instruction, b: Instruction) -> bool {
     match (a, b) {
         (
+            Instruction::CreateTokens {
+                definition: a,
+                amount: x,
+                ..
+            },
+            Instruction::CreateTokens {
+                definition: b,
+                amount: y,
+                ..
+            },
+        ) => a as u8 == b as u8 && x.value() == y.value(),
+        (
             Instruction::Damage {
                 target: a,
                 amount: x,
@@ -365,6 +394,16 @@ const fn instruction_same(a: Instruction, b: Instruction) -> bool {
         (Instruction::Draw { amount: x, .. }, Instruction::Draw { amount: y, .. }) => {
             x.value() == y.value()
         }
+        (
+            Instruction::AddCounters {
+                target: a,
+                amount: x,
+            },
+            Instruction::AddCounters {
+                target: b,
+                amount: y,
+            },
+        ) => a as u8 == b as u8 && x.value() == y.value(),
         (Instruction::Destroy { target: a }, Instruction::Destroy { target: b }) => {
             a as u8 == b as u8
         }
@@ -398,8 +437,7 @@ impl crate::Game {
                 };
                 match permanent {
                     Some(p) => {
-                        !p.card.is_land()
-                            && filter.accepts_creature(p.card.facts().color, p.tapped, p.keywords())
+                        !p.is_land() && filter.accepts_creature(p.color(), p.tapped, p.keywords())
                     }
                     None => false,
                 }
@@ -440,8 +478,7 @@ impl crate::Game {
                 .graveyard
                 .push(spell.card);
         }
-        self.seats[0].remove_lethal(&[false; 80]);
-        self.seats[1].remove_lethal(&[false; 80]);
+        self.remove_lethal_with_triggers(&[false; crate::OBJECT_CAPACITY]);
         self.surviving_combat();
         let one = self.seats[0].life == 0 || (failed_draw && spell.controller == Player::One);
         let two = self.seats[1].life == 0 || (failed_draw && spell.controller == Player::Two);
@@ -469,6 +506,30 @@ impl crate::Game {
         first: bool,
         second: bool,
     ) -> bool {
+        if let Instruction::CreateTokens {
+            player,
+            definition,
+            amount,
+        } = instruction
+        {
+            let controller = player.resolve(spell.controller);
+            let mut n = 0;
+            while n < amount.value() {
+                self.seats[controller.index()].board.push(crate::Permanent {
+                    id: self.next_id,
+                    card: spell.card,
+                    token: Some(definition),
+                    tapped: false,
+                    sick: true,
+                    damage: 0,
+                    plus_one_counters: 0,
+                    temporary: Temporary::NONE,
+                });
+                self.next_id += 1;
+                n += 1;
+            }
+            return false;
+        }
         if let Instruction::Draw { player, amount } = instruction {
             let seat = &mut self.seats[player.resolve(spell.controller).index()];
             let mut failed = false;
@@ -484,9 +545,10 @@ impl crate::Game {
         }
         let slot = match instruction {
             Instruction::Damage { target, .. }
+            | Instruction::AddCounters { target, .. }
             | Instruction::Destroy { target }
             | Instruction::Modify { target, .. } => target,
-            Instruction::Draw { .. } => return false,
+            Instruction::Draw { .. } | Instruction::CreateTokens { .. } => return false,
         };
         let valid = match slot {
             TargetSlot::First => first,
@@ -505,6 +567,21 @@ impl crate::Game {
                     self.destroy_target(id);
                 }
             }
+            Instruction::AddCounters { amount, .. } => {
+                if let Target::Creature(id) = target {
+                    let mut seat = 0;
+                    while seat < 2 {
+                        let mut n = 0;
+                        while n < self.seats[seat].board.len() {
+                            if self.seats[seat].board[n].id == id {
+                                self.seats[seat].board[n].plus_one_counters += amount.value();
+                            }
+                            n += 1;
+                        }
+                        seat += 1;
+                    }
+                }
+            }
             Instruction::Modify { change, .. } => {
                 if let Target::Creature(id) = target {
                     let mut seat = 0;
@@ -521,19 +598,28 @@ impl crate::Game {
                     }
                 }
             }
-            Instruction::Draw { .. } => {}
+            Instruction::Draw { .. } | Instruction::CreateTokens { .. } => {}
         }
         false
     }
     fn destroy_target(&mut self, id: u8) {
         let mut seat = 0;
         while seat < 2 {
+            let controller = if seat == 0 { Player::One } else { Player::Two };
             let mut survivors = Vec::new();
             let mut n = 0;
             while n < self.seats[seat].board.len() {
                 let permanent = self.seats[seat].board[n].clone();
                 if permanent.id == id {
-                    self.seats[seat].graveyard.push(permanent.card);
+                    if permanent.token.is_none() {
+                        self.capture_trigger(
+                            controller,
+                            permanent.id,
+                            permanent.card,
+                            crate::triggers::EventKind::Dies,
+                        );
+                        self.seats[seat].graveyard.push(permanent.card);
+                    }
                 } else {
                     survivors.push(permanent);
                 }
@@ -546,12 +632,35 @@ impl crate::Game {
 }
 
 impl Program {
+    pub const fn tokens(definition: crate::tokens::Definition, amount: u16) -> Self {
+        Self {
+            targets: TargetChoices::None,
+            condition: Condition::Always,
+            first: Instruction::CreateTokens {
+                player: PlayerBinding::Controller,
+                definition,
+                amount: Quantity::Fixed(amount),
+            },
+            second: None,
+        }
+    }
     pub const fn draw(amount: u16) -> Self {
         Self {
             targets: TargetChoices::None,
             condition: Condition::Always,
             first: Instruction::Draw {
                 player: PlayerBinding::Controller,
+                amount: Quantity::Fixed(amount),
+            },
+            second: None,
+        }
+    }
+    pub const fn counters(amount: u16) -> Self {
+        Self {
+            targets: TargetChoices::One(TargetFilter::Creature(CreatureFilter::Any)),
+            condition: Condition::Always,
+            first: Instruction::AddCounters {
+                target: TargetSlot::First,
                 amount: Quantity::Fixed(amount),
             },
             second: None,

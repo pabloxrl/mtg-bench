@@ -13,10 +13,11 @@ open InteractionControl
       r.2.phase ≠ .Mulligan ∧ r.2.phase ≠ .Bottom ⦄ := by
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   obtain ⟨actions,menu,members⟩ := InterfaceClone.returns (InterfaceMenu.total h.toInv)
-  apply InteractionPass.advances g actions (fun r => Compatible r ∧ r.phase ≠ .Mulligan ∧ r.phase ≠ .Bottom)
+  apply InteractionPass.advances_actor_stable g actions (fun r => Compatible r ∧ r.phase ≠ .Mulligan ∧ r.phase ≠ .Bottom)
     live menu (InteractionWaitInvariant.pass_member g live priority actions.val members)
     (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun _ _ valid => ⟨⟨valid.1.window,valid.1.closed⟩,valid.2⟩)
   intro pool zero
   have base := InteractionBlockBoundary.preserves h phase point live empty pool
   have checked : Game.advance_priority_window (InteractionCombatAdvance.opened (InteractionBlockBoundary.canonical g pool) .AfterBlockers)
@@ -42,10 +43,11 @@ open InteractionControl
       r.2.phase ≠ .Mulligan ∧ r.2.phase ≠ .Bottom ⦄ := by
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   obtain ⟨actions,menu,members⟩ := InterfaceClone.returns (InterfaceMenu.total h.toInv)
-  apply InteractionPass.advances g actions (fun r => Compatible r ∧ r.phase ≠ .Mulligan ∧ r.phase ≠ .Bottom)
+  apply InteractionPass.advances_actor_stable g actions (fun r => Compatible r ∧ r.phase ≠ .Mulligan ∧ r.phase ≠ .Bottom)
     live menu (InteractionWaitInvariant.pass_member g live priority actions.val members)
     (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun _ _ valid => ⟨⟨valid.1.window,valid.1.closed⟩,valid.2⟩)
   intro pool zero
   have base := InteractionResumeInvariant.reset_preserves h phase point live pool
   have checked : Game.advance_damage (InteractionResumeCombat.closed (InteractionResumeInvariant.reset g pool))

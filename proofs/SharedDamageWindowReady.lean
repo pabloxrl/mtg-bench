@@ -1,0 +1,79 @@
+import SharedAdvanceReady
+import SharedDamageWindows
+
+open Aeneas Aeneas.Std mtg_engine
+namespace SharedDamageWindowReady
+open ActivatedWindowFrames SharedDamageWindows
+
+@[step] theorem blockers (decks : Player → cards.Deck) (g : Game)
+    (before : SharedTurnCore.Core decks g) (combat : SharedCombatMembership.Valid g)
+    (flow : ActivatedFlow.Valid g) (allocations : ActivatedAllocations.Zero g)
+    (live : g.outcome = none) (phase : g.phase = .Block) (point : g.priority_point = some .AfterBlockers)
+    (actions : alloc.vec.Vec Action) (menu : Game.legal_actions g = .ok actions)
+    (member : Action.Pass ∈ actions.val) (passed : g.priority.passed = true) (empty : g.stack.val = []) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ SharedDecisionReady.Ready r.2 ⦄ := by
+  have pending := TriggerMenu.ordinary_empty g actions .Pass live menu member (by simp [TriggerMenu.PlacementChoice])
+  have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
+  have holder := before.protocol.ordinary (SharedProtocol.empty g.triggers pending) priority
+  apply SharedPassAdvance.advances g actions SharedDecisionReady.Ready live menu member holder passed
+    (by simp [alloc.vec.Vec.length,empty])
+  intro pool zero
+  let cleared := ActivatedWindowFrames.cleared g pool
+  let entered := SharedDamageEntry.entering cleared
+  have core := clearedCore decks g before empty pending pool zero
+  have membership := SharedCombatExtension.frame g cleared combat rfl rfl rfl
+  have reset : cleared.priority = ⟨cleared.active,cleared.active,false⟩ := by
+    change {active := g.priority.active,holder := g.priority.active,passed := false : interaction.PriorityWindow} = _
+    rw [before.protocol.active]
+    rfl
+  change Game.advance_priority_window cleared ⦃ r => SharedDecisionReady.Ready (SharedActionNormalize.state r) ⦄
+  simp only [Game.advance_priority_window,cleared,ActivatedWindowFrames.cleared,point]
+  change (do let started ← Game.begin_damage entered; Game.advance_damage started) ⦃ r => _ ⦄
+  step with SharedDamageEntry.begins decks cleared core membership live phase point empty pending reset rfl
+    (cleared_pools g pool zero) as ⟨started,startedCore,startedCombat,snapshot,state⟩
+  have startedFlow := snapshotFlow entered started (enteringFlow g flow empty before.protocol pool zero) rfl state
+  have noAllocations : ActivatedAllocations.Zero started := by rw [state]; exact allocations
+  have alive : started.outcome = none := by rw [state]; exact live
+  have batch : started.triggers.pending.val = [] := by rw [state]; exact pending
+  apply SharedAdvanceReady.advance decks started startedCore startedCombat
+    (SharedAllocations.zero started startedCombat noAllocations) alive startedFlow.positive
+    (by rw [state]; rfl) (by rw [state]; rfl)
+
+@[step] theorem afterFirst (decks : Player → cards.Deck) (g : Game)
+    (before : SharedTurnCore.Core decks g) (combat : SharedCombatMembership.Valid g)
+    (flow : ActivatedFlow.Valid g) (allocations : ActivatedAllocations.Zero g)
+    (live : g.outcome = none) (phase : g.phase = .Damage) (point : g.priority_point = some .AfterFirstDamage)
+    (actions : alloc.vec.Vec Action) (menu : Game.legal_actions g = .ok actions)
+    (member : Action.Pass ∈ actions.val) (passed : g.priority.passed = true) (empty : g.stack.val = []) :
+    Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ SharedDecisionReady.Ready r.2 ⦄ := by
+  have pending := TriggerMenu.ordinary_empty g actions .Pass live menu member (by simp [TriggerMenu.PlacementChoice])
+  have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
+  have holder := before.protocol.ordinary (SharedProtocol.empty g.triggers pending) priority
+  apply SharedPassAdvance.advances g actions SharedDecisionReady.Ready live menu member holder passed
+    (by simp [alloc.vec.Vec.length,empty])
+  intro pool zero
+  let cleared := ActivatedWindowFrames.cleared g pool
+  let resumed : Game := {cleared with priority_point := none}
+  have clearedCore := clearedCore decks g before empty pending pool zero
+  have reset : resumed.priority = ⟨resumed.active,resumed.active,false⟩ := by
+    change {active := g.priority.active,holder := g.priority.active,passed := false : interaction.PriorityWindow} = _
+    rw [before.protocol.active]
+    rfl
+  have core : SharedTurnCore.Core decks resumed := by
+    refine ⟨SharedPriorityWindows.reset decks cleared resumed clearedCore.toPriority empty rfl rfl rfl rfl
+      (SharedPriorityWindows.no_pending resumed pending reset rfl)
+      (SharedFirstWindow.clock cleared point clearedCore.clock) (cleared_pools g pool zero),before.typed,?_⟩
+    apply ActivatedDrawClock.window g resumed before.drawClock live rfl (le_refl _)
+    simp [point]
+  have membership := SharedCombatExtension.frame g resumed combat rfl rfl rfl
+  have resumedFlow : ActivatedFlow.Valid resumed := by
+    simpa [SharedDamageEntry.entering,cleared,resumed,ActivatedWindowFrames.cleared,phase] using
+      enteringFlow g flow empty before.protocol pool zero
+  change Game.advance_priority_window cleared ⦃ r => SharedDecisionReady.Ready (SharedActionNormalize.state r) ⦄
+  simp only [Game.advance_priority_window,cleared,ActivatedWindowFrames.cleared,point]
+  exact SharedAdvanceReady.advance decks resumed core membership
+    (SharedAllocations.zero resumed membership allocations) live resumedFlow.positive rfl phase
+
+#print axioms blockers
+#print axioms afterFirst
+end SharedDamageWindowReady

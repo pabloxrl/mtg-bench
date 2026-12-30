@@ -17,15 +17,17 @@ structure Live (decks : Fin 2 → cards.Deck) (g : Game) : Prop where
 /-- Terminal outcomes require no preconditions for another game decision. -/
 def Inv (decks : Fin 2 → cards.Deck) (g : Game) : Prop := g.outcome = none → Live decks g
 
-theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.Inv decks g) : Live decks g := by
-  have domain := ActivatedOpeningClosure.domain decks g h
+theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.Inv decks g)
+    (legacy : LegacyRegistry.Decks (playerDecks decks)) : Live decks g := by
+  have domain := ActivatedOpeningClosure.domain decks g h legacy
   exact ⟨domain.state,ActivatedFlow.opening decks g h,ActivatedAllocations.bounds g domain.zero,
     fun _ => domain.zero,fun _ => h⟩
 
-@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (playerDecks (OpeningRound.get decks))) :
     Game.new seed decks ⦃ g => Inv (OpeningRound.get decks) g ⦄ := by
   apply WP.spec_mono (OpeningInvariant.initialized seed decks)
-  exact fun g h _ => opening (OpeningRound.get decks) g h
+  exact fun g h _ => opening (OpeningRound.get decks) g h legacy
 
 theorem response (decks : Fin 2 → cards.Deck) (g : Game) (h : Live decks g)
     (required : ActivatedDamageResponse.Required g) :

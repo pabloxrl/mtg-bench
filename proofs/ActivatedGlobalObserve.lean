@@ -47,7 +47,8 @@ theorem noninterference {v g other decks decks'} (same : Same v g other)
     rw [InterfaceObserve.view_equal same]
 
 @[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
-    (xs : List (Player × Action)) (viewer : Player) :
+    (xs : List (Player × Action)) (viewer : Player)
+    (legacy : LegacyRegistry.Decks (playerDecks (OpeningRound.get decks))) :
     (do let initial ← Game.new seed decks
         let g ← InterfaceReplay.replay initial xs
         let observation ← Game.observe g viewer
@@ -57,7 +58,7 @@ theorem noninterference {v g other decks decks'} (same : Same v g other)
       Inv (OpeningRound.get decks) r.1 ∧ ObservationSpec r.1 viewer r.2 ⦄ := by
   step with OpeningInvariant.initialized seed decks as ⟨initial,opened⟩
   step with ActivatedGlobalReplay.history (OpeningRound.get decks) initial
-    (fun _ => ActivatedGlobal.opening _ _ opened) xs as ⟨g,history,preserved⟩
+    (fun _ => ActivatedGlobal.opening _ _ opened legacy) xs as ⟨g,history,preserved⟩
   step with observes (OpeningRound.get decks) g preserved viewer as ⟨observation,specified⟩
   exact ⟨⟨initial,opened,history⟩,preserved,specified⟩
 

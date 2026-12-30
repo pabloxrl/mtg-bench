@@ -5,7 +5,7 @@ namespace InterfaceInformation
 
 /-- Authorized information includes the land allowance and incremental combat
     decisions. It excludes RNG, opponent hand identities, and both library orders.
-    Counts, public declarations, own hand and ordered public zones remain visible. -/
+    Counts, public declarations, captured trigger batches, own hand and ordered public zones remain visible. -/
 structure Same (v : Player) (g h : Game) : Prop where
   actor : g.actor = h.actor
   active : g.active = h.active
@@ -16,6 +16,7 @@ structure Same (v : Player) (g h : Game) : Prop where
   point : g.priority_point = h.priority_point
   mana : g.mana = h.mana
   stack : g.stack = h.stack
+  triggers : g.triggers = h.triggers
   priority : g.priority = h.priority
   combat : g.combat = h.combat
   first_step : g.first_damage_step = h.first_damage_step

@@ -21,10 +21,10 @@ theorem hand_bound (decks : Player → cards.Deck) (g : Game) (h : Conserved dec
   rw [actor_seat] at count
   omega
 
-theorem hand_supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g) :
+theorem hand_supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g) (legacy : LegacyRegistry.Decks decks) :
     ∀ c ∈ (seat g).hand.val, c.val < 52 := by
   intro c hc
-  apply supported decks g h g.actor
+  apply supported_legacy decks g h legacy g.actor
   simp [inventory, seatCards, actor_seat, hc]
 
 theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.Inv decks g) : Supported g := by
@@ -44,13 +44,16 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     definitions. Its registry boundary follows from the actual catalog. -/
 @[step] theorem creature (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
+    (legacy : LegacyRegistry.Decks decks) (physical : SpellPhysical.Physical g)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
     (hp : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Supported r ⦄ := by
   have mem : spell ∈ g.stack.val := by rw [hs]; simp
-  have hc := stack_supported decks g conserved spell mem
+  have hc : spell.card.val < 52 := by
+    apply supported_legacy decks g conserved legacy spell.controller
+    exact List.mem_append_right _ (stack_card_mem g spell mem)
   have card := hc
   have cap := InteractionObjectBudget.fresh_stack decks g conserved budget spell mem
   have count := board_bounds decks g conserved spell.controller
@@ -82,13 +85,14 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
 @[step] theorem land (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
     (fresh : InteractionIdentity.Fresh g)
+    (legacy : LegacyRegistry.Decks decks)
     (live : g.outcome = none) (phase : g.phase = .Main1 ∨ g.phase = .Main2)
     (point : g.priority_point = none) (actions : alloc.vec.Vec Action)
     (menu : Game.legal_actions g = .ok actions) (i : Usize) (hm : Action.PlayLand i ∈ actions.val) :
     Game.apply g g.actor (.PlayLand i) ⦃ r => r.1 = .Ok () ∧ Supported r.2 ⦄ := by
   have bounds := board_bounds decks g conserved
   have hh := hand_bound decks g conserved
-  obtain ⟨timing, unused, c, selected, card⟩ := SpellLandSelection.from_inventory decks g conserved fresh
+  obtain ⟨timing, unused, c, selected, card⟩ := SpellLandSelection.from_inventory decks g conserved fresh legacy
     live phase point actions menu i hm
   have hi := (List.getElem?_eq_some_iff.mp selected).1
   have selectedCard := (List.getElem?_eq_some_iff.mp selected).2
@@ -121,7 +125,8 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     invariants. Positive effect reserves still require the damage-budget proof. -/
 theorem ready (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
-    (fresh : InteractionIdentity.Fresh g) (temporary : SpellTemporaryBounds.Bounded 320 g) :
+    (fresh : InteractionIdentity.Fresh g) (temporary : SpellTemporaryBounds.Bounded 320 g)
+    (counters : SpellCounterBound.Bounded 320 g) :
     InteractionEffects.Ready g 0 := by
   have per_player : ∀ player, InteractionEffects.BoardReady (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board 0 := by
     intro player
@@ -135,9 +140,15 @@ theorem ready (decks : Player → cards.Deck) (g : Game)
         · exact temporary 0 p hp
         · exact temporary 1 p hp
       simp only [SpellTemporaryBounds.Stats] at temp
-      constructor
-      · omega
-      · constructor <;> omega
+      have printed : (PermanentToughness.printed p).val ≤ 7 := by
+        cases token : p.token <;> simp [PermanentToughness.printed,token] <;> exact base
+      have counter : p.plus_one_counters.val ≤ 320 := by
+        cases player
+        · exact counters 0 p hp
+        · exact counters 1 p hp
+      refine ⟨by omega,by omega,by omega,?_⟩
+      simp only [PermanentToughness.effective]
+      omega
     · intro p hp
       scalar_tac
   intro i
@@ -161,13 +172,14 @@ theorem supported_keys (g : Game) : Supported g ↔
 
 @[step] theorem damage (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g)
+    (legacy : LegacyRegistry.Decks decks) (physical : SpellPhysical.Physical g)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell]) (a b : U16)
     (hab : (Mana.facts spell.card).ability = .Damage a b)
     (hd : InteractionEffects.Ready g (a.val + b.val))
     (hcs : g.combat.length ≤ 40) (hblocks : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Supported r ⦄ := by
-  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved rest spell ordinary hs a b hab hd hcs hblocks)
+  apply WP.spec_mono (InteractionDamageInventory.preserves_full decks g conserved physical rest spell ordinary hs a b hab hd hcs hblocks)
   intro r hr
   apply (supported_keys r).mpr
   intro key mem
@@ -175,6 +187,7 @@ theorem supported_keys (g : Game) : Supported g ↔
 
 @[step] theorem resolver (decks : Player → cards.Deck) (g : Game)
     (h : Supported g) (conserved : Conserved decks g) (budget : InteractionObjectBudget.Budget g)
+    (legacy : LegacyRegistry.Decks decks) (physical : SpellPhysical.Physical g)
     (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hs : g.stack.val = rest.val ++ [spell])
     (hd : ∀ a b, (Mana.facts spell.card).ability = .Damage a b → InteractionEffects.Ready g (a.val + b.val))
@@ -185,15 +198,21 @@ theorem supported_keys (g : Game) : Supported g ↔
   classical
   by_cases damaging : ∃ a b, (Mana.facts spell.card).ability = .Damage a b
   · obtain ⟨a, b, hab⟩ := damaging
-    exact damage decks g h conserved rest spell ordinary hs a b hab (hd a b hab) hcs hblocks
+    exact damage decks g h conserved legacy physical rest spell ordinary hs a b hab (hd a b hab) hcs hblocks
   · by_cases typed : ∃ program, (Mana.facts spell.card).ability = .Spell program
     · obtain ⟨program,hab⟩ := typed
-      apply WP.spec_mono (SpellResolutionInventory.preserves decks g conserved rest spell ordinary hs program hab (programs program hab))
+      have registered : spell.card.val < 52 := by
+        apply supported_legacy decks g conserved legacy spell.controller
+        apply List.mem_append_right
+        apply stack_card_mem
+        rw [hs]; simp
+      apply WP.spec_mono (SpellResolutionInventory.preserves decks g conserved rest spell ordinary hs program hab
+        (SpellNoAllocation.ordinary spell.card registered program hab) physical (programs program hab))
       intro r inv player p hp
-      apply InteractionInventory.supported decks r inv player
+      apply InteractionInventory.supported_legacy decks r inv legacy player
       simp only [InteractionInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
       exact Or.inl (Or.inr ⟨p,hp,rfl⟩)
-    · apply creature decks g h conserved budget rest spell ordinary hs
+    · apply creature decks g h conserved budget legacy physical rest spell ordinary hs
       · intro a b hab
         exact damaging ⟨a,b,hab⟩
       · intro program hab

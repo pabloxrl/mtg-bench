@@ -17,7 +17,7 @@ open ActivatedTightPriority
     apply WP.spec_mono (ActivatedTightResolution.popped decks g domain.live rest spell source program stack payload)
     exact fun _ h => h.2
   | none =>
-    have registered := ActivatedOrdinaryBoundary.registered decks g spell core.structural.inventory member payload
+    have registered := ActivatedOrdinaryBoundary.registered decks g spell core.structural.inventory member payload core.structural.legacy
     by_cases damage : ∃ first second, (Mana.facts spell.card).ability = .Damage first second
     · obtain ⟨first,second,definition⟩ := damage
       exact ActivatedTightDamageSpell.resolves decks g domain.live rest spell payload stack first second definition
@@ -27,7 +27,8 @@ open ActivatedTightPriority
         have composition := SpellDomain.composition _ spell p registered definition boundary
         have bounds : ActivatedTightProgram.Bounded (InteractionStack.popped g rest) := by
           intro i p hp
-          exact ⟨domain.tight i p hp,(core.bounds i p hp).2.2⟩
+          exact ⟨domain.tight i p hp,fun land => (core.bounds i p hp).2.2
+            (by simp [SpellTargets.permanentLand,core.plain.1 i p hp,land])⟩
         apply WP.spec_mono (ActivatedTightProgram.resolves _ spell p payload registered definition composition bounds)
         exact fun r h i p hp => (h i p hp).1
       · have capacity := ActivatedOrdinaryBoundary.fresh_slot decks g spell core.structural.inventory core.structural.allocation member payload
@@ -66,14 +67,11 @@ open ActivatedTightPriority
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   have core := domain.live.combat.turn.state.core
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g core.structural.inventory core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
   have tight : Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedTightDamage.Tight r.2 ⦄ := by
-    apply WP.spec_mono (InteractionPass.resolves g actions ActivatedTightDamage.Tight live actual
+    exact InteractionPass.resolves_actor_stable g actions ActivatedTightDamage.Tight live actual
       (by simpa only [order] using member) (core.structural.protocol.owner priority) passed nonempty
-      (fun rest spell stack => resolves decks g domain rest spell stack.symm))
-    rintro r ⟨ok,resolved,valid,state⟩
-    rw [state]
-    exact ⟨ok,valid⟩
+      (fun rest spell stack => resolves decks g domain rest spell stack.symm) (fun _ _ valid => valid)
   apply WP.spec_mono (WP.spec_and
     (ActivatedLiveDomain.passes decks g domain.live live priority member passed nonempty) tight)
   exact fun _ h => ⟨h.1.1,h.1.2,h.2.2⟩

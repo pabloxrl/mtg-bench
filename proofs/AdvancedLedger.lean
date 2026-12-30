@@ -3,6 +3,7 @@ import AdvancedKeywords
 open Aeneas Aeneas.Std mtg_engine
 
 namespace AdvancedLedger
+set_option maxRecDepth 2048
 
 /-- Independent simultaneous damage accounting, before state-based actions. -/
 structure Ledger where
@@ -26,7 +27,7 @@ def player (l : Ledger) (controller : Nat) (life : Bool) (n : Nat) : Ledger :=
            gain := l.gain.set controller (l.gain[controller]! + if life then n else 0) }
 
 @[step] theorem new_refines : DamageLedger.new ⦃ r =>
-    abstract r = ⟨List.replicate 80 0, List.replicate 80 false, List.replicate 2 0, 0⟩ ⦄ := by
+    abstract r = ⟨List.replicate 240 0, List.replicate 240 false, List.replicate 2 0, 0⟩ ⦄ := by
   simp [DamageLedger.new, abstract, Array.repeat]
 
 @[step] theorem player_refines (l : DamageLedger) (controller : Usize)
@@ -47,7 +48,7 @@ def player (l : Ledger) (controller : Nat) (life : Bool) (n : Nat) : Ledger :=
   simp [abstract, player, hgains, List.map_set, hface, hsum, hgainval, hamount, List.getElem?_eq_getElem hlen]
 
 @[step] theorem creature_refines (l : DamageLedger) (controller : Usize) (target : U8)
-    (source : keywords.Keywords) (n : U16) (hc : controller.val < 2) (ht : target.val < 80)
+    (source : keywords.Keywords) (n : U16) (hc : controller.val < 2) (ht : target.val < 240)
     (hd : (l.damage.val[target.val]!).val + n.val ≤ 65535)
     (hg : (l.gain.val[controller.val]!).val + (if source.lifelink then n.val else 0) ≤ 65535) :
     DamageLedger.creature l controller target source n ⦃ r =>

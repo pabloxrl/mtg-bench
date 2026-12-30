@@ -13,7 +13,7 @@ def reset (g : Game) (pool : interaction.ManaPool) : Game :=
 theorem reset_preserves {decks g} (h : TurnPreserve.Inv decks g)
     (phase : g.phase = .Damage) (point : g.priority_point = some .AfterFirstDamage)
     (live : g.outcome = none) (pool : interaction.ManaPool) : TurnPreserve.Inv decks (reset g pool) := by
-  refine ⟨⟨?_,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl⟩,
+  refine ⟨⟨?_,h.budget,h.clock,SpellResourceAllocation.seats_eq _ _ h.resources rfl,h.triggers_empty,h.plain,h.legacy⟩,
     h.draws,SpellBoardTypes.seats_eq _ _ h.permanents rfl⟩
   change TwoDeck.Valid decks (InteractionResetState.reset (TwoDeck.abstract g))
   exact InteractionResetState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,phase])
@@ -31,7 +31,7 @@ theorem reset_preserves {decks g} (h : TurnPreserve.Inv decks g)
   apply InteractionPass.advances g actions (TurnPreserve.Inv decks) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
     (InteractionWaitInvariant.holder h.toInv (by simp [phase]) priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.triggers_empty)
   intro pool zero
   have base := reset_preserves h phase point live pool
   have checked := InteractionResumeCombat.advance base.toInv phase point rfl rfl rfl normal empty live

@@ -1,3 +1,5 @@
+import LegacyCharacteristics
+import TriggerPlacement
 import AdvancedResolve
 import AdvancedTrample
 
@@ -5,7 +7,7 @@ open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedMenus
 open AdvancedSurvivors AdvancedPending AdvancedResolve
 
-def choices (g : Game) (c : Combat) : List Action :=
+noncomputable def choices (g : Game) (c : Combat) : List Action :=
   (if AdvancedTrample.permitted g c then [.AssignPlayer c.attacker] else []) ++
     c.blockers.val.map (fun b => .Assign c.attacker b) ++ [.Concede]
 
@@ -54,10 +56,10 @@ def Menu (g : Game) (actions : List Action) : Prop :=
     (hcs : g.combat.length ≤ 40)
     (he : ∀ c ∈ g.combat.val, c.blockers.length ≤ 40 ∧ c.assigned.length = c.blockers.length ∧
       c.assigned_player.val + CombatAllocation.total c.assigned.val ≤ 23)
-    (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) :
+    (hp : g.phase = .Damage) (ho : g.outcome = none) (point : g.priority_point = none) (emptyTriggers : g.triggers.pending.val = []) :
     Game.legal_actions g ⦃ r => Menu g r.val ⦄ := by
   unfold Game.legal_actions
-  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte]
+  simp only [ho, point, core.option.Option.is_some, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, TriggerPlacement.empty_actor_eq _ emptyTriggers, bind_ok]
   unfold Game.decision_actions
   rw [index_exact]
   simp only [bind_ok]
@@ -69,7 +71,7 @@ def Menu (g : Game) (actions : List Action) : Prop :=
       intro p hp
       have hb := AdvancedAccumulate.power_bound p.card (h.cards _ p hp)
       have ht := h.powerBudget _ p hp
-      exact ⟨by omega, ht.1, by omega⟩)
+      exact LegacyCharacteristics.power p (h.physical _ p hp) (h.counters _ p hp) (by omega) ⟨ht.1, by omega⟩)
     (fun c hc => ⟨by have hh := he c hc; omega, (he c hc).2.2⟩) as ⟨pending,hn⟩
   cases pending with
   | none =>
@@ -87,7 +89,12 @@ def Menu (g : Game) (actions : List Action) : Prop :=
       exact hfound.trans (Option.some.inj hc)
     rw [hfoundeq]
     step with AdvancedTrample.can_assign_player g c (he c hcm).1 (he c hcm).2.1
-      h.boards h.unique h.cards htough as ⟨permitted,hpermitted⟩
+      h.boards h.unique h.cards
+      (by
+        intro player p hp
+        have bounds := htough player p hp
+        exact LegacyCharacteristics.toughness p (h.physical player p hp)
+          (h.counters player p hp) bounds.1 bounds.2) as ⟨permitted,hpermitted⟩
     rw [hpermitted]
     by_cases ht : AdvancedTrample.permitted g c = true
     · simp only [ht, ↓reduceIte]

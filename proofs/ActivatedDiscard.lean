@@ -53,7 +53,8 @@ theorem moved (decks : Player → cards.Deck) (g : Game)
       simp [r,discarded,InteractionActivation.seat,actorIndex,actor,Array.set_val_eq,SpellResource.graveCredit,SpellResource.credits,hg] <;> omega
   change ActivatedTurnDomain.Domain decks r
   refine ⟨⟨⟨⟨inventory,?_,?_,domain.state.core.structural.payload,
-    ⟨domain.state.core.structural.protocol.active,fun hp => domain.state.core.structural.protocol.owner hp⟩⟩,?_,?_,?_⟩,⟨domain.state.geometry.combat,domain.state.geometry.blockers⟩⟩,?_⟩
+    ⟨domain.state.core.structural.protocol.active,fun hp => domain.state.core.structural.protocol.owner hp⟩,domain.state.core.structural.triggers_empty,domain.state.core.structural.legacy⟩,?_,?_,?_,
+    DeploymentPlain.boards_eq domain.state.core.plain boards⟩,⟨domain.state.geometry.combat,domain.state.geometry.blockers⟩⟩,?_⟩
   · exact ⟨by simpa only [ids,show r.next_id = g.next_id from rfl] using domain.state.core.structural.identities.below,
       by simpa only [ids] using domain.state.core.structural.identities.unique⟩
   · have old := domain.state.core.structural.allocation
@@ -102,7 +103,7 @@ theorem moved (decks : Player → cards.Deck) (g : Game)
     cases actor : g.actor <;>
       simpa [DeploymentAPI.seat,InteractionActivation.seat,OpeningRound.get,actorFin,actorIndex,actor] using hi
   apply WP.spec_mono (TurnAPI.discard g phase point live boards hands libraries grave
-    (ActivatedDrawClock.turn_bound g domain.clock live) i selected)
+    (ActivatedDrawClock.turn_bound g domain.clock live) domain.state.core.structural.triggers_empty i selected)
   rintro r ⟨ok,hand,graveyard,hh,hg,effect⟩
   have seats : DeploymentAPI.seat g = InteractionActivation.seat g := by
     cases actor : g.actor <;> simp [DeploymentAPI.seat,InteractionActivation.seat,OpeningRound.get,actorFin,actorIndex,actor]

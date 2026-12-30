@@ -9,9 +9,10 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
   turn : ActivatedTurnDomain.Domain decks g
   combat : ActivatedCombatMembership.Valid g
 
-@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (fun p => OpeningRound.get decks (OpeningTransition.actorFin p))) :
     Game.new seed decks ⦃ g => Domain (fun p => OpeningRound.get decks (OpeningTransition.actorFin p)) g ⦄ := by
-  apply WP.spec_mono (WP.spec_and (ActivatedTurnDomain.initialized seed decks) (ActivatedCombatMembership.initialized seed decks))
+  apply WP.spec_mono (WP.spec_and (ActivatedTurnDomain.initialized seed decks legacy) (ActivatedCombatMembership.initialized seed decks))
   exact fun _ h => ⟨h.1,h.2⟩
 
 @[step] theorem announces (decks : Player → cards.Deck) (g : Game)
@@ -30,14 +31,12 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     (passed : g.priority.passed = true) (nonempty : 0 < g.stack.length) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.turn.state.core.structural.inventory domain.turn.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.turn.state.core.structural.inventory domain.turn.state.core.structural.identities domain.turn.state.core.structural.legacy domain.turn.state.core.structural.triggers_empty live priority)
   have membership : Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedCombatMembership.Valid r.2 ⦄ := by
-    apply WP.spec_mono (InteractionPass.resolves g actions ActivatedCombatMembership.Valid live actual
+    exact InteractionPass.resolves_actor_stable g actions ActivatedCombatMembership.Valid live actual
       (by simpa only [order] using member) (domain.turn.state.core.structural.protocol.owner priority) passed nonempty
-      (fun rest spell stack => ActivatedResolutionMembership.resolves decks g domain.turn.state.core domain.turn.state.geometry domain.combat rest spell stack.symm))
-    rintro r ⟨ok,resolved,valid,state⟩
-    rw [state]
-    exact ⟨ok,ActivatedCombatPost.same resolved _ valid rfl rfl rfl⟩
+      (fun rest spell stack => ActivatedResolutionMembership.resolves decks g domain.turn.state.core domain.turn.state.geometry domain.combat rest spell stack.symm)
+      (fun resolved _ valid => ActivatedCombatPost.same resolved _ valid rfl rfl rfl)
   apply WP.spec_mono (WP.spec_and
     (ActivatedTurnDomain.passes decks g domain.turn live priority member passed nonempty) membership)
   exact fun _ h => ⟨h.1.1,h.1.2,h.2.2⟩
@@ -48,7 +47,7 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   have preserves := ActivatedTurnDomain.waiting decks g domain.turn live priority member first
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.turn.state.core.structural.inventory domain.turn.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.turn.state.core.structural.inventory domain.turn.state.core.structural.identities domain.turn.state.core.structural.legacy domain.turn.state.core.structural.triggers_empty live priority)
   have exact := InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.turn.state.core.structural.protocol.owner priority) first
   rw [exact,WP.spec_ok] at preserves ⊢

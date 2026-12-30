@@ -93,13 +93,14 @@ def blockerEvents (g : Game) (c : Combat) (attacker : Permanent) (j : Nat) : Lis
       Bounded (abstract r) (b + n.val) ⦄ := by
   have hd := get_bound hb.1 target.val
   have hg := get_bound hb.2.1 controller.val
-  have hdl : target.val < l.damage.val.length := by simpa using ht
+  have hdl : target.val < l.damage.val.length := by
+    rw [Array.property]; scalar_tac
   have hgl : controller.val < l.gain.val.length := by simpa using hc
   have hd' : (l.damage.val[target.val]!).val ≤ b := by
     simpa [abstract, List.getElem?_eq_getElem hdl] using hd
   have hg' : (l.gain.val[controller.val]!).val ≤ b := by
     simpa [abstract, List.getElem?_eq_getElem hgl] using hg
-  step with creature_refines l controller target source n hc ht (by omega)
+  step with creature_refines l controller target source n hc (by omega) (by omega)
     (by cases source.lifelink <;> simp_all <;> omega) as ⟨r, hr⟩
   refine ⟨hr, ?_⟩
   rw [hr]

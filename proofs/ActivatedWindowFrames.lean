@@ -8,14 +8,15 @@ namespace ActivatedWindowFrames
 theorem reset (decks : Player → cards.Deck) (g r : Game)
     (domain : ActivatedGameDomain.Domain decks g) (empty : g.stack.val = [])
     (seats : r.seats = g.seats) (nextId : r.next_id = g.next_id) (stack : r.stack = g.stack)
+    (triggers : r.triggers = g.triggers)
     (protocol : InteractionInvariant.Protocol r) (geometry : ActivatedGeometry.Bounded r)
     (mana : ∀ i : Fin 2, InteractionMana.amounts r.mana.val[i.val] = List.replicate 6 0) :
     ActivatedGameDomain.Domain decks r := by
   have inventory : ActivatedInventory.Conserved decks r := by
     intro p
     simpa only [ActivatedInventory.inventory,seats,stack] using domain.core.structural.inventory p
-  refine ⟨⟨⟨inventory,?_,?_,?_,protocol⟩,?_,
-    ActivatedPotential.reset decks r inventory (by rw [stack]; exact empty) mana,?_⟩,geometry⟩
+  refine ⟨⟨⟨inventory,?_,?_,?_,protocol,by rw [triggers]; exact domain.core.structural.triggers_empty,domain.core.structural.legacy⟩,?_,
+    ActivatedPotential.reset decks r inventory (by rw [stack]; exact empty) mana,?_,?_⟩,geometry⟩
   · have ids : InteractionIdentity.ids r = InteractionIdentity.ids g := by simp only [InteractionIdentity.ids,seats]
     exact ⟨by simpa only [ids,nextId] using domain.core.structural.identities.below,
       by simpa only [ids] using domain.core.structural.identities.unique⟩
@@ -24,6 +25,7 @@ theorem reset (decks : Player → cards.Deck) (g r : Game)
   · intro i
     simpa only [seats] using domain.core.bounds i
   · exact SpellResourceAllocation.seats_eq g r domain.core.resource seats
+  · simpa only [LegacyPlain.Plain,SpellPhysical.Physical,SpellCounterBound.Bounded,seats] using domain.core.plain
 
 def cleared (g : Game) (pool : interaction.ManaPool) : Game :=
   {g with
@@ -45,10 +47,10 @@ theorem cleared_pools (g : Game) (pool : interaction.ManaPool)
       g.priority_point = some .AfterDamage ∨ g.priority_point = some .EndCombat) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedGameDomain.Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   apply InteractionPass.advances g actions (ActivatedGameDomain.Domain decks) live actual
     (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.core.structural.triggers_empty)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => ActivatedGameDomain.Domain decks r ⦄
   rcases window with point | point | point | point
@@ -57,11 +59,13 @@ theorem cleared_pools (g : Game) (pool : interaction.ManaPool)
     · rfl
     · rfl
     · rfl
+    · rfl
     · exact ⟨domain.core.structural.protocol.active,fun _ => domain.core.structural.protocol.active⟩
     · exact ⟨domain.geometry.combat,domain.geometry.blockers⟩
     · exact cleared_pools g pool zero
   · simp only [Game.advance_priority_window,cleared,point,WP.spec_ok]
     apply reset decks g _ domain empty
+    · rfl
     · rfl
     · rfl
     · rfl
@@ -75,11 +79,13 @@ theorem cleared_pools (g : Game) (pool : interaction.ManaPool)
     · rfl
     · rfl
     · rfl
+    · rfl
     · exact ⟨rfl,fun _ => rfl⟩
     · exact ⟨domain.geometry.combat,domain.geometry.blockers⟩
     · exact cleared_pools g pool zero
   · simp only [Game.advance_priority_window,cleared,point,Game.finish_combat,WP.spec_ok]
     apply reset decks g _ domain empty
+    · rfl
     · rfl
     · rfl
     · rfl

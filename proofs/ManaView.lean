@@ -75,7 +75,7 @@ theorem view_equal {g h} (e : Same g h) (viewer : Player)
     intro p; exact (e.boards p).2
   simp only [project,InterfaceObserve.view,e.actor,e.active,e.turn,e.phase,e.life,e.hand,
     e.library,e.graveyard,e.combat,e.mulligans,e.declarations,e.kept,e.outcome,e.first_step,e.early,
-    e.priority_point,e.mana,e.stack,labels,
+    e.priority_point,e.mana,e.stack,e.triggers,labels,
     Array.make_val,List.getElem_cons_zero,List.getElem_cons_succ,hb,hr]
 
 theorem observations {decks decks' g h} (e : Same g h)
@@ -101,6 +101,8 @@ theorem observations {decks decks' g h} (e : Same g h)
 /-- Constructors and actual histories supply both validity domains. The
 comparison relation retains explicit priority, stack and pool agreement. -/
 theorem initialized (seed seed' : U64) (decks decks' : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
+    (legacy' : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks')))
     (xs ys : List (Player × Action)) :
     (do let initial ← Game.new seed decks
         let g ← InterfaceReplay.replay initial xs
@@ -110,9 +112,9 @@ theorem initialized (seed seed' : U64) (decks decks' : Array cards.Deck 2#usize)
       menu_view r.1 = menu_view r.2 ∧
       ∀ viewer, (do let o ← Game.observe r.1 viewer; .ok (project o)) =
         (do let o ← Game.observe r.2 viewer; .ok (project o)) ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨initial,hi,hinit⟩
+  step with Composition.initial_refines seed decks legacy as ⟨initial,hi,hinit⟩
   step with Composition.history_refines hinit xs as ⟨g,hg,hvalid⟩
-  step with Composition.initial_refines seed' decks' as ⟨initial',hi',hinit'⟩
+  step with Composition.initial_refines seed' decks' legacy' as ⟨initial',hi',hinit'⟩
   step with Composition.history_refines hinit' ys as ⟨h,hh,hvalid'⟩
   intro he
   exact ⟨actual_menus he hvalid hvalid',observations he hvalid hvalid'⟩

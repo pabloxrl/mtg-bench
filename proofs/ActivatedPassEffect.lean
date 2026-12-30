@@ -1,4 +1,4 @@
-import ActivatedBoundaryEffect
+import ActivatedTriggerFrames
 
 open Aeneas Aeneas.Std mtg_engine
 namespace ActivatedPassEffect
@@ -25,7 +25,7 @@ def Effect (g r : Game) : Prop :=
     Game.apply g g.actor .Pass ⦃ r => Effect g r.2 ⦄ := by
   have core := h.state.live.combat.turn.state.core
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
   have listed : Action.Pass ∈ actions.val := by simpa only [order] using member
   cases passed : g.priority.passed with
   | false =>
@@ -34,17 +34,20 @@ def Effect (g r : Game) : Prop :=
   | true =>
     by_cases empty : g.stack.val = []
     · apply WP.spec_mono (InteractionPass.advances g actions (Boundary g) live actual listed
-        (core.structural.protocol.owner priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_)
+        (core.structural.protocol.owner priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_ ?_)
       · intro r result
         simpa [Effect,passed,empty] using result.2
       · intro pool zero
         apply WP.spec_mono (ActivatedBoundaryEffect.advances decks g h live priority empty pool zero)
         exact fun r result => ⟨pool,zero,result⟩
+      · rintro r ⟨pool,zero,effect⟩
+        rw [ActivatedTriggerFrames.boundary _ r effect]
+        exact core.structural.triggers_empty
     · let Q := fun resolved => ∃ (rest : alloc.vec.Vec StackSpell) (spell : StackSpell),
         rest.val ++ [spell] = g.stack.val ∧ ActivatedResolveEffect.Effect (InteractionStack.popped g rest) spell resolved
       apply WP.spec_mono (InteractionPass.resolves g actions Q live actual listed
         (core.structural.protocol.owner priority) passed
-        (by simpa [alloc.vec.Vec.length] using List.length_pos_iff.mpr empty) ?_)
+        (by simpa [alloc.vec.Vec.length] using List.length_pos_iff.mpr empty) ?_ ?_)
       · rintro r ⟨_,resolved,⟨rest,spell,stack,effect⟩,state⟩
         simp only [Effect,passed,empty,↓reduceIte]
         exact ⟨rest,spell,resolved,stack,effect,state⟩
@@ -52,6 +55,11 @@ def Effect (g r : Game) : Prop :=
         apply WP.spec_mono (ActivatedResolveEffect.resolves (playerDecks decks) g core
           h.state.live.combat.turn.state.geometry rest spell stack.symm)
         exact fun r result => ⟨rest,spell,stack,result⟩
+      · rintro r ⟨rest,spell,stack,effect⟩
+        have frame := ActivatedTriggerFrames.effect _ r spell effect
+        change r.triggers = _ at frame
+        rw [frame]
+        exact core.structural.triggers_empty
 
 #print axioms passes
 end ActivatedPassEffect

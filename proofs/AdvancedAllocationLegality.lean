@@ -149,6 +149,7 @@ theorem effects {decks g a r actions} (h : ActivatedGlobal.Inv decks g) (hs : In
     | none => rfl
     | some result => simp [InterfaceMenu.Menu,outcome] at hm; subst actions; simp at ha
   cases a with
+  | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim he
   | Assign attacker blocker =>
     obtain ⟨point,phase⟩ := InteractionDecisionPhase.closed h (a := .Assign attacker blocker) trivial hm ha
     have phase : g.phase = .Damage := phase
@@ -207,20 +208,22 @@ theorem history {decks g} (h : InterfaceSafety.Domain decks g) (hs : Invariant g
 /-- Allocation safety and cleared columns before priority are initialized and
 preserved along every actual call, including spell responses and rejections. -/
 theorem initialized_safe (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ r =>
       InterfaceSafety.Domain (OpeningRound.get decks) r ∧ Invariant r ⦄ := by
-  step with Composition.initial_refines seed decks as ⟨g,hi,hg⟩
+  step with Composition.initial_refines seed decks legacy as ⟨g,hi,hg⟩
   apply history hg
   have empty : g.combat.val = [] := hi.2.1.2.2.2.2.2.2.1
   have cleared : ZeroFace g := by intro c member; rw [empty] at member; contradiction
   exact ⟨zero cleared,fun _ => cleared⟩
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ r =>
       InterfaceSafety.Domain (OpeningRound.get decks) r ∧ PlayerSafe r ⦄ :=
-  WP.spec_mono (initialized_safe seed decks past) (fun _ h => ⟨h.1,h.2.1⟩)
+  WP.spec_mono (initialized_safe seed decks legacy past) (fun _ h => ⟨h.1,h.2.1⟩)
 
 #print axioms initialized_safe
 end AdvancedAllocationLegality

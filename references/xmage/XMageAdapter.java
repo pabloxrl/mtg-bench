@@ -5,6 +5,8 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import mage.abilities.Ability;
+import mage.abilities.TriggeredAbility;
+import mage.counters.CounterType;
 import mage.abilities.costs.mana.ManaCost;
 import mage.cards.Card;
 import mage.cards.CardSetInfo;
@@ -24,7 +26,9 @@ public final class XMageAdapter {
     static final List<Object> checkpoints = new ArrayList<>();
     static final List<String> engineErrors=new ArrayList<>();
     static int cursor;
-    static boolean explicitPriority() { return (scenario.get("version").getAsInt()==2 || scenario.get("version").getAsInt()==3); }
+    static boolean explicitPriority() { return (scenario.get("version").getAsInt()==2 || scenario.get("version").getAsInt()==3 || sharedEffects()); }
+    static boolean sharedEffects() { return scenario.get("version").getAsInt()==4; }
+    static TriggeredAbility placingTrigger;
     static int seatOf(UUID id) {
         if (id==null) return 0;
         for (int p=0;p<2;p++) if (players[p].getId().equals(id)) return p;
@@ -83,7 +87,8 @@ public final class XMageAdapter {
         "s.StampedingRhino", "c.ChargingMonstrosaur", "s.SedgeScorpion", "m.MossViper",
         "d.DaybreakChaplain", "t.TrainedCaracal", "b.Brawn", "g.GreaterBasilisk", "s.Shock", "l.LightningStrike", "a.ArcTrail", "basiclands.Island", "d.Divination", "c.Concentrate",
         "p.Plummet", "v.Vengeance", "g.GiantGrowth", "t.TitanicGrowth", "j.Jump", "m.MightyLeap", "l.LlanowarElves", "e.ElvishMystic",
-        "p.ProdigalSorcerer", "p.ProdigalPyromancer", "a.Archivist", "a.AzureMage"};
+        "p.ProdigalSorcerer", "p.ProdigalPyromancer", "a.Archivist", "a.AzureMage", "e.ElvishVisionary", "f.FeralProwler", "i.IronshellBeetle", "b.Battlegrowth",
+        "d.DawnElemental", "d.DoomedTraveler", "r.RaiseTheAlarm", "d.DragonFodder"};
     static final String[] NAMES = {"Forest", "Grizzly Bears", "Runeclaw Bear", "Centaur Courser",
         "Nessian Courser", "Rumbling Baloth", "Vastwood Gorger", "Plains", "Savannah Lions",
         "Elite Vanguard", "Silvercoat Lion", "Traveling Philosopher", "Pillarfield Ox", "Siege Mastodon", "Bear Cub", "Serra Angel", "Abbey Griffin", "Canopy Spider", "Giant Spider",
@@ -92,7 +97,8 @@ public final class XMageAdapter {
         "Stampeding Rhino", "Charging Monstrosaur", "Sedge Scorpion", "Moss Viper",
         "Daybreak Chaplain", "Trained Caracal", "Brawn", "Greater Basilisk", "Shock", "Lightning Strike", "Arc Trail", "Island", "Divination", "Concentrate", "Plummet", "Vengeance",
         "Giant Growth", "Titanic Growth", "Jump", "Mighty Leap", "Llanowar Elves", "Elvish Mystic",
-        "Prodigal Sorcerer", "Prodigal Pyromancer", "Archivist", "Azure Mage"};
+        "Prodigal Sorcerer", "Prodigal Pyromancer", "Archivist", "Azure Mage", "Elvish Visionary", "Feral Prowler", "Ironshell Beetle", "Battlegrowth",
+        "Dawn Elemental", "Doomed Traveler", "Raise the Alarm", "Dragon Fodder"};
 
     static JsonObject next() {
         JsonArray actions = scenario.getAsJsonArray("actions");
@@ -110,7 +116,41 @@ public final class XMageAdapter {
         for (UUID id : objects) result.add(stable(id));
         return result;
     }
+    static String tokenDefinition(Permanent p) {
+        return switch (p.getName()) {
+            case "Spirit Token" -> "Spirit";
+            case "Soldier Token" -> "Soldier";
+            case "Goblin Token" -> "Goblin";
+            default -> throw new UnsupportedOperationException("Unknown native token " + p.getName());
+        };
+    }
+    static void discoverTokens(Game game) {
+        for (Permanent p : game.getBattlefield().getAllActivePermanents()) {
+            if (copies.containsKey(p.getId())) continue;
+            if (!p.isToken()) throw new IllegalStateException("Unmapped physical permanent");
+            String definition=tokenDefinition(p);
+            String label=null;
+            for (var entry : scenario.getAsJsonObject("tokens").entrySet()) {
+                JsonObject t=entry.getValue().getAsJsonObject();
+                if (!ids.containsKey(entry.getKey()) && t.get("created_after").getAsInt()==cursor &&
+                    t.get("controller").getAsInt()==seatOf(p.getControllerId()) &&
+                    t.get("definition").getAsString().equals(definition)) { label=entry.getKey(); break; }
+            }
+            if (label==null) throw new IllegalStateException("Unexpected native token at action " + cursor);
+            ids.put(label,p.getId()); copies.put(p.getId(),label);
+        }
+    }
+    static String triggerEvent(TriggeredAbility ability) {
+        if (ability instanceof mage.abilities.common.EntersBattlefieldTriggeredAbility) return "EntersBattlefield";
+        if (ability instanceof mage.abilities.common.DiesSourceTriggeredAbility) return "Dies";
+        throw new UnsupportedOperationException("Unhandled native trigger " + ability.getClass().getName());
+    }
+    static Map<String,Object> pendingTrigger(TriggeredAbility ability) {
+        return Map.of("card",stable(ability.getSourceId()),"controller",seatOf(ability.getControllerId()),
+            "event",triggerEvent(ability));
+    }
     static Map<String,Object> rawState(Game game) {
+        if (sharedEffects()) discoverTokens(game);
         Map<String,Object> state = new LinkedHashMap<>();
         state.put("action_prefix_length", cursor);
         state.put("active", game.getActivePlayerId() == null ? 0 : (game.getActivePlayerId().equals(players[0].getId()) ? 0 : 1));
@@ -128,7 +168,11 @@ public final class XMageAdapter {
             for (Permanent permanent : game.getBattlefield().getAllActivePermanents(p.getId())) {
                 Map<String,Object> card = new LinkedHashMap<>();
                 card.put("id", stable(permanent.getId()));
-                card.put("card", permanent.getName());
+                card.put("card", permanent.isToken() && sharedEffects() ? tokenDefinition(permanent) : permanent.getName());
+                if (sharedEffects()) {
+                    card.put("token",permanent.isToken() ? tokenDefinition(permanent) : null);
+                    card.put("counters",permanent.getCounters(game).getCount(CounterType.P1P1));
+                }
                 card.put("tapped", permanent.isTapped());
                 card.put("summoning_sick", !permanent.wasControlledFromStartOfControllerTurn());
                 card.put("damage", permanent.getDamage());
@@ -165,10 +209,24 @@ public final class XMageAdapter {
                 }
                 Map<String,Object> entry=new LinkedHashMap<>(Map.of("card",stable(item.getSourceId()),"controller",seatOf(item.getControllerId()),"targets",targets));
                 if (!(item instanceof mage.game.stack.Spell)) entry.put("ability",true);
+                if (sharedEffects() && item.getStackAbility() instanceof TriggeredAbility) entry.put("trigger",true);
                 stack.add(entry);
             }
             Collections.reverse(stack);
             state.put("stack",stack);
+            if (sharedEffects()) {
+                List<Object> pending=new ArrayList<>();
+                for (ControlledPlayer p : players) for (TriggeredAbility a : game.getState().getTriggered(p.getId()))
+                    pending.add(pendingTrigger(a));
+                if (placingTrigger!=null) pending.add(pendingTrigger(placingTrigger));
+                state.put("pending",pending);
+                if (!pending.isEmpty()) {
+                    // There is a trigger-order choice, not priority, during this callback.
+                    int active=seatOf(game.getActivePlayerId());
+                    boolean activePending=pending.stream().anyMatch(a -> ((Map<?,?>)a).get("controller").equals(active));
+                    state.put("actor",activePending ? active : 1-active);
+                }
+            }
         }
         return state;
     }
@@ -223,7 +281,7 @@ public final class XMageAdapter {
                 if (!getHand().contains(card) || !target.canTarget(getId(),card,source,game)) throw new IllegalStateException("Illegal bottom choice");
                 target.add(card,game); consume(index); return true;
             }
-            if (explicitPriority() && (kind().equals("CastTargeted") || kind().equals("Activate"))) {
+            if (explicitPriority() && (kind().equals("CastTargeted") || kind().equals("Activate") || kind().equals("PlaceTrigger"))) {
                 JsonArray targets=next().getAsJsonArray("targets");
                 if (targetIndex>=targets.size()) throw new IllegalStateException("Missing target choice");
                 JsonObject chosen=targets.get(targetIndex++).getAsJsonObject();
@@ -233,6 +291,29 @@ public final class XMageAdapter {
                 target.add(id,game); return true;
             }
             return super.chooseTarget(outcome,target,source,game);
+        }
+        @Override public TriggeredAbility chooseTriggeredAbility(List<TriggeredAbility> abilities, Game game) {
+            if (!sharedEffects()) throw new UnsupportedOperationException("Unexpected trigger ordering");
+            return abilities.stream().filter(a -> stable(a.getSourceId()).equals(next().get("card").getAsString()) &&
+                triggerEvent(a).equals(next().get("event").getAsString())).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Chosen trigger is not pending"));
+        }
+        @Override public boolean triggerAbility(TriggeredAbility ability, Game game) {
+            if (!sharedEffects()) throw new UnsupportedOperationException("Unexpected trigger");
+            String action=kind();
+            if (!(action.equals("PlaceTrigger") || action.equals("RemoveUnplaceableTrigger")) ||
+                next().get("player").getAsInt()!=seat ||
+                !stable(ability.getSourceId()).equals(next().get("card").getAsString()) ||
+                !triggerEvent(ability).equals(next().get("event").getAsString()))
+                throw new IllegalStateException("Native trigger differs from scheduled choice at " + cursor);
+            placingTrigger=ability;
+            checkpoints.add(rawState(game));
+            placingTrigger=null;
+            targetIndex=0;
+            boolean accepted=super.triggerAbility(ability,game);
+            if (accepted!=action.equals("PlaceTrigger")) throw new IllegalStateException("Native trigger placement differs");
+            consume(cursor);
+            return accepted;
         }
         int targetIndex;
         List<Integer> explicitPoolBefore;

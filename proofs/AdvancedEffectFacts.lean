@@ -44,20 +44,20 @@ theorem outcome {g r : Game} (h : Effect g r) :
     simp [hr,seatAt,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq,List.getElem_set,
       idx,hurtSeats,credited,hg,Foundation.other,ho0.life,ho1.life,hm0.life,hm1.life,hd]
 
-theorem killed_nonlethal {s r : Seat} {dt : Array Bool 80#usize}
+theorem killed_nonlethal {s r : Seat} {dt : Array Bool 240#usize}
     (h : Killed s r dt) (hc : ∀ p ∈ s.board.val, p.card.val < 52) :
     ∀ p ∈ r.board.val, TwoDeck.land p.card.val ∨ (p.damage.val : Int) < TwoDeck.effectiveToughness (TwoDeck.permanent p) := by
   intro p hp
   rw [h.board] at hp
   have hm := (AdvancedDeaths.survivor_origin dt s.board.val p).mp hp
-  have ht := (toughness_facts p.card (hc p hm.1)).1
+  have plain := h.plain p hm.1
   have hd := hm.2
-  simp only [AdvancedDeaths.dead,ht,Bool.and_eq_false_iff,Bool.not_eq_false',
-    Bool.or_eq_false_iff,decide_eq_false_iff_not,not_le] at hd
+  simp only [AdvancedDeaths.dead,plain.1,Option.isNone_none,Bool.true_and,
+    PermanentToughness.abstract p (by have := hc p hm.1; omega),
+    Bool.and_eq_false_iff,Bool.not_eq_false',Bool.or_eq_false_iff,decide_eq_false_iff_not,not_le] at hd
   rcases hd with land | survived
   · left; simpa [TwoDeck.land,or_assoc] using land
   · right
-    change (p.damage.val : Int) < (TwoDeck.toughness p.card.val : Int) + p.temporary.toughness.val
     have less := survived.1
     omega
 

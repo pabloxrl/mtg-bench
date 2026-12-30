@@ -6,7 +6,7 @@ namespace ActivatedMenuMembership
 open InteractionActivation SpellMenuMembership
 
 theorem casts (decks : Player → cards.Deck) (g : Game)
-    (inventory : ActivatedInventory.Conserved decks g) (action : Action) :
+    (inventory : ActivatedInventory.Conserved decks g) (legacy : LegacyRegistry.Decks decks) (action : Action) :
     action ∈ InteractionGameOrder.casts g ↔
       InteractionHandCastMenu.HandAction (seat g).hand.val (pool g) (InteractionGameCastMenu.sorcery g)
         (InteractionTargetPool.targets g) (seat g).hand.length action := by
@@ -15,7 +15,7 @@ theorem casts (decks : Player → cards.Deck) (g : Game)
   simp [alloc.vec.Vec.length] at count
   apply hand _ _ _ _ (by omega) _ _ action
   · intro c hc
-    apply ActivatedInventory.supported decks g inventory g.actor
+    apply ActivatedInventory.supported_legacy decks g inventory legacy g.actor
     simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]
   · apply InteractionTargetPool.targets_bound
     intro i
@@ -30,14 +30,14 @@ theorem casts (decks : Player → cards.Deck) (g : Game)
       omega
 
 theorem member (decks : Player → cards.Deck) (g : Game)
-    (inventory : ActivatedInventory.Conserved decks g) (action : Action)
+    (inventory : ActivatedInventory.Conserved decks g) (legacy : LegacyRegistry.Decks decks) (action : Action)
     (h : action ∈ SpellLegalMenu.menu g) : Member g action := by
   unfold SpellLegalMenu.menu at h
   split at h
   · simp only [SpellGameMenu.priority,List.mem_append,List.mem_filter] at h
     rcases h with (⟨mana | spell,_⟩ | activated) | control
     · exact Or.inl (Or.inr (Or.inr (Or.inl (by simpa only [InteractionInventory.actor_seat] using mana))))
-    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory action).mp spell)))
+    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory legacy action).mp spell)))
     · exact Or.inr activated
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at control
       exact Or.inl (Or.inr (Or.inr (Or.inr control)))
@@ -47,7 +47,7 @@ theorem member (decks : Player → cards.Deck) (g : Game)
       split at lands
       · exact ⟨by assumption,lands⟩
       · simp at lands
-    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory action).mp spell)))
+    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory legacy action).mp spell)))
     · exact Or.inr activated
     · exact Or.inl (Or.inr (Or.inr (Or.inl mana)))
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at control

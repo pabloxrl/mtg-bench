@@ -34,10 +34,11 @@ theorem allocation_bound (decks : Player → cards.Deck) (g : Game)
   obtain ⟨p,hp,id,card,_⟩ := pending.attackers c member
   have lookup := CombatPending.power_lookup_domain pending p hp
   rw [← id,lookup] at bound
-  have budget := (ActivatedCombatArithmetic.accumulation decks g domain.live).powerBudget g.active p hp
+  have basic := ActivatedCombatArithmetic.accumulation decks g domain.live
+  have budget := basic.powerBudget g.active p hp
   have facts := AdvancedPending.power_facts p.card card
   rw [facts] at budget
-  simp only [TwoDeck.combatPower,TwoDeck.permanent] at bound
+  simp [TwoDeck.combatPower,TwoDeck.permanent,basic.physical g.active p hp,basic.counters g.active p hp] at bound
   omega
 
 @[step] theorem assigned (decks : Player → cards.Deck) (g : Game)
@@ -51,9 +52,8 @@ theorem allocation_bound (decks : Player → cards.Deck) (g : Game)
     Game.advance_damage (ActivatedAllocationFrame.allocated g i c xs face) ⦃ r =>
       InteractionCombatAdvance.Transition (ActivatedAllocationFrame.allocated g i c xs face) r ∧
       InteractionCombatClock.Valid r ⦄ := by
-  have bounded := allocation_bound decks g domain live allocations c (List.mem_of_getElem? selected) _ sum
-  have source : face.val + CombatAllocation.total xs.val ≤ AdvancedBudget.potential g g.active c.attacker := sum
-  have assigned := ActivatedAllocations.assigned g allocations i c xs face bounded source
+  have assigned := ActivatedAllocationFrame.allocations_after decks g domain live allocations i c
+    selected xs face length sum
   exact advance decks (ActivatedAllocationFrame.allocated g i c xs face)
     (ActivatedAllocationFrame.preserves decks g domain i c selected xs face length) live assigned phase point snapshot
 

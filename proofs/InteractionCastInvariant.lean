@@ -14,7 +14,7 @@ theorem menu {decks g} (h : DeploymentInvariant.Inv decks g) (live : g.outcome =
   have cards : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats player).board.val, p.card.val < 52 := by
     intro player p hp
     exact ((h.valid.1 player).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
-  apply WP.spec_mono (SpellLegalMenu.legal g live priority
+  apply WP.spec_mono (SpellLegalMenu.legal g live h.triggers_empty priority
     (fun i => by fin_cases i; exact boards .one; exact boards .two)
     (fun i => by fin_cases i; exact cards .one; exact cards .two)
     (by intro i p hp q hq same
@@ -24,12 +24,15 @@ theorem menu {decks g} (h : DeploymentInvariant.Inv decks g) (live : g.outcome =
     (by simpa only [InteractionInventory.actor_seat] using boards (TwoDeck.player g.actor))
     (by simpa only [InteractionInventory.actor_seat] using cards (TwoDeck.player g.actor)) ?_ ?_)
   · intro r hr action member
-    apply SpellMenuMembership.member _ g (SpellInventoryBridge.conserved h.valid) action
+    apply SpellMenuMembership.member _ g (SpellInventoryBridge.conserved h.valid) (by
+      intro c member
+      apply DeploymentInvariant.hand_registered h (TwoDeck.player g.actor) _
+      exact List.mem_map.mpr ⟨c,by simpa [activation_seat,seat_at] using member,rfl⟩) action
     simpa only [hr.2] using member
   · simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
   · intro c member
-    apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+    apply DeploymentInvariant.hand_registered h (TwoDeck.player g.actor) _
     exact List.mem_map.mpr ⟨c,by simpa [activation_seat,seat_at] using member,rfl⟩
 
 theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
@@ -63,13 +66,13 @@ theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
   have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 52 := by
-    apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+    apply DeploymentInvariant.hand_registered h.toInv (TwoDeck.player g.actor) _
     refine List.mem_map.mpr ⟨_,?_,rfl⟩
     simpa [activation_seat,seat_at] using List.getElem_mem hi
   have stack : g.stack.length ≤ 80 := by
     simpa [TwoDeck.abstract] using DeploymentState.stack_bound h.valid
   apply WP.spec_mono (InteractionCasting.creature_cast g i payment next actions live
-    (InteractionWaitInvariant.holder h.toInv phase priority) actual member hand hi card stack
+    (InteractionWaitInvariant.holder h.toInv phase priority) actual member hand hi (by omega) stack
     (by simpa only [cost] using paid))
   rintro ⟨result,r⟩ ⟨ok,hand,stack,hh,hs,frame⟩
   have effect : CastEffect g i payment .None r := by
@@ -101,13 +104,13 @@ theorem preserves {decks g r i payment targets} (h : TurnPreserve.Inv decks g)
     simpa [TwoDeck.abstract,TwoDeck.seat,activation_seat,seat_at] using
       (h.valid.1 (TwoDeck.player g.actor)).2.2.1
   have card : ((InteractionActivation.seat g).hand.val[i.val]'hi).val < 52 := by
-    apply DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+    apply DeploymentInvariant.hand_registered h.toInv (TwoDeck.player g.actor) _
     refine List.mem_map.mpr ⟨_,?_,rfl⟩
     simpa [activation_seat,seat_at] using List.getElem_mem hi
   have stack : g.stack.length ≤ 80 := by
     simpa [TwoDeck.abstract] using DeploymentState.stack_bound h.valid
   apply WP.spec_mono (InteractionCasting.targeted_cast g i payment next targets actions live
-    (InteractionWaitInvariant.holder h.toInv phase priority) actual member hand hi card stack
+    (InteractionWaitInvariant.holder h.toInv phase priority) actual member hand hi (by omega) stack
     (by simpa only [cost] using paid))
   rintro ⟨result,r⟩ ⟨ok,hand,stack,hh,hs,frame⟩
   have effect : CastEffect g i payment targets r := by

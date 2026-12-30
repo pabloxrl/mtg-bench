@@ -24,6 +24,10 @@ pub enum Deck {
     SpellFixture,
     /// Internal activated-ability composition, not exposed by CLI parsing.
     ActivatedFixture,
+    /// Internal trigger/counter composition; formal release gates are pending.
+    TriggeredFixture,
+    /// Internal prevention composition; formal release gates are pending.
+    EffectsFixture,
 }
 impl Deck {
     pub fn parse(s: &str) -> Result<Self, String> {
@@ -54,6 +58,8 @@ impl Deck {
             Self::StackFixture => STACK_FIXTURE_DECK,
             Self::SpellFixture => SPELL_FIXTURE_DECK,
             Self::ActivatedFixture => ACTIVATED_FIXTURE_DECK,
+            Self::TriggeredFixture => TRIGGERED_FIXTURE_DECK,
+            Self::EffectsFixture => EFFECTS_FIXTURE_DECK,
         };
         Vec::from(definitions)
     }
@@ -97,7 +103,9 @@ impl Card {
     /// continuous grants from the current public game state.
     pub fn keywords(self) -> crate::keywords::Keywords {
         match self.facts().ability {
-            Ability::Keywords(value) | Ability::GraveyardTrample(value) => value,
+            Ability::Keywords(value)
+            | Ability::GraveyardTrample(value)
+            | Ability::PreventDamage(_, value) => value,
             _ => crate::keywords::Keywords::NONE,
         }
     }
@@ -162,7 +170,9 @@ const _: () = assert!(crate::registry::valid_decks(
         RAPTOR_FIXTURE_DECK,
         STACK_FIXTURE_DECK,
         SPELL_FIXTURE_DECK,
-        ACTIVATED_FIXTURE_DECK
+        ACTIVATED_FIXTURE_DECK,
+        TRIGGERED_FIXTURE_DECK,
+        EFFECTS_FIXTURE_DECK
     ],
     DEFINITION_COUNT,
 ));

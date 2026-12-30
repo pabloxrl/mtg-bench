@@ -8,9 +8,9 @@ open SpellObjects
 theorem objects (g pruned : Game) (h : ActivatedPost.Post g pruned) :
     Retained g pruned := by
   obtain ⟨s0,s1,h0,h1,hframe,hcombat⟩ := h
-  have sub0 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have sub0 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[0].board.val).map key
-  have sub1 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have sub1 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     g.seats.val[1].board.val).map key
   rw [← h0.2.2.2.2] at sub0
   rw [← h1.2.2.2.2] at sub1
@@ -35,13 +35,13 @@ theorem allocation_frame (g pruned : Game) (h : ActivatedPost.Post g pruned) :
       OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,Array.set_val_eq]
 
 theorem resolution_frame (g after pruned r : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool)
+    (first second failed : Bool) (nonalloc : SpellNoAllocation.Program program)
     (he : SpellProgram.Executed g after spell program first second failed)
     (hp : ActivatedPost.Post after pruned) (hr : r = SpellProgram.finish pruned spell.controller failed) :
     SpellAllocation.Retained g r ∧ r.next_id = g.next_id ∧ r.stack = g.stack := by
   have one := SpellAllocation.executed g after spell program first second failed he
   have frame := (SpellConservation.executed g after spell program first second failed he).1
-  have nextId : after.next_id = g.next_id := by rw [frame]
+  have nextId := SpellNoAllocation.executed g after spell program first second failed nonalloc he
   have stackEq : after.stack = g.stack := by rw [frame]
   have two := allocation_frame after pruned hp
   rw [hr]
@@ -51,11 +51,11 @@ theorem resolution_frame (g after pruned r : Game) (spell : StackSpell) (program
     three.2.2.trans (two.2.2.trans stackEq)⟩
 
 theorem resolution_objects (g after pruned r : Game) (spell : StackSpell) (program : spells.Program)
-    (first second failed : Bool)
+    (first second failed : Bool) (nonalloc : SpellNoAllocation.Program program)
     (he : SpellProgram.Executed g after spell program first second failed)
     (hp : ActivatedPost.Post after pruned) (hr : r = SpellProgram.finish pruned spell.controller failed) :
     (keys r).Sublist (keys g) := by
-  have one := executed g after spell program first second failed he
+  have one := executed g after spell program first second failed nonalloc he
   have two := objects after pruned hp
   rw [hr]
   have three := finish pruned spell.controller failed

@@ -36,9 +36,27 @@ theorem preserves {decks g rest spell after pruned program first second failed}
     (SpellResourceAllocation.seats_eq _ _ h.resources rfl)
   have boards := SpellBoardTypes.post after pruned spell
     (SpellBoardTypes.executed (InteractionStack.popped g rest) after spell program first second failed
-      (SpellBoardTypes.seats_eq _ _ h.permanents rfl) effect) post
+      (SpellBoardTypes.seats_eq _ _ h.permanents rfl)
+      (SpellNoAllocation.ordinary spell.card hc program ability) effect) post
+  have noalloc := SpellNoAllocation.ordinary spell.card hc program ability
+  have shape := SpellRegistry.program_shape spell.card hc program ability
+  have nocounters : SpellCounterBound.Program program :=
+    ⟨SpellCounterBound.supported _ shape.2,by intro i hi; simp [shape.1] at hi⟩
+  have afterPhysical := SpellPhysical.preserved (InteractionStack.popped g rest) after spell program first second failed noalloc (show SpellPhysical.Physical (InteractionStack.popped g rest) from h.plain.1) effect
+  have afterCounters := SpellCounterBound.preserved 0 (InteractionStack.popped g rest) after spell program first second failed nocounters (show SpellCounterBound.Bounded 0 (InteractionStack.popped g rest) from h.plain.2) effect
+  have retained := (SpellPostFacts.post after pruned spell post).board
+  have plain : DeploymentPlain.Plain pruned := by
+    constructor <;> intro i p hp
+    · exact afterPhysical i p ((retained i).subset hp)
+    · exact afterCounters i p ((retained i).subset hp)
+  have finalPlain : DeploymentPlain.Plain (closed (SpellProgram.finish pruned spell.controller failed)) := by
+    rw [SpellProgramFinish.frame]
+    exact plain
+  have triggers : (closed (SpellProgram.finish pruned spell.controller failed)).triggers.pending.val = [] := by
+    rw [SpellProgramFinish.frame,d.frame]
+    exact h.triggers_empty
   refine ⟨⟨SpellProgramFinish.valid valid (alive h.toInv live d) spell.controller failed d.empty,?_,?_,
-    SpellResourceAllocation.seats_eq _ _ resources rfl⟩,?_,
+    SpellResourceAllocation.seats_eq _ _ resources rfl,triggers,finalPlain,h.legacy⟩,?_,
     SpellBoardTypes.seats_eq _ _ (SpellBoardTypes.finish pruned spell.controller failed boards) rfl⟩
   · simpa [InteractionObjectBudget.Budget,InteractionObjectBudget.used,DeploymentState.Budget,
       DeploymentState.used,TwoDeck.abstract,TwoDeck.seat,TwoDeck.atPlayer,closed] using budget
@@ -76,7 +94,9 @@ theorem preserves {decks g rest spell after pruned program first second failed}
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => TurnPreserve.Inv decks (closed r) ⦄ := by
   have inventory := SpellInventoryBridge.conserved h.valid
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  have hc := InteractionInventory.stack_supported _ g inventory spell member
+  have hc : spell.card.val < 52 := InteractionInventory.supported_legacy _ g inventory
+    (fun p => h.legacy (TwoDeck.player p)) spell.controller spell.card
+    (List.mem_append_right _ (InteractionInventory.stack_card_mem g spell member))
   have temp := DeploymentInvariant.temporary_bound h.toInv
   have wide : SpellTemporaryBounds.Bounded 320 g := by
     intro i p hp
@@ -88,12 +108,17 @@ theorem preserves {decks g rest spell after pruned program first second failed}
     intro c hc
     exact ((CombatSnapshot.domain h.toInv).references c hc).2.1
   have domain := SpellDomain.popped_composition _ g inventory (allocation h.toInv) (fresh h.toInv)
-    rest spell stack wide combat blockers program ability
+    rest spell stack wide (fun i p hp => by have zero := h.plain.2 i p hp; omega)
+    (fun i p hp => by
+      fin_cases i
+      · exact ((h.valid.1 .one).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1
+      · exact ((h.valid.1 .two).2.2.2.2.2.2 _ (List.mem_map.mpr ⟨p,hp,rfl⟩)).1)
+    combat blockers program hc ability
   have raw := SpellPost.resolve (InteractionStack.popped g rest) spell program ordinary domain.targets domain.head domain.next domain.post
   rw [← SpellProgram.dispatch _ spell program ordinary hc ability] at raw
   apply WP.spec_mono (WP.spec_and raw (WP.spec_and
-    (SpellResolutionInventory.preserves _ g inventory rest spell ordinary stack program ability domain)
-    (SpellAllocation.preserves _ g inventory (allocation h.toInv) rest spell ordinary stack program ability domain)))
+    (SpellResolutionInventory.preserves _ g inventory rest spell ordinary stack program ability (SpellNoAllocation.ordinary spell.card hc program ability) h.plain.1 domain)
+    (SpellAllocation.preserves _ g inventory (allocation h.toInv) rest spell ordinary stack program ability (SpellNoAllocation.ordinary spell.card hc program ability) h.plain.1 domain)))
   rintro r ⟨⟨after,failed,pruned,effect,post,result⟩,conserved,budget⟩
   have before : InteractionInventory.Conserved (fun p => decks (TwoDeck.player p)) pruned := by
     intro p

@@ -133,10 +133,13 @@ theorem board_source (g : Game) (pool : interaction.ManaPool) (targets : List Ta
   simp only [List.mem_flatMap] at member
   obtain ⟨source,present,here⟩ := member
   unfold ActivatedOuter.sourceActions at here
-  cases definition : (Mana.facts source.card).ability <;> simp only [definition] at here
-  all_goals first
-    | exact ⟨source,present,_,definition,here⟩
-    | simp at here
+  split at here
+  · simp at here
+  next physical =>
+    cases definition : (Mana.facts source.card).ability <;> simp only [definition] at here
+    all_goals first
+      | exact ⟨source,present,_,definition,here⟩
+      | simp at here
 
 /-- A board-generated activation has an executable registered source and
     preserves physical inventory for either supported effect family. -/

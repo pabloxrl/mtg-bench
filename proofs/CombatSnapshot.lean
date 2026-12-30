@@ -16,6 +16,8 @@ structure Domain (g : Game) extends CombatPending.Domain g : Prop where
   boards : ∀ p, (seatAt g p).board.length ≤ 40
   graves : ∀ p, (seatAt g p).graveyard.length ≤ 40
   cards : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.card.val < 52
+  physical : ∀ player, ∀ p ∈ (seatAt g player).board.val, p.token = none
+  counters : ∀ player, ∀ p ∈ (seatAt g player).board.val, p.plus_one_counters.val = 0
   temporary : SpellTemporaryBounds.Bounded 18 g
   ids : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.id.val < 80
   marked_bound : ∀ p, ∀ q ∈ (seatAt g p).board.val, q.damage.val ≤ 240
@@ -37,7 +39,7 @@ theorem board_id_bound {decks g} (h : Inv decks g) (player : Player)
   omega
 
 theorem domain {decks g} (h : Inv decks g) : Domain g := by
-  refine ⟨CombatPending.domain h, ?_, ?_, ?_, DeploymentInvariant.temporary_bound h, board_id_bound h, ?_, ?_, ?_⟩
+  refine ⟨CombatPending.domain h, ?_, ?_, ?_, (fun player p hp => (DeploymentInvariant.plain_at h player p hp).1), (fun player p hp => (DeploymentInvariant.plain_at h player p hp).2), DeploymentInvariant.temporary_bound h, board_id_bound h, ?_, ?_, ?_⟩
   · intro p
     simpa [TwoDeck.abstract, TwoDeck.seat, seatAt] using (h.valid.1 (TwoDeck.player p)).2.2.2.2.2.1
   · intro p
@@ -68,7 +70,7 @@ theorem domain {decks g} (h : Inv decks g) : Domain g := by
 
 theorem Domain.phase_actor {g} (h : Domain g) (phase : Phase) (actor : Player) :
     Domain {g with phase, actor} :=
-  ⟨h.toDomain.phase_actor phase actor, h.boards, h.graves, h.cards, h.temporary, h.ids,
+  ⟨h.toDomain.phase_actor phase actor, h.boards, h.graves, h.cards, h.physical, h.counters, h.temporary, h.ids,
     h.marked_bound, h.unique_boards, h.references⟩
 
 theorem Domain.temporary_at {g} (h : Domain g) (player : Player)
@@ -78,7 +80,7 @@ theorem Domain.temporary_at {g} (h : Domain g) (player : Player)
   · exact h.temporary 1 p hp
 
 theorem Domain.basic {g} (h : Domain g) : AdvancedAccumulate.Domain g := by
-  refine ⟨h.boards,h.unique_boards,h.cards,?_,h.ids⟩
+  refine ⟨h.boards,h.unique_boards,h.cards,?_,h.ids,h.physical,h.counters⟩
   intro player p hp
   have temp := h.temporary_at player p hp
   have base := (CombatPending.power_facts p.card (h.cards player p hp))
@@ -116,7 +118,9 @@ theorem blocker_power {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
     cases player : Foundation.other g.active
     · exact h.temporary 0 p (by simpa [player,seatAt,TwoDeck.player,TwoDeck.atPlayer] using hp)
     · exact h.temporary 1 p (by simpa [player,seatAt,TwoDeck.player,TwoDeck.atPlayer] using hp)
-  simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+  have physical := h.physical _ p hp
+  have counter := h.counters _ p hp
+  simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats,physical,counter,Option.isSome_none,Bool.false_eq_true,ite_false,Int.natCast_zero,Int.add_zero] at *
   omega
 
 theorem assigned_point {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)

@@ -141,10 +141,10 @@ theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program
     (hpost :
       let seated := after.seats.set (actorIndex spell.controller)
         {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
-      let zero := Array.repeat 80#usize false
+      let zero := Array.repeat 240#usize false
       let both := (seated.set 0#usize cleared0).set 1#usize cleared1
-      Seat.remove_lethal seated.val[0] zero = .ok cleared0 ∧
-        Seat.remove_lethal (seated.set 0#usize cleared0).val[1] zero = .ok cleared1 ∧
+      triggers.Game.remove_lethal_with_triggers {after with seats := seated} zero =
+        .ok {after with seats := both} ∧
         Game.surviving_combat {after with seats := both} = .ok pruned) :
     spells.Game.resolve_program g spell program ⦃ r => r = finish pruned spell.controller failed ⦄ := by
   unfold spells.Game.resolve_program
@@ -172,13 +172,9 @@ theorem resolves (g after : Game) (spell : StackSpell) (program : spells.Program
     step as ⟨actual,hactual⟩
     have same : actual = grave := (alloc.vec.Vec.eq_iff _ _).mpr (hactual.trans hgrave.symm)
     simp only [same,hback]
-    obtain ⟨h0,h1,hp⟩ := hpost
-    step as ⟨s0,back0,hs0,hback0⟩
-    rw [hs0,h0]
-    simp only [bind_ok,hback0]
-    step as ⟨s1,back1,hs1,hback1⟩
-    rw [hs1,h1]
-    simp only [bind_ok,hback1]
+    obtain ⟨hremove,hp⟩ := hpost
+    rw [hremove]
+    simp only [bind_ok]
     rw [hp]
     simp only [bind_ok]
     step as ⟨s0,hs0⟩
@@ -212,6 +208,15 @@ theorem dispatch (g : Game) (spell : StackSpell) (program : spells.Program)
     Game.resolve_spell g spell = spells.Game.resolve_program g spell program := by
   simp [Game.resolve_spell,ordinary,player_index_exact,Mana.catalog_facts_refines spell.card hc,hab]
 
+/-- Dispatch itself covers all loaded definitions; composition and capacity are
+separate premises of the program resolver. -/
+theorem dispatch_expanded (g : Game) (spell : StackSpell) (program : spells.Program)
+    (ordinary : spell.ability = none)
+    (hc : spell.card.val < 60) (hab : (Mana.facts spell.card).ability = .Spell program) :
+    Game.resolve_spell g spell = spells.Game.resolve_program g spell program := by
+  simp [Game.resolve_spell,ordinary,player_index_exact,Mana.expanded_facts_refines spell.card hc,hab]
+
+#print axioms dispatch_expanded
 #print axioms dispatch
 #print axioms resolves
 #print axioms all_illegal

@@ -1,5 +1,6 @@
 import InteractionResolution
 import InteractionTargets
+import TriggerLegacyDeaths
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -70,11 +71,16 @@ theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U1
     (hg : (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.length < Usize.max)
     (grave : alloc.vec.Vec cards.Card)
     (hgrave : grave.val = (TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller)).graveyard.val ++ [spell.card])
+    (boards : ∀ i : Fin 2, after.seats[i.val].board.length ≤ 40)
+    (cards : ∀ i : Fin 2, ∀ p ∈ after.seats[i.val].board.val, p.card.val < 52)
+    (ids : ∀ i : Fin 2, ∀ p ∈ after.seats[i.val].board.val, p.id.val < 80)
+    (toughness : ∀ i : Fin 2, ∀ p ∈ after.seats[i.val].board.val,
+      ∃ toughness, Permanent.lethal_toughness p = .ok toughness)
     (cleared0 cleared1 : Seat) (pruned : Game)
     (hpost :
       let seated := after.seats.set (actorIndex spell.controller)
         {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave}
-      let zero := Array.repeat 80#usize false
+      let zero := Array.repeat 240#usize false
       let both := (seated.set 0#usize cleared0).set 1#usize cleared1
       Seat.remove_lethal seated.val[0] zero = .ok cleared0 ∧
         Seat.remove_lethal (seated.set 0#usize cleared0).val[1] zero = .ok cleared1 ∧
@@ -98,13 +104,19 @@ theorem damage_resolves (g after : Game) (spell : StackSpell) (first second : U1
   step as ⟨actual, hactual⟩
   have hsame : actual = grave := (alloc.vec.Vec.eq_iff _ _).mpr (hactual.trans hgrave.symm)
   simp only [hsame, hback]
+  have sameBoard (i : Fin 2) :
+      (after.seats.set (actorIndex spell.controller)
+        {TwoDeck.atPlayer after.seats (TwoDeck.player spell.controller) with graveyard := grave})[i.val].board =
+        after.seats[i.val].board := by
+    fin_cases i <;> cases controller : spell.controller <;>
+      simp [actorIndex, TwoDeck.atPlayer, TwoDeck.player, controller, Array.set_val_eq]
+  rw [TriggerLegacyDeaths.removal_eq _ _
+    (fun i => by simpa only [sameBoard] using boards i)
+    (fun i => by simpa only [sameBoard] using cards i)
+    (fun i => by simpa only [sameBoard] using ids i)
+    (fun i => by simpa only [sameBoard] using toughness i)]
   obtain ⟨h0, h1, hp⟩ := hpost
-  step as ⟨s0, back0, hs0, hback0⟩
-  rw [hs0, h0]
-  simp only [bind_ok, hback0]
-  step as ⟨s1, back1, hs1, hback1⟩
-  rw [hs1, h1]
-  simp only [bind_ok, hback1]
+  simp only [h0, h1, bind_ok]
   rw [hp]
   simp only [bind_ok]
   step as ⟨s0, hs0⟩

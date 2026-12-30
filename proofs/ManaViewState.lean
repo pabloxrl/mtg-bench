@@ -35,6 +35,7 @@ structure Same (g h : Game) : Prop where
   priority : g.priority = h.priority
   mana : g.mana = h.mana
   stack : g.stack = h.stack
+  triggers : g.triggers = h.triggers
 
 theorem find_board (ps : List Permanent) (target : U8) :
     (board ps).find? (fun p => p.id == target) =
@@ -68,14 +69,22 @@ theorem option_default (o : Option Permanent) (f : Permanent → Bool) :
     (o.map f).getD false = (match o with | none => false | some p => f p) := by
   cases o <;> rfl
 
+@[simp] theorem projected_toughness (p : Permanent) :
+    PermanentToughness.effective (permanent p) = PermanentToughness.effective p := by
+  unfold permanent; split <;> rfl
+
+@[simp] theorem projected_keywords (p : Permanent) :
+    PermanentKeywords.intrinsic (permanent p) = PermanentKeywords.intrinsic p := by
+  unfold permanent; split <;> rfl
+
 theorem lethal_equal {g h} (e : Same g h) (c : Combat) (source : Permanent) (j : Nat) :
     AdvancedTrample.lethalAt g c source j = AdvancedTrample.lethalAt h c source j := by
   have he := lookup_equal e (Foundation.other g.active) (c.blockers.val[j]!)
   have he' := congrArg (fun o => o.map (fun p => AdvancedKeywords.lethalAllocation
-    (TwoDeck.deathtouch source.card.val || source.temporary.grants.deathtouch)
-    (((TwoDeck.toughness p.card.val : Int) + p.temporary.toughness.val).toNat) p.damage.val
+    ((PermanentKeywords.intrinsic source).deathtouch || source.temporary.grants.deathtouch)
+    (PermanentToughness.effective p).toNat p.damage.val
     (c.assigned.val[j]!).val)) he
-  simp only [Option.map_map,Function.comp_def,card,damage,temporary] at he'
+  simp only [Option.map_map,Function.comp_def,card,damage,temporary,projected_toughness] at he'
   unfold AdvancedTrample.lethalAt
   rw [← e.active]
   have result := congrArg (fun o : Option Bool => o.getD false) he'
@@ -86,8 +95,8 @@ theorem lethal_equal {g h} (e : Same g h) (c : Combat) (source : Permanent) (j :
 
 theorem trample_equal {g h} (e : Same g h) (source : cards.Card) :
     AdvancedGrant.available g source = AdvancedGrant.available h source := by
-  have hb := congrArg (fun ps : List Permanent => ps.any (fun p => p.card.val == 0)) (e.boards g.active).1
-  simp only [board,List.any_map,Function.comp_def,card] at hb
+  have hb := congrArg (fun ps : List Permanent => ps.any (fun p => p.token.isNone && p.card.val == 0)) (e.boards g.active).1
+  simp only [board,List.any_map,Function.comp_def,card,token] at hb
   have hg := e.graveyard g.active
   unfold AdvancedGrant.available
   rw [← e.active]
@@ -112,9 +121,9 @@ theorem permitted_equal {g h} (e : Same g h) (c : Combat) :
     intros; unfold AdvancedTrample.allLethal
     congr 1; funext j; exact lethal_equal e c _ j
   have he := lookup_equal e g.active c.attacker
-  have he' := congrArg (fun o => o.map (fun p => (p.temporary.grants.trample || AdvancedGrant.available g p.card) &&
+  have he' := congrArg (fun o => o.map (fun p => ((SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).trample || AdvancedGrant.available g p.card) &&
     AdvancedTrample.allLethal g c p c.blockers.length)) he
-  simp only [Option.map_map,Function.comp_def,card,temporary,all_lethal_project] at he'
+  simp only [Option.map_map,Function.comp_def,card,temporary,all_lethal_project,projected_keywords] at he'
   unfold AdvancedTrample.permitted
   rw [← e.active]
   have result := congrArg (fun o : Option Bool => o.getD false) he'

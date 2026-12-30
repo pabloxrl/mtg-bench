@@ -32,14 +32,21 @@ open ActivatedFlow
     (passed : g.priority.passed = true) (nonempty : 0 < g.stack.length) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Valid r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
   apply WP.spec_mono (InteractionPass.resolves g actions
-    (fun r => Valid (ActivatedClosedStack.closed r)) live actual
+    (fun r => Valid (ActivatedClosedStack.closed r) ∧ r.triggers.pending.val = []) live actual
     (by simpa only [order] using member) (domain.structural.protocol.owner priority) passed nonempty
-    (fun rest spell stack => resolves decks g domain geometry valid priority rest spell stack.symm))
+    (fun rest spell stack => by
+      apply WP.spec_mono (WP.spec_and
+        (resolves decks g domain geometry valid priority rest spell stack.symm)
+        (ActivatedMixedTriggers.resolves decks g domain rest spell stack.symm
+          geometry.combat geometry.blockers))
+      intro r result
+      exact ⟨result.1,by rw [result.2]; exact domain.structural.triggers_empty⟩)
+    (fun _ result => result.2))
   rintro r ⟨ok,resolved,valid,state⟩
   rw [state]
-  exact ⟨ok,valid⟩
+  exact ⟨ok,valid.1⟩
 
 @[step] theorem waiting (decks : Player → cards.Deck) (g : Game)
     (domain : ActivatedInvariant.Domain decks g) (valid : Valid g)
@@ -47,7 +54,7 @@ open ActivatedFlow
     (member : Action.Pass ∈ SpellLegalMenu.menu g) (first : g.priority.passed = false) :
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Valid r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.structural.inventory domain.structural.identities domain.structural.legacy domain.structural.triggers_empty live priority)
   rw [InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.structural.protocol.owner priority) first,WP.spec_ok]
   exact ⟨rfl,priority_frame g _ valid priority rfl rfl rfl (fun empty => empty) rfl rfl⟩

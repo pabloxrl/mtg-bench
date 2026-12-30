@@ -41,8 +41,8 @@ theorem total_bound (g : Game) (source : Permanent) (ability : activated.Ability
 def paymentLoop (g : Game) (source : Permanent) (ability : activated.Ability)
     (pool : interaction.ManaPool) (targets : alloc.vec.Vec Target)
     (payments : alloc.vec.Vec interaction.ManaPool) (actions : alloc.vec.Vec Action) (index : Usize) :=
-  activated.Game.add_activation_actions_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
-    actions pool targets source.id source.card source.tapped source.sick source.damage source.temporary
+  activated.Game.add_activation_actions_loop0_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
+    actions pool targets source
     ability.cost.tap ability.cost.mana ability.timing ability.effect payments index
 
 @[step] theorem payments_refine (g : Game) (source : Permanent) (ability : activated.Ability)
@@ -59,10 +59,12 @@ def paymentLoop (g : Game) (source : Permanent) (ability : activated.Ability)
       r.val = actions.val ++ payments.val.flatMap (actionsFor g source ability prepared selections.val) ⦄ := by
   unfold paymentLoop activated.Game.add_activation_actions_loop0_loop0
   apply loop.spec_decr_nat
-    (fun x => payments.length - x.2.val)
-    (fun x => x.2.val ≤ payments.length ∧
-      x.1.val = actions.val ++ (payments.val.take x.2.val).flatMap (actionsFor g source ability prepared selections.val))
-  · rintro ⟨cur,j⟩ ⟨hj,he⟩
+    (fun x => payments.length - x.2.2.val)
+    (fun x => x.2.1 = source ∧ x.2.2.val ≤ payments.length ∧
+      x.1.val = actions.val ++ (payments.val.take x.2.2.val).flatMap (actionsFor g source ability prepared selections.val))
+  · rintro ⟨cur,actual,j⟩ ⟨same,hj,he⟩
+    dsimp only at same
+    subst actual
     dsimp only at hj he
     have bound : cur.length ≤ actions.length + j.val * selections.length := by
       change cur.val.length ≤ actions.val.length + j.val * selections.val.length
@@ -103,10 +105,11 @@ def paymentLoop (g : Game) (source : Permanent) (ability : activated.Ability)
           simp only [targetChoices,effect] at selection
           step with selection as ⟨selected,hselected⟩
           subst selected
-          have checked := append_checked g source.id ability.effect payments j selections cur hidx
+          have checked := append_checked g source ability.effect payments j selections cur hidx
             (by have hm := Nat.mul_le_mul_right selections.length hj; scalar_tac) ready
           simp only [appendLoop,effect] at checked
-          step with checked as ⟨added,hadded⟩
+          step with checked as ⟨added,returned,hadded,sourceEq⟩
+          rw [sourceEq]
           step as ⟨next,hn⟩
           refine ⟨by scalar_tac, ?_, by scalar_tac⟩
           rw [hn,advance]
@@ -119,8 +122,8 @@ def paymentLoop (g : Game) (source : Permanent) (ability : activated.Ability)
 def sorceryPaymentLoop (g : Game) (source : Permanent) (ability : activated.Ability)
     (pool : interaction.ManaPool) (targets : alloc.vec.Vec Target)
     (payments : alloc.vec.Vec interaction.ManaPool) (actions : alloc.vec.Vec Action) (index : Usize) :=
-  activated.Game.add_activation_actions_loop0_loop1 g.seats g.active g.actor g.turn g.phase g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
-    actions pool targets source.id source.card source.tapped source.sick source.damage source.temporary
+  activated.Game.add_activation_actions_loop0_loop1 g.seats g.active g.actor g.turn g.phase g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom g.outcome
+    actions pool targets source
     ability.cost.tap ability.cost.mana ability.timing ability.effect payments index
 
 /-- The timing-restricted branch uses the identical checked payment semantics. -/

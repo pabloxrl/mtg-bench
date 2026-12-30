@@ -40,19 +40,20 @@ theorem identities (g r : Game) (fresh : InteractionIdentity.Fresh g)
     (budget : InteractionObjectBudget.Budget g) (payloads : ActivatedPayload.Supported g.stack.val)
     (spell : StackSpell) (source : U8) (program : spells.Program)
     (payload : spell.ability = some (source,program))
+    (physical : SpellPhysical.Physical g) (nonalloc : SpellNoAllocation.Program program)
     (domain : ActivatedPost.Composition g spell program) :
     Game.resolve_spell g spell ⦃ r => ActivatedInventory.Conserved decks r ∧
       InteractionIdentity.Fresh r ∧ InteractionObjectBudget.Budget r ∧ ActivatedPayload.Supported r.stack.val ∧
       r.priority = g.priority ∧ r.active = g.active ⦄ := by
   rw [ActivatedResolution.dispatch g spell source program payload]
   apply WP.spec_mono (WP.spec_and
-    (ActivatedConservation.resolve_preserves decks g inventory spell program source payload
+    (ActivatedConservation.resolve_preserves decks g inventory spell program source payload physical nonalloc
       domain.targets domain.head domain.next domain.post)
     (ActivatedPost.resolve g spell program source payload domain.targets domain.head domain.next domain.post))
   intro r h
   obtain ⟨after,failed,pruned,executed,cleaned,state⟩ := h.2
-  have frame := ActivatedFrames.resolution_frame g after pruned r spell program _ _ failed executed cleaned state
-  have objects := ActivatedFrames.resolution_objects g after pruned r spell program _ _ failed executed cleaned state
+  have frame := ActivatedFrames.resolution_frame g after pruned r spell program _ _ failed nonalloc executed cleaned state
+  have objects := ActivatedFrames.resolution_objects g after pruned r spell program _ _ failed nonalloc executed cleaned state
   have protocol := ActivatedFrames.resolution_priority g after pruned r spell program _ _ failed executed cleaned state
   exact ⟨h.1,identities g r fresh frame.2.1 objects,allocation decks g r inventory h.1 budget frame,
     by rw [frame.2.2]; exact payloads,protocol⟩

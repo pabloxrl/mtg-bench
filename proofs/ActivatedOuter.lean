@@ -8,7 +8,7 @@ open OpeningTransition OpeningActions InteractionActivation
 
 noncomputable def sourceActions (g : Game) (pool : interaction.ManaPool)
     (targets : List Target) (source : Permanent) : List Action :=
-  match (Mana.facts source.card).ability with
+  if source.token.isSome then [] else match (Mana.facts source.card).ability with
   | .Activated ability => ActivatedPerSource.menu g source ability pool targets
   | _ => []
 
@@ -19,7 +19,7 @@ noncomputable def sourceActions (g : Game) (pool : interaction.ManaPool)
     (ready : SpellTargets.Ready g) (targetBound : targets.length ≤ 82)
     (capacity : actions.length + board.length * 10000000 < Usize.max) :
     activated.Game.add_activation_actions_loop0 g.seats g.active g.actor g.turn g.phase
-      g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.priority g.combat
+      g.rng g.next_id g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat
       g.first_damage_step g.early_participants g.kept g.declarations g.mulligans g.bottom
       g.outcome actions sorcery board pool targets 0#usize ⦃ r => r.length ≤ actions.length + board.length * 10000000 ∧
         r.val = actions.val ++ board.val.flatMap (sourceActions g pool targets.val) ⦄ := by
@@ -37,35 +37,48 @@ noncomputable def sourceActions (g : Game) (pool : interaction.ManaPool)
       simp only [hlt, ↓reduceIte]
       step as ⟨source, hs⟩
       have member : source ∈ board.val := by rw [hs]; exact List.getElem_mem _
-      rw [Mana.catalog_facts_refines source.card (cards source member)]
-      simp only [bind_ok]
-      cases hab : (Mana.facts source.card).ability with
-      | Activated ability =>
-        have timing := ActivatedRegistry.priority_timing source.card (cards source member) ability hab
-        have timingEq : activated.Timing.Insts.CoreCmpPartialEqTiming.eq ability.timing .Priority = .ok true := by simp [activated.Timing.Insts.CoreCmpPartialEqTiming.eq, timing]
-        simp only [timingEq]
-        simp only [bind_ok, ↓reduceIte]
-        rw [← Std.bind_assoc]
-        change (do let nextActions ← ActivatedPerSource.sourceMenu g source ability pool targets cur; _) ⦃ r => _ ⦄
-        step with ActivatedPerSource.refines g source ability pool targets cur
-          (cards source member) hab ready targetBound (by scalar_tac) as ⟨nextActions, hnsize, hnval⟩
-        step as ⟨next, hn⟩
-        refine ⟨by scalar_tac, by scalar_tac, ?_, by scalar_tac⟩
-        rw [hnval, he]
-        simp only [hn]
-        rw [List.take_add_one, List.getElem?_eq_getElem hidx]
-        simp only [List.flatMap_append, Option.toList_some, List.flatMap_cons, List.flatMap_nil]
-        rw [← hs]
-        simp [sourceActions, hab, List.append_assoc]
-      | Vanilla | Spell _ | Damage _ _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
-        step as ⟨next, hn⟩
-        refine ⟨by scalar_tac, by scalar_tac, ?_, by scalar_tac⟩
+      cases token : source.token with
+      | none =>
+        simp only [Permanent.intrinsic_ability,token,core.option.Option.is_some,Option.isSome_none,Bool.false_eq_true,↓reduceIte]
+        rw [Mana.catalog_facts_refines source.card (cards source member)]
+        simp only [bind_ok]
+        cases hab : (Mana.facts source.card).ability with
+        | Activated ability =>
+          have timing := ActivatedRegistry.priority_timing source.card (cards source member) ability hab
+          have timingEq : activated.Timing.Insts.CoreCmpPartialEqTiming.eq ability.timing .Priority = .ok true := by simp [activated.Timing.Insts.CoreCmpPartialEqTiming.eq, timing]
+          simp only [timingEq]
+          simp only [bind_ok, ↓reduceIte]
+          rw [← Std.bind_assoc]
+          change (do let nextActions ← ActivatedPerSource.sourceMenu g source ability pool targets cur; _) ⦃ r => _ ⦄
+          step with ActivatedPerSource.refines g source ability pool targets cur
+            (cards source member) hab ready targetBound (by scalar_tac) as ⟨nextActions, hnsize, hnval⟩
+          step as ⟨next, hn⟩
+          refine ⟨by scalar_tac, by scalar_tac, ?_, by scalar_tac⟩
+          rw [hnval, he]
+          simp only [hn]
+          rw [List.take_add_one, List.getElem?_eq_getElem hidx]
+          simp only [List.flatMap_append, Option.toList_some, List.flatMap_cons, List.flatMap_nil]
+          rw [← hs]
+          simp [sourceActions, token, hab, List.append_assoc]
+        | Vanilla | PreventDamage _ _ | Triggered _ | Spell _ | Damage _ _ | Keywords _ | BasicMana _ | GraveyardTrample _ =>
+          step as ⟨next, hn⟩
+          refine ⟨by scalar_tac, by scalar_tac, ?_, by scalar_tac⟩
+          rw [he]
+          simp only [hn]
+          rw [List.take_add_one, List.getElem?_eq_getElem hidx]
+          simp only [List.flatMap_append, Option.toList_some, List.flatMap_cons, List.flatMap_nil]
+          rw [← hs]
+          simp [sourceActions, token, hab]
+      | some definition =>
+        simp only [Permanent.intrinsic_ability,token,core.option.Option.is_some,Option.isSome_some,↓reduceIte,bind_ok]
+        step as ⟨next,hn⟩
+        refine ⟨by scalar_tac,by scalar_tac,?_,by scalar_tac⟩
         rw [he]
         simp only [hn]
-        rw [List.take_add_one, List.getElem?_eq_getElem hidx]
-        simp only [List.flatMap_append, Option.toList_some, List.flatMap_cons, List.flatMap_nil]
+        rw [List.take_add_one,List.getElem?_eq_getElem hidx]
+        simp only [List.flatMap_append,Option.toList_some,List.flatMap_cons,List.flatMap_nil]
         rw [← hs]
-        simp [sourceActions, hab]
+        simp [sourceActions,token]
     · simp only [hlt, ↓reduceIte, WP.spec_ok]
       have done : index.val = board.length := by scalar_tac
       exact ⟨by scalar_tac, by simpa [done] using he⟩

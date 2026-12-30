@@ -24,8 +24,8 @@ theorem reserved (decks : Player → cards.Deck) (g : Game) (spell : StackSpell)
 
 theorem registered (decks : Player → cards.Deck) (g : Game) (spell : StackSpell)
     (inventory : ActivatedInventory.Conserved decks g) (member : spell ∈ g.stack.val)
-    (ordinary : spell.ability = none) : spell.card.val < 52 := by
-  apply ActivatedInventory.supported decks g inventory spell.controller
+    (ordinary : spell.ability = none) (legacy : LegacyRegistry.Decks decks) : spell.card.val < 52 := by
+  apply ActivatedInventory.supported_legacy decks g inventory legacy spell.controller
   exact List.mem_append_right _ (stack_contains g spell member ordinary)
 
 theorem popped (decks : Player → cards.Deck) (g : Game)
@@ -35,9 +35,16 @@ theorem popped (decks : Player → cards.Deck) (g : Game)
     SpellDomain.Boundary (InteractionStack.popped g rest) spell := by
   have bounds := (ActivatedBoardFrames.components g domain.bounds).1
   have common := ActivatedDomain.popped decks g domain.structural.inventory domain.structural.allocation
-    domain.structural.identities rest spell stack bounds combat blockers
+    domain.structural.identities rest spell stack bounds
+      (fun i p hp => by have h := domain.plain.2 i p hp; omega) (by
+        intro i p hp
+        have card := ActivatedInventory.supported_legacy decks g domain.structural.inventory domain.structural.legacy
+          (if i.val = 0 then Player.One else Player.Two) p.card
+        apply card
+        fin_cases i <;> simp [ActivatedInventory.inventory,InteractionInventory.seatCards,TwoDeck.atPlayer,TwoDeck.player]
+        all_goals exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,hp,rfl⟩)))) combat blockers
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  refine ⟨common.zones,?_,common.cards,common.identities,common.capacity,common.temporary,common.combat,common.blockers⟩
+  refine ⟨common.zones,?_,common.cards,common.identities,common.capacity,common.temporary,common.counters,common.combat,common.blockers⟩
   exact reserved decks g spell domain.structural.inventory member ordinary
 
 /-- A pending physical spell reserves the next object slot if it resolves as a

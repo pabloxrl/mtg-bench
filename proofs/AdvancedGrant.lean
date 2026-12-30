@@ -9,12 +9,12 @@ namespace AdvancedGrant
 def available (g : Game) (source : cards.Card) : Bool :=
   TwoDeck.trample source.val ||
     ((TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).graveyard.val.any (fun c => c.val == 32) &&
-     (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.any (fun p => p.card.val == 0))
+     (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.val.any (fun p => (p.token.isNone && p.card.val == 0)))
 
 @[simp] theorem grant_card (c : cards.Card) :
     cards.Card.grants_graveyard_trample c = .ok (c.val == 32) := by
-  by_cases hc : c.val < 52
-  · have hf : ∀ i : Fin 52, cards.Card.grants_graveyard_trample (Usize.ofNat i.val (by scalar_tac)) = .ok (i.val == 32) := by
+  by_cases hc : c.val < 60
+  · have hf : ∀ i : Fin 60, cards.Card.grants_graveyard_trample (Usize.ofNat i.val (by scalar_tac)) = .ok (i.val == 32) := by
       intro i
       fin_cases i <;> simp [cards.Card.grants_graveyard_trample, cards.DEFINITION_BOUND, cards.Card.facts, cards.CATALOG, Array.index_usize]
     exact hf ⟨c.val,hc⟩
@@ -34,6 +34,17 @@ def available (g : Game) (source : cards.Card) : Bool :=
     intro i
     fin_cases i <;> simp [cards.Card.is_land, cards.Card.facts, cards.CATALOG, Array.index_usize]
   exact hf ⟨c.val,hc⟩
+
+theorem forest_permanent (p : Permanent) (hc : p.card.val < 52) :
+    (if core.option.Option.is_none p.token then
+      Aeneas.Std.bind (cards.Card.is_land p.card) (fun isLand =>
+        if isLand then Aeneas.Std.bind (cards.Card.facts p.card) (fun facts =>
+          cards.Color.Insts.CoreCmpPartialEqColor.eq facts.color .Green)
+        else .ok false)
+    else .ok false) = .ok (p.token.isNone && p.card.val == 0) := by
+  cases ht : p.token with
+  | none => simpa only [ht, core.option.Option.is_none, Option.isNone_none, ↓reduceIte, Bool.true_and] using forest_card p.card hc
+  | some definition => simp only [ht, core.option.Option.is_none, Option.isNone_some, Bool.false_eq_true, ↓reduceIte, Bool.false_and]
 
 @[step] theorem grave_loop (seat : Seat) :
     Game.attacker_trample_loop0 seat false 0#usize ⦃ r =>
@@ -73,12 +84,12 @@ def available (g : Game) (source : cards.Card) : Bool :=
 @[step] theorem forest_loop (v : alloc.vec.Vec Permanent)
     (hc : ∀ p ∈ v.val, p.card.val < 52) :
     Game.attacker_trample_loop1 v false 0#usize ⦃ r =>
-      r = v.val.any (fun p => p.card.val == 0) ⦄ := by
+      r = v.val.any (fun p => (p.token.isNone && p.card.val == 0)) ⦄ := by
   have hb := v.property
   unfold Game.attacker_trample_loop1
   apply loop.spec_decr_nat
     (fun x => v.length - x.2.val)
-    (fun x => x.2.val ≤ v.length ∧ x.1 = (v.val.take x.2.val).any (fun p => p.card.val == 0))
+    (fun x => x.2.val ≤ v.length ∧ x.1 = (v.val.take x.2.val).any (fun p => (p.token.isNone && p.card.val == 0)))
   · rintro ⟨forest,j⟩ ⟨hj,hf⟩
     dsimp only at hj hf
     unfold Game.attacker_trample_loop1.body
@@ -87,12 +98,12 @@ def available (g : Game) (source : cards.Card) : Bool :=
       simp only [hlt,↓reduceIte]
       step as ⟨p,hp⟩
       have hpc : p.card.val < 52 := hc p (by rw [hp]; exact List.getElem_mem _)
-      have hn : (v.val.take (j.val+1)).any (fun p => p.card.val == 0) = (forest || p.card.val == 0) := by
+      have hn : (v.val.take (j.val+1)).any (fun p => (p.token.isNone && p.card.val == 0)) = (forest || (p.token.isNone && p.card.val == 0)) := by
         rw [List.take_add_one,List.getElem?_eq_getElem hidx]
         simp only [Option.toList_some,List.any_append,List.any_cons,List.any_nil,Bool.or_false,← hf,hp]
       cases hforest : forest
       · simp only [Bool.false_eq_true,↓reduceIte]
-        rw [forest_card p.card hpc]
+        erw [forest_permanent p hpc]
         simp only [bind_ok]
         step as ⟨next,hnext⟩
         refine ⟨by scalar_tac, ?_, by scalar_tac⟩

@@ -1,4 +1,5 @@
 import Mulligan
+import TriggerPlacement
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -74,12 +75,16 @@ deriving instance DecidableEq for Action
   all_goals split_ifs <;> simp_all
 
 @[step] theorem mulligan_menu_spec (g : Game)
-    (hp : g.phase = .Mulligan) (ho : g.outcome = none) (hw : g.priority_point = none) :
+    (hp : g.phase = .Mulligan) (ho : g.outcome = none) (hw : g.priority_point = none)
+    (ht : g.triggers.pending.val = []) :
     Game.legal_actions g ⦃ v =>
       v.val = (if (TwoDeck.atPlayer g.mulligans (TwoDeck.player g.actor)).val < 7
         then [.Keep, .Mulligan, .Concede] else [.Keep, .Concede]) ⦄ := by
   unfold Game.legal_actions
   simp [ho, hw, core.option.Option.is_some]
+  step with TriggerPlacement.empty_actor g.triggers ht as ⟨actor, empty⟩
+  simp only [empty, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, bind_ok]
   unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]
@@ -136,11 +141,15 @@ def bottoms (n : Nat) : List Action := (List.range n).map (fun i => .Bottom (ind
 
 @[step] theorem bottom_menu_spec (g : Game)
     (hp : g.phase = .Bottom) (ho : g.outcome = none) (hw : g.priority_point = none)
-    (hbound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 7) :
+    (hbound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 7)
+    (ht : g.triggers.pending.val = []) :
     Game.legal_actions g ⦃ v =>
       v.val = bottoms (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ++ [.Concede] ⦄ := by
   unfold Game.legal_actions
   simp [ho, hw, core.option.Option.is_some]
+  step with TriggerPlacement.empty_actor g.triggers ht as ⟨actor, empty⟩
+  simp only [empty, core.option.Option.is_some, Option.isSome_none,
+    Bool.false_eq_true, ↓reduceIte, bind_ok]
   unfold Game.decision_actions
   rw [Foundation.player_index_refines]
   cases ha : g.actor <;> simp only [bind_ok, hp]

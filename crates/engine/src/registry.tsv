@@ -51,3 +51,11 @@ mtg-registry-v1	teaching-v1	2026-12-13
 49	Prodigal Pyromancer	29b3cb3e-aeb1-43eb-8095-9f7881aa34bd	4468d03a1c09aba31b617b9c168e69f095bc3d0a1fb55a85f5c36cbedf1fdb6c	normal	0	creature	{2}{R}	1	1	R	activate:tap|-|priority|damage:1
 50	Archivist	d137586f-83b0-40af-8100-443460b07ac0	6e92c05e609cd8cbf01ee1f47f129d74c522816ee9a05ae7984ca0c2b50f9215	normal	0	creature	{2}{U}{U}	1	1	U	activate:tap|-|priority|draw:1
 51	Azure Mage	bbf9fd47-10e1-4749-b06f-4fe72200afc7	64cebd792d883b73258447a49e8f9da2c19f4fd09f739369b2713ab11a5fd25e	normal	0	creature	{1}{U}	2	1	U	activate:none|{3}{U}|priority|draw:1
+52	Elvish Visionary	c6a3a882-a127-4590-93d7-679ef4313efe	26b7fe5de8f032e1c9655e662554ffaf7b20e9949445594d01c7d090e87449a2	normal	0	creature	{1}{G}	1	1	G	trigger:enter:draw:1
+53	Feral Prowler	5bebba2d-867f-4ed1-a308-904fac32c8b6	62b03af8b079c2b1dd5d96a18893a6ee2cb7db715763f5a29cead84d19d007e5	normal	0	creature	{1}{G}	1	3	G	trigger:dies:draw:1
+54	Ironshell Beetle	693ca077-2b91-4de1-8136-8fe45f8ea5a7	bf04b66ff98f1df1e40db7899968d475608f58121c4c00f4ddbfcbfe6d9fd691	normal	0	creature	{1}{G}	1	1	G	trigger:enter:counters:1
+55	Battlegrowth	650bf82e-7f83-470c-bf4a-34281bfe9341	590c81343a413a3ba66832147acf93583b124794cb7d0bffe4cf5e5e7d47c668	normal	0	instant	{G}	-	-	G	counters:1
+56	Dawn Elemental	307421ed-aa59-4518-a0eb-689c60d7b709	3b63404380acd7a500a623e67fe91f562dd6b0005c01ad705f810d4dc29ef447	normal	0	creature	{W}{W}{W}{W}	3	3	W	flying,prevent_all_damage_to_self
+57	Doomed Traveler	a30907c0-fbde-4fd3-a8c7-f304305fcea7	171a637faae85b596a4705dcdf23aef79a6cbf24b9789dfcca8fb4c8242c251e	normal	0	creature	{W}	1	1	W	trigger:dies:tokens:spirit:1
+58	Raise the Alarm	5b2364d7-a811-4595-a1b4-224c70555ffa	d57f15eac94bc737e15b6503d971f52160a0b33ba2469c38283cd3f008018863	normal	0	instant	{1}{W}	-	-	W	tokens:soldier:2
+59	Dragon Fodder	d0d2c45b-b6e3-4999-bdab-976e8f0d6617	72a36bd7a1d657459be3d1721f77e0a92dbea7d2b6a812f7c84fa988cc6f91ff	normal	0	sorcery	{1}{R}	-	-	R	tokens:goblin:2

@@ -1,5 +1,6 @@
 import InteractionManaMenu
 import InteractionPriority
+import TriggerMenu
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -31,6 +32,8 @@ theorem activates_catalog (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
             {seat g with board := (seat g).board.set n {p with tapped := true}}
           mana := g.mana.set (actorIndex g.actor) next
           priority := {g.priority with passed := false}} ⦄ := by
+  have ht := TriggerMenu.ordinary_empty g actions (.ActivateMana id) ho hmenu hm
+    (by simp [TriggerMenu.PlacementChoice])
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
@@ -54,14 +57,14 @@ theorem activates_catalog (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
   step with basic_source_paid p (pool g) hav as ⟨paid, next, hpaid, hnext⟩
   rw [hpaid]
   simp only [core.option.Option.unwrap, Result.ofOption, bind_ok]
-  step as ⟨mana, hmval⟩
+  step as ⟨mana, manaBack, hmana, hmval⟩
   step as ⟨s, back, hsback, hback⟩
   step as ⟨q, backBoard, hboardback, hbackBoard⟩
   rw [InteractionPriority.acted_refines]
   have hsame : InteractionPriority.same g.actor g.priority.holder = true := by
     rw [hholder]; cases g.actor <;> rfl
   rw [if_pos hsame]
-  simp only [bind_ok]
+  simp only [bind_ok, Option.isNone_none, ↓reduceIte, TriggerPlacement.empty_actor_eq _ ht]
   change WP.spec (Result.ok _) _
   rw [WP.spec_ok]
 
@@ -93,4 +96,6 @@ theorem activates (g : Game) (id : U8) (actions : alloc.vec.Vec Action)
   apply activates_catalog g id actions ho hholder hmenu hm hb _ hu hsource
   intro p hp; have h := hc p hp; omega
 
+#print axioms activates_catalog
+#print axioms activates
 end InteractionActivation

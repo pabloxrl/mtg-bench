@@ -59,11 +59,12 @@ structure Inv (decks : TwoDeck.Player → cards.Deck) (g : Game) : Prop extends 
   draws : TurnState.DrawBudget (TwoDeck.abstract g)
   permanents : SpellBoardTypes.Valid g
 
-theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : ∀ i, LegacyRegistry.Deck (OpeningRound.get decks i)) :
     Game.new seed decks ⦃ g => Inv (fun p => Opening.deckWhite (OpeningRound.get decks (OpeningInvariant.finPlayer p))) g ⦄ := by
   apply WP.spec_mono (OpeningInvariant.initialized seed decks)
   intro g h
-  have hd := DeploymentInvariant.from_opening h
+  have hd := DeploymentInvariant.from_opening h legacy
   exact ⟨hd,opening_budget hd h.turn,SpellBoardTypes.opening _ g h⟩
 
 theorem drawn_valid {white s} (h : TwoDeck.seatValid white (TwoDeck.seat s))

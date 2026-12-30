@@ -44,3 +44,23 @@ no-new-mechanics restrictions above applied to the completed proof/data/onboardi
 milestones, not this explicitly authorized expansion. Keep gameplay in Rust,
 reuse typed ability semantics, and prove new definitions/compositions through
 actual extraction. No 60-card Standard decks, training/search, GUI or images.
+
+## Bounded issue assistance
+
+After recording acceptance, continue working. Before integrating changes and
+before delivery, check .nv-evidence/parallel-review.md if present. Follow the
+snapshot and review instructions in scripts/proof_team/README.md. Only the
+issue owner integrates. Never wait for helpers or run a second dispatch.
+Keep ordinary verification, independent review and controller gates intact.
+
+## Persistent proof team
+
+Use the successive rounds protocol in scripts/proof_team/README.md. Queue
+independent pairs in .nv-evidence/proof-requests/ as new proof obligations
+emerge. Check proof-result-*.md at each milestone. Record which drafts were
+adopted or rejected. Continue independent work while the scheduler runs.
+
+For implementation pairs, use the compiled proof request format in
+scripts/proof_team/README.md. Supply exact statements and stable imports.
+The two private Lean workers return checked modules to .nv-evidence only.
+Review and integrate useful ones and keep the normal release gates intact.

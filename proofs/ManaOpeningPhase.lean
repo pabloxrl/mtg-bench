@@ -20,9 +20,9 @@ theorem opening_phase {decks g actions a} (domain : InterfaceSafety.Domain decks
     obtain ⟨actual,legal,specified⟩ := InterfaceClone.returns (ActivatedGlobalMenu.total decks g domain)
     have same := InterfaceMenu.unique hm specified
     have core := (domain live).state.live.combat.turn.state.core
-    have choices := SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority
+    have choices := SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority
     rw [legal,WP.spec_ok] at choices
-    have offered := ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a (by simpa only [← choices.2] using (same ▸ ha))
+    have offered := ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy a (by simpa only [← choices.2] using (same ▸ ha))
     rcases offered with old | activation
     · rcases old with land | cast | mana | pass | concede
       · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2

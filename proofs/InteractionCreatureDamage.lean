@@ -1,12 +1,33 @@
 import InteractionTargets
 import CombatMark
+import PreventionSemantics
 
 open Aeneas Aeneas.Std mtg_engine
 
 namespace InteractionCreatureDamage
+noncomputable section
+
+def dealt (p : Permanent) (amount : U16) : U16 :=
+  if p.token.isSome then amount else PreventionSemantics.dealt (Mana.facts p.card).ability amount
+
+theorem dealt_bound (p : Permanent) (amount : U16) : (dealt p amount).val ≤ amount.val := by
+  unfold dealt
+  split
+  · omega
+  · cases (Mana.facts p.card).ability <;> simp [PreventionSemantics.dealt]
+
+theorem prevention (p : Permanent) (amount : U16) (hc : p.card.val < 60) :
+    Permanent.damage_after_prevention p amount = .ok (dealt p amount) := by
+  cases ht : p.token with
+  | none =>
+    simpa [dealt, ht] using PreventionSemantics.target p (Mana.facts p.card) amount ht
+      (Mana.expanded_facts_refines p.card hc)
+  | some definition => simp [Permanent.damage_after_prevention, Permanent.intrinsic_ability,
+      ht, dealt, core.option.Option.is_some]
+
 
 def marked (id : U8) (amount : U16) (p : Permanent) : TwoDeck.Permanent :=
-  {TwoDeck.permanent p with damage := p.damage.val + if p.id = id then amount.val else 0}
+  {TwoDeck.permanent p with damage := p.damage.val + if p.id = id then (dealt p amount).val else 0}
 
 def damagePrefix (id : U8) (amount : U16) (ps : List Permanent) (n : Nat) : List TwoDeck.Permanent :=
   ps.mapIdx (fun i p => if i < n then marked id amount p else TwoDeck.permanent p)
@@ -43,7 +64,7 @@ theorem damagePrefix_end (id : U8) (amount : U16) (ps : List Permanent) :
 
 def fields (g : Game) :=
   (g.seats, g.active, g.actor, g.turn, g.phase, g.rng, g.next_id,
-    g.land_played, g.priority_point, g.mana, g.stack, g.priority, g.combat,
+    g.land_played, g.priority_point, g.mana, g.stack, g.triggers, g.priority, g.combat,
     g.first_damage_step, g.early_participants, g.kept, g.declarations,
     g.mulligans, g.bottom, g.outcome)
 
@@ -52,6 +73,7 @@ def fields (g : Game) :=
 @[step] theorem scan (g : Game) (amount : U16) (id : U8) (seat : Usize)
     (hseat : seat.val < 2) (s : Seat) (hs : g.seats.val[seat.val]'(by simpa using hseat) = s)
     (hb : s.board.length ≤ 40)
+    (hc : ∀ p ∈ s.board.val, p.card.val < 60)
     (hadd : ∀ p ∈ s.board.val, p.id = id → p.damage.val + amount.val ≤ 65535) :
     Game.damage_target_loop0_loop0 g amount id seat 0#usize ⦃ r =>
       ∃ out, r = fields {g with seats := g.seats.set seat out} ∧
@@ -88,6 +110,12 @@ def fields (g : Game) :=
           damagePrefix_get id amount s.board.val i.val i.val hiorig, hp] using he
       by_cases hid : p.id = id
       · simp only [hid, ↓reduceIte]
+        step as ⟨selected, hselected⟩
+        have same : selected = p := hselected.trans hp.symm
+        subst selected
+        rw [← hp]
+        rw [prevention p amount (hc p (by rw [hpold]; exact List.getElem_mem _))]
+        simp only [bind_ok]
         step as ⟨actual, back, hactual, hback⟩
         have heq : actual = cur := by simpa [Array.set_val_eq, hseat] using hactual
         subst actual
@@ -96,6 +124,7 @@ def fields (g : Game) :=
         have hp1eq : p1 = p := hp1.trans hp.symm
         subst p1
         have sum := hadd p (by rw [hpold]; exact List.getElem_mem _) hid
+        have reduced := dealt_bound p amount
         step as ⟨damage, hdamage⟩
         step as ⟨next, hnext⟩
         refine ⟨by scalar_tac, ⟨{cur with board := cur.board.set i {p with damage}}, ?_, hl, hh, hlib, hg, ?_⟩, by scalar_tac⟩
@@ -123,4 +152,5 @@ def fields (g : Game) :=
       simp [hset]
     · apply List.ext_getElem <;> simp [damagePrefix]
 
+end
 end InteractionCreatureDamage

@@ -394,3 +394,46 @@ Its receipt is appended without changing earlier discrepancy receipts. Final
 candidate verification must reproduce the complete campaign twice and rerun the
 mutation check; this single scenario is not full-suite verification or a formal
 refinement claim.
+
+## Trigger, token, counter and prevention audit (protocol 4)
+
+Protocol 4 adds explicit captured-trigger choices, pending-trigger snapshots,
+typed token identities and persistent +1/+1 counters. The normalizer compares
+all pending triggers as a multiset and compares the chosen placement order on
+the actual stack. Pending placement is a choice before priority, not an extra
+priority window. Tokens receive distinct trace IDs when the native engine
+creates them; physical card identities remain a separate forty-card inventory.
+Native token definitions come from pinned XMage classes and Forge text scripts.
+Neither adapter creates tokens or applies counter/damage effects itself.
+
+The scripted controllers call native trigger placement and resolution APIs,
+including targets on placement and sources that have left the battlefield.
+Forge's mandatory counter-type callback accepts only the single +1/+1 choice;
+its prevention callback accepts only prevent-all-damage-to-self effects. Multiple
+copies protect disjoint recipients and commute. Other replacement compositions
+fail explicitly. No arbitrary replacement ordering is claimed.
+
+The first three complete-game receipts execute both real engines: the
+triggered/effects pairing (seed 1, 447 actions), and the effects mirror (seeds 1
+and 2, 629 and 571 actions). They exercise enter/death triggers, source
+disappearance, APNAP pending placement, all three token types, persistent
+counters and Dawn Elemental prevention. All sampled preterminal states and
+winner/reason agree; the retained terminal combat/death discrepancies remain
+visible and the comparison command returns nonzero. These receipts are reference
+evidence, not a claim that the expanded formal composition gate has passed.
+
+Two further receipts use the same actual constructors: triggered/effects seed 1
+with `shared-effects` (545 actions, 483 checkpoints) deliberately puts counters
+on native tokens; triggered/activated seed 1 with `activated-effects` (410
+actions, 364 checkpoints) combines trigger placement and counters with creature
+mana activation. Their preterminal states and outcomes agree in both engines,
+with the same explicitly retained terminal boundary differences. The schedule
+selects only the Rust observation's legal actions and supplies those choices to
+native controllers; it does not supply expected states to either engine.
+
+Triggered/effects seed 121 with `shared-effects` executes 520 actions and 444
+sampled checkpoints per native engine. At action 407, two Doomed Traveler death
+triggers belong to the same controller, who places the second captured trigger
+first. Both native engines execute that ordering and resolution. All preterminal
+checkpoints and outcomes agree; only the final combat list and phase differ.
+The suite requires this same-controller choice separately from APNAP placement.

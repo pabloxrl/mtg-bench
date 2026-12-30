@@ -45,6 +45,31 @@ class LiveComparisonTests(unittest.TestCase):
                 self.assertEqual(result['status'], 'diverged')
                 self.assertEqual(result['first_divergence']['checkpoint'], 0)
 
+    def test_shared_pending_and_counter_observations_are_not_dropped(self):
+        self.scenario['version'] = 4
+        permanent = dict(id='a', card='Soldier', token='Soldier', counters=1,
+                         tapped=False, summoning_sick=True, damage=0)
+        pending = [dict(card='b', controller=0, event='Dies')]
+        for state in self.scenario['checkpoints']:
+            state.update(pending=deepcopy(pending), stack=[], mana=[[0]*6, [0]*6],
+                         priority_point=None)
+            state['boards'][0] = [deepcopy(permanent)]
+        for observed in self.raw['raw_checkpoints'] + [self.raw['terminal']]:
+            observed.update(pending=deepcopy(pending), stack=[], mana=[[0]*6, [0]*6], actor=0)
+            observed['seats'][0]['board'] = [deepcopy(permanent)]
+        self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
+        for mutation in ('pending', 'counters', 'token'):
+            changed = deepcopy(self.raw)
+            state = changed['raw_checkpoints'][0]
+            if mutation == 'pending':
+                state['pending'] = []
+            elif mutation == 'counters':
+                state['seats'][0]['board'][0]['counters'] = 0
+            else:
+                state['seats'][0]['board'][0]['token'] = None
+            with self.subTest(mutation=mutation):
+                self.assertEqual(compare_live(self.scenario, changed, 'xmage')['status'], 'diverged')
+
     def test_live_first_divergence_and_outcome(self):
         self.assertEqual(compare_live(self.scenario, self.raw, 'xmage')['status'], 'matched')
         self.raw['raw_checkpoints'][0]['seats'][0]['life'] = 19

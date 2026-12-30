@@ -10,9 +10,9 @@ open ActivatedWindowFrames
   simp only [Game.open_priority,InteractionPriority.new_refines,bind_ok,WP.spec_ok]
   exact ⟨⟨⟨domain.core.structural.inventory,
     ⟨domain.core.structural.identities.below,domain.core.structural.identities.unique⟩,
-    domain.core.structural.allocation,domain.core.structural.payload,⟨rfl,fun _ => rfl⟩⟩,
+    domain.core.structural.allocation,domain.core.structural.payload,⟨rfl,fun _ => rfl⟩,domain.core.structural.triggers_empty,domain.core.structural.legacy⟩,
     domain.core.bounds,domain.core.potential,
-    ⟨domain.core.resource.nonnegative,domain.core.resource.power,domain.core.resource.toughness⟩⟩,
+    ⟨domain.core.resource.nonnegative,domain.core.resource.power,domain.core.resource.toughness⟩,domain.core.plain⟩,
     ⟨domain.geometry.combat,domain.geometry.blockers⟩⟩
 
 @[step] theorem passes (decks : Player → cards.Deck) (g : Game)
@@ -23,14 +23,14 @@ open ActivatedWindowFrames
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedGameDomain.Domain decks r.2 ⦄ := by
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.core.structural.inventory domain.core.structural.identities domain.core.structural.legacy domain.core.structural.triggers_empty live priority)
   apply InteractionPass.advances g actions (ActivatedGameDomain.Domain decks) live actual
     (by simpa only [order] using member) (domain.core.structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_ (fun _ valid => valid.core.structural.triggers_empty)
   intro pool zero
   let before : Game := {cleared g pool with priority_point := none}
   have beforeDomain : ActivatedGameDomain.Domain decks before := by
-    apply reset decks g before domain empty
+    apply reset decks g before domain empty (triggers := rfl)
     · rfl
     · rfl
     · rfl

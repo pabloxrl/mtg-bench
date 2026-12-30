@@ -11,7 +11,7 @@ noncomputable section
 -- These theorems do not establish the new Game casting transition.
 
 deriving instance DecidableEq, Inhabited for cards.Color
-def catalog : Array cards.Facts 52#usize := cards.CATALOG
+def catalog : Array cards.Facts 60#usize := cards.CATALOG
 
 theorem catalog_ok : cards.CATALOG = catalog := rfl
 
@@ -19,9 +19,11 @@ noncomputable instance : Inhabited cards.Facts := ⟨catalog.val[0]⟩
 
 @[simp] theorem clone_permanent (p : Permanent) :
     Permanent.Insts.CoreCloneClone.clone p = .ok p := by
-  simp [Permanent.Insts.CoreCloneClone.clone, cards.Card.Insts.CoreCloneClone.clone,
+  cases ht : p.token <;> simp [Permanent.Insts.CoreCloneClone.clone, ht,
+    core.option.Option.Insts.CoreCloneClone.clone, tokens.Definition.Insts.CoreCloneClone, tokens.Definition.Insts.CoreCloneClone.clone, cards.Card.Insts.CoreCloneClone.clone,
     core.clone.impls.CloneU8.clone, core.clone.impls.CloneBool.clone,
     core.clone.impls.CloneU16.clone, spells.Temporary.Insts.CoreCloneClone.clone, lift]
+  all_goals rw [←ht]
 
 @[simp] theorem color_eq (a b : cards.Color) :
     cards.Color.Insts.CoreCmpPartialEqColor.eq a b = .ok (decide (a = b)) := by
@@ -30,6 +32,13 @@ noncomputable instance : Inhabited cards.Facts := ⟨catalog.val[0]⟩
 
 /-- Read-only card facts, for precisely the closed catalog. -/
 noncomputable def facts (c : cards.Card) : cards.Facts := catalog.val[c.val]!
+
+theorem expanded_facts_refines (c : cards.Card) (hc : c.val < 60) :
+    cards.Card.facts c = .ok (facts c) := by
+  have hidx : c.val < catalog.val.length := by
+    rw [Array.property]
+    scalar_tac
+  simp [cards.Card.facts, catalog_ok, Array.index_usize, facts, List.getElem?_eq_getElem hidx]
 
 theorem catalog_facts_refines (c : cards.Card) (hc : c.val < 52) :
     cards.Card.facts c = .ok (facts c) := by
@@ -45,6 +54,16 @@ theorem facts_refines (c : cards.Card) (hc : c.val < 34) :
     cards.Card.facts c = .ok (facts c) := facts_all_refines c (by omega)
 
 /-- Exact land classification for the complete selected registry, including Island. -/
+theorem expanded_land_refines (c : cards.Card) (hc : c.val < 60) :
+    cards.Card.is_land c = .ok (decide (c.val = 0 ∨ c.val = 7 ∨ c.val = 19 ∨ c.val = 37)) := by
+  have all : ∀ i : Fin 60,
+      cards.Card.is_land (Usize.ofNat i.val (by scalar_tac)) =
+        .ok (decide (i.val = 0 ∨ i.val = 7 ∨ i.val = 19 ∨ i.val = 37)) := by
+    intro i
+    fin_cases i <;> simp [cards.Card.is_land,cards.Card.facts,cards.CATALOG,Array.index_usize,
+      registry.CardType.Insts.CoreCmpPartialEqCardType.eq,registry.CardType.read_discriminant]
+  exact all ⟨c.val,hc⟩
+
 theorem catalog_land_refines (c : cards.Card) (hc : c.val < 52) :
     cards.Card.is_land c = .ok (decide (c.val = 0 ∨ c.val = 7 ∨ c.val = 19 ∨ c.val = 37)) := by
   have all : ∀ i : Fin 52,
@@ -65,9 +84,21 @@ theorem catalog_land_refines (c : cards.Card) (hc : c.val < 52) :
   have h := Foundation.land_refines ⟨c.val, hc⟩
   simpa [Bool.or_assoc] using h
 
+theorem expanded_permanent_land_refines (p : Permanent) (hc : p.card.val < 60) :
+    Permanent.is_land p = .ok (p.token.isNone &&
+      decide (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)) := by
+  cases ht : p.token <;> simp [Permanent.is_land, ht, core.option.Option.is_none,
+    expanded_land_refines p.card hc]
+
+theorem permanent_land_refines (p : Permanent) (hc : p.card.val < 52) :
+    Permanent.is_land p = .ok (p.token.isNone &&
+      decide (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)) := by
+  cases ht : p.token <;> simp [Permanent.is_land, ht, core.option.Option.is_none,
+    catalog_land_refines p.card hc]
+
 /-- Availability is about the original board, not the changing accumulator. -/
 def available (p : Permanent) : Bool :=
-  (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) && !p.tapped
+  (p.token.isNone && (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37)) && !p.tapped
 
 def matching (color : cards.Color) (p : Permanent) : Bool :=
   available p && decide ((facts p.card).color = color)
@@ -126,7 +157,7 @@ theorem scan_complete {accept : Nat → Bool} {n m cost : Nat}
       · simp only [hcost, ↓reduceIte]
         step
         have hp : p.card.val < 52 := hc p (by rw [p_post]; exact List.getElem_mem _)
-        simp only [clone_permanent, bind_ok, catalog_land_refines p.card hp]
+        simp only [clone_permanent, bind_ok, permanent_land_refines p hp]
         split_ifs with hland htapped
         all_goals try (rw [catalog_facts_refines p.card hp]; simp only [bind_ok, color_eq]; split_ifs)
         all_goals step
@@ -208,7 +239,7 @@ theorem mem_values (xs : List Usize) (i : Usize) :
       · simp only [hcost, ↓reduceIte]
         step
         have hp : p.card.val < 52 := hc p (by rw [p_post]; exact List.getElem_mem _)
-        simp only [clone_permanent, bind_ok, catalog_land_refines p.card hp]
+        simp only [clone_permanent, bind_ok, permanent_land_refines p hp]
         split_ifs with hland htapped
         all_goals try (rw [contains_indices]; simp only [bind_ok, alloc.vec.Vec.deref]; split_ifs)
         all_goals step

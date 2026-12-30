@@ -28,7 +28,7 @@ theorem temporary (limit : Int) (g r : Game) (choices : Targets) (first second :
   have core := domain.combat.turn.state.core
   have geometry := domain.combat.turn.state.geometry
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  have registered := ActivatedOrdinaryBoundary.registered decks g spell core.structural.inventory member ordinary
+  have registered := ActivatedOrdinaryBoundary.registered decks g spell core.structural.inventory member ordinary core.structural.legacy
   have boundary := ActivatedOrdinaryBoundary.popped decks g core rest spell stack ordinary geometry.combat geometry.blockers
   obtain ⟨temp,room,lands⟩ := ActivatedBoardFrames.components g core.bounds
   have ready := ActivatedDamageDomain.ready _ spell boundary room _
@@ -37,7 +37,7 @@ theorem temporary (limit : Int) (g r : Game) (choices : Targets) (first second :
   rintro r ⟨pruned,state,_,_,_,_,_,after,effects,post⟩
   have afterState := ActivatedDamageEffects.effects (InteractionStack.popped g rest) after spell.targets first second ready
     ⟨⟨core.structural.identities.below,core.structural.identities.unique⟩,
-      ⟨core.resource.nonnegative,core.resource.power,core.resource.toughness⟩,temp,lands⟩ effects
+      ⟨core.resource.nonnegative,core.resource.power,core.resource.toughness⟩,temp,lands,core.plain⟩ effects
   have cards : ∀ i : Fin 2, ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 52 := by
     intro i p hp
     obtain ⟨old,hold,key⟩ := List.mem_map.mp ((afterState.2.objects i).subset (List.mem_map.mpr ⟨p,hp,rfl⟩))
@@ -48,7 +48,7 @@ theorem temporary (limit : Int) (g r : Game) (choices : Targets) (first second :
   have tightTemp := temporary 18 (InteractionStack.popped g rest) after spell.targets first second ready
     (ActivatedResource.bounded decks g core.structural.inventory core.resource) effects
   have cleaned := ActivatedDamageBridge.post after pruned spell post cards
-  have tight := ActivatedTightDamage.ordinary_post after pruned spell cleaned cards tightTemp afterState.1.lands
+  have tight := ActivatedTightDamage.ordinary_post after pruned spell cleaned cards tightTemp afterState.1.lands afterState.1.plain
   rw [state]
   simp only [InteractionDamageResolution.finish]
   split_ifs <;> exact tight

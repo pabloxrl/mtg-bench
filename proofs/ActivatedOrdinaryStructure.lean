@@ -59,16 +59,16 @@ theorem priority (g after pruned r : Game) (spell : StackSpell) (program : spell
       InteractionObjectBudget.Budget r ∧ ActivatedPayload.Supported r.stack.val ∧
       r.priority = (InteractionStack.popped g rest).priority ∧ r.active = g.active ⦄ := by
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary
+  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary domain.structural.legacy
   have boundary := ActivatedOrdinaryBoundary.popped decks g domain rest spell stack ordinary combat blockers
   have composition := SpellDomain.composition _ spell program registered definition boundary
-  have inventory := ActivatedSpellConservation.preserves decks g domain.structural.inventory rest spell ordinary stack program definition composition
+  have inventory := ActivatedSpellConservation.preserves decks g domain.structural.inventory rest spell ordinary stack program definition domain.plain.1 domain.structural.legacy composition
   rw [SpellProgram.dispatch _ spell program ordinary registered definition] at inventory ⊢
   apply WP.spec_mono (WP.spec_and inventory
     (SpellPost.resolve _ spell program ordinary composition.targets composition.head composition.next composition.post))
   rintro r ⟨conserved,after,failed,pruned,execution,cleaned,state⟩
-  have frame := SpellAllocation.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed execution cleaned state
-  have objects := SpellObjects.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed execution cleaned state
+  have frame := SpellAllocation.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed execution (SpellNoAllocation.ordinary spell.card registered program definition) cleaned state
+  have objects := SpellObjects.resolution (InteractionStack.popped g rest) after pruned r spell program _ _ failed execution (SpellNoAllocation.ordinary spell.card registered program definition) cleaned state
   have identities := ActivatedResolutionInvariant.identities (InteractionStack.popped g rest) r
     ⟨domain.structural.identities.below,domain.structural.identities.unique⟩ frame.2.1 objects
   refine ⟨conserved,identities,allocation decks g r domain.structural.inventory conserved domain.structural.allocation rest spell ordinary stack frame,?_,?_⟩

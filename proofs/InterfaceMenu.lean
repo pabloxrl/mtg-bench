@@ -24,7 +24,7 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
     cases point : g.priority_point with
     | some window =>
       simp only [Game.legal_actions,ho,point,core.option.Option.is_some,
-        Option.isSome_none,Option.isSome_some,Bool.false_eq_true,↓reduceIte]
+        Option.isSome_none,Option.isSome_some,Bool.false_eq_true,↓reduceIte,TriggerPlacement.empty_actor_eq _ h.triggers_empty,bind_ok]
       apply WP.spec_mono (SpellGameMenu.priority_order g
         (by intro i; fin_cases i; exact boards .one; exact boards .two)
         (by intro i; fin_cases i; exact cards .one; exact cards .two)
@@ -35,14 +35,14 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
         (by simpa only [InteractionInventory.actor_seat] using boards (TwoDeck.player g.actor))
         (by simpa only [InteractionInventory.actor_seat] using cards (TwoDeck.player g.actor))
         (by cases ha : g.actor <;> simpa [InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,ha] using hh)
-        (by intro c hc; exact DeploymentState.hand_supported (h.valid.1 (TwoDeck.player g.actor))
+        (by intro c hc; exact DeploymentInvariant.hand_registered h (TwoDeck.player g.actor) c.val
               (List.mem_map.mpr ⟨c,by cases ha : g.actor <;> simpa [InteractionActivation.seat,OpeningTransition.actorIndex,TwoDeck.atPlayer,TwoDeck.player,ha] using hc,rfl⟩)))
       intro r hr
       simpa [Menu,ho,point] using hr.2
     | none =>
      cases hp : g.phase with
      | Mulligan =>
-       apply WP.spec_mono (OpeningActions.mulligan_menu_spec g hp ho point)
+       apply WP.spec_mono (OpeningActions.mulligan_menu_spec g hp ho point h.triggers_empty)
        intro r hr
        simpa [Menu,ho,hp,point] using hr
      | Bottom =>
@@ -54,7 +54,7 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
          simp only [TwoDeck.abstract,TwoDeck.seat,List.length_map] at hc hm
          change (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.val.length ≤ 7
          omega
-       apply WP.spec_mono (OpeningActions.bottom_menu_spec g hp ho point hb)
+       apply WP.spec_mono (OpeningActions.bottom_menu_spec g hp ho point hb h.triggers_empty)
        intro r hr
        simpa [Menu,ho,hp,point,DeploymentAPI.seat_at] using hr
      | Main1 =>
@@ -70,10 +70,10 @@ theorem total {decks g} (h : DeploymentInvariant.Inv decks g) :
        apply WP.spec_mono (CombatAPI.block_domain_menu g (CombatInvariant.block_domain h hp point ho))
        intro r hr; simpa [Menu,ho,hp,point] using hr
      | Damage =>
-       apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho point)
+       apply WP.spec_mono (CombatAssignMenu.menu g (CombatSnapshot.domain h) hp ho point h.triggers_empty)
        intro r hr; simpa [Menu,ho,hp,point] using hr
      | Cleanup =>
-       apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh)
+       apply WP.spec_mono (TurnMenus.discard_menu_spec g hp ho point hh h.triggers_empty)
        intro r hr; simpa [Menu,ho,hp,point,DeploymentAPI.seat_at] using hr
 
 /-- Rejection frames the actual complete Rust state, including RNG. -/

@@ -20,13 +20,13 @@ open ActivatedGlobal InterfaceMenu
     cases point : g.priority_point with
     | some window =>
       have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
-      apply WP.spec_mono (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+      apply WP.spec_mono (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
       intro r hr
       simpa [Menu,live,point,SpellLegalMenu.menu] using hr.2
     | none =>
       cases phase : g.phase with
       | Mulligan =>
-        apply WP.spec_mono (OpeningActions.mulligan_menu_spec g phase live point)
+        apply WP.spec_mono (OpeningActions.mulligan_menu_spec g phase live point (h.opening (Or.inl phase)).triggers_empty)
         intro r hr
         simpa [Menu,live,phase,point] using hr
       | Bottom =>
@@ -35,15 +35,15 @@ open ActivatedGlobal InterfaceMenu
         have actorBound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.actor)).hand.length ≤ 7 := by
           cases actor : g.actor <;> simpa [OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,
             TwoDeck.atPlayer,TwoDeck.player,actor] using bound
-        apply WP.spec_mono (OpeningActions.bottom_menu_spec g phase live point actorBound)
+        apply WP.spec_mono (OpeningActions.bottom_menu_spec g phase live point actorBound opening.triggers_empty)
         intro r hr
         simpa [Menu,live,phase,point,DeploymentAPI.seat_at] using hr
       | Main1 =>
-        apply WP.spec_mono (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live (Or.inr (Or.inl phase)))
+        apply WP.spec_mono (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live (Or.inr (Or.inl phase)))
         intro r hr
         simpa [Menu,live,phase,point,SpellLegalMenu.menu] using hr.2
       | Main2 =>
-        apply WP.spec_mono (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live (Or.inr (Or.inr phase)))
+        apply WP.spec_mono (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live (Or.inr (Or.inr phase)))
         intro r hr
         simpa [Menu,live,phase,point,SpellLegalMenu.menu] using hr.2
       | Attack =>
@@ -59,7 +59,7 @@ open ActivatedGlobal InterfaceMenu
         intro r hr
         simpa [Menu,live,phase,point] using hr
       | Cleanup =>
-        apply WP.spec_mono (TurnMenus.discard_menu_spec g phase live point hand)
+        apply WP.spec_mono (TurnMenus.discard_menu_spec g phase live point hand h.state.live.combat.turn.state.core.structural.triggers_empty)
         intro r hr
         simpa [Menu,live,phase,point,DeploymentAPI.seat_at] using hr
 

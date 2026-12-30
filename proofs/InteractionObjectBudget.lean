@@ -6,8 +6,9 @@ open Aeneas Aeneas.Std mtg_engine
 namespace InteractionObjectBudget
 open OpeningTransition OpeningActions InteractionInventory InteractionActivation
 
-/-- Every allocated permanent consumes a physical card. With no returning
-    cards or tokens in this registry, allocation never outruns board+grave. -/
+/-- Legacy physical-object allocation budget. Token-producing programs require
+    a separate weighted lifetime budget; this predicate does not claim their
+    allocation or token disappearance preserves the physical-card argument. -/
 def used (g : Game) : Nat :=
   g.seats[0].board.length + g.seats[0].graveyard.length +
   g.seats[1].board.length + g.seats[1].graveyard.length
@@ -85,7 +86,8 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     (h : Conserved decks g) (budget : Budget g) (rest : alloc.vec.Vec StackSpell) (spell : StackSpell) (ordinary : spell.ability = none)
     (hstack : g.stack.val = rest.val ++ [spell])
     (hv : ∀ a b, (Mana.facts spell.card).ability ≠ .Damage a b)
-    (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program) :
+    (hprogram : ∀ program, (Mana.facts spell.card).ability ≠ .Spell program)
+    (room : g.triggers.pending.length < Usize.max) :
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r => Budget r ⦄ := by
   have hm : spell ∈ g.stack.val := by rw [hstack]; simp
   have cap := fresh_stack decks g h budget spell hm
@@ -94,9 +96,9 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
   have big : 40 < Usize.max := by
     rcases Usize.bounds_eq with h | h <;> simp [h, U32.max, U64.max, U32.numBits, U64.numBits]
   have hb : (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length < Usize.max := by omega
-  apply WP.spec_mono (InteractionResolution.creature_resolves (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)))
+  apply WP.spec_mono (InteractionResolution.creature_resolves_expanded (InteractionStack.popped g rest) spell ordinary hc hv hprogram hb (by simpa [InteractionStack.popped] using (show g.next_id.val < 255 by omega)) room)
   intro r hr
-  obtain ⟨board, next, hn, hboard, he⟩ := hr
+  obtain ⟨board, next, batch, hn, hboard, pending, active, he⟩ := hr
   rw [he]
   have len : board.length = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.length + 1 := by
     change board.val.length = (TwoDeck.atPlayer g.seats (TwoDeck.player spell.controller)).board.val.length + 1
@@ -107,6 +109,7 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
     simp [InteractionStack.popped, actorIndex, TwoDeck.atPlayer, TwoDeck.player, hp, Array.set_val_eq] at len hn ⊢ <;> omega
 
 @[step] theorem mana (g : Game) (budget : Budget g) (id : U8) (actions : alloc.vec.Vec Action)
+    (empty : g.triggers.pending.val = [])
     (ho : g.outcome = none) (hholder : g.priority.holder = g.actor)
     (hmenu : Game.legal_actions g = .ok actions) (hm : Action.ActivateMana id ∈ actions.val)
     (hb : (seat g).board.length ≤ 40)
@@ -148,6 +151,7 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (he : InteractionCleanup
   exact cleanup_effect g r budget hr
 
 @[step] theorem targeted_cast (decks : Player → cards.Deck) (g : Game)
+    (empty : g.triggers.pending.val = [])
     (h : Conserved decks g) (budget : Budget g) (hand : Usize) (payment next : interaction.ManaPool)
     (targets : Targets) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (holder : g.priority.holder = g.actor)
@@ -167,6 +171,7 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (he : InteractionCleanup
   cases ha : g.actor <;> simpa [Budget, used, actorIndex, seat, ha, Array.set_val_eq] using budget
 
 @[step] theorem creature_cast (decks : Player → cards.Deck) (g : Game)
+    (empty : g.triggers.pending.val = [])
     (h : Conserved decks g) (budget : Budget g) (hand : Usize) (payment next : interaction.ManaPool)
     (actions : alloc.vec.Vec Action) (ho : g.outcome = none)
     (holder : g.priority.holder = g.actor) (hmenu : Game.legal_actions g = .ok actions)
@@ -262,10 +267,30 @@ theorem cleanup_effect (g r : Game) (budget : Budget g) (he : InteractionCleanup
   have checked := cleanup decks (InteractionDiscard.discarded g hand grave) conserved committed ht
   simp only [InteractionDiscard.discarded, ho] at checked
   simp only [InteractionDiscard.discarded]
-  step with checked
-  assumption
+  step with checked as ⟨after,preserved⟩
+  change (if after.outcome.isNone then (do
+    let actor ← triggers.Batch.actor after.triggers
+    match actor with
+    | none => .ok ((core.result.Result.Ok () : core.result.Result Unit errors.ActionError),after)
+    | some player => .ok ((core.result.Result.Ok () : core.result.Result Unit errors.ActionError),{after with actor := player}))
+    else .ok ((core.result.Result.Ok () : core.result.Result Unit errors.ActionError),after))
+      ⦃ r => r.1 = .Ok () ∧ Budget r.2 ⦄
+  by_cases live : after.outcome.isNone = true
+  · simp only [live, ↓reduceIte]
+    step with TriggerPlacement.actor_total after.triggers as ⟨actor,_⟩
+    cases actor with
+    | none =>
+      simp only [WP.spec_ok]
+      exact ⟨True.intro,preserved⟩
+    | some player =>
+      simp only [WP.spec_ok]
+      exact ⟨True.intro,preserved⟩
+  · simp only [live, Bool.false_eq_true, ↓reduceIte, WP.spec_ok]
+    exact ⟨True.intro,preserved⟩
+
 
 @[step] theorem first_pass (g : Game) (budget : Budget g) (actions : alloc.vec.Vec Action)
+    (empty : g.triggers.pending.val = [])
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)
     (hp : g.priority.passed = false) :

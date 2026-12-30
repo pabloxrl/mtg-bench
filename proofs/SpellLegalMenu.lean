@@ -1,3 +1,4 @@
+import LegacyRegistry
 import ActivatedInventory
 import SpellMainMenu
 import SpellDomain
@@ -12,6 +13,7 @@ noncomputable def menu (g : Game) : List Action :=
 /-- Exact, ordered legal spell menus for both main phases and every explicit
     priority window, including data-defined target filtering. -/
 @[step] theorem legal (g : Game) (live : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (priority : InteractionInvariant.HasPriority g)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 52)
@@ -25,20 +27,23 @@ noncomputable def menu (g : Game) : List Action :=
     have phase : g.phase = .Main1 ∨ g.phase = .Main2 := by
       simpa [InteractionInvariant.HasPriority,point] using priority
     simpa only [menu,point,Option.isSome_none,Bool.false_eq_true,↓reduceIte] using
-      SpellMainMenu.legal_order g live phase point hb hc unique
+      SpellMainMenu.legal_order g live empty phase point hb hc unique
         (by simpa only [InteractionInventory.actor_seat] using ha)
         (by simpa only [InteractionInventory.actor_seat] using hac) hh hhand
   | some window =>
     simp only [Game.legal_actions,live,point,core.option.Option.is_some,
-      Option.isSome_none,Option.isSome_some,Bool.false_eq_true,↓reduceIte]
+      Option.isSome_none,Option.isSome_some,Bool.false_eq_true,↓reduceIte,
+      TriggerPlacement.empty_actor_eq _ empty, bind_ok]
     apply WP.spec_mono (SpellGameMenu.priority_order g hb hc unique ha hac hh hhand)
     intro r hr
     exact ⟨by omega,by simpa [menu,point] using hr.2⟩
 
-/-- Every catalog/index/board domain above follows from the existing conserved
-    forty-card inventory and global object identity invariant. -/
+/-- The legacy menu domain follows from conserved forty-card inventory,
+    global object identity and the explicit prior-recipe registry boundary. -/
 @[step] theorem from_inventory (decks : Player → cards.Deck) (g : Game)
     (inventory : InteractionInventory.Conserved decks g) (fresh : InteractionIdentity.Fresh g)
+    (legacy : LegacyRegistry.Decks decks)
+    (empty : g.triggers.pending.val = [])
     (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g) :
     Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = menu g ⦄ := by
   have boards : ∀ p, (TwoDeck.atPlayer g.seats (TwoDeck.player p)).board.length ≤ 40 := by
@@ -48,7 +53,8 @@ noncomputable def menu (g : Game) : List Action :=
   have supported : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val,
       p.card.val < 52 := by
     intro player p hp
-    apply InteractionInventory.supported decks g inventory player
+    apply LegacyRegistry.card_bound (decks player) (legacy player)
+    apply (inventory player).mem_iff.mp
     simp only [InteractionInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
     exact Or.inl (Or.inr ⟨p,hp,rfl⟩)
   have hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40 := by
@@ -61,15 +67,18 @@ noncomputable def menu (g : Game) : List Action :=
     · exact supported .Two
   have count := InteractionInventory.seat_total decks g inventory g.actor
   rw [InteractionInventory.actor_seat] at count
-  apply legal g live priority hb hc (SpellDomain.unique g fresh)
+  apply legal g live empty priority hb hc (SpellDomain.unique g fresh)
     (by simpa only [InteractionInventory.actor_seat] using boards g.actor)
     (by simpa only [InteractionInventory.actor_seat] using supported g.actor) (by omega)
   intro c hc
-  apply InteractionInventory.supported decks g inventory g.actor
+  apply LegacyRegistry.card_bound (decks g.actor) (legacy g.actor)
+  apply (inventory g.actor).mem_iff.mp
   simp [InteractionInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]
 
 @[step] theorem from_physical_inventory (decks : Player → cards.Deck) (g : Game)
     (inventory : ActivatedInventory.Conserved decks g) (fresh : InteractionIdentity.Fresh g)
+    (legacy : LegacyRegistry.Decks decks)
+    (empty : g.triggers.pending.val = [])
     (live : g.outcome = none) (priority : InteractionInvariant.HasPriority g) :
     Game.legal_actions g ⦃ r => r.length ≤ 417423442 ∧ r.val = menu g ⦄ := by
   have boards : ∀ p, (TwoDeck.atPlayer g.seats (TwoDeck.player p)).board.length ≤ 40 := by
@@ -79,7 +88,8 @@ noncomputable def menu (g : Game) : List Action :=
   have supported : ∀ player, ∀ p ∈ (TwoDeck.atPlayer g.seats (TwoDeck.player player)).board.val,
       p.card.val < 52 := by
     intro player p hp
-    apply ActivatedInventory.supported decks g inventory player
+    apply LegacyRegistry.card_bound (decks player) (legacy player)
+    apply (inventory player).mem_iff.mp
     simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append,List.mem_map]
     exact Or.inl (Or.inr ⟨p,hp,rfl⟩)
   have hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40 := by
@@ -92,11 +102,12 @@ noncomputable def menu (g : Game) : List Action :=
     · exact supported .Two
   have count := ActivatedInventory.seat_total decks g inventory g.actor
   rw [InteractionInventory.actor_seat] at count
-  apply legal g live priority hb hc (SpellDomain.unique g fresh)
+  apply legal g live empty priority hb hc (SpellDomain.unique g fresh)
     (by simpa only [InteractionInventory.actor_seat] using boards g.actor)
     (by simpa only [InteractionInventory.actor_seat] using supported g.actor) (by omega)
   intro c hc
-  apply ActivatedInventory.supported decks g inventory g.actor
+  apply LegacyRegistry.card_bound (decks g.actor) (legacy g.actor)
+  apply (inventory g.actor).mem_iff.mp
   simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]
 
 #print axioms from_inventory

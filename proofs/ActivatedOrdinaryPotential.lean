@@ -33,6 +33,7 @@ theorem instruction (g after : Game) (spell : StackSpell)
     (supported : SpellRegistry.SupportedInstruction instruction)
     (h : SpellInstruction.Effect g spell instruction first second failed after) : Credits g after := by
   cases instruction with
+  | AddCounters _ _ | CreateTokens _ _ _ => simp [SpellRegistry.SupportedInstruction] at supported
   | Damage source slot quantity => cases quantity; contradiction
   | Draw binding quantity =>
     cases binding
@@ -72,9 +73,9 @@ theorem executed (g after : Game) (spell : StackSpell) (program : spells.Program
 
 theorem post (g pruned : Game) (spell : StackSpell) (h : SpellPost.Post g spell pruned) : Credits g pruned := by
   obtain ⟨grave,s0,s1,hgrave,h0,h1,hframe,hcombat⟩ := h
-  have kept0 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept0 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[0].board.val).map (fun p => credit p.tapped)
-  have kept1 := (SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept1 := (SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[1].board.val).map (fun p => credit p.tapped)
   rw [← h0.2.2.2.2] at kept0
   rw [← h1.2.2.2.2] at kept1
@@ -99,7 +100,7 @@ theorem post (g pruned : Game) (spell : StackSpell) (h : SpellPost.Post g spell 
   rintro r ⟨after,failed,pruned,execution,cleaned,state⟩
   have one := executed g after spell program _ _ failed shape.1 shape.2 execution
   have two := post after pruned spell cleaned
-  have frame := SpellAllocation.resolution g after pruned r spell program _ _ failed execution cleaned state
+  have frame := SpellAllocation.resolution g after pruned r spell program _ _ failed execution (SpellNoAllocation.ordinary spell.card registered program definition) cleaned state
   have credits : Credits g r := by
     rw [state]
     intro i

@@ -26,7 +26,8 @@ theorem hand (cards : List cards.Card) (pool : interaction.ManaPool) (timing : B
   simpa [hand,ts,initial,alloc.vec.Vec.new] using mem
 
 theorem casts (decks : Player → cards.Deck) (g : Game)
-    (inventory : InteractionInventory.Conserved decks g) (action : Action) :
+    (inventory : InteractionInventory.Conserved decks g)
+    (registered : ∀ c ∈ (seat g).hand.val, c.val < 52) (action : Action) :
     action ∈ InteractionGameOrder.casts g ↔
       InteractionHandCastMenu.HandAction (seat g).hand.val (pool g) (InteractionGameCastMenu.sorcery g)
         (InteractionTargetPool.targets g) (seat g).hand.length action := by
@@ -34,9 +35,7 @@ theorem casts (decks : Player → cards.Deck) (g : Game)
   rw [InteractionInventory.actor_seat] at count
   simp [alloc.vec.Vec.length] at count
   apply hand _ _ _ _ (by omega) _ _ action
-  · intro c hc
-    apply InteractionInventory.supported decks g inventory g.actor
-    simp [InteractionInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat,hc]
+  · exact registered
   · apply InteractionTargetPool.targets_bound
     intro i
     fin_cases i
@@ -61,6 +60,7 @@ theorem activation_shape (g : Game) (action : Action) (member : activation g act
   simp only [activation,List.mem_flatMap] at member
   obtain ⟨p,_,here⟩ := member
   unfold ActivatedOuter.sourceActions at here
+  split at here <;> try simp at here
   cases definition : (Mana.facts p.card).ability <;> try simp [definition] at here
   case Activated ability =>
     simp only [definition,ActivatedPerSource.menu,List.mem_flatMap] at here
@@ -93,14 +93,15 @@ theorem ordinary (g : Game) (action : Action) (member : Member g action)
 
 /-- The expanded classification includes activated definitions explicitly. -/
 theorem member (decks : Player → cards.Deck) (g : Game)
-    (inventory : InteractionInventory.Conserved decks g) (action : Action)
+    (inventory : InteractionInventory.Conserved decks g)
+    (registered : ∀ c ∈ (seat g).hand.val, c.val < 52) (action : Action)
     (h : action ∈ SpellLegalMenu.menu g) : Member g action := by
   unfold SpellLegalMenu.menu at h
   split at h
   · simp only [SpellGameMenu.priority,List.mem_append,List.mem_filter] at h
     rcases h with (⟨mana | spell,_⟩ | activated) | control
     · exact Or.inl (Or.inr (Or.inr (Or.inl (by simpa only [InteractionInventory.actor_seat] using mana))))
-    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory action).mp spell)))
+    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory registered action).mp spell)))
     · exact Or.inr activated
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at control
       exact Or.inl (Or.inr (Or.inr (Or.inr control)))
@@ -110,7 +111,7 @@ theorem member (decks : Player → cards.Deck) (g : Game)
       split at lands
       · exact ⟨by assumption,lands⟩
       · simp at lands
-    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory action).mp spell)))
+    · exact Or.inl (Or.inr (Or.inl ((casts decks g inventory registered action).mp spell)))
     · exact Or.inr activated
     · exact Or.inl (Or.inr (Or.inr (Or.inl mana)))
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at control

@@ -23,10 +23,8 @@ theorem paid_unique {ability source pool payment a b}
 theorem nonland_flags (p : Permanent) (tap : Bool) (nonland : ¬TwoDeck.land p.card.val) :
     Mana.available p = false ∧ Mana.available {p with tapped := tap} = false ∧
       ∀ color, Mana.matching color p = false ∧ Mana.matching color {p with tapped := tap} = false := by
-  have land : ManaGame.land p = false := by
-    apply Bool.eq_false_iff.mpr
-    simpa [ManaGame.land,TwoDeck.land,or_assoc] using nonland
-  have basic : (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) = false := land
+  have basic : (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37) = false := by
+    simpa [TwoDeck.land,Bool.or_eq_false_iff,beq_eq_false_iff_ne,not_or,and_assoc] using nonland
   simp [Mana.available,Mana.matching,basic]
 
 theorem colors_set (ps : List Permanent) (index : Nat) (p : Permanent) (tap : Bool)
@@ -61,8 +59,8 @@ theorem announces {decks g h a b id payment targets} (same : Same g h)
   have nonland := ActivatedManaEvents.nonland definition
   have nonland' := ActivatedManaEvents.nonland definition'
   have raw : p = q := by
-    have flag : ManaGame.land p = false := by apply Bool.eq_false_iff.mpr; simpa [ManaGame.land,TwoDeck.land,or_assoc] using nonland
-    have flag' : ManaGame.land q = false := by apply Bool.eq_false_iff.mpr; simpa [ManaGame.land,TwoDeck.land,or_assoc] using nonland'
+    have flag : ManaGame.land p = false := by apply Bool.eq_false_iff.mpr; simp [ManaGame.land,TwoDeck.land,or_assoc] at *; tauto
+    have flag' : ManaGame.land q = false := by apply Bool.eq_false_iff.mpr; simp [ManaGame.land,TwoDeck.land,or_assoc] at *; tauto
     simpa only [permanent,flag,flag',Bool.false_eq_true,↓reduceIte] using projected
   subst q
   have abilitySame : ability = ability' := by simpa using definition.symm.trans definition'

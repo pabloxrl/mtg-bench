@@ -65,6 +65,12 @@ theorem returns {α : Type} {m : Result α} {P : α → Prop}
   cases p <;> simp [core.option.Option.Insts.CoreCloneClone.clone,
     PriorityPoint.Insts.CoreCloneClone.clone]
 
+@[simp] theorem trigger_batch (batch : triggers.Batch) :
+    triggers.Batch.Insts.CoreCloneClone.clone batch = .ok batch := by
+  unfold triggers.Batch.Insts.CoreCloneClone.clone
+  rw [clone_vec _ batch.pending (fun _ => rfl)]
+  simp [Player.Insts.CoreCloneClone.clone]
+
 theorem game (g : Game) : Game.Insts.CoreCloneClone.clone g = .ok g := by
   unfold Game.Insts.CoreCloneClone.clone
   rw [clone_array _ g.seats (fun _ => seat _)]

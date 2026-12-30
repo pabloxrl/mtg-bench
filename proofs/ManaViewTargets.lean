@@ -9,10 +9,11 @@ open ManaObservation
 @[simp] theorem allowed_project (filter : spells.TargetFilter) (p : Permanent) :
     SpellTargets.allowed filter (permanent p) = SpellTargets.allowed filter p := by
   by_cases land : ManaGame.land p = true
-  · have cards : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by
-      simpa [ManaGame.land,or_assoc] using land
+  · have physical : p.token = none := (by simpa [ManaGame.land,or_assoc] using land : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).1
+    have cards : p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37 := by
+      exact (by simpa [ManaGame.land,or_assoc] using land : p.token = none ∧ (p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37)).2
     rcases cards with card | card | card | card <;>
-      simp [permanent,land,SpellTargets.allowed,SpellTargets.land,Mana.facts,Mana.catalog,cards.CATALOG,card]
+      simp [permanent,land,SpellTargets.allowed,SpellTargets.permanentLand,physical,SpellTargets.land,Mana.facts,Mana.catalog,cards.CATALOG,card]
   · simp [permanent,land]
 
 theorem target_legal_equal {g h} (e : Same g h) (filter : spells.TargetFilter) (target : Target) :

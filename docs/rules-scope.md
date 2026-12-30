@@ -8,8 +8,10 @@ in the [shared registry guide](shared-registry.md). Mirror matches work.
 Flying, reach, vigilance, haste, first strike, double strike, trample, deathtouch
 and lifelink are supported, together with the Forest-conditioned graveyard trample
 grant. Internal stack scenarios also support Shock, Lightning Strike and Arc Trail.
-There are no sideboards, tokens, other keywords,
-sacrifice costs, triggers, planeswalkers, or multiplayer.
+Internal fixtures also exercise the bounded triggered, token, counter and
+prevention semantics described in [the shared-effect contract](triggered-effects.md).
+There are no sideboards, arbitrary token templates, other keywords, sacrifice
+costs, planeswalkers or multiplayer.
 
 ## Sources
 
@@ -110,12 +112,15 @@ it to its owner's graveyard regardless of damage or toughness.
 
 The selected continuous-effect subset consists of ability grants in layer 6 and
 additive power/toughness changes in layer 7c. Grants combine by union and additions
-by sum, leaving immutable definitions unchanged. They expire during cleanup as
-marked damage is cleared. Setting or switching characteristics, removing abilities,
-copy effects, replacements and dependencies are outside this registry boundary.
+by sum, leaving immutable definitions unchanged. Temporary grants and additions expire during cleanup as marked damage is cleared;
++1/+1 counters persist. Brawn grants trample from the current graveyard/Forest state.
+Dawn Elemental prevents each damage event before marking, deathtouch and lifelink.
+Setting or switching characteristics, removing abilities, copy effects, competing
+replacement choices and arbitrary dependencies are outside this registry boundary.
 Drawing attempts each prescribed card in sequence; any failed draw remains a
 loss even after other draws succeeded. These runtime cases have focused and live
-reference regressions; expanded whole-game proof integration remains in progress.
+reference regressions; [the shared-effect contract](triggered-effects.md) records
+the initialized composition and exact-candidate verification boundary.
 
 Declaration and damage-allocation actions are incremental API decisions owned
 by one player; they do not grant intermediate priority. Actual response windows
@@ -124,7 +129,7 @@ skips blockers and damage. Legal-action masks and private observations are shown
 only to the deciding player. Bots and scripted CLI play make explicit legal
 choices for mana sources, payments, targets and passes.
 
-The source-choice comparison transports actual same-color source IDs between
+The retained legacy-deck source-choice comparison transports actual same-color source IDs between
 states with equal per-color ready budgets. The original monochrome guarantee
 is retained as an explicit corollary. It compares projected activation labels and full
 non-mana choices; it does not assert identical raw source-ID menus. Voluntary
@@ -139,22 +144,30 @@ life. The kernel's executable Lean model uses natural truncated subtraction.
 
 ## Capacities and determinism
 
-There are exactly 80 card objects and no ways to create, return, steal, or
-reanimate cards. A card enters the battlefield at most once: IDs 0–79 fit in
-`u8`; the next ID may be 80 after the final entry. Combat uses an 80-entry damage
-array; each player has at most 40 physical cards across zones. The largest initial
-creature count is 24; the spell and activation fixtures contain 24 basic lands.
-Temporary-effect resource bounds limit each side’s total effective creature
-power to 200, hence simultaneous combat damage to 400. The initialized turn/life
-bounds ensure `u16` represents the selected calculations.
-Vectors grow only to deck-derived bounds (hand/library/graveyard ≤40 per player,
-board ≤40 per player, attackers/blockers ≤24 per player). Combat declaration menus enumerate individual pairs rather than exponential full
-assignments. Spell and activation menus additionally enumerate finite source,
-payment and target choices. Captured abilities are not physical cards: their
-stack capacity follows the preserved resource potential, not card conservation.
-A game must end by a failed draw within 83 turns; there is no library replenishing
-after mulligans. The engine retains no action log; caller-owned replay storage
-is separate. These bounds apply to reachable states, not fabricated unit fixtures.
+There are exactly 80 physical cards across the two recipes. Tokens are separate
+objects and do not enter physical-card graveyard inventory. No selected effect
+returns, steals or reanimates a card. Initialized lifetime allocation credits
+bound all battlefield allocations to 120; fresh byte identities are never reused.
+Combat uses 240-entry damage/deathtouch arrays. Separate physical inventory keeps
+each player's hand, library and graveyard at most 40, while token-aware object
+bounds govern boards, combat references and target menus.
+
+Recipe-specific allocation and printed-power credits, at most 16 persistent
+counters and bounded temporary additions imply at most 194 effective power per
+seat. Lifelink therefore fits the 388-per-turn proof clock and the runtime
+400-per-turn diagnostic allowance. Pending triggers and captured stack programs
+carry explicit credits; they are not physical cards. Repeated paid activations
+consume priority potential. The admitted trigger programs cannot recursively
+create new trigger sources or replenish libraries.
+
+The mandatory-draw bound limits live play to 83 turns. An initialized natural
+rank spans opening, trigger placement, priority, combat allocation and cleanup:
+accepted live prefixes contain fewer than 105,840,000 calls. Independently,
+every reachable live position has an accepted non-concession move and a
+non-concession continuation to a rules outcome. Rejected calls may stutter.
+These are conservative proof bounds for the fixed recipes, not runtime cutoffs
+or performance estimates. The engine retains no action log; caller-owned replay
+storage is separate. Bounds apply to reachable states, not fabricated unit fixtures.
 
 SplitMix64 with wrapping `u64` arithmetic and rejection-sampled Fisher–Yates
 is specified in the source; library top is the end of the vector. A seed,

@@ -16,10 +16,11 @@ theorem total {decks g} (h : InterfaceSafety.Domain decks g) (xs : List (Player 
 /-- Finite seeded replay always returns a complete state, even when the log
     contains wrong-player, illegal or post-terminal attempts. -/
 theorem seeded_total (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; replay g xs) ⦃ r =>
       InterfaceSafety.Domain (OpeningRound.get decks) r ⦄ := by
-  step with InterfaceSafety.initialized seed decks as ⟨g,hg⟩
+  step with InterfaceSafety.initialized seed decks legacy as ⟨g,hg⟩
   exact total hg xs
 
 theorem isolated_total {decks g} (h : InterfaceSafety.Domain decks g) (xs : List (Player × Action)) :

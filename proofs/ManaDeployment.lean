@@ -73,6 +73,7 @@ theorem cast_choices {decks g} (h : InterfaceSafety.Domain decks g)
 /-- Same-color source alternatives are concrete runtime calls after real initialization
 and arbitrary typed histories. No alternative-state validity premise is supplied. -/
 theorem initialized_complete (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
@@ -87,12 +88,13 @@ theorem initialized_complete (seed : U64) (decks : Array cards.Deck 2#usize)
             menu_view r.1.2 = menu_view r.2.2 ∧
             ∀ viewer, (do let o ← Game.observe r.1.2 viewer; .ok (project o)) =
               (do let o ← Game.observe r.2.2 viewer; .ok (project o)) ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy xs)
   rintro g ⟨initial,init,history,domain⟩
   exact source_choices domain
 
 /-- Initialized source-choice equivalence includes the following paid cast. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ (actions : alloc.vec.Vec Action), Game.legal_actions g = .ok actions →
@@ -104,7 +106,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
               let c ← Game.apply a.2 g.actor (.CastPaid i payment)
               let d ← Game.apply b.2 g.actor (.CastPaid i payment)
               .ok (c,d)) ⦃ r => r.1.1 = .Ok () → r.2.1 = .Ok () ∧ Same r.1.2 r.2.2 ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy xs)
   rintro g ⟨initial,init,history,domain⟩
   exact cast_choices domain
 
@@ -116,7 +118,8 @@ theorem initialized_monochrome (seed : U64) (decks : Array cards.Deck 2#usize)
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       ∀ left right, ManaSourceTransport.SourceMatch g left g right ⦄ := by
-  apply WP.spec_mono (ActivatedCoreHistory.initialized seed decks xs)
+  apply WP.spec_mono (ActivatedCoreHistory.initialized seed decks
+    (fun p => (mono (OpeningTransition.actorFin p)).2.2) xs)
   rintro g ⟨domain,physical⟩ left right
   apply ManaSourceTransport.physical_monochrome physical
   exact mono (OpeningTransition.actorFin g.actor)

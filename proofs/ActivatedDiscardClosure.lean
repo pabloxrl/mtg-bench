@@ -54,7 +54,7 @@ theorem moved (decks : Player → cards.Deck) (g : Game)
   apply WP.spec_mono (WP.spec_and
     (ActivatedDiscard.applies decks g domain.state.live.combat.turn live phase point empty mana i hi)
     (TurnAPI.discard g phase point live boards hands libraries grave
-      (ActivatedDrawClock.turn_bound g domain.state.live.combat.turn.clock live) i selected))
+      (ActivatedDrawClock.turn_bound g domain.state.live.combat.turn.clock live) domain.state.live.combat.turn.state.core.structural.triggers_empty i selected))
   rintro r ⟨⟨ok,turn⟩,_,hand,graveyard,hh,hg,effect⟩
   have seats : DeploymentAPI.seat g = InteractionActivation.seat g := DeploymentAPI.activation_seat g
   have converted : InteractionCleanup.Effect (discarded g hand graveyard) r.2 := by

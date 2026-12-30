@@ -27,11 +27,13 @@ theorem abstract_allocate (g : Game) (i : Usize) (c : Combat) (xs : alloc.vec.Ve
     rw [← hid,CombatPending.power_lookup h p hpm]
   have hmax : face.val + total xs.val ≤ 23 := by
     have base := (CombatPending.power_facts p.card hcard).2
+    have physical := (CombatSnapshot.domain h).physical g.active p hpm
+    have counters := (CombatSnapshot.domain h).counters g.active p hpm
     have temporary := DeploymentInvariant.temporary_at h g.active p hpm
     rw [hpower] at hsum
-    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at hsum temporary
+    simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats,physical,counters,Option.isSome_none,Bool.false_eq_true,ite_false,Int.natCast_zero,Int.add_zero] at hsum temporary
     omega
-  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax hsum
+  have hdomain := AdvancedAllocationDomain.domain hd i c hc xs face hlen hmax (by rw [AdvancedGameDomain.potential_attack h]; exact hsum)
   have hab := abstract_allocate g i c xs face
   have hcp : (TwoDeck.abstract g).combat[i.val]? = some (TwoDeck.combat c) := by
     simp [TwoDeck.abstract,List.getElem?_map,hc]

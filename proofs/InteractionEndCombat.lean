@@ -22,7 +22,8 @@ theorem active {decks g} (h : DeploymentInvariant.Inv decks g) :
   apply InteractionPass.advances g actions (fun r => ∃ pool,
     InteractionMana.amounts pool = List.replicate 6 0 ∧ r = ended g pool) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h phase priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h phase priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_
+    (by rintro r ⟨pool,zero,rfl⟩; exact h.triggers_empty)
   intro pool zero
   simp only [Game.advance_priority_window,point,Game.open_priority,
     InteractionPriority.new_refines,bind_ok,WP.spec_ok]
@@ -39,7 +40,8 @@ theorem active {decks g} (h : DeploymentInvariant.Inv decks g) :
   apply InteractionPass.advances g actions (fun r => ∃ pool,
     InteractionMana.amounts pool = List.replicate 6 0 ∧ r = finished g pool) live menu
     (InteractionWaitInvariant.pass_member g live priority actions.val members)
-    (InteractionWaitInvariant.holder h phase priority) passed (by simp [alloc.vec.Vec.length,empty])
+    (InteractionWaitInvariant.holder h phase priority) passed (by simp [alloc.vec.Vec.length,empty]) ?_
+    (by rintro r ⟨pool,zero,rfl⟩; exact h.triggers_empty)
   intro pool zero
   simp only [Game.advance_priority_window,point,Game.finish_combat,bind_ok,WP.spec_ok]
   refine ⟨pool,zero,?_⟩
@@ -59,6 +61,9 @@ theorem ended_preserves {decks g} (h : DeploymentInvariant.Inv decks g)
   · change TwoDeck.LifeClock (InteractionEndCombatState.endCombat (TwoDeck.abstract g))
     exact InteractionEndCombatState.end_clock h.clock (by simp [TwoDeck.abstract,TwoDeck.priorityPoint,point])
   · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
+  · exact h.triggers_empty
+  · exact h.plain
+  · exact h.legacy
 
 theorem finished_preserves {decks g} (h : DeploymentInvariant.Inv decks g)
     (phase : g.phase ≠ .Mulligan ∧ g.phase ≠ .Bottom ∧ g.phase ≠ .Cleanup)
@@ -75,5 +80,8 @@ theorem finished_preserves {decks g} (h : DeploymentInvariant.Inv decks g)
   · change TwoDeck.LifeClock (InteractionEndCombatState.finished (TwoDeck.abstract g))
     exact InteractionEndCombatState.finish_clock h.clock (by simp [TwoDeck.abstract,TwoDeck.priorityPoint,point])
   · exact SpellResourceAllocation.seats_eq _ _ h.resources rfl
+  · exact h.triggers_empty
+  · exact h.plain
+  · exact h.legacy
 
 end InteractionEndCombat

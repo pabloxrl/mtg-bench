@@ -45,15 +45,15 @@ theorem board_index {decks g h} (e : Same g h) (hg : ActivatedGlobal.Live decks 
   exact ⟨hij,Option.some.inj (hai.symm.trans (hij ▸ hbj))⟩
 
 theorem tapped_permanent (p : Permanent) :
-    permanent {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} =
-      {permanent p with tapped := if ManaGame.land p then false else !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} := by
+    permanent {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance} =
+      {permanent p with tapped := if ManaGame.land p then false else !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance} := by
   unfold permanent
-  have he : ManaGame.land {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} = ManaGame.land p := rfl
+  have he : ManaGame.land {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance} = ManaGame.land p := rfl
   rw [he]
   split <;> rfl
 
 theorem tapped_equal {p q : Permanent} (he : permanent p = permanent q) :
-    permanent {p with tapped := !(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance} = permanent {q with tapped := !(SpellCharacteristics.grants (Keywords.characteristics q.card.val) q.temporary.grants).vigilance} := by
+    permanent {p with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance} = permanent {q with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic q) q.temporary.grants).vigilance} := by
   have hc : ManaGame.land p = ManaGame.land q := by
     have hl := congrArg ManaGame.land he
     simpa only [land_flag] using hl
@@ -61,7 +61,9 @@ theorem tapped_equal {p q : Permanent} (he : permanent p = permanent q) :
     have hec := congrArg Permanent.card he
     simpa only [ManaObservation.card] using hec
   have temp : p.temporary = q.temporary := by simpa only [temporary] using congrArg Permanent.temporary he
-  rw [tapped_permanent,tapped_permanent,he,hc,hcard,temp]
+  have keywords : PermanentKeywords.intrinsic p = PermanentKeywords.intrinsic q := by
+    simpa only [ManaView.projected_keywords] using congrArg PermanentKeywords.intrinsic he
+  rw [tapped_permanent,tapped_permanent,he,hc,keywords,temp]
 
 theorem next {g h} (e : Same g h) (i : Option Usize) (hi : CombatPending.Next g i) :
     CombatPending.Next h i := by
@@ -194,6 +196,7 @@ theorem board_update {g h} (e : Same g h) (ba bb : alloc.vec.Vec Permanent)
   all_goals try exact e.priority
   all_goals try exact e.mana
   all_goals try exact e.stack
+  all_goals try exact e.triggers
   all_goals
     intro p
     have hl := e.life p
@@ -216,7 +219,13 @@ theorem attacking_nonland {decks g} {id : U8} {i : Nat} {p : Permanent} (domain 
   obtain ⟨a,member,identity',nonland,_⟩ := (CombatMenus.attack_mem _ _ _).mp offered
   have equal : p = a := InteractionIdentity.board_unique g domain.state.live.combat.turn.state.core.structural.identities g.actor p
     (by simpa only [DeploymentAPI.seat_at] using List.mem_of_getElem? lookup) a (by simpa only [DeploymentAPI.seat_at] using member) (identity.trans identity'.symm)
-  simpa only [equal,TwoDeck.land] using nonland
+  have physical : a.token = none := by
+    have mem : a ∈ (DeploymentAPI.seat g).board.val := member
+    have plain := domain.state.live.combat.turn.state.core.plain.1
+    cases actor : g.actor
+    · apply plain 0 a; simpa [DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,actor] using mem
+    · apply plain 1 a; simpa [DeploymentAPI.seat,OpeningRound.get,OpeningTransition.actorFin,OpeningTransition.actorIndex,actor] using mem
+  simpa only [equal,TwoDeck.land,physical,Option.isSome_none,Bool.false_eq_true,false_or] using nonland
 
 theorem attack {decks decks' g h a b attacker} (e : Same g h)
     (hg : ActivatedGlobal.Live decks g) (hh : ActivatedGlobal.Live decks' h)
@@ -253,12 +262,12 @@ theorem attack {decks decks' g h a b attacker} (e : Same g h)
     · rw [hba,hbb]
       simp only [board,List.map_set]
       rw [tapped_equal hpq]
-      exact congrArg (fun xs => xs.set i.val (permanent {q with tapped := !(SpellCharacteristics.grants (Keywords.characteristics q.card.val) q.temporary.grants).vigilance})) hraw
+      exact congrArg (fun xs => xs.set i.val (permanent {q with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic q) q.temporary.grants).vigilance})) hraw
     · rw [hreadyg,hreadyh,(ManaTransport.seat_boards e).2]
   · apply alloc.vec.Vec.ext
     rw [hca',hcb',e.combat]
-  · have left := ManaColorObservation.retapped _ _ p (!(SpellCharacteristics.grants (Keywords.characteristics p.card.val) p.temporary.grants).vigilance) hip (attacking_nonland hg hip hpid hmg)
-    have right := ManaColorObservation.retapped _ _ q (!(SpellCharacteristics.grants (Keywords.characteristics q.card.val) q.temporary.grants).vigilance) hjq (attacking_nonland hh hjq hqid hmh)
+  · have left := ManaColorObservation.retapped _ _ p (!(SpellCharacteristics.grants (PermanentKeywords.intrinsic p) p.temporary.grants).vigilance) hip (attacking_nonland hg hip hpid hmg)
+    have right := ManaColorObservation.retapped _ _ q (!(SpellCharacteristics.grants (PermanentKeywords.intrinsic q) q.temporary.grants).vigilance) hjq (attacking_nonland hh hjq hqid hmh)
     rw [← hba] at left
     rw [← hbb] at right
     have before : ManaColorResources.Equivalent (DeploymentAPI.seat g).board.val (DeploymentAPI.seat h).board.val := by

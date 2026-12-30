@@ -26,8 +26,8 @@ theorem announces {decks g h a b id payment targets} (same : State g h)
   have nonland := ActivatedManaEvents.nonland definition
   have nonland' := ActivatedManaEvents.nonland definition'
   have raw : p = q := by
-    have flag : ManaGame.land p = false := by apply Bool.eq_false_iff.mpr; simpa [ManaGame.land,TwoDeck.land,or_assoc] using nonland
-    have flag' : ManaGame.land q = false := by apply Bool.eq_false_iff.mpr; simpa [ManaGame.land,TwoDeck.land,or_assoc] using nonland'
+    have flag : ManaGame.land p = false := by apply Bool.eq_false_iff.mpr; simp [ManaGame.land,TwoDeck.land,or_assoc] at *; tauto
+    have flag' : ManaGame.land q = false := by apply Bool.eq_false_iff.mpr; simp [ManaGame.land,TwoDeck.land,or_assoc] at *; tauto
     simpa only [permanent,flag,flag',Bool.false_eq_true,↓reduceIte] using projected
   subst q
   have abilitySame : ability = ability' := by simpa using definition.symm.trans definition'
@@ -66,7 +66,7 @@ theorem announces {decks g h a b id payment targets} (same : State g h)
   rw [frame,frame']
   refine {same with
     priority := by rw [same.priority],
-    mana := by rw [same.mana,same.actor],stack := stackEqual,
+    mana := by rw [same.mana,same.actor],stack := stackEqual,triggers := same.triggers,
     life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player

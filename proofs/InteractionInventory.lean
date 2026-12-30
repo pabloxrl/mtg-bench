@@ -1,3 +1,4 @@
+import LegacyRegistry
 import InteractionInvariant
 
 open Aeneas Aeneas.Std mtg_engine
@@ -41,12 +42,16 @@ theorem stack_bound (decks : Player → cards.Deck) (g : Game) (h : Conserved de
   change g.stack.val.length ≤ 80
   omega
 
-theorem deck_supported (d : cards.Deck) : ∀ c ∈ Foundation.deckList d, c.val < 52 := by
+theorem deck_supported (d : cards.Deck) : ∀ c ∈ Foundation.deckList d, c.val < 60 := by
   cases d <;> decide +kernel
 
 theorem supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
-    (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 52 :=
+    (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 60 :=
   deck_supported (decks p) c ((h p).mem_iff.mp hc)
+
+theorem supported_legacy (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
+    (legacy : LegacyRegistry.Decks decks) (p : Player) (c : cards.Card) (hc : c ∈ inventory g p) : c.val < 52 :=
+  LegacyRegistry.card_bound (decks p) (legacy p) c ((h p).mem_iff.mp hc)
 
 /-- Stack objects participate in the per-player forty-card inventory. -/
 @[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
@@ -97,7 +102,7 @@ theorem actor_seat (g : Game) :
 theorem cast_bounds (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
     (hand : Usize) (hi : hand.val < (InteractionActivation.seat g).hand.length) :
     (InteractionActivation.seat g).hand.length ≤ 40 ∧
-      ((InteractionActivation.seat g).hand.val[hand.val]'hi).val < 52 ∧ g.stack.length ≤ 80 := by
+      ((InteractionActivation.seat g).hand.val[hand.val]'hi).val < 60 ∧ g.stack.length ≤ 80 := by
   have total := seat_total decks g h g.actor
   rw [actor_seat] at total
   refine ⟨by omega, ?_, stack_bound decks g h⟩
@@ -107,6 +112,7 @@ theorem cast_bounds (decks : Player → cards.Deck) (g : Game) (h : Conserved de
   exact Or.inl (Or.inl (Or.inl (Or.inl (List.getElem_mem hi))))
 
 @[step] theorem targeted_cast_preserves (decks : Player → cards.Deck) (g : Game)
+    (empty : g.triggers.pending.val = [])
     (h : Conserved decks g) (hand : Usize) (payment next : interaction.ManaPool)
     (targets : Targets) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (holder : g.priority.holder = g.actor)
@@ -127,6 +133,7 @@ theorem cast_bounds (decks : Player → cards.Deck) (g : Game) (h : Conserved de
   exact (cast_inventory g hand targets hi remaining stack hremaining hstack next p).trans (h p)
 
 @[step] theorem creature_cast_preserves (decks : Player → cards.Deck) (g : Game)
+    (empty : g.triggers.pending.val = [])
     (h : Conserved decks g) (hand : Usize) (payment next : interaction.ManaPool)
     (actions : alloc.vec.Vec Action) (ho : g.outcome = none)
     (holder : g.priority.holder = g.actor) (hmenu : Game.legal_actions g = .ok actions)
@@ -152,7 +159,7 @@ theorem stack_card_mem (g : Game) (spell : StackSpell) (hs : spell ∈ g.stack.v
   simp [List.mem_filter, hs]
 
 theorem stack_supported (decks : Player → cards.Deck) (g : Game) (h : Conserved decks g)
-    (spell : StackSpell) (hs : spell ∈ g.stack.val) : spell.card.val < 52 := by
+    (spell : StackSpell) (hs : spell ∈ g.stack.val) : spell.card.val < 60 := by
   apply supported decks g h spell.controller
   exact List.mem_append_right _ (stack_card_mem g spell hs)
 
@@ -167,6 +174,7 @@ theorem controller_grave_room (decks : Player → cards.Deck) (g : Game)
   omega
 
 @[step] theorem first_pass_preserves (decks : Player → cards.Deck) (g : Game)
+    (empty : g.triggers.pending.val = [])
     (h : Conserved decks g) (actions : alloc.vec.Vec Action)
     (ho : g.outcome = none) (hmenu : Game.legal_actions g = .ok actions)
     (hm : Action.Pass ∈ actions.val) (hh : g.priority.holder = g.actor)

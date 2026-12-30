@@ -52,12 +52,13 @@ theorem opening (decks : Fin 2 → cards.Deck) (g : Game) (h : OpeningInvariant.
   intro g h
   exact opening _ g h
 
-/-- Every instruction transports existing physical object keys; it never
-    turns an instant or sorcery definition into a battlefield object. -/
+/-- Nonallocating programs transport existing object keys. Token creation
+    requires a token-aware board-type composition instead. -/
 theorem executed (g r : Game) (spell : StackSpell) (program : spells.Program)
     (first second failed : Bool) (h : Valid g)
+    (nonalloc : SpellNoAllocation.Program program)
     (effect : SpellProgram.Executed g r spell program first second failed) : Valid r :=
-  keys g r h (SpellObjects.executed g r spell program first second failed effect)
+  keys g r h (SpellObjects.executed g r spell program first second failed nonalloc effect)
 
 theorem post (g r : Game) (spell : StackSpell) (h : Valid g)
     (effect : SpellPost.Post g spell r) : Valid r :=

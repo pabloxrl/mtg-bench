@@ -10,9 +10,10 @@ fn describe(a: &Action, o: &Observation) -> String {
             .iter()
             .flatten()
             .find(|p| p.id == id)
-            .map(|p| p.card.facts().name)
+            .map(|p| p.name())
             .unwrap_or("unknown")
     };
+    let trigger = |index: usize| o.triggers.pending()[index].source.card.facts().name;
     match a {
         Action::Keep => "Keep this hand".into(),
         Action::Mulligan => "Mulligan: shuffle, draw seven, then choose bottom cards".into(),
@@ -63,6 +64,20 @@ fn describe(a: &Action, o: &Observation) -> String {
             permanent(*attacker)
         ),
         Action::Discard(i) => format!("Discard {}", hand(*i)),
+        Action::PlaceTrigger { index, targets } => {
+            format!(
+                "Put {}'s triggered ability {} on the stack, targets {targets:?}",
+                trigger(*index),
+                index + 1
+            )
+        }
+        Action::RemoveUnplaceableTrigger(index) => {
+            format!(
+                "Remove {}'s triggered ability {}: no legal targets",
+                trigger(*index),
+                index + 1
+            )
+        }
         Action::Concede => "Concede".into(),
     }
 }
@@ -115,12 +130,11 @@ fn show(o: &Observation) {
             o.library_sizes[i]
         );
         for p in &o.boards[i] {
-            let f = p.card.facts();
-            if p.card.is_land() {
+            if p.is_land() {
                 println!(
                     "  #{} {} · {}",
                     p.id,
-                    f.name,
+                    p.name(),
                     if p.tapped { "tapped" } else { "untapped" }
                 );
                 continue;
@@ -128,7 +142,7 @@ fn show(o: &Observation) {
             println!(
                 "  #{} {} {}/{} · {}{} · {} damage",
                 p.id,
-                f.name,
+                p.name(),
                 p.power(),
                 p.toughness(),
                 if p.tapped { "tapped" } else { "untapped" },
@@ -233,6 +247,8 @@ fn deck_name(deck: Deck) -> &'static str {
         Deck::StackFixture => "stack_internal",
         Deck::SpellFixture => "spells_internal",
         Deck::ActivatedFixture => "activated_internal",
+        Deck::TriggeredFixture => "triggered_internal",
+        Deck::EffectsFixture => "effects_internal",
     }
 }
 fn list_decks() {

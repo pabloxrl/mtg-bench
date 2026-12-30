@@ -16,12 +16,20 @@ theorem core (decks : Player → cards.Deck) (g r : Game)
   have temporary := ActivatedCombatResources.temporary decks g r domain effect
   have tight := ActivatedCombatDamage.tight decks g r domain effect
   have lands := ActivatedCombatDamage.lands_zero decks g r domain effect
+  have basic := AdvancedPreservation.effect_basic_domain effect
+    (ActivatedCombatArithmetic.accumulation decks g domain.live)
+  have plain : LegacyPlain.Plain r := by
+    constructor <;> intro i p hp <;> fin_cases i
+    · exact basic.physical .One p hp
+    · exact basic.physical .Two p hp
+    · exact (basic.counters .One p hp).le
+    · exact (basic.counters .Two p hp).le
   refine ⟨⟨ActivatedCombatConservation.inventory decks g r before.structural.inventory effect,
     ActivatedCombatConservation.identities g r before.structural.identities effect,
     ActivatedCombatConservation.allocation g r before.structural.allocation effect,
-    by simpa only [stack] using before.structural.payload,protocol⟩,?_,
+    by simpa only [stack] using before.structural.payload,protocol,by rw [frame]; exact before.structural.triggers_empty,before.structural.legacy⟩,?_,
     ActivatedCombatPotential.preserves g r before.potential effect,
-    ActivatedCombatResources.preserves g r before.resource effect⟩
+    ActivatedCombatResources.preserves g r before.resource effect,plain⟩
   intro i p hp
   have stats := temporary i p hp
   have damage := tight i p hp
@@ -39,7 +47,7 @@ theorem turn (decks : Player → cards.Deck) (g r : Game)
   exact ⟨by simpa only [combat] using domain.live.combat.turn.state.geometry.combat,
     by simpa only [combat] using domain.live.combat.turn.state.geometry.blockers⟩
 
-theorem seat_keys (s m r : Seat) (damage : Array U16 80#usize) (dt : Array Bool 80#usize)
+theorem seat_keys (s m r : Seat) (damage : Array U16 240#usize) (dt : Array Bool 240#usize)
     (marked : Marked s m damage) (killed : Killed m r dt) :
     (r.board.val.map SpellObjects.key).Sublist (s.board.val.map SpellObjects.key) := by
   have mapped := congrArg (List.map (fun p : TwoDeck.Permanent => (p.id,p.card))) marked.board

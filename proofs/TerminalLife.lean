@@ -17,7 +17,7 @@ theorem live_exact (life damage : Nat) (h : 0 < (life : Int) - damage) :
     ((life - damage : Nat) : Int) = (life : Int) - damage := by omega
 
 def ledger (g : Game) := AdvancedEvents.record
-  (AdvancedLedger.Ledger.mk (List.replicate 80 0) (List.replicate 80 false) (List.replicate 2 0) 0)
+  (AdvancedLedger.Ledger.mk (List.replicate 240 0) (List.replicate 240 false) (List.replicate 2 0) 0)
   (AdvancedAccumulate.allEvents g g.combat.length)
 
 def signedLife (g : Game) : Int :=
@@ -70,10 +70,11 @@ theorem advance {g r} (h : AdvancedAdvance.Transition g r) : Audited g r := by
     exact .early resolved pruned (resolution effect) live ⟨frame,retained⟩
 
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let initial ← Game.new seed decks; InterfaceReplay.replay initial past) ⦃ g =>
       g.phase = .Damage → g.priority_point = none → g.outcome = none → Game.advance_damage g ⦃ r => Audited g r ⦄ ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy past)
   rintro g ⟨initial,hi,history,hg⟩ hp point ho
   have ready := hg ho
   apply WP.spec_mono (ActivatedAdvanceDamage.advance (ActivatedGlobal.playerDecks (OpeningRound.get decks)) g

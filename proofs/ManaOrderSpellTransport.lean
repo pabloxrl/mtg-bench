@@ -88,7 +88,7 @@ theorem marked_project (id : U8) (amount : U16) (p : Permanent) :
     ManaOrderResolution.abstractPermanent (InteractionCreatureDamage.marked id amount p) =
       InteractionCreatureDamage.marked id amount (permanent p) := by
   unfold ManaOrderResolution.abstractPermanent InteractionCreatureDamage.marked permanent ManaGame.land TwoDeck.permanent
-  split_ifs <;> simp_all
+  split_ifs <;> simp_all [InteractionCreatureDamage.dealt]
 
 theorem damaged_seat {a b m n id amount} (e : Seats a b)
     (ha : InteractionCreatureTargets.SeatEffect a m id amount)
@@ -107,7 +107,7 @@ theorem damaged_seat {a b m n id amount} (e : Seats a b)
         ManaGame.ready r.board.val = ManaGame.ready s.board.val := by
       apply ManaGame.ready_flags
       have flags := congrArg (List.map fun p : TwoDeck.Permanent =>
-        (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped) effect.2.2.2.2
+        p.token.isNone && (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped) effect.2.2.2.2
       simp only [List.map_map,Function.comp_def,InteractionCreatureDamage.marked,TwoDeck.permanent] at flags
       exact flags
     rw [ready a m ha,ready b n hb]
@@ -115,9 +115,9 @@ theorem damaged_seat {a b m n id amount} (e : Seats a b)
   · have sources {s t : Seat} (effect : InteractionCreatureTargets.SeatEffect s t id amount) :
         ManaColorResources.Equivalent t.board.val s.board.val := by
       apply ManaColorObservation.shape
-      have shape := congrArg (List.map (fun p : TwoDeck.Permanent => (p.card,p.tapped))) effect.2.2.2.2
+      have shape := congrArg (List.map (fun p : TwoDeck.Permanent => (p.card,p.tapped,p.token.isNone))) effect.2.2.2.2
       simp only [List.map_map,Function.comp_def,TwoDeck.permanent,InteractionCreatureDamage.marked] at shape
-      have injective : Function.Injective (fun p : cards.Card × Bool => (p.1.val,p.2)) := by
+      have injective : Function.Injective (fun p : cards.Card × Bool × Bool => (p.1.val,p.2)) := by
         intro x y he
         rcases x with ⟨x,xt⟩; rcases y with ⟨y,yt⟩
         have card : x = y := UScalar.eq_of_val_eq (congrArg Prod.fst he)

@@ -113,6 +113,7 @@ theorem instruction (limit : Int) (g after : Game) (spell : StackSpell)
     (h : SpellInstruction.Effect g spell instruction first second failed after)
     (bounded : Bounded limit g) : Bounded (limit + 4) after := by
   cases instruction with
+  | AddCounters _ _ | CreateTokens _ _ _ => contradiction
   | Damage source slot quantity => cases quantity; contradiction
   | Draw binding quantity =>
     cases binding
@@ -143,9 +144,9 @@ theorem post (limit : Int) (g pruned : Game) (spell : StackSpell)
   have b0 := bound 0
   have b1 := bound 1
   simp at b0 b1
-  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept0 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[0].board.val
-  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false)
+  have kept1 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false)
     (SpellPost.seated g spell grave).val[1].board.val
   rw [← h0.2.2.2.2] at kept0
   rw [← h1.2.2.2.2] at kept1

@@ -1,4 +1,5 @@
 import InteractionLandMenu
+import TriggerMenu
 
 open Aeneas Aeneas.Std mtg_engine
 namespace InteractionMainMenu
@@ -183,6 +184,7 @@ def Member (g : Game) (action : Action) : Prop :=
       simpa [Member, allowed] using hr.2 action
 
 @[step] theorem legal (g : Game) (live : g.outcome = none)
+    (empty : g.triggers.pending.val = [])
     (phase : g.phase = .Main1 ∨ g.phase = .Main2) (point : g.priority_point = none)
     (hb : ∀ i : Fin 2, g.seats[i.val].board.length ≤ 40)
     (hc : ∀ i : Fin 2, ∀ p ∈ g.seats[i.val].board.val, p.card.val < 34)
@@ -191,7 +193,7 @@ def Member (g : Game) (action : Action) : Prop :=
     (hh : (seat g).hand.length ≤ 40) (hhand : ∀ c ∈ (seat g).hand.val, c.val < 37) :
     Game.legal_actions g ⦃ r => r.length ≤ 17423442 ∧ ∀ action, action ∈ r.val ↔ Member g action ⦄ := by
   simp only [Game.legal_actions, live, point, core.option.Option.is_some, Option.isSome_none,
-    Bool.false_eq_true, ↓reduceIte]
+    Bool.false_eq_true, ↓reduceIte, TriggerPlacement.empty_actor_eq _ empty, bind_ok]
   exact decision g phase point hb hc ha hac hh hhand
 
 theorem no_land_cast (hand : List cards.Card) (pool : interaction.ManaPool)
@@ -237,7 +239,9 @@ theorem chosen_land (g : Game) (live : g.outcome = none)
     (i : Usize) (hm : Action.PlayLand i ∈ actions.val) :
     InteractionGameCastMenu.sorcery g = true ∧ g.land_played = false ∧
       ∃ c, (seat g).hand.val[i.val]? = some c ∧ c.val < 34 := by
-  have checked := legal g live phase point hb hc ha hac hh hhand
+  have empty := TriggerMenu.ordinary_empty g actions (.PlayLand i) live menu hm
+    (by simp [TriggerMenu.PlacementChoice])
+  have checked := legal g live empty phase point hb hc ha hac hh hhand
   rw [menu, WP.spec_ok] at checked
   obtain ⟨timing, c, selected, island, unused⟩ := land_member g i hh ((checked.2 _).mp hm)
   exact ⟨timing, unused, c, selected,

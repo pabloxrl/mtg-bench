@@ -41,6 +41,8 @@ theorem preserves (decks : Player → cards.Deck) (g : Game) (h : Domain decks g
     · simpa only [objects] using h.resources.nonnegative
     · simpa only [SpellResource.power,objects,grave] using h.resources.power
     · simpa only [SpellResource.toughness,objects,grave] using h.resources.toughness
+  · exact h.triggers_empty
+  · exact h.legacy
 
 /-- A legal creature-cast menu entry commits an accepted chosen payment and
     stack object while preserving the initialized shared structural domain. -/

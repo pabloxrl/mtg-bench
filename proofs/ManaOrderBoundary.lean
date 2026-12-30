@@ -48,6 +48,7 @@ theorem discarded {g h : Game} (e : State g h) (hand grave : alloc.vec.Vec cards
   all_goals try exact e.priority
   all_goals try exact e.mana
   all_goals try exact e.stack
+  all_goals try exact e.triggers
   all_goals
     intro p
     have hl := e.life p

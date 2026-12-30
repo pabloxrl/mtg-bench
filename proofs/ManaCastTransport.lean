@@ -40,7 +40,7 @@ theorem cast {g h i payment targets ga hb} (e : Same g h)
     nextId := e.nextId,land := e.land,combat := e.combat,kept := e.kept,
     declarations := e.declarations,mulligans := e.mulligans,bottom := e.bottom,outcome := e.outcome,
     first_step := e.first_step,early := e.early,priority_point := e.priority_point,
-    priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := stack_equal,
+    priority := by rw [e.priority],mana := by rw [e.mana,e.actor,pools],stack := stack_equal,triggers := e.triggers,
     life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player

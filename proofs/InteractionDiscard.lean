@@ -66,7 +66,25 @@ theorem transfer (g : Game) (i : Usize) (hi : i.val < (seat g).hand.length)
   have checked := InteractionCleanup.preserves decks (discarded g hand grave) conserved ht
   simp only [discarded, ho] at checked
   simp only [discarded]
-  step with checked
-  assumption
+  step with checked as ⟨after,preserved⟩
+  change (if after.outcome.isNone then (do
+    let actor ← triggers.Batch.actor after.triggers
+    match actor with
+    | none => .ok ((core.result.Result.Ok () : core.result.Result Unit errors.ActionError),after)
+    | some player => .ok ((core.result.Result.Ok () : core.result.Result Unit errors.ActionError),{after with actor := player}))
+    else .ok ((core.result.Result.Ok () : core.result.Result Unit errors.ActionError),after))
+      ⦃ r => r.1 = .Ok () ∧ Conserved decks r.2 ⦄
+  by_cases live : after.outcome.isNone = true
+  · simp only [live, ↓reduceIte]
+    step with TriggerPlacement.actor_total after.triggers as ⟨actor,_⟩
+    cases actor with
+    | none =>
+      simp only [WP.spec_ok]
+      exact ⟨True.intro,preserved⟩
+    | some player =>
+      simp only [WP.spec_ok]
+      exact ⟨True.intro,fun p => preserved p⟩
+  · simp only [live, Bool.false_eq_true, ↓reduceIte, WP.spec_ok]
+    exact ⟨True.intro,preserved⟩
 
 end InteractionDiscard

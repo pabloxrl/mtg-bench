@@ -1,6 +1,8 @@
+import LegacyCharacteristics
 import AdvancedAccumulate
 import AdvancedStateBased
 import AdvancedBudget
+import TriggerLegacyDeaths
 
 open Aeneas Aeneas.Std mtg_engine
 namespace AdvancedResolve
@@ -13,7 +15,7 @@ theorem idx_bound (p : Player) : (idx p).val < 2 := by cases p <;> decide
 
 theorem index_exact (p : Player) : Player.index p = .ok (idx p) := Foundation.player_index_refines p
 
-structure Marked (initial after : Seat) (damage : Array U16 80#usize) : Prop where
+structure Marked (initial after : Seat) (damage : Array U16 240#usize) : Prop where
   life : after.life = initial.life
   hand : after.hand = initial.hand
   library : after.library = initial.library
@@ -39,13 +41,31 @@ theorem Marked.cards {initial after damage} (h : Marked initial after damage)
   change q.card.val = p.card.val at hec
   rw [← hec]; exact hc q hq
 
+/-- The legacy combat composition retains its initialized physical-card and
+zero-counter boundary. Expanded effects use the shared removal composition. -/
+theorem Marked.plain {s r : Seat} {damage : Array U16 240#usize}
+    (h : Marked s r damage)
+    (plain : ∀ p ∈ s.board.val, p.token = none ∧ p.plus_one_counters.val = 0) :
+    ∀ p ∈ r.board.val, p.token = none ∧ p.plus_one_counters.val = 0 := by
+  intro p hp
+  have hm : TwoDeck.permanent p ∈ s.board.val.map (marked damage) := by
+    rw [← h.board]; exact List.mem_map.mpr ⟨p,hp,rfl⟩
+  obtain ⟨q,hq,he⟩ := List.mem_map.mp hm
+  have token := congrArg TwoDeck.Permanent.token he
+  have counters := congrArg TwoDeck.Permanent.plusOneCounters he
+  change q.token = p.token at token
+  change q.plus_one_counters.val = p.plus_one_counters.val at counters
+  rw [← token,← counters]
+  exact plain q hq
+
 /-- Ordered zone effect after all creatures have been marked from the same ledger. -/
-structure Killed (initial after : Seat) (dt : Array Bool 80#usize) : Prop where
+structure Killed (initial after : Seat) (dt : Array Bool 240#usize) : Prop where
   life : after.life = initial.life
   hand : after.hand = initial.hand
   library : after.library = initial.library
   graveyard : after.graveyard.val = initial.graveyard.val ++ AdvancedDeaths.deaths dt initial.board.val
   board : after.board.val = AdvancedDeaths.survivors dt initial.board.val
+  plain : ∀ p ∈ initial.board.val, p.token = none ∧ p.plus_one_counters.val = 0
 
 
 theorem Marked.ids {initial after damage} (h : Marked initial after damage)
@@ -60,22 +80,27 @@ theorem Marked.ids {initial after damage} (h : Marked initial after damage)
   rw [← hei]; exact hi q hq
 
 theorem Marked.toughness {initial after damage} (h : Marked initial after damage)
-    (ht : ∀ p ∈ initial.board.val, (Mana.facts p.card).toughness.val ≤ 32767 ∧
-      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
-    ∀ p ∈ after.board.val, (Mana.facts p.card).toughness.val ≤ 32767 ∧
-      -32768 ≤ ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ∧
-      ((Mana.facts p.card).toughness.val : Int) + p.temporary.toughness.val ≤ 32767 := by
+    (ht : ∀ p ∈ initial.board.val, PermanentToughness.Bounds p) :
+    ∀ p ∈ after.board.val, PermanentToughness.Bounds p := by
   intro p hp
   have hm : TwoDeck.permanent p ∈ initial.board.val.map (marked damage) := by
     rw [← h.board]; exact List.mem_map.mpr ⟨p,hp,rfl⟩
   obtain ⟨q,hq,he⟩ := List.mem_map.mp hm
   have hec := congrArg TwoDeck.Permanent.card he
   have het := congrArg TwoDeck.Permanent.temporaryToughness he
+  have token := congrArg TwoDeck.Permanent.token he
+  have counter := congrArg TwoDeck.Permanent.plusOneCounters he
   change q.card.val = p.card.val at hec
   change q.temporary.toughness.val = p.temporary.toughness.val at het
+  change q.token = p.token at token
+  change q.plus_one_counters.val = p.plus_one_counters.val at counter
   have hcard : q.card = p.card := UScalar.eq_of_val_eq hec
-  simpa [hcard, het] using ht q hq
+  have base : PermanentToughness.printed q = PermanentToughness.printed p := by
+    simp [PermanentToughness.printed,hcard,token]
+  exact ⟨by simpa only [base] using (ht q hq).base,
+    by simpa only [counter] using (ht q hq).counters,
+    by simpa only [base,het] using (ht q hq).temporary,
+    by simpa only [PermanentToughness.effective,base,het,counter] using (ht q hq).total⟩
 
 structure Domain (g : Game) extends AdvancedAccumulate.Domain g : Prop where
   toughnessBudget : ∀ seat, ∀ p ∈ (seatAt g seat).board.val, (Mana.facts p.card).toughness.val ≤ 32767 ∧
@@ -103,7 +128,7 @@ def hurtSeats (g : Game) (activeLife defenderLife : U16) : Array Seat 2#usize :=
 
 def Effect (g r : Game) : Prop :=
   ∃ (ledger : DamageLedger) (activeLife defenderLife : U16) (m0 m1 out0 out1 : Seat),
-    abstract ledger = record ⟨List.replicate 80 0, List.replicate 80 false, List.replicate 2 0, 0⟩
+    abstract ledger = record ⟨List.replicate 240 0, List.replicate 240 false, List.replicate 2 0, 0⟩
       (allEvents g g.combat.length) ∧
     activeLife.val = (seatAt g g.active).life.val + (ledger.gain.val[index g.active]!).val ∧
     defenderLife.val = (seatAt g (Foundation.other g.active)).life.val +
@@ -132,10 +157,22 @@ theorem overwrite_seats (ss : Array Seat 2#usize) (m0 m1 out0 out1 : Seat) :
     simp only [List.getElem_set]
     split_ifs <;> rfl
 
+theorem both_seats (ss : Array Seat 2#usize) (s0 s1 : Seat) (P : Seat → Prop)
+    (h0 : P s0) (h1 : P s1) :
+    ∀ i : Fin 2, P (((ss.set 0#usize s0).set 1#usize s1).val[i.val]) := by
+  intro i
+  fin_cases i
+  · simpa [Array.set_val_eq] using h0
+  · simpa [Array.set_val_eq] using h1
+
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4096 in
 @[step] theorem resolve (g : Game) (h : Domain g) :
     Game.resolve_damage_step g ⦃ r => Effect g r ⦄ := by
+  have bounds : ∀ player, ∀ p ∈ (seatAt g player).board.val, PermanentToughness.Bounds p := by
+    intro player p hp
+    have old := h.toughnessBudget player p hp
+    exact LegacyCharacteristics.toughness p (h.physical player p hp) (h.counters player p hp) old.1 old.2
   unfold Game.resolve_damage_step
   step with AdvancedLedger.new_refines as ⟨initial,hinitial⟩
   simp only [index_exact, Foundation.player_other_refines, bind_ok]
@@ -193,20 +230,15 @@ set_option maxRecDepth 4096 in
     let (s4, back2) ← Array.index_mut_usize a6 1#usize
     let s5 ← Seat.mark_damage s4 ledger.damage
     let a7 := back2 s5
-    let (s6, back3) ← Array.index_mut_usize a7 0#usize
-    let s7 ← Seat.remove_lethal s6 ledger.deathtouch
-    let a8 := back3 s7
-    let (s8, back4) ← Array.index_mut_usize a8 1#usize
-    let s9 ← Seat.remove_lethal s8 ledger.deathtouch
-    let a9 := back4 s9
-    let s10 ← Array.index_usize a9 (idx (Foundation.other g.active))
-    if s10.life = 0#u16 then .ok {g with seats := a9, outcome := some {winner := g.active, reason := .Life}}
-    else .ok {g with seats := a9}) ⦃ r => Effect g r ⦄
+    let after ← triggers.Game.remove_lethal_with_triggers {g with seats := a7} ledger.deathtouch
+    let last ← Array.index_usize after.seats (idx (Foundation.other g.active))
+    if last.life = 0#u16 then .ok {after with outcome := some {winner := after.active, reason := .Life}}
+    else .ok after) ⦃ r => Effect g r ⦄
   have hsafety : ∀ p, ∀ q ∈ (seatAt g p).board.val,
       q.damage.val + CombatMark.amount ledger.damage q.id.val ≤ 65535 := by
     intro p q hq
     have hb := get_bound hbound.1 q.id.val
-    have hi : q.id.val < ledger.damage.val.length := by simpa using h.ids p q hq
+    have hi : q.id.val < ledger.damage.val.length := by rw [Array.property]; have := h.ids p q hq; scalar_tac
     have he : (abstract ledger).damage[q.id.val]! = CombatMark.amount ledger.damage q.id.val := by
       simp [abstract, CombatMark.amount, List.getElem?_eq_getElem hi]
     rw [he] at hb
@@ -232,26 +264,41 @@ set_option maxRecDepth 4096 in
   have hm0' : Marked s0 m0 ledger.damage := ⟨hm0life,hm0hand,hm0lib,hm0grave,hm0board⟩
   have hm1' : Marked s1 m1 ledger.damage := ⟨hm1life,hm1hand,hm1lib,hm1grave,hm1board⟩
   simp only [hb1]
-  step as ⟨t0, back2, ht0, hb2⟩
-  have ht0eq : t0 = m0 := by simp [ht0, Array.set_val_eq, List.getElem_set]
-  rw [ht0eq]
+  let markedGame := {g with seats := ((hurtSeats g activeLife defenderLife).set 0#usize m0).set 1#usize m1}
+  have boards : ∀ i : Fin 2, (markedGame.seats[i.val]'(by simpa using i.isLt)).board.length ≤ 40 := by
+    apply both_seats (hurtSeats g activeLife defenderLife) m0 m1 (fun s => s.board.length ≤ 40)
+    · exact hm0'.bound (by rw [hboard0]; exact h.boards .One)
+    · exact hm1'.bound (by rw [hboard1]; exact h.boards .Two)
+  have cards : ∀ i : Fin 2, ∀ p ∈ (markedGame.seats[i.val]'(by simpa using i.isLt)).board.val, p.card.val < 52 := by
+    apply both_seats (hurtSeats g activeLife defenderLife) m0 m1 (fun s => ∀ p ∈ s.board.val, p.card.val < 52)
+    · exact hm0'.cards (by rw [hboard0]; exact h.cards .One)
+    · exact hm1'.cards (by rw [hboard1]; exact h.cards .Two)
+  have ids : ∀ i : Fin 2, ∀ p ∈ (markedGame.seats[i.val]'(by simpa using i.isLt)).board.val, p.id.val < 80 := by
+    apply both_seats (hurtSeats g activeLife defenderLife) m0 m1 (fun s => ∀ p ∈ s.board.val, p.id.val < 80)
+    · exact hm0'.ids (by rw [hboard0]; exact h.ids .One)
+    · exact hm1'.ids (by rw [hboard1]; exact h.ids .Two)
+  have toughness : ∀ i : Fin 2, ∀ p ∈ (markedGame.seats[i.val]'(by simpa using i.isLt)).board.val,
+      PermanentToughness.Bounds p := by
+    apply both_seats (hurtSeats g activeLife defenderLife) m0 m1 (fun s => ∀ p ∈ s.board.val, PermanentToughness.Bounds p)
+    · exact hm0'.toughness (by rw [hboard0]; exact bounds .One)
+    · exact hm1'.toughness (by rw [hboard1]; exact bounds .Two)
+  rw [TriggerLegacyDeaths.removal_eq markedGame ledger.deathtouch boards cards ids
+    (fun i p hp => PermanentToughness.succeeds p (by have := cards i p hp; omega) (toughness i p hp))]
+  simp [markedGame,Array.set_val_eq]
   step with AdvancedDeaths.remove_checked m0 ledger.deathtouch (hm0'.bound (by rw [hboard0]; exact h.boards .One))
     (by rw [hm0'.graveyard, hgrave0]; exact h.graves .One)
     (hm0'.cards (by rw [hboard0]; exact h.cards .One))
     (hm0'.ids (by rw [hboard0]; exact h.ids .One))
-    (hm0'.toughness (by rw [hboard0]; exact h.toughnessBudget .One)) as ⟨out0, ho0life, ho0hand, ho0lib, ho0grave, ho0board⟩
-  have hout0 : Killed m0 out0 ledger.deathtouch := ⟨ho0life,ho0hand,ho0lib,ho0grave,ho0board⟩
-  simp only [hb2]
-  step as ⟨t1, back3, ht1, hb3⟩
-  have ht1eq : t1 = m1 := by simp [ht1, Array.set_val_eq, List.getElem_set]
-  rw [ht1eq]
+    (hm0'.toughness (by rw [hboard0]; exact bounds .One)) as ⟨out0, ho0life, ho0hand, ho0lib, ho0grave, ho0board⟩
+  have hout0 : Killed m0 out0 ledger.deathtouch := ⟨ho0life,ho0hand,ho0lib,ho0grave,ho0board,
+    hm0'.plain (by rw [hboard0]; exact fun p hp => ⟨h.physical .One p hp,h.counters .One p hp⟩)⟩
   step with AdvancedDeaths.remove_checked m1 ledger.deathtouch (hm1'.bound (by rw [hboard1]; exact h.boards .Two))
     (by rw [hm1'.graveyard, hgrave1]; exact h.graves .Two)
     (hm1'.cards (by rw [hboard1]; exact h.cards .Two))
     (hm1'.ids (by rw [hboard1]; exact h.ids .Two))
-    (hm1'.toughness (by rw [hboard1]; exact h.toughnessBudget .Two)) as ⟨out1, ho1life, ho1hand, ho1lib, ho1grave, ho1board⟩
-  have hout1 : Killed m1 out1 ledger.deathtouch := ⟨ho1life,ho1hand,ho1lib,ho1grave,ho1board⟩
-  simp only [hb3]
+    (hm1'.toughness (by rw [hboard1]; exact bounds .Two)) as ⟨out1, ho1life, ho1hand, ho1lib, ho1grave, ho1board⟩
+  have hout1 : Killed m1 out1 ledger.deathtouch := ⟨ho1life,ho1hand,ho1lib,ho1grave,ho1board,
+    hm1'.plain (by rw [hboard1]; exact fun p hp => ⟨h.physical .Two p hp,h.counters .Two p hp⟩)⟩
   step as ⟨last, hlast⟩
   have hlastlife : last.life = defenderLife := by
     cases ha : g.active <;>
@@ -275,4 +322,5 @@ set_option maxRecDepth 4096 in
     · rw [overwrite_seats]
       simp only [hbranch, ↓reduceIte]
 
+#print axioms resolve
 end AdvancedResolve

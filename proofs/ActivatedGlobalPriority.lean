@@ -14,7 +14,7 @@ open ActivatedGlobal
     (ActivatedResponseDomain.waiting (playerDecks decks) g before live hasPriority member first)
     (ActivatedFlowPriority.waiting (playerDecks decks) g core h.flow hasPriority live member first)
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live hasPriority)
+    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live hasPriority)
   have exact := InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (core.structural.protocol.owner hasPriority) first
   rw [exact,WP.spec_ok] at preserved ⊢
@@ -27,17 +27,16 @@ open ActivatedGlobal
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ ActivatedLifeFrames.shape r.2 = ActivatedLifeFrames.shape g ⦄ := by
   have core := h.state.live.combat.turn.state.core
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities live hasPriority)
-  apply WP.spec_mono (InteractionPass.resolves g actions
+    (SpellLegalMenu.from_physical_inventory (playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live hasPriority)
+  apply InteractionPass.resolves_actor_stable g actions
     (fun r => ActivatedLifeFrames.shape r = ActivatedLifeFrames.shape g) live actual
-    (by simpa only [order] using member) (core.structural.protocol.owner hasPriority) passed nonempty ?_)
-  · rintro r ⟨ok,resolved,fields,state⟩
-    rw [state]
-    exact ⟨ok,fields⟩
+    (by simpa only [order] using member) (core.structural.protocol.owner hasPriority) passed nonempty
   · intro rest spell stack
     apply WP.spec_mono (ActivatedResolutionLife.resolves (playerDecks decks) g core
       h.state.live.combat.turn.state.geometry rest spell stack.symm)
     exact fun _ result => result.shape
+  · intro r player fields
+    exact fields
 
 @[step] theorem passes (decks : Fin 2 → cards.Deck) (g : Game)
     (h : Live decks g) (live : g.outcome = none) (hasPriority : InteractionInvariant.HasPriority g)

@@ -1,4 +1,5 @@
 import generated.MtgEngine
+import CounterCharacteristics
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -105,35 +106,35 @@ theorem creature_filter_refines (f : spells.TargetFilter) (color : cards.Color)
 
 /-- Effective abilities combine the immutable definition with this object's grants. -/
 @[simp] theorem permanent_keywords_refines (p : Permanent) (base : keywords.Keywords)
-    (hbase : cards.Card.keywords p.card = .ok base) :
+    (hbase : cards.Card.keywords p.card = .ok base) (physical : p.token = none) :
     Permanent.keywords p = .ok (grants base p.temporary.grants) := by
-  simp [Permanent.keywords, hbase, union_refines]
+  simp [Permanent.keywords, physical, hbase, union_refines]
 
 /-- Signed effective toughness is exact under the composition's arithmetic budget. -/
 @[step] theorem toughness_refines (p : Permanent) (base : cards.Facts)
     (hf : cards.Card.facts p.card = .ok base)
+    (physical : p.token = none)
     (hb : base.toughness.val ≤ 32767)
-    (ht : -32768 ≤ (base.toughness.val : Int) + p.temporary.toughness.val ∧
-      (base.toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
+    (hc : p.plus_one_counters.val ≤ 32767)
+    (ht : -32768 ≤ (base.toughness.val : Int) + p.temporary.toughness.val + p.plus_one_counters.val ∧
+      (base.toughness.val : Int) + p.temporary.toughness.val + p.plus_one_counters.val ≤ 32767) :
     Permanent.toughness p ⦃ r =>
-      r.val = (base.toughness.val : Int) + p.temporary.toughness.val ⦄ := by
-  unfold Permanent.toughness
-  rw [hf]
-  simp only [bind_ok]
-  step with UScalar.hcast_inBounds_spec
-  step
-  simp_all
+      r.val = (base.toughness.val : Int) + p.temporary.toughness.val + p.plus_one_counters.val ⦄ := by
+  apply CounterCharacteristics.toughness p base (by simp [Permanent.printed_toughness, physical, hf]) hb hc ?_ ht
+  scalar_tac
 
 /-- The state-based lethal threshold clamps nonpositive toughness to zero. -/
 @[step] theorem lethal_toughness_refines (p : Permanent) (base : cards.Facts)
     (hf : cards.Card.facts p.card = .ok base)
+    (physical : p.token = none)
     (hb : base.toughness.val ≤ 32767)
-    (ht : -32768 ≤ (base.toughness.val : Int) + p.temporary.toughness.val ∧
-      (base.toughness.val : Int) + p.temporary.toughness.val ≤ 32767) :
+    (hc : p.plus_one_counters.val ≤ 32767)
+    (ht : -32768 ≤ (base.toughness.val : Int) + p.temporary.toughness.val + p.plus_one_counters.val ∧
+      (base.toughness.val : Int) + p.temporary.toughness.val + p.plus_one_counters.val ≤ 32767) :
     Permanent.lethal_toughness p ⦃ r =>
-      r.val = ((base.toughness.val : Int) + p.temporary.toughness.val).toNat ⦄ := by
+      r.val = ((base.toughness.val : Int) + p.temporary.toughness.val + p.plus_one_counters.val).toNat ⦄ := by
   unfold Permanent.lethal_toughness
-  step with toughness_refines p base hf hb ht as ⟨t, he⟩
+  step with toughness_refines p base hf physical hb hc ht as ⟨t, he⟩
   split_ifs with h
   · have hc := IScalar.hcast_inBounds_spec .U16 t (by scalar_tac)
     simp only [lift, WP.spec_ok] at hc
@@ -145,28 +146,28 @@ theorem creature_filter_refines (f : spells.TargetFilter) (color : cards.Color)
 /-- Signed effective power is exact under the composition's arithmetic budget. -/
 @[step] theorem power_refines (p : Permanent) (base : cards.Facts)
     (hf : cards.Card.facts p.card = .ok base)
+    (physical : p.token = none)
     (hb : base.power.val ≤ 32767)
-    (ht : -32768 ≤ (base.power.val : Int) + p.temporary.power.val ∧
-      (base.power.val : Int) + p.temporary.power.val ≤ 32767) :
+    (hc : p.plus_one_counters.val ≤ 32767)
+    (ht : -32768 ≤ (base.power.val : Int) + p.temporary.power.val + p.plus_one_counters.val ∧
+      (base.power.val : Int) + p.temporary.power.val + p.plus_one_counters.val ≤ 32767) :
     Permanent.power p ⦃ r =>
-      r.val = (base.power.val : Int) + p.temporary.power.val ⦄ := by
-  unfold Permanent.power
-  rw [hf]
-  simp only [bind_ok]
-  step with UScalar.hcast_inBounds_spec
-  step
-  simp_all
+      r.val = (base.power.val : Int) + p.temporary.power.val + p.plus_one_counters.val ⦄ := by
+  apply CounterCharacteristics.power p base (by simp [Permanent.printed_power, physical, hf]) hb hc ?_ ht
+  scalar_tac
 
 /-- The state-based combat damage amount clamps nonpositive power to zero. -/
 @[step] theorem combat_power_refines (p : Permanent) (base : cards.Facts)
     (hf : cards.Card.facts p.card = .ok base)
+    (physical : p.token = none)
     (hb : base.power.val ≤ 32767)
-    (ht : -32768 ≤ (base.power.val : Int) + p.temporary.power.val ∧
-      (base.power.val : Int) + p.temporary.power.val ≤ 32767) :
+    (hc : p.plus_one_counters.val ≤ 32767)
+    (ht : -32768 ≤ (base.power.val : Int) + p.temporary.power.val + p.plus_one_counters.val ∧
+      (base.power.val : Int) + p.temporary.power.val + p.plus_one_counters.val ≤ 32767) :
     Permanent.combat_power p ⦃ r =>
-      r.val = ((base.power.val : Int) + p.temporary.power.val).toNat ⦄ := by
+      r.val = ((base.power.val : Int) + p.temporary.power.val + p.plus_one_counters.val).toNat ⦄ := by
   unfold Permanent.combat_power
-  step with power_refines p base hf hb ht as ⟨t, he⟩
+  step with power_refines p base hf physical hb hc ht as ⟨t, he⟩
   split_ifs with h
   · have hc := IScalar.hcast_inBounds_spec .U16 t (by scalar_tac)
     simp only [lift, WP.spec_ok] at hc
@@ -202,32 +203,36 @@ theorem creature_filter_refines (f : spells.TargetFilter) (color : cards.Color)
   simp [grants, keywords.Keywords.NONE]
 
 @[simp] theorem cleared_keywords_refines (p : Permanent) (base : keywords.Keywords)
-    (hf : cards.Card.keywords p.card = .ok base) :
+    (hf : cards.Card.keywords p.card = .ok base) (physical : p.token = none) :
     Permanent.keywords { p with temporary := spells.Temporary.NONE } = .ok base := by
-  simp [Permanent.keywords, hf, spells.Temporary.NONE, union_refines]
+  simp [Permanent.keywords, physical, hf, spells.Temporary.NONE, union_refines]
 
 #print axioms grants_none
 #print axioms cleared_keywords_refines
 
-/-- Cleanup restores base power as well as base keywords. -/
+/-- Cleanup expires temporary power while retaining persistent counters. -/
 @[step] theorem cleared_power_refines (p : Permanent) (base : cards.Facts)
     (hf : cards.Card.facts p.card = .ok base)
-    (hb : base.power.val ≤ 32767) :
+    (physical : p.token = none)
+    (hb : base.power.val + p.plus_one_counters.val ≤ 32767) :
     Permanent.combat_power { p with temporary := spells.Temporary.NONE } ⦃ r =>
-      r.val = base.power.val ⦄ := by
-  step with combat_power_refines { p with temporary := spells.Temporary.NONE } base hf hb
+      r.val = base.power.val + p.plus_one_counters.val ⦄ := by
+  step with combat_power_refines { p with temporary := spells.Temporary.NONE } base hf physical (by omega) (by dsimp only; omega)
     (by simp [spells.Temporary.NONE]; omega)
   simp_all [spells.Temporary.NONE]
+  omega
 
-/-- Cleanup restores the immutable base lethal threshold. -/
+/-- Cleanup expires temporary toughness while retaining persistent counters. -/
 @[step] theorem cleared_toughness_refines (p : Permanent) (base : cards.Facts)
     (hf : cards.Card.facts p.card = .ok base)
-    (hb : base.toughness.val ≤ 32767) :
+    (physical : p.token = none)
+    (hb : base.toughness.val + p.plus_one_counters.val ≤ 32767) :
     Permanent.lethal_toughness { p with temporary := spells.Temporary.NONE } ⦃ r =>
-      r.val = base.toughness.val ⦄ := by
-  step with lethal_toughness_refines { p with temporary := spells.Temporary.NONE } base hf hb
+      r.val = base.toughness.val + p.plus_one_counters.val ⦄ := by
+  step with lethal_toughness_refines { p with temporary := spells.Temporary.NONE } base hf physical (by omega) (by dsimp only; omega)
     (by simp [spells.Temporary.NONE]; omega)
   simp_all [spells.Temporary.NONE]
+  omega
 
 #print axioms cleared_power_refines
 #print axioms cleared_toughness_refines

@@ -50,7 +50,15 @@ theorem complete {decks g} (h : ActivatedGlobal.Inv decks g) (hp : g.phase = .At
     have hel := he id (by simp)
     have hlegal : Action.Attack id ∈ attackMenu g := by
       apply List.mem_append_left
-      exact (attack_mem _ _ _).mpr (by simpa using hel)
+      apply (attack_mem _ _ _).mpr
+      obtain ⟨p,hp,id,land,tap,sick,fresh⟩ := hel
+      have physical : p.token = none := by
+        have plain := (h ho).state.live.combat.turn.state.core.plain.1
+        cases actor : g.actor
+        · exact plain 0 p (by simpa [seat,OpeningRound.get,actorFin,actorIndex,actor] using hp)
+        · exact plain 1 p (by simpa [seat,OpeningRound.get,actorFin,actorIndex,actor] using hp)
+      exact ⟨p,by simpa [DeploymentAPI.seat_at] using hp,id,by simpa [physical] using land,tap,
+        by simpa [PermanentKeywords.intrinsic,physical] using sick,by simpa using fresh⟩
     refine ⟨.Attack id,?_⟩
     apply WP.spec_mono (WP.spec_and (ActivatedGlobalDeclarations.attack decks g (h ho) ho hp point id hlegal)
       (CombatAPI.attack g (ActivatedAttack.attack_domain (ActivatedGlobal.playerDecks decks) g (h ho).state.live.combat.turn ho hp point) id (h ho).state.live.combat.turn.state.geometry.combat hlegal))

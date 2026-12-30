@@ -39,7 +39,7 @@ theorem readied {a b} (same : ManaObservation.board a = ManaObservation.board b)
   exact ⟨rfl,fun _ => rfl⟩
 
 
-theorem survivors_count (ps : List Permanent) (dt : Array Bool 80#usize) (color : cards.Color) :
+theorem survivors_count (ps : List Permanent) (dt : Array Bool 240#usize) (color : cards.Color) :
     count (AdvancedDeaths.survivors dt ps) color = count ps color := by
   unfold count AdvancedDeaths.survivors
   rw [List.filter_filter]
@@ -48,8 +48,9 @@ theorem survivors_count (ps : List Permanent) (dt : Array Bool 80#usize) (color 
   intro p hp
   unfold Mana.matching Mana.available AdvancedDeaths.dead
   cases land : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [land]
+  tauto
 
-theorem survivors {a b} (same : Equivalent a b) (dt : Array Bool 80#usize) :
+theorem survivors {a b} (same : Equivalent a b) (dt : Array Bool 240#usize) :
     Equivalent (AdvancedDeaths.survivors dt a) (AdvancedDeaths.survivors dt b) := by
   constructor
   · change ManaGame.ready _ = ManaGame.ready _
@@ -60,16 +61,16 @@ theorem survivors {a b} (same : Equivalent a b) (dt : Array Bool 80#usize) :
 
 /-- Damage and temporary modifiers leave the physical source attributes intact. -/
 theorem shape {a b : List Permanent}
-    (same : a.map (fun p => (p.card,p.tapped)) = b.map (fun p => (p.card,p.tapped))) : Equivalent a b := by
-  have transfer (f : cards.Card × Bool → Bool) :
-      (a.filter (fun p => f (p.card,p.tapped))).length =
-        (b.filter (fun p => f (p.card,p.tapped))).length := by
+    (same : a.map (fun p => (p.card,p.tapped,p.token.isNone)) = b.map (fun p => (p.card,p.tapped,p.token.isNone))) : Equivalent a b := by
+  have transfer (f : cards.Card × Bool × Bool → Bool) :
+      (a.filter (fun p => f (p.card,p.tapped,p.token.isNone))).length =
+        (b.filter (fun p => f (p.card,p.tapped,p.token.isNone))).length := by
     have eq := congrArg (fun ps => (ps.filter f).length) same
     simpa only [List.filter_map,List.length_map,Function.comp_def] using eq
   constructor
-  · exact transfer (fun p => (p.1.val == 0 || p.1.val == 7 || p.1.val == 19 || p.1.val == 37) && !p.2)
+  · exact transfer (fun p => p.2.2 && (p.1.val == 0 || p.1.val == 7 || p.1.val == 19 || p.1.val == 37) && !p.2.1)
   · intro color
-    exact transfer (fun p => ((p.1.val == 0 || p.1.val == 7 || p.1.val == 19 || p.1.val == 37) && !p.2) &&
+    exact transfer (fun p => (p.2.2 && (p.1.val == 0 || p.1.val == 7 || p.1.val == 19 || p.1.val == 37) && !p.2.1) &&
       decide ((Mana.facts p.1).color = color))
 
 

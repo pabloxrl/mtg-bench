@@ -43,7 +43,9 @@ theorem attacker_power {g} (h : Domain g) (c : Combat) (hc : c ∈ g.combat.val)
   rw [← hid, power_lookup h _ p hp]
   have base := (CombatPending.power_facts p.card hcard).2
   have temp := h.temporary_at g.active p hp
-  simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats] at *
+  have physical := h.physical g.active p hp
+  have counters := h.counters g.active p hp
+  simp only [TwoDeck.combatPower,TwoDeck.permanent,SpellTemporaryBounds.Stats,physical,counters,Option.isSome_none,Bool.false_eq_true,ite_false,Int.natCast_zero,Int.add_zero] at *
   omega
 
 theorem face_bound {g} (h : Domain g) (n : Nat) (hn : n ≤ g.combat.val.length) :
@@ -65,7 +67,7 @@ open AdvancedLedger AdvancedEvents AdvancedAccumulate in
       ∀ n (hn : n < c.assigned.val.length), (c.assigned.val[n]'hn).val ≤ 23)
     (initial : DamageLedger) (hinit : Bounded (abstract initial) 0) :
     Game.resolve_damage_step_loop0 g.seats g.active g.actor g.turn g.phase g.rng g.next_id
-      g.land_played g.priority_point g.mana g.stack g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
+      g.land_played g.priority_point g.mana g.stack g.triggers g.priority g.combat g.first_damage_step g.early_participants g.kept g.declarations
       g.mulligans g.bottom g.outcome initial
       (match g.active with | .One => 0#usize | .Two => 1#usize)
       (match Foundation.other g.active with | .One => 0#usize | .Two => 1#usize) 0#usize ⦃ r =>

@@ -7,9 +7,10 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
   live : ActivatedLiveDomain.Domain decks g
   tight : ActivatedTightDamage.Tight g
 
-@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize) :
+@[step] theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (fun p => OpeningRound.get decks (OpeningTransition.actorFin p))) :
     Game.new seed decks ⦃ g => Domain (fun p => OpeningRound.get decks (OpeningTransition.actorFin p)) g ⦄ := by
-  apply WP.spec_mono (WP.spec_and (ActivatedLiveDomain.initialized seed decks) (ActivatedTightDamage.initialized seed decks))
+  apply WP.spec_mono (WP.spec_and (ActivatedLiveDomain.initialized seed decks legacy) (ActivatedTightDamage.initialized seed decks))
   exact fun _ h => ⟨h.1,h.2⟩
 
 @[step] theorem activates (decks : Player → cards.Deck) (g : Game)
@@ -31,8 +32,7 @@ structure Domain (decks : Player → cards.Deck) (g : Game) : Prop where
     Game.apply g g.actor .Pass ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
   have preserves := ActivatedLiveDomain.waiting decks g domain.live live priority member first
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.live.combat.turn.state.core.structural.inventory
-      domain.live.combat.turn.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.live.combat.turn.state.core.structural.inventory domain.live.combat.turn.state.core.structural.identities domain.live.combat.turn.state.core.structural.legacy domain.live.combat.turn.state.core.structural.triggers_empty live priority)
   have exact := InteractionPass.waiting g actions live actual (by simpa only [order] using member)
     (domain.live.combat.turn.state.core.structural.protocol.owner priority) first
   rw [exact,WP.spec_ok] at preserves ⊢

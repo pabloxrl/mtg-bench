@@ -116,6 +116,8 @@ theorem instruction (g r : Game) (spell : StackSpell) (instruction : spells.Inst
     (first second failed : Bool) (supported : Selected instruction)
     (h : SpellInstruction.Effect g spell instruction first second failed r) : Facts g r spell.controller failed := by
   cases instruction with
+  | AddCounters slot quantity => cases supported
+  | CreateTokens binding definition quantity => cases supported
   | Damage source slot quantity => cases quantity; contradiction
   | Draw binding quantity =>
     cases binding

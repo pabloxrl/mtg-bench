@@ -10,6 +10,7 @@ open ManaOrder ManaObservation ManaOrderCleanup
 structure Ready (g : Game) : Prop where
   cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52
   unique : (InteractionIdentity.ids g).Nodup
+  physical : ∀ p ∈ InteractionLandDamage.board g, p.token = none
 
 theorem slot_equal {g h} (same : State g h) (program : spells.Program) (targets : Targets) (slot : spells.TargetSlot) :
     SpellTargets.slotLegal g program targets slot = SpellTargets.slotLegal h program targets slot := by
@@ -55,6 +56,8 @@ theorem instruction {g h a b : Game} {spell : StackSpell} {program : spells.Prog
   rw [← first,← second] at right
   cases instruction : program.first with
   | Damage source slot quantity => cases quantity; simp [instruction,SpellProgramFacts.Selected] at selected
+  | AddCounters slot quantity => cases quantity; simp [instruction,SpellProgramFacts.Selected] at selected
+  | CreateTokens binding definition quantity => cases quantity; simp [instruction,SpellProgramFacts.Selected] at selected
   | Draw binding quantity =>
     cases binding; cases quantity
     exact draw same (by simpa only [instruction] using left) (by simpa only [instruction] using right)
@@ -74,8 +77,8 @@ theorem instruction {g h a b : Game} {spell : StackSpell} {program : spells.Prog
         have legal' : SpellTargets.legal h filter (.Creature id) = true := by rw [← target_legal_equal same]; exact legal
         exact ManaOrderDestructionTransport.game same
           (by simpa only [chosen] using left.2) (by simpa only [chosen] using right.2)
-          (InteractionLandDamage.land_not_target ready.unique (SpellLandPreservation.legal_creature ready.cards legal))
-          (InteractionLandDamage.land_not_target ready'.unique (SpellLandPreservation.legal_creature ready'.cards legal'))
+          (InteractionLandDamage.land_not_target ready.physical ready.unique (SpellLandPreservation.legal_creature ready.cards legal))
+          (InteractionLandDamage.land_not_target ready'.physical ready'.unique (SpellLandPreservation.legal_creature ready'.cards legal'))
   | Modify slot change =>
     cases slot <;> simp only [instruction,SpellProgramFacts.Selected] at selected
     simp only [instruction,SpellInstruction.Effect] at left right

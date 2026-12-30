@@ -1,6 +1,7 @@
 """Exercise fail-closed catalog/overlay compilation without touching shipped inputs."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,6 +31,20 @@ class RegistryCompiler(unittest.TestCase):
         (self.root / 'data/registry-reviewed.json').write_text(json.dumps(self.review))
         return subprocess.run([sys.executable, self.root / 'scripts/compile-registry', *args],
                               capture_output=True, text=True, cwd=ROOT)
+
+    def check_generated_rust(self):
+        # Compile the actual engine and its compile-time loader guard against
+        # this temporary compiler output. Do not copy over that output or run
+        # the synthetic recipes as claimed supported games.
+        for name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml'):
+            shutil.copyfile(ROOT / name, self.root / name)
+        shutil.copytree(ROOT / 'crates', self.root / 'crates', dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns('registry.tsv', 'registry_data.rs', 'decks.tsv'))
+        result = subprocess.run(
+            ['cargo', 'check', '--offline', '--locked', '-p', 'mtg-engine'],
+            capture_output=True, text=True, cwd=self.root,
+            env={**os.environ, 'CARGO_TARGET_DIR': str(self.root / 'target')})
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def rejected(self):
         artifact = self.root / 'crates/engine/src/registry.tsv'
@@ -138,6 +153,158 @@ class RegistryCompiler(unittest.TestCase):
         self.assertEqual(sum(row['count'] for row in recipe), 40)
         recipe[-1]['count'] += 1
         self.rejected()
+
+
+    def trigger_fixture(self, text, operation, *, name='Compiler Trigger Fixture'):
+        # Synthetic source mutations exercise compilation/rejection only; they
+        # are not reference-engine or real-card support evidence.
+        game = self.source['cards'][1]['gameplay']
+        game['name'] = name
+        game['oracle_text'] = text
+        revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+            separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+        self.source['cards'][1]['card_version'] = revision
+        self.review['cards'][1]['card_revision'] = revision
+        self.review['cards'][1]['operation'] = operation
+
+    def test_self_trigger_templates_emit_typed_data_without_name_dispatch(self):
+        for name in ['Compiler Trigger Fixture', 'Another Source Name']:
+            for source in ['this creature', name]:
+                for event, operation, variant in [
+                    ('enters', 'enter', 'EntersBattlefield'),
+                    ('enters the battlefield', 'enter', 'EntersBattlefield'),
+                    ('dies', 'dies', 'Dies'),
+                ]:
+                    with self.subTest(name=name, source=source, event=event):
+                        self.trigger_fixture(f'When {source} {event}, draw a card.',
+                                             f'trigger:{operation}:draw:1', name=name)
+                        result = self.compile()
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        table = (self.root / 'crates/engine/src/registry_data.rs').read_text()
+                        definition = table.split('pub const DEFINITION_1:', 1)[1].split(
+                            'pub const DEFINITION_2:', 1)[0]
+                        self.assertIn('Ability::Triggered(crate::triggers::Ability', definition)
+                        self.assertIn('event: crate::triggers::EventKind::'+variant, definition)
+                        self.assertIn('TargetChoices::None', definition)
+                        self.assertIn('PlayerBinding::Controller', definition)
+                        self.assertIn('Quantity::Fixed(1)', definition)
+                        self.assertIn('second: None', definition)
+                        self.assertEqual(self.compile('--check').returncode, 0)
+        self.check_generated_rust()
+
+    def test_trigger_overlay_rejects_mismatches_and_unimplemented_templates(self):
+        cases = [
+            ('When this creature dies, draw a card.', 'trigger:enter:draw:1'),
+            ('When this creature enters, draw a card.', 'trigger:enter:draw:2'),
+            ('When this creature enters, you may draw a card.', 'trigger:enter:draw:1'),
+            ('Whenever another creature dies, draw a card.', 'trigger:dies:draw:1'),
+            ('When Unrelated Name enters, draw a card.', 'trigger:enter:draw:1'),
+            ('When this creature dies, draw two cards.', 'trigger:dies:draw:1'),
+            ('When this creature enters, draw a card.\nWhen this creature dies, draw a card.',
+             'trigger:enter:draw:1'),
+            ('When this creature enters, draw a card. Then discard a card.', 'trigger:enter:draw:1'),
+            ('When this creature enters, draw a card.\nFlying', 'trigger:enter:draw:1'),
+        ]
+        for text, operation in cases:
+            with self.subTest(text=text, operation=operation):
+                self.trigger_fixture(text, operation)
+                self.rejected()
+
+    def test_counter_instruction_is_shared_by_spell_and_self_trigger_data(self):
+        original = self.source['cards'][1]['gameplay'].copy()
+        for kind, text, operation, variant in [
+            ('Creature — Insect', 'When this creature enters, put a +1/+1 counter on target creature.',
+             'trigger:enter:counters:1', 'Ability::Triggered'),
+            ('Instant', 'Put a +1/+1 counter on target creature.', 'counters:1', 'Ability::Spell'),
+        ]:
+            with self.subTest(kind=kind):
+                self.source['cards'][1]['gameplay'] = original.copy()
+                game = self.source['cards'][1]['gameplay']
+                game['type_line'] = kind
+                if kind == 'Instant':
+                    game['power'] = game['toughness'] = None
+                self.trigger_fixture(text, operation)
+                result = self.compile()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                table = (self.root / 'crates/engine/src/registry_data.rs').read_text()
+                definition = table.split('pub const DEFINITION_1:', 1)[1].split('pub const DEFINITION_2:', 1)[0]
+                self.assertIn(variant, definition)
+                self.assertIn('Instruction::AddCounters', definition)
+                self.assertIn('TargetFilter::Creature', definition)
+                self.assertIn('TargetSlot::First', definition)
+                self.assertIn('Quantity::Fixed(1)', definition)
+                self.assertEqual(self.compile('--check').returncode, 0)
+                self.check_generated_rust()
+        self.source['cards'][1]['gameplay'] = original.copy()
+        for text, operation in [
+            ('When this creature enters, put two +1/+1 counters on target creature.', 'trigger:enter:counters:1'),
+            ('When this creature enters, put a +1/+1 counter on up to one target creature.', 'trigger:enter:counters:1'),
+            ('When this creature enters, put a +1/+1 counter on target creature.', 'trigger:enter:draw:1'),
+        ]:
+            with self.subTest(text=text):
+                self.trigger_fixture(text, operation)
+                self.rejected()
+
+    def test_trigger_overlay_cannot_hide_intrinsic_keywords(self):
+        self.trigger_fixture('When this creature enters, draw a card.', 'trigger:enter:draw:1')
+        self.source['cards'][1]['gameplay']['keywords'] = ['Flying']
+        self.trigger_fixture('When this creature enters, draw a card.', 'trigger:enter:draw:1')
+        self.rejected()
+
+    def test_self_prevention_compiles_and_rejects_other_replacements(self):
+        index = next(i for i, record in enumerate(self.source['cards'])
+                     if record['gameplay']['name'] == 'Dawn Elemental')
+        result = self.compile('--check')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.check_generated_rust()
+        original = self.source['cards'][index]['gameplay']['oracle_text']
+        for text in [original.replace('all damage', 'the next 1 damage'),
+                     original.replace('this creature', 'you'),
+                     original.replace('all damage', 'all combat damage'),
+                     original + '\nDraw a card.', original + '\n' + original,
+                     original + '\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample.']:
+            with self.subTest(text=text):
+                game = self.source['cards'][index]['gameplay']
+                game['oracle_text'] = text
+                revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+                    separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+                self.source['cards'][index]['card_version'] = revision
+                self.review['cards'][index]['card_revision'] = revision
+                self.rejected()
+
+    def test_typed_tokens_compile_without_inheriting_creator_keywords(self):
+        result = self.compile('--check')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.check_generated_rust()
+        for name, changes in [
+            ('Doomed Traveler', [
+                ('this creature dies', 'another creature dies'),
+                ('create a 1/1', 'create two 1/1'),
+                ('Spirit', 'Angel'),
+                ('with flying.', 'with flying and vigilance.'),
+                ('When', 'Whenever'),
+            ]),
+            ('Raise the Alarm', [('two', 'three'), ('white', 'green'), ('Soldier', 'Spirit')]),
+            ('Dragon Fodder', [('red', 'white'), ('1/1', '2/2')]),
+        ]:
+            index = next(i for i, record in enumerate(self.source['cards'])
+                         if record['gameplay']['name'] == name)
+            original = self.source['cards'][index]['gameplay'].copy()
+            for old, new in changes:
+                with self.subTest(name=name, old=old, new=new):
+                    game = original.copy()
+                    game['oracle_text'] = game['oracle_text'].replace(old, new)
+                    self.source['cards'][index]['gameplay'] = game
+                    revision = hashlib.sha256(json.dumps(game, sort_keys=True,
+                        separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+                    self.source['cards'][index]['card_version'] = revision
+                    self.review['cards'][index]['card_revision'] = revision
+                    self.rejected()
+            self.source['cards'][index]['gameplay'] = original
+            revision = hashlib.sha256(json.dumps(original, sort_keys=True,
+                separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+            self.source['cards'][index]['card_version'] = revision
+            self.review['cards'][index]['card_revision'] = revision
 
 
 if __name__ == '__main__':

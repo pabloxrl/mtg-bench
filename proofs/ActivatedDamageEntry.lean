@@ -15,7 +15,7 @@ def entering (g : Game) : Game := {g with phase := .Damage, priority_point := no
   have actual := AdvancedBegin.begin_damage (entering g) domain.combat.turn.state.geometry.combat
     (ActivatedAttack.board_bound decks g domain.combat.turn.state.core.structural.inventory)
     (InteractionIdentity.board_unique g domain.combat.turn.state.core.structural.identities)
-    (ActivatedAttack.board_cards decks g domain.combat.turn.state.core.structural.inventory)
+    (ActivatedAttack.board_cards decks g domain.combat.turn.state.core.structural.inventory domain.combat.turn.state.core.structural.legacy)
     domain.combat.turn.state.geometry.blockers
   apply WP.spec_mono actual
   rintro r ⟨participants,state⟩
@@ -33,7 +33,7 @@ def entering (g : Game) : Game := {g with phase := .Damage, priority_point := no
     rw [state]
     exact ⟨domain.combat.turn.state.geometry.combat,domain.combat.turn.state.geometry.blockers⟩
   have core := ActivatedWindowFrames.reset decks g r domain.combat.turn.state empty seats
-    (by rw [state]; rfl) (by rw [state]; rfl) protocol geometry
+    (by rw [state]; rfl) (by rw [state]; rfl) (by rw [state]; rfl) protocol geometry
     (by rw [state]; exact mana)
   have clock : ActivatedDrawClock.Bounded r := by
     apply ActivatedDrawClock.window g r domain.combat.turn.clock live turn

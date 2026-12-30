@@ -29,7 +29,7 @@ def Effect (g : Game) (id : U8) (payment : interaction.ManaPool) (targets : Targ
     Game.apply g g.actor (.Activate id payment targets) ⦃ r =>
       r.1 = .Ok () ∧ Effect g id payment targets r.2 ⦄ := by
   have holder := domain.protocol.owner priority
-  have checked := SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities live priority
+  have checked := SpellLegalMenu.from_physical_inventory decks g domain.inventory domain.identities domain.legacy domain.triggers_empty live priority
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _ checked
   have hm : Action.Activate id payment targets ∈ actions.val := by simpa only [order] using member
   have boardMember : Action.Activate id payment targets ∈ (seat g).board.val.flatMap
@@ -41,7 +41,7 @@ def Effect (g : Game) (id : U8) (payment : interaction.ManaPool) (targets : Targ
   obtain ⟨p,present,ability,definition,chosen⟩ := ActivatedMenuSafety.board_source g (pool g)
     (InteractionTargetPool.targets g) _ _ boardMember
   have registered : p.card.val < 52 := by
-    apply ActivatedInventory.supported decks g domain.inventory g.actor
+    apply ActivatedInventory.supported_legacy decks g domain.inventory domain.legacy g.actor
     simp [ActivatedInventory.inventory,InteractionInventory.seatCards,InteractionInventory.actor_seat]
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p,present,rfl⟩)))
   have count := ActivatedInventory.seat_total decks g domain.inventory g.actor

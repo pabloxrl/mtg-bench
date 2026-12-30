@@ -77,7 +77,7 @@ theorem spent_source {g id r} (fresh : g.priority.passed = false)
     actor := rfl,active := rfl,turn := rfl,phase := rfl,rng := rfl,nextId := rfl,
     land := rfl,combat := rfl,kept := rfl,declarations := rfl,mulligans := rfl,
     bottom := rfl,outcome := rfl,first_step := rfl,early := rfl,priority_point := rfl,
-    priority := by rw [← fresh],mana := rfl,stack := rfl,
+    priority := by rw [← fresh],mana := rfl,stack := rfl,triggers := rfl,
     life := ?_,hand := ?_,library := ?_,graveyard := ?_,boards := ?_,colors := ?_}
   all_goals
     intro player

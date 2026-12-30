@@ -13,10 +13,12 @@ open ActivatedWindowFrames ActivatedWindowExtras
   have priority : InteractionInvariant.HasPriority g := Or.inr phase
   have structural := domain.state.live.combat.turn.state.core.structural
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities live priority)
-  apply InteractionPass.advances g actions Extras live actual
+    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities structural.legacy structural.triggers_empty live priority)
+  apply InteractionPass.advances_actor_stable g actions Extras live actual
     (by simpa only [order] using member) (structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r player valid => ⟨ActivatedCombatPost.same r {r with actor := player}
+      valid.combat rfl rfl rfl,valid.life,valid.tight,valid.zero⟩)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => Extras r ⦄
   rcases phase with phase | phase
@@ -53,10 +55,12 @@ open ActivatedWindowFrames ActivatedWindowExtras
   have priority : InteractionInvariant.HasPriority g := by simp [InteractionInvariant.HasPriority,point]
   have structural := domain.state.live.combat.turn.state.core.structural
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities live priority)
-  apply InteractionPass.advances g actions Extras live actual
+    (SpellLegalMenu.from_physical_inventory decks g structural.inventory structural.identities structural.legacy structural.triggers_empty live priority)
+  apply InteractionPass.advances_actor_stable g actions Extras live actual
     (by simpa only [order] using member) (structural.protocol.owner priority) passed
-    (by simp [alloc.vec.Vec.length,empty])
+    (by simp [alloc.vec.Vec.length,empty]) ?_
+    (fun r player valid => ⟨ActivatedCombatPost.same r {r with actor := player}
+      valid.combat rfl rfl rfl,valid.life,valid.tight,valid.zero⟩)
   intro pool zero
   change Game.advance_priority_window (cleared g pool) ⦃ r => Extras r ⦄
   by_cases combat : g.combat.length = 0

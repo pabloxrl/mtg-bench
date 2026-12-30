@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Supervise nv-symphony and its local GitHub integration loop together."""
 import argparse
+import json
 import os
 from pathlib import Path
 import selectors
@@ -41,11 +42,12 @@ def main():
                 f"GIT_CONFIG_VALUE_{count}": "!gh auth git-credential"})
     children = []
     stopping = False
+    helper = None
 
     def stop(signum=None, frame=None):
         nonlocal stopping
         stopping = True
-        for process in children:
+        for process in children + ([helper] if helper else []):
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGTERM)
 
@@ -84,6 +86,18 @@ def main():
                                 command += ["--issue", str(issue)]
                         integration = subprocess.Popen(command, cwd=root, env=env, start_new_session=True)
                         children.append(integration)
+                        # Advisory only. A helper failure must never stop the owner.
+                        try:
+                            manifest = json.loads((snapshot / "manifest.json").read_text())
+                            issues = list(queue["issues"]) if queue else list(map(str, args.issue))
+                            helper = subprocess.Popen([
+                                sys.executable, str(root / "scripts/proof_team/schedule.py"),
+                                str(runtime / "parallel"), manifest["workspace_root"],
+                                str(manifest["engine_port"]), str(os.getpid()), *issues],
+                                cwd=root, stdin=subprocess.DEVNULL, stdout=log,
+                                stderr=subprocess.STDOUT, start_new_session=True)
+                        except (OSError, KeyError, TypeError, ValueError) as error:
+                            print(f"Advisory helpers unavailable: {error}", flush=True)
                 if any(process.poll() is not None for process in children):
                     return next((process.returncode or 1 for process in children if process.poll() is not None), 1)
                 if integration is None and time.monotonic() - started > 60:
@@ -91,7 +105,7 @@ def main():
         return 0
     finally:
         stop()
-        for process in children:
+        for process in children + ([helper] if helper else []):
             try:
                 process.wait(timeout=10)
             except subprocess.TimeoutExpired:

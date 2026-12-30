@@ -31,6 +31,7 @@ theorem trans {g h k} (a : State g h) (b : State h k) : State g k := by
   · exact a.priority.trans b.priority
   · exact a.mana.trans b.mana
   · exact a.stack.trans b.stack
+  · exact a.triggers.trans b.triggers
 
 theorem pools {g h} (e : State g h) (mana : Array interaction.ManaPool 2#usize) :
     State {g with mana} {h with mana} := {e with mana := rfl}
@@ -71,6 +72,7 @@ theorem batch {decks g ids r} (h : InterfaceSafety.Domain decks g)
 produce a state dominated by passing without those activations. Every
 successful later continuation has an actual corresponding typed log. -/
 theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (past : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g past) ⦃ g =>
       InteractionInvariant.HasPriority g → g.outcome = none →
@@ -85,7 +87,7 @@ theorem initialized (seed : U64) (decks : Array cards.Deck 2#usize)
           ∀ xs last, DecisionTrace.Execution wasted xs last →
             ∃ ys last', ManaBisim.Labels xs = ManaBisim.Labels ys ∧
               DecisionTrace.Execution kept ys last' ∧ State last last' ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks past)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy past)
   rintro g ⟨initial,init,history,h⟩ priority live fresh empty ids activated run
   obtain ⟨domain,activatedFresh,related⟩ := batch h fresh run
   have activatedPriority : InteractionInvariant.HasPriority activated := by

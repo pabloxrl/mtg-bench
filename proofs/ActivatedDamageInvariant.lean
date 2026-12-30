@@ -13,7 +13,7 @@ open ActivatedInventory
     Game.resolve_spell (InteractionStack.popped g rest) spell ⦃ r =>
       ActivatedInvariant.Domain decks (ActivatedClosedStack.closed r) ⦄ := by
   have member : spell ∈ g.stack.val := by rw [stack]; simp
-  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary
+  have registered := ActivatedOrdinaryBoundary.registered decks g spell domain.structural.inventory member ordinary domain.structural.legacy
   have boundary := ActivatedOrdinaryBoundary.popped decks g domain rest spell stack ordinary combat blockers
   obtain ⟨temporary,room,lands⟩ := ActivatedBoardFrames.components g domain.bounds
   have ready := ActivatedDamageDomain.ready _ spell boundary room _
@@ -22,7 +22,7 @@ open ActivatedInventory
   rintro r ⟨pruned,state,active,stacked,mana,priority,stable,after,effects,post⟩
   have afterState := ActivatedDamageEffects.effects (InteractionStack.popped g rest) after spell.targets first second ready
     ⟨⟨domain.structural.identities.below,domain.structural.identities.unique⟩,
-      ⟨domain.resource.nonnegative,domain.resource.power,domain.resource.toughness⟩,temporary,lands⟩ effects
+      ⟨domain.resource.nonnegative,domain.resource.power,domain.resource.toughness⟩,temporary,lands,domain.plain⟩ effects
   have afterFrame := InteractionEffects.effects_frame (InteractionStack.popped g rest) after spell.targets first second effects
   have afterCards : ∀ i : Fin 2, ∀ p ∈ after.seats.val[i.val].board.val, p.card.val < 52 := by
     intro i p hp
@@ -35,7 +35,7 @@ open ActivatedInventory
   have cleaned := ActivatedDamageBridge.post after pruned spell post afterCards
   have inventory : Conserved decks pruned := by
     intro player
-    have perm := (ActivatedSpellConservation.post after pruned spell cleaned player).trans
+    have perm := (ActivatedSpellConservation.post after pruned spell afterState.1.plain.1 cleaned player).trans
       ((afterState.2.inventory player).append_right _)
     have popped : ActivatedInventory.inventory (InteractionStack.popped g rest) player ++
         (if spell.controller = player then [spell.card] else []) = ActivatedInventory.inventory g player := by
@@ -56,7 +56,7 @@ open ActivatedInventory
     ((postObjects 0).trans (afterState.2.objects 0)).append ((postObjects 1).trans (afterState.2.objects 1))
   have fresh := ActivatedResolutionInvariant.identities (InteractionStack.popped g rest) pruned
     ⟨domain.structural.identities.below,domain.structural.identities.unique⟩ nextId objects
-  have bounds := ActivatedDamagePost.bounds after pruned spell cleaned afterCards afterState.1.temporary afterState.1.lands
+  have bounds := ActivatedDamagePost.bounds after pruned spell cleaned afterCards afterState.1.temporary afterState.1.lands afterState.1.plain.2
   have resource := ActivatedResourceResolution.growth after pruned
     (SpellResourcePost.post after pruned spell cleaned afterState.1.resource.nonnegative) afterState.1.resource
   have credits : ActivatedPotentialResolution.Credits (InteractionStack.popped g rest) pruned := by
@@ -78,11 +78,19 @@ open ActivatedInventory
   have protocolHolder : pruned.priority.holder = pruned.active := by
     rw [priority,active]
     exact domain.structural.protocol.active
+  have pending : pruned.triggers.pending.val = [] := by
+    obtain ⟨grave,r0,r1,_,_,_,pruning,_⟩ := post
+    rw [pruning]
+    change after.triggers.pending.val = []
+    have frame := congrArg Game.triggers afterFrame.1
+    rw [frame]
+    exact domain.structural.triggers_empty
+  have plain := LegacyPlainOrdinary.post after pruned spell afterState.1.plain cleaned
   rw [state]
   simp only [InteractionDamageResolution.finish]
   split_ifs
-  all_goals exact ⟨⟨inventory,⟨fresh.below,fresh.unique⟩,allocation,payload,protocolActive,fun _ => protocolHolder⟩,
-    bounds,potential,⟨resource.nonnegative,resource.power,resource.toughness⟩⟩
+  all_goals exact ⟨⟨inventory,⟨fresh.below,fresh.unique⟩,allocation,payload,⟨protocolActive,fun _ => protocolHolder⟩,pending,domain.structural.legacy⟩,
+    bounds,potential,⟨resource.nonnegative,resource.power,resource.toughness⟩,plain⟩
 
 #print axioms resolves
 end ActivatedDamageInvariant

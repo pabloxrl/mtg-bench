@@ -35,13 +35,13 @@ theorem menu_indices {decks g} (h : InterfaceSafety.Domain decks g) {actions}
       omega
     by_cases priority : InteractionInvariant.HasPriority g
     · obtain ⟨actual,returned,_,ordered⟩ := InteractionEffects.exact_result _ _
-        (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+        (SpellLegalMenu.from_physical_inventory (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
       have specified := ActivatedGlobalMenu.total decks g h
       rw [returned,WP.spec_ok] at specified
       have same := InterfaceMenu.unique hm specified
       intro a member
       have offered : a ∈ SpellLegalMenu.menu g := by simpa only [← ordered,← same] using member
-      rcases ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory a offered with ordinary | activation
+      rcases ActivatedMenuMembership.member (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy a offered with ordinary | activation
       · exact priority_indices hh ordinary
       · obtain ⟨id,payment,targets,rfl⟩ := SpellMenuMembership.activation_shape g a activation
         trivial

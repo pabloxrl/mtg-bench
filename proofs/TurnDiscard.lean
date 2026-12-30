@@ -30,7 +30,7 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : 
     (hg : graveyard.val = (seat g).graveyard.val ++ [(seat g).hand.val[i.val]!]) :
     Inv decks (normalized g hand graveyard) := by
   have hab := abstract_discard g i hand graveyard hh hg
-  refine ⟨⟨?_,?_,?_,?_⟩,?_,?_⟩
+  refine ⟨⟨?_,?_,?_,?_,h.triggers_empty,?_,h.legacy⟩,?_,?_⟩
   · rw [hab]
     apply TurnDiscardState.valid h.valid (by simp [TwoDeck.abstract,TwoDeck.phase,hp])
       (by simp [TwoDeck.abstract,point]) (by simp [TwoDeck.abstract,holder])
@@ -55,6 +55,10 @@ theorem prepared {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : 
     · cases ha : g.actor <;>
         simp [SpellResource.graveCredit,SpellResource.credits,normalized,TurnAPI.discarded,
           seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq,hg]
+  · apply DeploymentPlain.boards_eq h.plain
+    intro j
+    fin_cases j <;> cases ha : g.actor <;>
+      simp [normalized,TurnAPI.discarded,seat,OpeningRound.get,actorFin,actorIndex,ha,Array.set_val_eq]
   · have hb := h.draws
     rw [hab]
     cases ha : g.actor <;>
@@ -84,7 +88,7 @@ theorem discard {decks g} (h : Inv decks g) (hp : g.phase = .Cleanup) (point : g
     cases ha : g.actor <;>
       simpa [TwoDeck.abstract,TwoDeck.atPlayer,TwoDeck.player,TwoDeck.seat,seat,
         OpeningRound.get,actorFin,actorIndex,ha] using hs
-  apply WP.spec_mono (TurnAPI.discard g hp point ho hb hh hl hg ht i hi)
+  apply WP.spec_mono (TurnAPI.discard g hp point ho hb hh hl hg ht h.triggers_empty i hi)
   rintro ⟨result,r⟩ ⟨hok,hand,graveyard,hhand,hgrave,he⟩
   refine ⟨hok,?_⟩
   have hn := prepared h hp point holder ho i hi hand graveyard hhand hgrave

@@ -29,7 +29,9 @@ theorem ready {decks g} (h : DeploymentInvariant.Inv decks g) (budget : Nat) (bo
   have player : ∀ player, InteractionEffects.BoardReady (CombatSnapshot.seatAt g player).board budget := by
     intro player
     refine ⟨domain.boards player,domain.cards player,domain.ids player,domain.unique_boards player,
-      (AdvancedGameDomain.resolution h).toughnessBudget player,?_⟩
+      (fun p hp => LegacyCharacteristics.toughness p (domain.physical player p hp) (domain.counters player p hp)
+        ((AdvancedGameDomain.resolution h).toughnessBudget player p hp).1
+        ((AdvancedGameDomain.resolution h).toughnessBudget player p hp).2),?_⟩
     intro p member
     have marked := domain.marked_bound player p member
     omega
@@ -64,7 +66,7 @@ theorem grave_capacity {decks g} (h : DeploymentInvariant.Inv decks g)
       pruned.active = g.active ∧ pruned.stack = rest ∧ pruned.mana = g.mana ∧
       pruned.priority = (InteractionStack.popped g rest).priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ∧
       ∃ after, InteractionEffects.Effects (InteractionStack.popped g rest) spell.targets first second after ∧
         InteractionResolutionState.Post after spell pruned ⦄ := by
   have member : spell ∈ g.stack.val := by rw [stack]; simp

@@ -38,6 +38,8 @@ theorem source_same {g h} (e : State g h) (pool : interaction.ManaPool)
     cases effect <;> simp only [ActivatedMenu.accepted,target_choices_equal e]
   unfold ActivatedOuter.sourceActions
   split
+  · rfl
+  split
   · unfold ActivatedPerSource.menu
     congr 1
     funext payment

@@ -1,15 +1,15 @@
 import PermanentLookup
 import Keywords
-import SpellCharacteristics
+import PermanentKeywords
 
 open Aeneas Aeneas.Std mtg_engine
 namespace FlyingLegality
 
 def allowed (board : List Permanent) (blocker : Permanent) (attacker : U8) : Bool :=
   board.any (fun a => a.id == attacker &&
-    (!(SpellCharacteristics.grants (Keywords.characteristics a.card.val) a.temporary.grants).flying ||
-      (SpellCharacteristics.grants (Keywords.characteristics blocker.card.val) blocker.temporary.grants).flying ||
-      (SpellCharacteristics.grants (Keywords.characteristics blocker.card.val) blocker.temporary.grants).reach))
+    (!(SpellCharacteristics.grants (PermanentKeywords.intrinsic a) a.temporary.grants).flying ||
+      (SpellCharacteristics.grants (PermanentKeywords.intrinsic blocker) blocker.temporary.grants).flying ||
+      (SpellCharacteristics.grants (PermanentKeywords.intrinsic blocker) blocker.temporary.grants).reach))
 
 structure Domain (g : Game) : Prop where
   bound : (TwoDeck.atPlayer g.seats (TwoDeck.player g.active)).board.length ≤ 40
@@ -29,10 +29,7 @@ structure Domain (g : Game) : Prop where
   step with CombatLookup.permanent g g.active a d.bound ha
     (fun p hp he => d.unique p hp a ha he) as ⟨result, hresult⟩
   simp only [hresult]
-  rw [SpellCharacteristics.permanent_keywords_refines blocker _
-      (Keywords.catalog_characteristics_refines blocker.card hb),
-    SpellCharacteristics.permanent_keywords_refines a _
-      (Keywords.catalog_characteristics_refines a.card (d.cards a ha))]
+  rw [PermanentKeywords.refines blocker hb,PermanentKeywords.refines a (d.cards a ha)]
   simp only [bind_ok, Keywords.block_refines, WP.spec_ok]
   apply Bool.eq_iff_iff.mpr
   simp only [allowed, List.any_eq_true, Bool.and_eq_true, beq_iff_eq,

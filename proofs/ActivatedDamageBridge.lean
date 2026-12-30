@@ -20,7 +20,7 @@ theorem effect (g r : Game) (target : Target) (amount : U16)
     have eq := legal g (.Creature id) ready
     simpa only [InteractionCreatureTargets.Effect,SpellDamage.Effect,eq] using h
 
-theorem dead (p : Permanent) (registered : p.card.val < 52) (dt : Array Bool 80#usize) :
+theorem dead (p : Permanent) (registered : p.card.val < 52) (dt : Array Bool 240#usize) :
     AdvancedDeaths.dead dt p = SpellStateBased.dead dt p := by
   have land : ∀ card : cards.Card, card.val < 52 →
       (card.val == 0 || card.val == 7 || card.val == 19 || card.val == 37) =
@@ -34,7 +34,7 @@ theorem dead (p : Permanent) (registered : p.card.val < 52) (dt : Array Bool 80#
     exact checked ⟨card.val,bound⟩
   simp only [AdvancedDeaths.dead,SpellStateBased.dead,land p.card registered]
 
-theorem survivors (ps : List Permanent) (dt : Array Bool 80#usize)
+theorem survivors (ps : List Permanent) (dt : Array Bool 240#usize)
     (cards : ∀ p ∈ ps, p.card.val < 52) :
     AdvancedDeaths.survivors dt ps = SpellStateBased.survivors dt ps := by
   induction ps with
@@ -45,14 +45,10 @@ theorem survivors (ps : List Permanent) (dt : Array Bool 80#usize)
     simpa only [AdvancedDeaths.survivors,SpellStateBased.survivors,List.filter_cons,head,tail]
       using congrArg (fun xs => if !(SpellStateBased.dead dt p) then p :: xs else xs) tail
 
-theorem deaths (ps : List Permanent) (dt : Array Bool 80#usize)
+theorem deaths (ps : List Permanent) (dt : Array Bool 240#usize)
     (cards : ∀ p ∈ ps, p.card.val < 52) :
     AdvancedDeaths.deaths dt ps = SpellStateBased.deaths dt ps := by
-  have filtered : ps.filter (AdvancedDeaths.dead dt) = ps.filter (SpellStateBased.dead dt) := by
-    apply List.filter_congr
-    intro p hp
-    exact dead p (cards p hp) dt
-  exact congrArg (List.map Permanent.card) filtered
+  rfl
 
 theorem removed (s r : Seat) (h : InteractionResolutionState.Removed s r)
     (cards : ∀ p ∈ s.board.val, p.card.val < 52) : SpellPost.Removed s r := by

@@ -13,12 +13,12 @@ theorem frames {g r} (frame : InteractionEffectFrames.Frames g r) :
     have shape := (frame.2 p).2
     constructor
     · apply lands_flags
-      have flags := congrArg (List.map fun p : TwoDeck.Permanent => p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) shape
+      have flags := congrArg (List.map fun p : TwoDeck.Permanent => p.token.isNone && (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37)) shape
       simp only [List.map_map,Function.comp_def,InteractionEffectFrames.shape,TwoDeck.permanent] at flags
       exact flags
     · apply ready_flags
       have flags := congrArg (List.map fun p : TwoDeck.Permanent =>
-        (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped) shape
+        p.token.isNone && (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped) shape
       simp only [List.map_map,Function.comp_def,InteractionEffectFrames.shape,TwoDeck.permanent] at flags
       exact flags
   · rw [frame.1.1]
@@ -67,16 +67,16 @@ theorem finish (g : Game) : Counts g (InteractionDamageResolution.finish g) ∧
     counts, as well as future per-color resource comparisons. -/
 theorem land_counts {g r} (preserved : SpellLandPreservation.Preserved g r) : Counts g r := by
   classical
-  have lengths (ps : List Permanent) : (SpellLandPreservation.board ps).length = lands ps := by
-    simp only [SpellLandPreservation.board,List.length_map,lands]
+  have lengths (ps : List Permanent) : ((SpellLandPreservation.board ps).filter (fun p => p.2.2)).length = lands ps := by
+    simp only [SpellLandPreservation.board,List.filter_map,List.length_map,List.filter_filter,lands]
     congr 1
     apply List.filter_congr
     intro p hp
     apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq]
-    simp [land,TwoDeck.land,or_assoc]
+    simp only [Bool.and_eq_true, decide_eq_true_eq]
+    simp [land,TwoDeck.land,or_assoc,and_comm]
   have ready_lengths (ps : List Permanent) :
-      ((SpellLandPreservation.board ps).filter (fun p => !p.2)).length = ready ps := by
+      ((SpellLandPreservation.board ps).filter (fun p => p.2.2 && !p.2.1)).length = ready ps := by
     simp only [SpellLandPreservation.board,List.filter_map,List.length_map,List.filter_filter,ready]
     congr 1
     apply List.filter_congr
@@ -96,6 +96,7 @@ theorem land_counts {g r} (preserved : SpellLandPreservation.Preserved g r) : Co
 
 theorem program {g r spell program failed}
     (cards : ∀ p ∈ InteractionLandDamage.board g, p.card.val < 52)
+    (physical : ∀ p ∈ InteractionLandDamage.board g, p.token = none)
     (unique : (InteractionIdentity.ids g).Nodup) (supported : spell.card.val < 52)
     (ability : (Mana.facts spell.card).ability = .Spell program)
     (effect : SpellProgram.Executed g r spell program
@@ -103,7 +104,7 @@ theorem program {g r spell program failed}
       (SpellTargets.slotLegal g program spell.targets .Second) failed) :
     Counts g r ∧ r.mana = g.mana := by
   constructor
-  · exact land_counts (SpellLandPreservation.executed cards unique supported ability effect)
+  · exact land_counts (SpellLandPreservation.executed cards physical unique supported ability effect)
   · have frame := (SpellConservation.executed g r spell program _ _ failed effect).1
     rw [frame]
 
@@ -175,14 +176,19 @@ theorem ability_program {g r spell program failed}
   · rw [effect.1]; exact fun _ => ⟨rfl,rfl⟩
 
 theorem ability_post {g r} (effect : ActivatedPost.Post g r)
-    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52) :
+    (cards : ∀ i : Fin 2, ∀ p ∈ g.seats.val[i.val].board.val, p.card.val < 52)
+    (physical : SpellPhysical.Physical g) :
     Counts g r ∧ r.mana = g.mana := by
   obtain ⟨s0,s1,h0,h1,frame,combat⟩ := effect
   refine ⟨land_counts ?_,by rw [frame]; rfl⟩
   have b0 := congrArg SpellLandPreservation.board h0.2.2.2.2
   have b1 := congrArg SpellLandPreservation.board h1.2.2.2.2
-  rw [SpellLandPreservation.survivors _ _ (show ∀ p ∈ g.seats.val[0].board.val, p.card.val < 52 from cards ⟨0,by decide⟩)] at b0
-  rw [SpellLandPreservation.survivors _ _ (show ∀ p ∈ g.seats.val[1].board.val, p.card.val < 52 from cards ⟨1,by decide⟩)] at b1
+  have keep0 := SpellLandPreservation.survivors _ (Array.repeat 240#usize false) (cards 0) (physical 0)
+  change SpellLandPreservation.board (SpellStateBased.survivors _ g.seats.val[0].board.val) = _ at keep0
+  rw [keep0] at b0
+  have keep1 := SpellLandPreservation.survivors _ (Array.repeat 240#usize false) (cards 1) (physical 1)
+  change SpellLandPreservation.board (SpellStateBased.survivors _ g.seats.val[1].board.val) = _ at keep1
+  rw [keep1] at b1
   intro i
   rw [frame]
   fin_cases i <;> simpa [ActivatedPost.cleared,Array.set_val_eq] using (by first | exact b0 | exact b1)
@@ -214,14 +220,19 @@ theorem resolved {decks g r} (h : ActivatedInvariant.Domain decks g)
     by
       intro i p hp
       fin_cases i
-      · exact ActivatedAttack.board_cards decks g h.structural.inventory .One p hp
-      · exact ActivatedAttack.board_cards decks g h.structural.inventory .Two p hp
+      · exact ActivatedAttack.board_cards decks g h.structural.inventory h.structural.legacy .One p hp
+      · exact ActivatedAttack.board_cards decks g h.structural.inventory h.structural.legacy .Two p hp
   have flatCards : ∀ p ∈ InteractionLandDamage.board (InteractionStack.popped g rest), p.card.val < 52 := by
     intro p hp
     rcases List.mem_append.mp hp with one | two
     · exact cards 0 p one
     · exact cards 1 p two
   have unique : (InteractionIdentity.ids (InteractionStack.popped g rest)).Nodup := h.structural.identities.unique
+  have physical : ∀ p ∈ InteractionLandDamage.board (InteractionStack.popped g rest), p.token = none := by
+    intro p hp
+    rcases List.mem_append.mp hp with hp | hp
+    · exact h.plain.1 0 p hp
+    · exact h.plain.1 1 p hp
   have resources : Counts (InteractionStack.popped g rest) result ∧
       result.mana = (InteractionStack.popped g rest).mana := by
     cases payload : spell.ability with
@@ -232,7 +243,9 @@ theorem resolved {decks g r} (h : ActivatedInvariant.Domain decks g)
       simp only [ActivatedResolveEffect.Effect,payload] at resolution
       obtain ⟨after,pruned,failed,executed,removed,rfl⟩ := resolution
       have a := ability_program selected executed
-      have b := ability_post removed (retained_cards cards (SpellObjects.executed _ after spell program _ _ failed executed))
+      have b := ability_post removed (retained_cards cards (SpellObjects.executed _ after spell program _ _ failed
+        (ActivatedRegistry.no_allocation program selected) executed))
+        (SpellPhysical.preserved (InteractionStack.popped g rest) after spell program _ _ failed (ActivatedRegistry.no_allocation program selected) h.plain.1 executed)
       have c := program_finish pruned spell.controller failed
       exact ⟨(a.1.trans b.1).trans c.1,c.2.trans (b.2.trans a.2)⟩
     | none =>
@@ -245,10 +258,12 @@ theorem resolved {decks g r} (h : ActivatedInvariant.Domain decks g)
         have c := finish pruned
         exact ⟨(a.1.trans b.1).trans c.1,c.2.trans (b.2.trans a.2)⟩
       · obtain ⟨programValue,after,pruned,failed,ability,executed,removed,rfl⟩ := program_case
-        have supported := ActivatedOrdinaryBoundary.registered decks g spell h.structural.inventory member payload
-        have a := program flatCards unique supported ability executed
-        have after_cards := retained_cards cards (SpellObjects.executed _ after spell programValue _ _ failed executed)
-        have b := land_counts (SpellLandPreservation.post removed after_cards)
+        have supported := ActivatedOrdinaryBoundary.registered decks g spell h.structural.inventory member payload h.structural.legacy
+        have a := program flatCards physical unique supported ability executed
+        have after_cards := retained_cards cards (SpellObjects.executed _ after spell programValue _ _ failed (SpellNoAllocation.ordinary spell.card supported programValue ability) executed)
+        have after_physical := SpellPhysical.preserved (InteractionStack.popped g rest) after spell programValue _ _ failed
+          (SpellNoAllocation.ordinary spell.card supported programValue ability) h.plain.1 executed
+        have b := land_counts (SpellLandPreservation.post removed after_cards after_physical)
         have post_frame := (SpellPostFacts.post after pruned spell removed).frame
         have c := program_finish pruned spell.controller failed
         exact ⟨(a.1.trans b).trans c.1,c.2.trans ((congrArg Game.mana post_frame).trans a.2)⟩

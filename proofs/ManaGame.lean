@@ -12,7 +12,7 @@ open Mana Deployment
 IDs are retained in the game state but contribute no mana capacity. -/
 def ready (board : List Permanent) : Nat := (board.filter available).length
 
-def land (p : Permanent) : Bool := p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37
+def land (p : Permanent) : Bool := p.token.isNone && (p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37)
 
 def lands (board : List Permanent) : Nat := (board.filter land).length
 
@@ -98,30 +98,30 @@ theorem marked {a b damage} (h : CombatResolution.Marked a b damage) :
     lands b.board.val = lands a.board.val ∧ ready b.board.val = ready a.board.val := by
   constructor
   · apply lands_flags
-    have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent => p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37)) h.board
+    have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent => p.token.isNone && (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37))) h.board
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
   · apply ready_flags
     have he := congrArg (fun ps => ps.map (fun p : TwoDeck.Permanent =>
-      (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped)) h.board
+      p.token.isNone && (p.card == 0 || p.card == 7 || p.card == 19 || p.card == 37) && !p.tapped)) h.board
     simp only [List.map_map,Function.comp_def,TwoDeck.permanent,CombatMark.marked] at he
     exact he
 
-theorem lands_survivors (board : List Permanent) (dt : Array Bool 80#usize) : lands (AdvancedDeaths.survivors dt board) = lands board := by
+theorem lands_survivors (board : List Permanent) (dt : Array Bool 240#usize) : lands (AdvancedDeaths.survivors dt board) = lands board := by
   simp only [lands,AdvancedDeaths.survivors,List.filter_filter]
   congr 1
   apply List.filter_congr
   intro p hp
   simp only [land,AdvancedDeaths.dead]
-  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [hl]
+  cases physical : p.token.isNone <;> cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [physical,hl]
 
-theorem ready_survivors (board : List Permanent) (dt : Array Bool 80#usize) : ready (AdvancedDeaths.survivors dt board) = ready board := by
+theorem ready_survivors (board : List Permanent) (dt : Array Bool 240#usize) : ready (AdvancedDeaths.survivors dt board) = ready board := by
   simp only [ready,AdvancedDeaths.survivors,List.filter_filter]
   congr 1
   apply List.filter_congr
   intro p hp
   simp only [available,AdvancedDeaths.dead]
-  cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [hl]
+  cases physical : p.token.isNone <;> cases hl : p.card.val == 0 || p.card.val == 7 || p.card.val == 19 || p.card.val == 37 <;> simp [physical,hl]
 
 /-- State-based creature deaths cannot remove or tap a basic land. -/
 theorem killed {a b dt} (h : CombatResolution.Killed a b dt) :
@@ -301,7 +301,7 @@ theorem land_step {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player
   have core := (h live).state.live.combat.turn.state.core
   have priority : InteractionInvariant.HasPriority g := InteractionTiming.choice_priority (by trivial) menu member
   obtain ⟨offered,legal,ordered⟩ := InterfaceClone.returns (SpellLegalMenu.from_physical_inventory
-    (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities live priority)
+    (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.identities core.structural.legacy core.structural.triggers_empty live priority)
   have specified := ActivatedGlobalMenu.total decks g h
   rw [legal,WP.spec_ok] at specified
   have same := InterfaceMenu.unique menu specified
@@ -314,7 +314,7 @@ theorem land_step {decks g} (h : InterfaceSafety.Domain decks g) (actor : Player
     apply List.getElem!_of_getElem?
     simpa only [DeploymentAPI.activation_seat] using lookup
   have supported : card.val < 52 := by
-    apply ActivatedInventory.supported (ActivatedGlobal.playerDecks decks) g core.structural.inventory g.actor card
+    apply ActivatedInventory.supported_legacy (ActivatedGlobal.playerDecks decks) g core.structural.inventory core.structural.legacy g.actor card
     simp only [ActivatedInventory.inventory,InteractionInventory.seatCards,List.mem_append]
     apply Or.inl; apply Or.inl; apply Or.inl; apply Or.inl
     simpa only [InteractionInventory.actor_seat] using List.mem_of_getElem? lookup
@@ -344,11 +344,13 @@ theorem attacked {decks g id after} (h : ActivatedInvariant.Domain decks g)
   obtain ⟨n,q,board,combat,hn,hnq,hqid,hboard,hcombat,rfl⟩ := he
   have hqa : q = a := InteractionIdentity.board_unique g h.structural.identities g.actor q
     (by simpa only [DeploymentAPI.seat_at] using List.mem_of_getElem? hnq) a (by simpa only [DeploymentAPI.seat_at] using ham) (hqid.trans haid.symm)
-  have hf : available {q with tapped := !(SpellCharacteristics.grants (Keywords.characteristics q.card.val) q.temporary.grants).vigilance} = available q := by
+  have hf : available {q with tapped := !(SpellCharacteristics.grants (PermanentKeywords.intrinsic q) q.temporary.grants).vigilance} = available q := by
     subst q
-    have hl : (a.card.val == 0 || a.card.val == 7 || a.card.val == 19 || a.card.val == 37) = false := by
-      simpa only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, not_or, and_assoc] using hal
+    have hl : (a.token.isNone && (a.card.val == 0 || a.card.val == 7 || a.card.val == 19 || a.card.val == 37)) = false := by
+      cases token : a.token <;> simp [token] at hal ⊢
+      simpa only [Bool.or_eq_false_iff,beq_eq_false_iff_ne,not_or,and_assoc] using hal
     simp only [available,hl,Bool.false_and]
+
   have hb : lands board.val = lands (DeploymentAPI.seat g).board.val ∧
       ready board.val = ready (DeploymentAPI.seat g).board.val := by
     rw [hboard]
@@ -361,6 +363,7 @@ theorem attacked {decks g id after} (h : ActivatedInvariant.Domain decks g)
 
 /-- Rooted resource witnesses need no caller-supplied validity or payment premise. -/
 theorem initialized_deployment (seed : U64) (decks : Array cards.Deck 2#usize)
+    (legacy : LegacyRegistry.Decks (ActivatedGlobal.playerDecks (OpeningRound.get decks)))
     (xs : List (Player × Action)) :
     (do let g ← Game.new seed decks; InterfaceReplay.replay g xs) ⦃ g =>
       (∀ actor i payment, Game.apply g actor (.CastPaid i payment) ⦃ r => r.1 = .Ok () → ∀ p,
@@ -370,7 +373,7 @@ theorem initialized_deployment (seed : U64) (decks : Array cards.Deck 2#usize)
       (∀ actor i, Game.apply g actor (.PlayLand i) ⦃ r => r.1 = .Ok () → ∀ p,
         ManaTrace.Expanded (Projection g p) (if p = g.actor then [.land] else [])
           (Projection r.2 p) ⦄) ⦄ := by
-  apply WP.spec_mono (Composition.initialized_history seed decks xs)
+  apply WP.spec_mono (Composition.initialized_history seed decks legacy xs)
   rintro g ⟨initial,hi,history,h⟩
   exact ⟨cast_step h,land_step h⟩
 

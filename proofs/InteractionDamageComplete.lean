@@ -34,7 +34,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
       pruned.active = g.active ∧ pruned.stack = g.stack ∧
       pruned.mana = g.mana ∧ pruned.priority = g.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ∧
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ∧
       ∃ after, Effects g spell.targets first second after ∧ Post after spell pruned ⦄ := by
   obtain ⟨after, he, effect, ready⟩ := exact_result _ _ (effects g spell.targets first second hd)
   have frame := effects_frame g after spell.targets first second effect
@@ -109,7 +109,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
       pruned.active = g.active ∧ pruned.stack = g.stack ∧
       pruned.mana = g.mana ∧ pruned.priority = g.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ⦄ := by
   apply WP.spec_mono (resolves_detailed g spell first second ordinary hc hab hd hg controller hcs hblocks)
   rintro r ⟨pruned,result,active,stack,mana,priority,stable,details⟩
   exact ⟨pruned,result,active,stack,mana,priority,stable⟩
@@ -128,7 +128,7 @@ theorem push_domain (s : Seat) (h : SeatDomain s) (card : cards.Card)
       pruned.active = g.active ∧ pruned.stack = g.stack ∧
       pruned.mana = g.mana ∧ pruned.priority = g.priority ∧
       (∀ p ∈ pruned.seats[0].board.val ++ pruned.seats[1].board.val,
-        AdvancedDeaths.dead (Array.repeat 80#usize false) p = false) ⦄ := by
+        AdvancedDeaths.dead (Array.repeat 240#usize false) p = false) ⦄ := by
   apply resolves_controlled g spell first second ordinary hc hab hd (fun i => Nat.le_of_lt (hg i)) ?_ hcs hblocks
   cases spell.controller
   · exact hg 0

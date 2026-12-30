@@ -1,5 +1,29 @@
 # Composed rules refinement and release audit
 
+GH-37 extends the initialized shared model to fourteen fixed forty-card
+constructors, all 196 ordered compositions and 60 reviewed definitions. It adds
+captured ETB/death events with APNAP placement, typed tokens, persistent counters
+and selected static/prevention semantics. See [the precise shared-effect scope](triggered-effects.md).
+
+`SharedEffectReplay.initialized` relates arbitrary actual API histories to exact
+independent action effects, specified menus and observations, including atomic
+rejection. `SharedGlobalObserve.noninterference` retains the information boundary.
+`SharedSafeReplay.initialized` establishes the runtime diagnostic after all such
+histories, including terminal outcomes. Recipe credits initialize and preserve
+fresh identities, physical inventory and allocation/counter/event bounds;
+finite physical-card inventory is never used as a token-capacity argument.
+
+`SharedProgressReplay.initialized` gives strict descent across all accepted live
+non-concession transitions and fewer than 105,840,000 accepted live calls.
+`SharedCompletion.initialized` independently supplies non-concession availability
+and an actual continuation to a rules outcome. Rejected calls may stutter. These
+bounds are conservative proof bounds, with no runtime truncation. All 26 required
+rule rows and the earlier mandatory roots remain release gates, together with
+fresh extraction, full local verification, real reference engines and independent
+review on the exact candidate. The new forty-card fixtures remain internal.
+
+The GH-36 and earlier sections below record the retained predecessor boundaries.
+
 GH-36 extends the initialized model to twelve fixed forty-card constructors,
 all 144 ordered compositions, and the 52 reviewed definitions. Typed activations
 share payment, target and instruction semantics with spells. The independent

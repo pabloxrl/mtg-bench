@@ -43,10 +43,11 @@ theorem abstract_closed {decks g rest spell r controller failed} (h : Deployment
   simp [closed,TwoDeck.abstract,InteractionStack.popped,stack,active h,live]
 
 theorem ids {g after r spell program first second failed}
+    (domain : SpellNoAllocation.Program program)
     (effect : SpellProgram.Executed g after spell program first second failed)
     (post : SpellPost.Post after spell r) :
     (TwoDeck.boardIds (TwoDeck.abstract r)).Sublist (TwoDeck.boardIds (TwoDeck.abstract g)) := by
-  have e := SpellObjects.executed g after spell program first second failed effect
+  have e := SpellObjects.executed g after spell program first second failed domain effect
   have p := SpellObjects.post after r spell post
   have sub := (((p 0).trans (e 0)).append ((p 1).trans (e 1))).map Prod.fst
   simpa [TwoDeck.boardIds,TwoDeck.abstract,TwoDeck.seat,TwoDeck.atPlayer,TwoDeck.permanent,
@@ -79,7 +80,7 @@ theorem valid {decks g rest spell after r program first second failed}
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,supported,_,noCombat,_⟩ := h.valid
   have d := SpellProgramState.data _ after r spell program first second failed hc ability effect post
   have groups := entries h d
-  have board := ids effect post
+  have board := ids (SpellNoAllocation.ordinary spell.card hc program ability) effect post
   have ha : r.active = g.active := by rw [d.frame]; rfl
   have hp : r.phase = g.phase := by rw [d.frame]; rfl
   have remaining : r.stack = rest := by rw [d.frame]; rfl

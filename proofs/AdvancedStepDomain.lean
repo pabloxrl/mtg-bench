@@ -9,7 +9,7 @@ open AdvancedResolve AdvancedPreservation AdvancedNoncombat AdvancedLedger Advan
 
 def Land (p : Permanent) : Prop := p.card.val = 0 ∨ p.card.val = 7 ∨ p.card.val = 19 ∨ p.card.val = 37
 
-theorem marked_land_bound {s r : Seat} {damage : Array U16 80#usize}
+theorem marked_land_bound {s r : Seat} {damage : Array U16 240#usize}
     (h : Marked s r damage)
     (hb : ∀ p ∈ s.board.val, p.damage.val ≤ 240)
     (hz : ∀ p ∈ s.board.val, Land p → CombatMark.amount damage p.id.val = 0) :
@@ -36,7 +36,7 @@ theorem effect_marked_bound {g r : Game} (heffect : Effect g r) (h : AdvancedRes
     have hi := h.ids player p hp
     have hz := zero_damage g p.id hi (houtside player p hp hl)
     rw [← hledger] at hz
-    have hil : p.id.val < ledger.damage.val.length := by simpa using hi
+    have hil : p.id.val < ledger.damage.val.length := by scalar_tac
     simpa [abstract, CombatMark.amount, List.getElem?_eq_getElem hil] using hz
   have hboard0 : (TwoDeck.atPlayer (hurtSeats g al dl) .one).board = board g .One := (hurt_properties g al dl .One).1
   have hboard1 : (TwoDeck.atPlayer (hurtSeats g al dl) .two).board = board g .Two := (hurt_properties g al dl .Two).1
@@ -84,7 +84,7 @@ theorem second_domain {g first second : Game} (h : AdvancedResolve.Domain g)
   have hbasic := effect_basic_domain heffect h.toDomain
   have hbasic2 : AdvancedAccumulate.Domain second := by
     rw [hframe]
-    exact ⟨hbasic.boards, hbasic.unique, hbasic.cards, hbasic.powerBudget, hbasic.ids⟩
+    exact ⟨hbasic.boards, hbasic.unique, hbasic.cards, hbasic.powerBudget, hbasic.ids, hbasic.physical, hbasic.counters⟩
   have hfirstcombat := effect_combat heffect
   have hnextcombat : (AdvancedClock.nextStep first).combat = g.combat := hfirstcombat
   have hgrowth := effect_gain_bound heffect h

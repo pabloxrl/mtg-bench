@@ -1,4 +1,5 @@
 import InteractionInventoryResolution
+import TriggerMenu
 
 open Aeneas Aeneas.Std mtg_engine
 
@@ -16,9 +17,11 @@ theorem plays (g : Game) (hand : Usize) (actions : alloc.vec.Vec Action)
     Game.apply g g.actor (.PlayLand hand) ⦃ r =>
       r.1 = .Ok () ∧ ∃ remaining board next,
       remaining.val = (seat g).hand.val.eraseIdx hand.val ∧
-      board.val = (seat g).board.val ++ [{id := g.next_id, card := (seat g).hand.val[hand.val]'hi, tapped := false, sick := true, damage := 0#u16, temporary := spells.Temporary.NONE}] ∧
+      board.val = (seat g).board.val ++ [{id := g.next_id, card := (seat g).hand.val[hand.val]'hi, tapped := false, sick := true, damage := 0#u16, plus_one_counters := 0#u16, token := none, temporary := spells.Temporary.NONE}] ∧
       next.val = g.next_id.val + 1 ∧
       r.2 = {g with seats := g.seats.set (actorIndex g.actor) {seat g with hand := remaining, board := board}, next_id := next, land_played := true, priority := {g.priority with passed := false}} ⦄ := by
+  have empty := TriggerMenu.ordinary_empty g actions (.PlayLand hand) ho hmenu hm
+    (by simp [TriggerMenu.PlacementChoice])
   unfold Game.apply
   simp only [ho, core.option.Option.is_some, Option.isSome_none,
     Bool.false_eq_true, ↓reduceIte, OpeningAPI.player_ne, ne_eq, not_true_eq_false,
@@ -42,7 +45,7 @@ theorem plays (g : Game) (hand : Usize) (actions : alloc.vec.Vec Action)
   have same : InteractionPriority.same g.actor g.priority.holder = true := by
     rw [hholder]; cases g.actor <;> rfl
   rw [if_pos same]
-  simp only [bind_ok]
+  simp only [bind_ok, Option.isNone_none, ↓reduceIte, TriggerPlacement.empty_actor_eq _ empty]
   change WP.spec (Result.ok _) _
   rw [WP.spec_ok]
   refine ⟨rfl, remaining, board, next, ?_, ?_, hn, ?_⟩

@@ -9,7 +9,7 @@ open OpeningTransition OpeningActions ActivatedTightPriority
     (priority : InteractionInvariant.HasPriority g) (member : Action.Concede ∈ SpellLegalMenu.menu g) :
     Game.apply g g.actor .Concede ⦃ r => r.1 = .Ok () ∧ ActivatedTightPriority.Domain decks r.2 ⦄ := by
   obtain ⟨actions,actual,_,order⟩ := InteractionEffects.exact_result _ _
-    (SpellLegalMenu.from_physical_inventory decks g domain.live.combat.turn.state.core.structural.inventory domain.live.combat.turn.state.core.structural.identities live priority)
+    (SpellLegalMenu.from_physical_inventory decks g domain.live.combat.turn.state.core.structural.inventory domain.live.combat.turn.state.core.structural.identities domain.live.combat.turn.state.core.structural.legacy domain.live.combat.turn.state.core.structural.triggers_empty live priority)
   have offered : Action.Concede ∈ actions.val := by simpa only [order] using member
   have actualStep : Game.apply g g.actor .Concede = .ok (.Ok (),
       {g with outcome := some {winner := Foundation.other g.actor,reason := .Concession}}) := by
@@ -27,7 +27,7 @@ open OpeningTransition OpeningActions ActivatedTightPriority
     (domain : Domain decks g) (priority : InteractionInvariant.HasPriority g) (live : g.outcome = none)
     (action : Action) (member : action ∈ SpellLegalMenu.menu g) (notpass : action ≠ .Pass) :
     Game.apply g g.actor action ⦃ r => r.1 = .Ok () ∧ Domain decks r.2 ⦄ := by
-  have classification := ActivatedMenuMembership.member decks g domain.live.combat.turn.state.core.structural.inventory action member
+  have classification := ActivatedMenuMembership.member decks g domain.live.combat.turn.state.core.structural.inventory domain.live.combat.turn.state.core.structural.legacy action member
   rcases classification with old | activation
   · rcases old with land | cast | mana | pass | concession
     · obtain ⟨i,rfl⟩ := InteractionCastSelection.land_shape _ _ _ _ land.2

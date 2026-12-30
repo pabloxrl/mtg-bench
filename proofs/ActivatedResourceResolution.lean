@@ -71,8 +71,8 @@ theorem executed (g after : Game) (spell : StackSpell) (program : spells.Program
 
 theorem post (g pruned : Game) (h : ActivatedPost.Post g pruned) (budget : Budget g) : Budget pruned := by
   obtain ⟨s0,s1,h0,h1,frame,combat⟩ := h
-  have sub0 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false) g.seats.val[0].board.val
-  have sub1 := SpellStateBased.survivors_sublist (Array.repeat 80#usize false) g.seats.val[1].board.val
+  have sub0 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false) g.seats.val[0].board.val
+  have sub1 := SpellStateBased.survivors_sublist (Array.repeat 240#usize false) g.seats.val[1].board.val
   rw [← h0.2.2.2.2] at sub0
   rw [← h1.2.2.2.2] at sub1
   have subset : (objects pruned).Sublist (objects g) := by

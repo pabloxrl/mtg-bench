@@ -8,27 +8,27 @@ theorem permanent_injective : Function.Injective TwoDeck.permanent := by
   intro a b he
   cases a; cases b
   simp only [TwoDeck.permanent, TwoDeck.Permanent.mk.injEq] at he
-  rcases he with ⟨h1,h2,h3,h4,h5,h6,h7,h8⟩
+  rcases he with ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9,h10⟩
   congr <;> try assumption
   all_goals first | scalar_tac | (cases_type spells.Temporary; simp_all; congr <;> scalar_tac)
 
-def amount (damage : Array U16 80#usize) (id : Nat) : Nat := (damage.val[id]!).val
+def amount (damage : Array U16 240#usize) (id : Nat) : Nat := (damage.val[id]!).val
 
-def marked (damage : Array U16 80#usize) (p : Permanent) : TwoDeck.Permanent :=
+def marked (damage : Array U16 240#usize) (p : Permanent) : TwoDeck.Permanent :=
   {TwoDeck.permanent p with damage := p.damage.val + amount damage p.id.val}
 
-def markPrefix (damage : Array U16 80#usize) (ps : List Permanent) (n : Nat) : List TwoDeck.Permanent :=
+def markPrefix (damage : Array U16 240#usize) (ps : List Permanent) (n : Nat) : List TwoDeck.Permanent :=
   ps.mapIdx (fun i p => if i < n then marked damage p else TwoDeck.permanent p)
 
-@[simp] theorem markPrefix_length (damage : Array U16 80#usize) (ps : List Permanent) (n : Nat) :
+@[simp] theorem markPrefix_length (damage : Array U16 240#usize) (ps : List Permanent) (n : Nat) :
     (markPrefix damage ps n).length = ps.length := by simp [markPrefix]
 
-theorem markPrefix_get (damage : Array U16 80#usize) (ps : List Permanent) (n i : Nat)
+theorem markPrefix_get (damage : Array U16 240#usize) (ps : List Permanent) (n i : Nat)
     (hi : i < ps.length) :
     (markPrefix damage ps n)[i]'(by simpa using hi) = if i < n then marked damage ps[i] else TwoDeck.permanent ps[i] := by
   simp [markPrefix]
 
-theorem markPrefix_succ (damage : Array U16 80#usize) (ps : List Permanent) (n : Nat)
+theorem markPrefix_succ (damage : Array U16 240#usize) (ps : List Permanent) (n : Nat)
     (hn : n < ps.length) :
     markPrefix damage ps (n + 1) = (markPrefix damage ps n).set n (marked damage ps[n]) := by
   apply List.ext_getElem
@@ -42,7 +42,7 @@ theorem markPrefix_succ (damage : Array U16 80#usize) (ps : List Permanent) (n :
       have he : j < n+1 ↔ j < n := by omega
       simp [he]
 
-theorem markPrefix_end (damage : Array U16 80#usize) (ps : List Permanent) :
+theorem markPrefix_end (damage : Array U16 240#usize) (ps : List Permanent) :
     markPrefix damage ps ps.length = ps.map (marked damage) := by
   apply List.ext_getElem
   · simp
@@ -50,7 +50,7 @@ theorem markPrefix_end (damage : Array U16 80#usize) (ps : List Permanent) :
     have hn : i < ps.length := by simpa using hi
     simp [markPrefix_get damage ps ps.length i hn, hn]
 
-@[step] theorem mark_loop (s : Seat) (damage : Array U16 80#usize)
+@[step] theorem mark_loop (s : Seat) (damage : Array U16 240#usize)
     (hb : s.board.length ≤ 40) (hids : ∀ p ∈ s.board.val, p.id.val < 80)
     (hs : ∀ p ∈ s.board.val, p.damage.val + amount damage p.id.val ≤ 65535) :
     Seat.mark_damage_loop s damage 0#usize ⦃ r =>
@@ -84,7 +84,8 @@ theorem markPrefix_end (damage : Array U16 80#usize) (ps : List Permanent) :
       step with UScalar.cast_inBounds_spec as ⟨pid, hpid_eq⟩
       step as ⟨d, hd⟩
       have hdval : d.val = amount damage p.id.val := by
-        simp [amount, hd, hpid_eq, hpid]
+        have in_damage : p.id.val < damage.val.length := by rw [Array.property]; change p.id.val < 240; omega
+        simp [amount, hd, hpid_eq, List.getElem?_eq_getElem in_damage]
       step as ⟨p1, back, hp1, hback⟩
       have hp1eq : p1 = p := hp1.trans hp.symm
       subst p1
@@ -104,7 +105,7 @@ theorem markPrefix_end (damage : Array U16 80#usize) (ps : List Permanent) :
   · simp [markPrefix]
     apply List.ext_getElem <;> simp
 
-@[step] theorem mark_checked (s : Seat) (damage : Array U16 80#usize)
+@[step] theorem mark_checked (s : Seat) (damage : Array U16 240#usize)
     (hb : s.board.length ≤ 40) (hids : ∀ p ∈ s.board.val, p.id.val < 80)
     (hs : ∀ p ∈ s.board.val, p.damage.val + amount damage p.id.val ≤ 65535) :
     Seat.mark_damage s damage ⦃ r => r.life = s.life ∧ r.hand = s.hand ∧

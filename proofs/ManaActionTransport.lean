@@ -16,6 +16,7 @@ theorem effects {decks decks' g h a ga hb} (e : Same g h)
     | some result => simp [InterfaceMenu.Menu,outcome] at hm; subst actions; simp at ham
   have live' : h.outcome = none := e.outcome.symm.trans live
   cases a with
+  | PlaceTrigger _ _ | RemoveUnplaceableTrigger _ => exact False.elim ha
   | Keep | Mulligan | Bottom _ => exact False.elim (hno True.intro)
   | Activate id payment targets => exact ManaAbilityTransport.announces e (hg live) ha hb'
   | ActivateMana id => exact False.elim (nonmana id rfl)
