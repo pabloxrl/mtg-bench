@@ -109,3 +109,11 @@ diagnostic and completion roots are checked against the actual extracted Rust.
 Fresh coverage/axiom audits, full verification and independent review must pass
 for the exact delivered candidate. These results do not expose arbitrary deck
 imports or expand the selected mechanic templates.
+
+Replay v3 retains the GH-35 and GH-36 fingerprints only for the nine existing
+public deck names. Those identities cannot authorize the new internal fixtures
+or unknown recipes. Complete [teaching](../tests/fixtures/activated-v3-replay.txt)
+and [advanced-combat](../tests/fixtures/activated-combat-v3-replay.txt) recordings
+were captured from the actual supplied GH-36 base at `5a0433d`; the CLI gate
+checks every recorded choice and the terminal outcome. Unknown registry revisions
+remain rejected. This compatibility adapter remains tested, outside the rules proof.

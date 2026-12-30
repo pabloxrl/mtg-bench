@@ -179,3 +179,27 @@ priority_replayed = run('replay', str(priority_legacy))
 priority_count = sum(line.startswith('CHOICE ') for line in priority_legacy.read_text().splitlines())
 assert priority_replayed.returncode == 0, priority_replayed.stderr
 assert priority_replayed.stdout == f'Replayed {priority_count} actions; outcome Some(Outcome {{ winner: Some(Two), reason: Life }}); finished\n'
+
+# Captured from the actual integrated GH-36 executable at 5a0433d, not by
+# substituting a fingerprint into a recording produced by the new executable.
+# Preserve the complete ordered choices and outcomes for teaching and advanced
+# combat decks. Neither predecessor identity authorizes a new/internal recipe.
+activated_fingerprint = '9fc3850d5a541f270cad712578419841a46fe8594861fedc267dd176f08cb9b9'
+for name, count, winner in [('activated-v3-replay.txt', 509, 'One'),
+                            ('activated-combat-v3-replay.txt', 628, 'Two')]:
+    recording = root / 'tests/fixtures' / name
+    lines = recording.read_text().splitlines()
+    assert lines[0].split()[2] == activated_fingerprint
+    assert sum(line.startswith('CHOICE ') for line in lines) == count
+    replayed = run('replay', str(recording))
+    assert replayed.returncode == 0, replayed.stderr
+    assert replayed.stdout == f'Replayed {count} actions; outcome Some(Outcome {{ winner: Some({winner}), reason: Life }}); finished\n'
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / 'predecessor.txt'
+    for deck in ['triggered_internal', 'effects_internal', 'activated_internal']:
+        path.write_text(f'REPLAY v3 {activated_fingerprint} 1 green {deck}\n')
+        rejected = run('replay', str(path))
+        assert rejected.returncode == 2 and 'registry revision differs' in rejected.stderr
+    path.write_text(f'REPLAY v3 {"0" * 64} 1 green white\n')
+    assert run('replay', str(path)).returncode == 2
+print('Captured GH-35/GH-36 v3 recordings and bounded predecessor rejection passed')

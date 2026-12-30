@@ -383,14 +383,18 @@ fn run() -> Result<(), String> {
                 collapsed_priority = matches!(parts.first().copied(), Some("v1" | "v2"));
                 let offset = match parts.first().copied() {
                     Some("v3") if parts.len() == 5 => {
-                        // The activation expansion appends definitions; all
-                        // prior public decks retain their cards and menus.
+                        // The activation and shared-effect expansions append
+                        // definitions. These public decks retain their cards
+                        // and ordered menus across both predecessor revisions.
                         let prior_decks = [
                             "green", "white", "fixture", "flying", "reach", "haste", "strike",
                             "venom", "raptor",
                         ];
-                        let prior_registry = parts[1]
-                            == "298051507ba0ebf613693cfc4bdfb74b382f4560ac3292b5003dd94e4deed5a9"
+                        let prior_registry = [
+                            "298051507ba0ebf613693cfc4bdfb74b382f4560ac3292b5003dd94e4deed5a9",
+                            "9fc3850d5a541f270cad712578419841a46fe8594861fedc267dd176f08cb9b9",
+                        ]
+                        .contains(&parts[1])
                             && prior_decks.contains(&parts[3])
                             && prior_decks.contains(&parts[4]);
                         if parts[1] != mtg_engine::cards::REGISTRY_FINGERPRINT && !prior_registry {
